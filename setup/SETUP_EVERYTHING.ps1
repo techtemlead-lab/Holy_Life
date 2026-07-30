@@ -30,6 +30,21 @@ function ConvertTo-PlainText {
     }
 }
 
+function ConvertTo-DotEnvValue {
+    param([AllowNull()] [AllowEmptyString()] [string] $Value)
+
+    if ($null -eq $Value) {
+        $Value = ""
+    }
+
+    $escaped = $Value.Replace("\", "\\")
+    $escaped = $escaped.Replace('"', '\"')
+    $escaped = $escaped.Replace("`r", "\r")
+    $escaped = $escaped.Replace("`n", "\n")
+    $escaped = $escaped.Replace("`t", "\t")
+    return '"' + $escaped + '"'
+}
+
 function Invoke-Checked {
     param([Parameter(Mandatory)] [scriptblock] $Command, [Parameter(Mandatory)] [string] $FailureMessage)
     & $Command
@@ -96,6 +111,10 @@ if ([string]::IsNullOrWhiteSpace($OwnerEmail)) { $OwnerEmail = "admin@gmail.com"
 $OwnerName = Read-Host "Primary owner name (default: Dr. Kawsar Ahmed)"
 if ([string]::IsNullOrWhiteSpace($OwnerName)) { $OwnerName = "Dr. Kawsar Ahmed" }
 
+$OwnerNameEnv = ConvertTo-DotEnvValue $OwnerName
+$OwnerEmailEnv = ConvertTo-DotEnvValue $OwnerEmail
+$InitialMemberNameEnv = ConvertTo-DotEnvValue "Demo Member"
+
 $EnvironmentText = @"
 TZ=Asia/Dhaka
 APP_URL=https://$Domain
@@ -119,10 +138,10 @@ LOGIN_LOCK_MINUTES=15
 VERIFICATION_TTL_MINUTES=15
 VERIFICATION_RESEND_SECONDS=60
 PASSWORD_RESET_TTL_MINUTES=30
-INITIAL_SUPER_ADMIN_NAME=$OwnerName
-INITIAL_SUPER_ADMIN_EMAIL=$OwnerEmail
+INITIAL_SUPER_ADMIN_NAME=$OwnerNameEnv
+INITIAL_SUPER_ADMIN_EMAIL=$OwnerEmailEnv
 INITIAL_SUPER_ADMIN_PASSWORD=$OwnerPassword
-INITIAL_MEMBER_NAME=Demo Member
+INITIAL_MEMBER_NAME=$InitialMemberNameEnv
 INITIAL_MEMBER_EMAIL=
 INITIAL_MEMBER_PHONE=
 INITIAL_MEMBER_PASSWORD=

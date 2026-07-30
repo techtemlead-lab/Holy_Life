@@ -5,13 +5,30 @@ APP_DIR="${APP_DIR:-/opt/holy-life}"
 ENV_FILE="${ENV_FILE:-$APP_DIR/.env.production}"
 COMPOSE_FILE="${COMPOSE_FILE:-$APP_DIR/compose.production.yml}"
 BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
-RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
+DOTENV_READER="$APP_DIR/deploy/read-dotenv.py"
 
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
-set -a
-source "$ENV_FILE"
-set +a
+test -f "$ENV_FILE"
+test -f "$COMPOSE_FILE"
+test -f "$DOTENV_READER"
+
+POSTGRES_USER="$(python3 "$DOTENV_READER" "$ENV_FILE" POSTGRES_USER)"
+POSTGRES_DB="$(python3 "$DOTENV_READER" "$ENV_FILE" POSTGRES_DB)"
+RETENTION_DAYS="$(python3 "$DOTENV_READER" "$ENV_FILE" BACKUP_RETENTION_DAYS 14)"
+
+DB_CONTAINER_ID="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps -q db 2>/dev/null || true)"
+if [[ -z "$DB_CONTAINER_ID" ]]; then
+  echo "No existing database container; skipping pre-deploy backup."
+  exit 0
+fi
+
+DB_RUNNING="$(docker inspect --format '{{.State.Running}}' "$DB_CONTAINER_ID" 2>/dev/null || true)"
+if [[ "$DB_RUNNING" != "true" ]]; then
+  echo "Database container is not running; skipping pre-deploy backup."
+  exit 0
+fi
+
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUTPUT="$BACKUP_DIR/holy-life-$STAMP.sql.gz"
 
