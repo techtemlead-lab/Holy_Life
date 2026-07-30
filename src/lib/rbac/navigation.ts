@@ -1,0 +1,42 @@
+import type { NavigationItem } from "@/config/navigation";
+
+const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
+  ["/admin/healthcare/appointments", "healthcare.appointments.appointment.view"],
+  ["/admin/healthcare/patients", "healthcare.patients.patient.view"],
+  ["/admin/healthcare/prescriptions", "healthcare.prescriptions.prescription.view"],
+  ["/admin/healthcare/programs", "healthcare.wellness.program.view"],
+  ["/admin/commerce/products", "commerce.catalog.product.view"],
+  ["/admin/commerce/orders", "commerce.orders.order.view"],
+  ["/admin/commerce/payments", "commerce.orders.order.view"],
+  ["/admin/commerce/reviews", "commerce.catalog.product.view"],
+  ["/admin/learning/courses", "learning.courses.course.view"],
+  ["/admin/learning/enrollments", "learning.enrollments.enrollment.view"],
+  ["/admin/learning/assessments", "learning.assessments.quiz.manage"],
+  ["/admin/learning/certificates", "learning.certificates.certificate.issue"],
+  ["/admin/website", "website.cms.content.view"],
+  ["/admin/reports", "commerce.reports.commerce-report.view"],
+  ["/admin/settings", "system.settings.setting.manage"],
+];
+
+export function permissionForAdminPath(pathname: string): string | null {
+  const match = ADMIN_PATH_PERMISSIONS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return match?.[1] ?? null;
+}
+
+export function filterNavigation(
+  items: readonly NavigationItem[],
+  can: (permissionKey: string) => boolean,
+): NavigationItem[] {
+  const filtered: NavigationItem[] = [];
+  for (const item of items) {
+    const children = item.children ? filterNavigation(item.children, can) : undefined;
+    const ownPermission = item.href ? permissionForAdminPath(item.href) : null;
+    const allowed = !ownPermission || can(ownPermission);
+    if (allowed && (!item.children || (children?.length ?? 0) > 0 || Boolean(item.href))) {
+      filtered.push({ ...item, ...(children ? { children } : {}) });
+    } else if (!item.href && (children?.length ?? 0) > 0) {
+      filtered.push({ ...item, children });
+    }
+  }
+  return filtered;
+}

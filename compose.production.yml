@@ -1,0 +1,88 @@
+name: holy-life-production
+
+x-auth-environment: &auth-environment
+  TZ: ${TZ:-Asia/Dhaka}
+  APP_URL: ${APP_URL}
+  AUTH_SECRET: ${AUTH_SECRET}
+  AUTH_REQUIRE_VERIFIED_CONTACT: ${AUTH_REQUIRE_VERIFIED_CONTACT:-true}
+  TRUST_PROXY: ${TRUST_PROXY:-true}
+  AUTH_DELIVERY_MODE: ${AUTH_DELIVERY_MODE:-disabled}
+  AUTH_DELIVERY_WEBHOOK_URL: ${AUTH_DELIVERY_WEBHOOK_URL:-}
+  AUTH_DELIVERY_WEBHOOK_SECRET: ${AUTH_DELIVERY_WEBHOOK_SECRET:-}
+  SESSION_DAYS: ${SESSION_DAYS:-14}
+  MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-8}
+  LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+  LOGIN_WINDOW_MINUTES: ${LOGIN_WINDOW_MINUTES:-15}
+  LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+  VERIFICATION_TTL_MINUTES: ${VERIFICATION_TTL_MINUTES:-15}
+  VERIFICATION_RESEND_SECONDS: ${VERIFICATION_RESEND_SECONDS:-60}
+  PASSWORD_RESET_TTL_MINUTES: ${PASSWORD_RESET_TTL_MINUTES:-30}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ:-Asia/Dhaka}
+    volumes:
+      - holy_life_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - holy_life_internal
+
+  migrate:
+    image: ${HOLY_LIFE_MIGRATOR_IMAGE}
+    restart: "no"
+    environment:
+      <<: *auth-environment
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      INITIAL_SUPER_ADMIN_NAME: ${INITIAL_SUPER_ADMIN_NAME}
+      INITIAL_SUPER_ADMIN_EMAIL: ${INITIAL_SUPER_ADMIN_EMAIL}
+      INITIAL_SUPER_ADMIN_PASSWORD: ${INITIAL_SUPER_ADMIN_PASSWORD}
+      INITIAL_MEMBER_NAME: ${INITIAL_MEMBER_NAME:-Demo Member}
+      INITIAL_MEMBER_EMAIL: ${INITIAL_MEMBER_EMAIL:-}
+      INITIAL_MEMBER_PHONE: ${INITIAL_MEMBER_PHONE:-}
+      INITIAL_MEMBER_PASSWORD: ${INITIAL_MEMBER_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - holy_life_internal
+
+  app:
+    image: ${HOLY_LIFE_IMAGE}
+    restart: unless-stopped
+    environment:
+      <<: *auth-environment
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_BIND_PORT:-3100}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - holy_life_internal
+
+volumes:
+  holy_life_postgres_data:
+
+networks:
+  holy_life_internal:
+    driver: bridge

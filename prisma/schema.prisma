@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum RoleStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum DataScope {
+  OWN
+  ASSIGNED
+  DEPARTMENT
+  BRANCH
+  ALL
+}
+
+enum DepartmentCode {
+  HEALTHCARE
+  COMMERCE
+  LEARNING
+  WEBSITE
+  SYSTEM
+}
+
+enum NavigationSurface {
+  PUBLIC_SITE
+  USER_DASHBOARD
+  ADMIN_PANEL
+  SUPER_ADMIN_PANEL
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  REGISTER
+  VERIFY
+  PASSWORD_CHANGE
+  SESSION_REVOKE
+  STATUS_CHANGE
+  PERMISSION_CHANGE
+  ROLE_ASSIGN
+  ROLE_CHANGE
+  INVITE
+  ARCHIVE
+  VIEW_SENSITIVE_DATA
+  ACCOUNT_LOCKED
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFY
+  PHONE_VERIFY
+  PASSWORD_RESET
+}
+
+enum VerificationChannel {
+  EMAIL
+  PHONE
+}
+
+model User {
+  id                    String      @id @default(cuid())
+  email                 String?     @unique
+  phone                 String?     @unique
+  name                  String
+  passwordHash          String?
+  status                UserStatus  @default(ACTIVE)
+  isSuperAdmin          Boolean     @default(false)
+  emailVerifiedAt       DateTime?
+  phoneVerifiedAt       DateTime?
+  passwordChangedAt     DateTime?
+  lastLoginAt           DateTime?
+  sessionVersion        Int         @default(0)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  roles                 UserRole[]
+  sessions              Session[]
+  verificationChallenges VerificationChallenge[]
+  auditEvents           AuditLog[] @relation("AuditActor")
+  sentAdminInvitations  AdminInvitation[] @relation("InvitationSender")
+
+  @@index([status])
+  @@index([isSuperAdmin, status])
+  @@index([createdAt])
+}
+
+model Role {
+  id               String           @id @default(cuid())
+  code             String           @unique
+  name             String
+  description      String?
+  status           RoleStatus       @default(ACTIVE)
+  defaultDataScope DataScope        @default(DEPARTMENT)
+  isSystem         Boolean          @default(false)
+  isAdminRole      Boolean          @default(false)
+  isMasterAdmin    Boolean          @default(false)
+  displayOrder     Int              @default(0)
+  archivedAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  users            UserRole[]
+  permissions      RolePermission[]
+  invitationRoles  AdminInvitationRole[]
+
+  @@index([status, isAdminRole, displayOrder])
+}
+
+model Permission {
+  id          String             @id @default(cuid())
+  key         String             @unique
+  department  DepartmentCode
+  module      String
+  resource    String
+  action      String
+  description String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  roles       RolePermission[]
+
+  @@index([department, module, resource])
+}
+
+model UserRole {
+  userId       String
+  roleId       String
+  dataScope    DataScope @default(DEPARTMENT)
+  assignedById String?
+  assignedAt   DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role          Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@index([dataScope])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  allowed      Boolean    @default(true)
+  constraints  Json?
+  grantedById  String?
+  grantedAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model AdminInvitation {
+  id          String    @id @default(cuid())
+  email       String
+  name        String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  revokedAt   DateTime?
+  invitedById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  invitedBy   User      @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+  roles       AdminInvitationRole[]
+
+  @@index([email, expiresAt])
+  @@index([invitedById, createdAt])
+}
+
+model AdminInvitationRole {
+  invitationId String
+  roleId       String
+  dataScope    DataScope @default(DEPARTMENT)
+
+  invitation   AdminInvitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  role         Role            @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([invitationId, roleId])
+  @@index([roleId])
+}
+
+model Session {
+  id             String    @id @default(cuid())
+  userId         String
+  tokenHash      String    @unique
+  sessionVersion Int
+  expiresAt      DateTime
+  lastSeenAt     DateTime  @default(now())
+  revokedAt      DateTime?
+  ipAddress      String?
+  userAgent      String?
+  deviceLabel    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
+}
+
+model VerificationChallenge {
+  id           String                @id @default(cuid())
+  userId       String?
+  purpose      VerificationPurpose
+  channel      VerificationChannel
+  target       String
+  tokenHash    String                @unique
+  codeHash     String
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  attempts     Int                   @default(0)
+  maxAttempts  Int                   @default(5)
+  createdAt    DateTime              @default(now())
+
+  user         User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+  @@index([target, purpose, createdAt])
+  @@index([expiresAt])
+}
+
+model LoginThrottle {
+  identifierHash String   @id
+  failureCount   Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  lastFailureAt  DateTime?
+  lockedUntil    DateTime?
+  updatedAt      DateTime @updatedAt
+
+  @@index([lockedUntil])
+}
+
+model NavigationItem {
+  id                    String             @id @default(cuid())
+  surface               NavigationSurface
+  key                   String             @unique
+  title                 String
+  href                  String?
+  iconKey               String?
+  order                  Int                @default(0)
+  depth                  Int                @default(0)
+  isVisible              Boolean            @default(true)
+  department             DepartmentCode?
+  requiredPermissionKey String?
+  parentId               String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  parent                 NavigationItem?    @relation("NavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children               NavigationItem[]   @relation("NavigationTree")
+
+  @@index([surface, order])
+  @@index([parentId, order])
+}
+
+model SiteSection {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  page      String
+  title     String
+  isEnabled Boolean  @default(true)
+  position  Int      @default(0)
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([page, position])
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  isSecret  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id           String          @id @default(cuid())
+  actorId      String?
+  action       AuditAction
+  department   DepartmentCode?
+  targetType   String
+  targetId     String?
+  metadata     Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime        @default(now())
+
+  actor        User?           @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@index([department, createdAt])
+  @@index([action, createdAt])
+}

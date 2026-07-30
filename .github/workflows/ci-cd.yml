@@ -1,0 +1,131 @@
+name: Holy Life CI and Demo Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: holy-life-demo-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  APP_IMAGE: ghcr.io/${{ github.repository_owner }}/holy-life-app
+  MIGRATOR_IMAGE: ghcr.io/${{ github.repository_owner }}/holy-life-migrator
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
+          AUTH_SECRET: ci-only-auth-secret-at-least-32-characters-long
+          APP_URL: http://localhost:3000
+
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: infrastructure/terraform/github-environment
+        run: terraform fmt -check -recursive
+      - working-directory: infrastructure/terraform/github-environment
+        run: terraform init -backend=false
+      - working-directory: infrastructure/terraform/github-environment
+        run: terraform validate
+
+  publish:
+    needs: [quality, terraform-check]
+    runs-on: ubuntu-latest
+    outputs:
+      app_image: ${{ steps.images.outputs.app_image }}
+      migrator_image: ${{ steps.images.outputs.migrator_image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: images
+        shell: bash
+        run: |
+          echo "app_image=${APP_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "migrator_image=${MIGRATOR_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: |
+            ${{ env.APP_IMAGE }}:${{ github.sha }}
+            ${{ env.APP_IMAGE }}:demo-latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: |
+            ${{ env.MIGRATOR_IMAGE }}:${{ github.sha }}
+            ${{ env.MIGRATOR_IMAGE }}:demo-latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=migrator
+          cache-to: type=gha,mode=max,scope=migrator
+
+  deploy-demo:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: demo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/holy_life
+          chmod 600 ~/.ssh/holy_life
+          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+      - name: Upload deployment bundle
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          tar -czf - compose.production.yml deploy | \
+            ssh -i ~/.ssh/holy_life -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+              'mkdir -p /opt/holy-life && tar -xzf - -C /opt/holy-life && chmod +x /opt/holy-life/deploy/*.sh'
+      - name: Deploy exact commit image
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+          APP_IMAGE: ${{ needs.publish.outputs.app_image }}
+          MIGRATOR_IMAGE: ${{ needs.publish.outputs.migrator_image }}
+        run: |
+          ssh -i ~/.ssh/holy_life -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "/opt/holy-life/deploy/deploy.sh '$APP_IMAGE' '$MIGRATOR_IMAGE' '${GITHUB_SHA}'"

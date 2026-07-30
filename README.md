@@ -1,0 +1,212 @@
+# Holy Life Platform — Phase 0 + Phase 1 + Phase 2
+
+This package combines the project foundation, the approved layout system, and the authentication/security foundation into one Docker-based project.
+
+## Included
+
+### Phase 0 — Architecture and data foundation
+
+- Next.js App Router with strict TypeScript
+- PostgreSQL 17 and Prisma ORM
+- Docker Compose services for PostgreSQL, migration/seed, and the application
+- Modular-monolith module map for Healthcare, E-commerce, Learning, Website, and System
+- Super Admin, Master Admin, custom-role, permission, navigation, CMS-section, setting, and audit-log data models
+- Initial and Phase 2 database migrations
+- Idempotent seed data
+- Database-aware `/api/health` endpoint
+- Architecture decision to defer Kubernetes
+
+### Phase 1 — UX, layouts, and navigation
+
+- Public home, appointment, course, and shop pages
+- Unified member dashboard
+- Operational Admin panel shell
+- Owner-only Super Admin panel shell
+- Three-level navigation pattern: section → subsection → sub-subsection
+- Accordion sidebar, active state, breadcrumb, horizontal tabs, grouped forms/tables, filters, cards, status badges, loading/empty patterns, and mobile drawer
+- Separate but restrained visual accents for Healthcare, Learning, and E-commerce
+
+### Phase 2 — Authentication, users, and security
+
+- Registration with email and/or Bangladesh mobile number
+- Email/phone normalization and duplicate prevention
+- Scrypt password hashing with per-password random salt
+- Password policy and confirmation validation
+- Login with email or phone
+- Database-backed login throttling
+- Contact verification with a six-digit code or secure one-time link
+- Resend cooldown and maximum verification attempts
+- Forgot/reset password by code or secure one-time link
+- Opaque, hashed, HttpOnly database sessions
+- Session limit, history, self-revocation, and force logout
+- Immediate session invalidation when an account is suspended or a password changes
+- Member, Admin, Master Admin, and owner-only Super Admin access boundaries
+- Owner account protection against self-suspension and unsafe owner changes
+- Authentication/security audit log
+- Security response headers and same-origin form protection
+- Real protected `/dashboard`, `/admin`, and `/super-admin` layouts
+- Local log delivery plus a provider-neutral production webhook adapter for email/SMS delivery
+- Authentication primitive tests
+
+## Scope boundary
+
+Phase 2 makes identity, verification, session, account status, and panel access real. Appointment, patient, prescription, product/order, payment, and LMS CRUD workflows are still placeholders and belong to their business implementation phases.
+
+Granular role assignment and the full permission-management UI are not falsely presented as complete. The Phase 0 data model supports them, while their management workflows belong to the next permission phase.
+
+## Requirements
+
+- Docker Engine with Docker Compose v2, or Docker Desktop
+- At least 4 GB free RAM recommended for the first image build
+- Internet access during the first Docker build so npm packages and container images can be downloaded
+- Ports `3000` and `5433` available, or changed in `.env`
+
+Kubernetes is not required for this release.
+
+## Run once with Docker
+
+### Ubuntu
+
+```bash
+cd ~/Downloads
+unzip -o holy-life-phase-0-1-2.zip
+cd holy-life-phase-0-1-2
+chmod +x RUN_UBUNTU.sh STOP_UBUNTU.sh
+./RUN_UBUNTU.sh
+```
+
+### Windows PowerShell
+
+```powershell
+Set-Location "$HOME\Downloads"
+Expand-Archive -Path .\holy-life-phase-0-1-2.zip -DestinationPath . -Force
+Set-Location .\holy-life-phase-0-1-2
+Set-ExecutionPolicy -Scope Process Bypass
+.\RUN_WINDOWS.ps1
+```
+
+The run script generates a private `.env`, starts PostgreSQL, applies migrations, seeds the development owner/member accounts, builds the Next.js application, waits for the health check, and prints the generated credentials.
+
+## Open these routes
+
+- Public website: `http://localhost:3000`
+- Login: `http://localhost:3000/login`
+- Register: `http://localhost:3000/register`
+- Member dashboard: `http://localhost:3000/dashboard`
+- Account security: `http://localhost:3000/dashboard/profile/security`
+- Admin panel: `http://localhost:3000/admin`
+- Super Admin panel: `http://localhost:3000/super-admin`
+- Owner security control: `http://localhost:3000/super-admin/security`
+- Audit log: `http://localhost:3000/super-admin/audit`
+- Health check: `http://localhost:3000/api/health`
+
+## Local verification and password-reset messages
+
+The default local setting is:
+
+```env
+AUTH_DELIVERY_MODE=log
+```
+
+Verification codes and secure links are written to the application log:
+
+```bash
+docker compose logs -f app
+```
+
+`log` mode intentionally refuses to run when `APP_URL` is not localhost. Before production, configure a real delivery service through the webhook adapter:
+
+```env
+APP_URL=https://your-domain.example
+AUTH_DELIVERY_MODE=webhook
+AUTH_DELIVERY_WEBHOOK_URL=https://your-private-delivery-service.example/auth-message
+AUTH_DELIVERY_WEBHOOK_SECRET=replace-with-a-private-secret
+```
+
+The webhook endpoint must deliver the supplied message through your approved email/SMS provider. Do not expose the webhook publicly without authentication, request validation, rate limiting, and monitoring.
+
+## Stop without deleting data
+
+Ubuntu:
+
+```bash
+./STOP_UBUNTU.sh
+```
+
+Windows:
+
+```powershell
+.\STOP_WINDOWS.ps1
+```
+
+Do not run `docker compose down -v` unless you intentionally want to delete the PostgreSQL volume.
+
+## Development mode
+
+Use Node.js 22 and Docker for PostgreSQL.
+
+Ubuntu:
+
+```bash
+chmod +x scripts/bootstrap-ubuntu.sh
+./scripts/bootstrap-ubuntu.sh
+npm run dev
+```
+
+Windows PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\bootstrap-windows.ps1
+npm run dev
+```
+
+## QA commands
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run qa
+```
+
+## Production risks to resolve before launch
+
+- Replace development owner/member credentials and protect `.env`.
+- Configure HTTPS and set `APP_URL` to the final HTTPS origin.
+- Enable `TRUST_PROXY=true` only behind a trusted reverse proxy that overwrites forwarded-IP headers.
+- Connect an approved email/SMS delivery provider; local log mode is forbidden outside localhost.
+- Add off-server encrypted backups and perform restore tests.
+- Add observability, alerting, retention/cleanup jobs for expired sessions/challenges/throttles, and incident procedures.
+- Complete the granular role/permission administration phase before delegating admin access.
+- Never share patient or prescription data until module-level authorization and sensitive-data audit tests are complete.
+
+## Data and credential safety
+
+- `.env` is generated only when absent and is excluded from Git and Docker build context.
+- PostgreSQL data is stored in the `holy_life_postgres_data` named volume.
+- Seed reruns do not overwrite an existing account password.
+- Preserve the original `.env` when preserving the Docker volume. Deleting `.env` while keeping the existing volume can make newly generated credentials inconsistent with the existing database.
+
+## Documentation
+
+- Phase 0: `docs/phase-0`
+- Phase 1: `docs/phase-1`
+- Phase 2: `docs/phase-2`
+- Validation status: `VALIDATION.md`
+
+---
+
+## Phase 3: RBAC and production delivery
+
+Phase 3 adds production-oriented admin lifecycle management, role presets and custom roles, multiple-role assignment, nested permission matrix, data scopes, permission-aware navigation, server-side authorization, session refresh/revocation, invitation acceptance, audit history, Prisma migration and seed data, RBAC tests, GHCR CI/CD, Docker Compose production deployment, database backup/rollback scripts, and a Terraform learning target for the GitHub deployment environment.
+
+Apply and validation commands are included in the Phase 3 replaceable patch. After the patch is applied, terminal-only infrastructure setup starts with:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup\SETUP_EVERYTHING.ps1
+```
+
+See `docs/PHASE_3_RBAC_AND_DEPLOYMENT.md` before the first live deployment.

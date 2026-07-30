@@ -1,0 +1,98 @@
+"filename", "language", "YAML", "Ignore", "JavaScript", "TypeScript", "PowerShell", "JSON with Comments", "XML", "Markdown", "Shell Script", "Docker", "JSON", "Prisma", "TypeScript JSX", "PostCSS", "MS SQL", "comment", "blank", "total"
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\.dockerignore", "Ignore", 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 10
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\Dockerfile", "Docker", 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 4, 36
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\README.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 147, 0, 0, 0, 0, 0, 0, 0, 0, 51, 198
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\RUN_UBUNTU.sh", "Shell Script", 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 1, 9, 62
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\RUN_WINDOWS.ps1", "PowerShell", 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 49
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\STOP_UBUNTU.sh", "Shell Script", 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 1, 5
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\STOP_WINDOWS.ps1", "PowerShell", 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\VALIDATION.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 6, 35
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\compose.yaml", "YAML", 90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 97
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\README.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 39, 0, 0, 0, 0, 0, 0, 0, 0, 11, 50
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\architecture.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 15, 52
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\decisions\ADR-001-no-kubernetes.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 9, 22
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\definition-of-done.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 2, 14
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\erd.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, 11, 83
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\module-map.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 0, 0, 13, 68
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\open-decisions.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 3, 15
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\permissions.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 14, 56
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\requirements.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 20, 60
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-0\sitemap.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 9, 89
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-1\README.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 15, 39
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-1\design-system.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 7, 33
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-1\routes.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 9, 41
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-2\README.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 15, 55
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-2\routes.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 6, 29
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\docs\phase-2\security-checklist.md", "Markdown", 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 5, 36
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\eslint.config.mjs", "JavaScript", 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 8
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\next-env.d.ts", "TypeScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 5
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\next.config.ts", "TypeScript", 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 47
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\package.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 0, 0, 1, 47
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\prisma.config.ts", "TypeScript", 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 13
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\prisma\migrations\20260729103000_phase_0_1_foundation\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 129, 15, 15, 159
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\prisma\migrations\20260729164000_phase_2_auth_security\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 10, 10, 84
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\prisma\schema.prisma", "Prisma", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 219, 0, 0, 0, 0, 39, 258
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\prisma\seed.ts", "TypeScript", 0, 0, 0, 340, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 369
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\public\brand-mark.svg", "XML", 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\scripts\Ensure-Env.ps1", "PowerShell", 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 46
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\scripts\bootstrap-ubuntu.sh", "Shell Script", 0, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 5, 33
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\scripts\bootstrap-windows.ps1", "PowerShell", 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 21
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\scripts\ensure-env.sh", "Shell Script", 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 1, 6, 52
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\admin\[...segments]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 4, 47
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\admin\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 2, 24
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\admin\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 118, 0, 0, 0, 10, 128
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\forgot-password\route.ts", "TypeScript", 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 56
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\login\route.ts", "TypeScript", 0, 0, 0, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 93
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\logout\route.ts", "TypeScript", 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 29
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\register\route.ts", "TypeScript", 0, 0, 0, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 118
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\resend-verification\route.ts", "TypeScript", 0, 0, 0, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 89
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\reset-password\route.ts", "TypeScript", 0, 0, 0, 89, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 97
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\sessions\[sessionId]\revoke\route.ts", "TypeScript", 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 30
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\auth\verify\route.ts", "TypeScript", 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 80
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\health\route.ts", "TypeScript", 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 28
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\super-admin\users\[userId]\revoke-sessions\route.ts", "TypeScript", 0, 0, 0, 58, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 64
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\api\super-admin\users\[userId]\status\route.ts", "TypeScript", 0, 0, 0, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 75
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\appointment\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 6, 73
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\courses\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 5, 48
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\dashboard\[...segments]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 4, 51
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\dashboard\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 2, 22
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\dashboard\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 110, 0, 0, 0, 10, 120
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\dashboard\profile\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 2, 43
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\dashboard\profile\security\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 4, 79
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\forgot-password\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 2, 29
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\globals.css", "PostCSS", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3137, 0, 8, 576, 3721
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 3, 23
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\login\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 3, 48
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 155, 0, 0, 0, 9, 164
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\register\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 3, 58
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\reset-password\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 2, 48
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\shop\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 0, 0, 0, 4, 39
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\super-admin\[...segments]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 0, 0, 0, 5, 44
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\super-admin\audit\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 5, 62
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\super-admin\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 2, 21
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\super-admin\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 107, 0, 0, 0, 9, 116
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\super-admin\security\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 94, 0, 0, 0, 4, 98
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\app\verify\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 8, 84
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\auth\auth-shell.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 0, 0, 0, 5, 63
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\layout\panel-shell.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 298, 0, 0, 0, 29, 327
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\layout\public-shell.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 98, 0, 0, 0, 7, 105
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\ui\icon.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 221, 0, 0, 0, 5, 226
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\ui\module-page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 7, 84
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\components\ui\panel-ui.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 177, 0, 0, 0, 10, 187
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\config\navigation.ts", "TypeScript", 0, 0, 0, 526, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 531
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\audit.ts", "TypeScript", 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 31
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\authorization.ts", "TypeScript", 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 35
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\config.ts", "TypeScript", 0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 36
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\crypto.ts", "TypeScript", 0, 0, 0, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 99
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\delivery.ts", "TypeScript", 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 50
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\normalize.ts", "TypeScript", 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 33
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\request.ts", "TypeScript", 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 86
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\session.ts", "TypeScript", 0, 0, 0, 172, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 195
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\throttle.ts", "TypeScript", 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 53
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\auth\verification.ts", "TypeScript", 0, 0, 0, 141, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 155
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\db.ts", "TypeScript", 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 23
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\src\lib\panel-page.ts", "TypeScript", 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 32
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\tests\auth-crypto.test.ts", "TypeScript", 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 27
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\tests\auth-normalize.test.ts", "TypeScript", 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 25
+"g:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2\tsconfig.json", "JSON with Comments", 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 29
+"Total", "-", 90, 9, 6, 2373, 103, 28, 4, 754, 127, 32, 46, 219, 2290, 3137, 193, 40, 1315, 10766

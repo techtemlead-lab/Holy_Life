@@ -1,0 +1,24 @@
+name: Terraform Manual Plan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: infrastructure/terraform/github-environment
+        env:
+          GITHUB_TOKEN: ${{ secrets.TERRAFORM_GITHUB_TOKEN }}
+          TF_VAR_github_token: ${{ secrets.TERRAFORM_GITHUB_TOKEN }}
+        run: terraform init
+      - working-directory: infrastructure/terraform/github-environment
+        env:
+          TF_VAR_github_token: ${{ secrets.TERRAFORM_GITHUB_TOKEN }}
+        run: terraform plan -input=false

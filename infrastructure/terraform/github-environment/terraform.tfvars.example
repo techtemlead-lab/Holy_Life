@@ -1,0 +1,8 @@
+github_owner    = "techtemlead-lab"
+repository      = "Holy_Life"
+environment_name = "demo"
+vps_host        = "198.54.121.88"
+vps_user        = "holydeploy"
+vps_ssh_port    = 22
+app_domain      = "holylife.techteamlead.com"
+deploy_path     = "/opt/holy-life"
