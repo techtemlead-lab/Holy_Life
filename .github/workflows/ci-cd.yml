@@ -21,32 +21,48 @@ env:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
+      AUTH_SECRET: ci-only-auth-secret-at-least-32-characters-long
+      APP_URL: http://localhost:3000
+      AUTH_DELIVERY_MODE: disabled
+      TZ: Asia/Dhaka
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npm run db:generate
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test
-      - run: npm run build
-        env:
-          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
-          AUTH_SECRET: ci-only-auth-secret-at-least-32-characters-long
-          APP_URL: http://localhost:3000
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Prisma Client
+        run: npm run db:generate
+      - name: Lint
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm run test
+      - name: Build Next.js
+        run: npm run build
 
   terraform-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - working-directory: infrastructure/terraform/github-environment
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+      - name: Check Terraform formatting
+        working-directory: infrastructure/terraform/github-environment
         run: terraform fmt -check -recursive
-      - working-directory: infrastructure/terraform/github-environment
+      - name: Initialize Terraform without backend
+        working-directory: infrastructure/terraform/github-environment
         run: terraform init -backend=false
-      - working-directory: infrastructure/terraform/github-environment
+      - name: Validate Terraform
+        working-directory: infrastructure/terraform/github-environment
         run: terraform validate
 
   publish:
@@ -56,19 +72,24 @@ jobs:
       app_image: ${{ steps.images.outputs.app_image }}
       migrator_image: ${{ steps.images.outputs.migrator_image }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: images
+        name: Resolve immutable image tags
         shell: bash
         run: |
           echo "app_image=${APP_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
           echo "migrator_image=${MIGRATOR_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v6
+      - name: Build and publish application image
+        uses: docker/build-push-action@v6
         with:
           context: .
           target: runner
@@ -79,7 +100,8 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
-      - uses: docker/build-push-action@v6
+      - name: Build and publish migration image
+        uses: docker/build-push-action@v6
         with:
           context: .
           target: migrator
@@ -96,7 +118,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: demo
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v5
       - name: Configure SSH
         shell: bash
         env:

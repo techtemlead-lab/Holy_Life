@@ -151,9 +151,6 @@ $DeployUser | gh secret set VPS_USER --repo $Repository --env $EnvironmentName
 "$VpsPort" | gh secret set VPS_SSH_PORT --repo $Repository --env $EnvironmentName
 $GitHubToken | gh secret set TERRAFORM_GITHUB_TOKEN --repo $Repository --env $EnvironmentName
 
-gh variable set APP_DOMAIN --repo $Repository --env $EnvironmentName --body $Domain
-gh variable set DEPLOY_PATH --repo $Repository --env $EnvironmentName --body $AppDirectory
-
 $Credentials = @"
 Holy Life initial deployment credentials
 Generated: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz")
@@ -167,7 +164,7 @@ Store this securely and change the owner email/password after first login.
 [IO.File]::WriteAllText($CredentialFile, $Credentials, [Text.UTF8Encoding]::new($false))
 
 Write-Host "Running Terraform validation and optional apply..." -ForegroundColor Cyan
-& (Join-Path $PSScriptRoot "CONFIGURE_TERRAFORM.ps1") -Repository $Repository -EnvironmentName $EnvironmentName -VpsHost $VpsHost -VpsUser $DeployUser -VpsPort $VpsPort -Domain $Domain
+& (Join-Path $PSScriptRoot "CONFIGURE_TERRAFORM.ps1") -Repository $Repository -EnvironmentName $EnvironmentName -VpsHost $VpsHost -VpsUser $DeployUser -VpsPort $VpsPort -Domain $Domain -ReconcileEnvironmentVariables
 
 Write-Host "Committing and pushing Phase 3 directly to main..." -ForegroundColor Cyan
 Push-Location $ProjectRoot
