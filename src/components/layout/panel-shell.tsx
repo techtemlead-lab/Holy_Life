@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type ReactNode, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { NavigationItem } from "@/config/navigation";
 
@@ -36,35 +31,6 @@ function itemContainsPath(item: NavigationItem, pathname: string): boolean {
     pathMatches(pathname, item.href) ||
     Boolean(item.children?.some((child) => itemContainsPath(child, pathname)))
   );
-}
-
-function getActiveBranchIds(
-  items: NavigationItem[],
-  pathname: string,
-): string[] {
-  const branch: string[] = [];
-
-  const visit = (item: NavigationItem): boolean => {
-    if (pathMatches(pathname, item.href)) {
-      branch.push(item.id);
-      return true;
-    }
-
-    for (const child of item.children ?? []) {
-      if (visit(child)) {
-        branch.push(item.id);
-        return true;
-      }
-    }
-
-    return false;
-  };
-
-  for (const item of items) {
-    if (visit(item)) break;
-  }
-
-  return branch;
 }
 
 function SidebarItem({
@@ -174,27 +140,11 @@ export function PanelShell({
   userRole,
 }: PanelShellProps) {
   const pathname = usePathname();
-  const activeBranchIds = useMemo(
-    () => getActiveBranchIds(navigation, pathname),
-    [navigation, pathname],
-  );
-  const [openIds, setOpenIds] = useState<Set<string>>(
-    () => new Set(activeBranchIds),
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
-
-  useEffect(() => {
-    setOpenIds((current: Set<string>) => {
-      const next = new Set(current);
-      for (const id of activeBranchIds) next.add(id);
-      return next;
-    });
-  }, [activeBranchIds]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  const mobileOpen = mobileOpenPath === pathname;
+  const closeMobileNavigation = () => setMobileOpenPath(null);
 
   const toggleGroup = (id: string) => {
     setOpenIds((current: Set<string>) => {
@@ -212,13 +162,13 @@ export function PanelShell({
       <button
         aria-label="Close navigation"
         className={`sidebar-backdrop ${mobileOpen ? "is-visible" : ""}`}
-        onClick={() => setMobileOpen(false)}
+        onClick={closeMobileNavigation}
         type="button"
       />
 
       <aside className={`panel-sidebar ${mobileOpen ? "is-mobile-open" : ""}`}>
         <div className="sidebar-brand-row">
-          <Link className="sidebar-brand" href="/">
+          <Link className="sidebar-brand" href="/" onClick={closeMobileNavigation}>
             <span className="brand-mark" aria-hidden="true">
               <Icon name="heart" size={20} />
             </span>
@@ -230,7 +180,7 @@ export function PanelShell({
           <button
             aria-label="Close sidebar"
             className="icon-button sidebar-mobile-close"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobileNavigation}
             type="button"
           >
             <Icon name="close" size={20} />
@@ -249,7 +199,7 @@ export function PanelShell({
                 depth={0}
                 item={item}
                 key={item.id}
-                onNavigate={() => setMobileOpen(false)}
+                onNavigate={closeMobileNavigation}
                 onToggle={toggleGroup}
                 openIds={openIds}
                 pathname={pathname}
@@ -284,7 +234,7 @@ export function PanelShell({
             <button
               aria-label="Open navigation"
               className="icon-button topbar-mobile-menu"
-              onClick={() => setMobileOpen(true)}
+              onClick={() => setMobileOpenPath(pathname)}
               type="button"
             >
               <Icon name="menu" size={21} />
