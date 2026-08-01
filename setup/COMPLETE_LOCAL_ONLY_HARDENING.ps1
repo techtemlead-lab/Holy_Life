@@ -120,19 +120,26 @@ $OpsB64 = [Convert]::ToBase64String(
     [Text.Encoding]::UTF8.GetBytes($OpsJson)
 )
 
-$RemoteCommand = @"
+$RemoteScript = @'
+#!/usr/bin/env bash
 set -Eeuo pipefail
+
+cleanup() {
+  rm -f \
+    /tmp/holy-life-local-only-ops.tar.gz \
+    /tmp/holy-life-local-only-ops.json \
+    /tmp/holy-life-configure-local-only.sh
+}
+trap cleanup EXIT
 
 sudo install -d -m 700 /etc/holy-life /var/lib/holy-life-ops
 sudo tar -xzf /tmp/holy-life-local-only-ops.tar.gz -C /opt/holy-life
 sudo find /opt/holy-life/ops -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
 sudo chown -R holydeploy:holydeploy /opt/holy-life/ops
-rm -f /tmp/holy-life-local-only-ops.tar.gz
 
-printf '%s' '$OpsB64' | base64 -d > /tmp/holy-life-local-only-ops.json
+printf '%s' '__OPS_B64__' | base64 -d > /tmp/holy-life-local-only-ops.json
 sudo python3 -c 'import json,shlex; d=json.load(open("/tmp/holy-life-local-only-ops.json", encoding="utf-8")); open("/etc/holy-life/ops.env","w",encoding="utf-8").write("".join(f"{k}={shlex.quote(str(v))}\n" for k,v in d.items()))'
 sudo chmod 600 /etc/holy-life/ops.env
-rm -f /tmp/holy-life-local-only-ops.json
 
 sudo systemctl disable --now \
   holy-life-offsite-backup.timer \
@@ -146,8 +153,8 @@ for unit in \
   holy-life-diagnostics.service \
   holy-life-diagnostics.timer; do
   sudo install -m 644 \
-    "/opt/holy-life/ops/systemd/\$unit" \
-    "/etc/systemd/system/\$unit"
+    "/opt/holy-life/ops/systemd/$unit" \
+    "/etc/systemd/system/$unit"
 done
 
 sudo systemctl daemon-reload
@@ -158,9 +165,22 @@ sudo systemctl enable --now \
 sudo systemctl start holy-life-monitor.service || true
 sudo systemctl start holy-life-diagnostics.service || true
 
+sudo systemctl is-enabled \
+  holy-life-monitor.timer \
+  holy-life-diagnostics.timer
+sudo systemctl is-active \
+  holy-life-monitor.timer \
+  holy-life-diagnostics.timer
+
 echo
 echo '--- ACTIVE SECURITY SERVICES ---'
-sudo systemctl is-active fail2ban unattended-upgrades auditd
+for service in fail2ban unattended-upgrades auditd; do
+  printf '%s: enabled=%s active=%s\n' \
+    "$service" \
+    "$(sudo systemctl is-enabled "$service" 2>/dev/null || true)" \
+    "$(sudo systemctl is-active "$service" 2>/dev/null || true)"
+done
+
 echo
 echo '--- ACTIVE LOCAL OPERATIONS TIMERS ---'
 sudo systemctl list-timers \
@@ -168,15 +188,39 @@ sudo systemctl list-timers \
   holy-life-diagnostics.timer \
   --all \
   --no-pager
+
 echo
-echo '--- MONITOR STATUS ---'
-(sudo systemctl --no-pager --full status \
-  holy-life-monitor.service \
-  holy-life-diagnostics.service || true) | sed -n '1,180p'
+echo '--- MONITOR AND DIAGNOSTICS LOGS ---'
+sudo journalctl \
+  -u holy-life-monitor.service \
+  -u holy-life-diagnostics.service \
+  -n 120 \
+  --no-pager || true
+
 echo
 echo '--- FIREWALL ---'
 sudo ufw status
-"@
+'@
+
+$RemoteScript = $RemoteScript.Replace("__OPS_B64__", $OpsB64)
+$RemoteScript = $RemoteScript.Replace("`r`n", "`n").Replace("`r", "`n")
+$RemoteScriptPath = Join-Path $env:TEMP "holy-life-configure-local-only-$Timestamp.sh"
+[IO.File]::WriteAllText(
+    $RemoteScriptPath,
+    $RemoteScript,
+    [Text.UTF8Encoding]::new($false)
+)
+
+Invoke-Checked -Message "Remote configuration script upload failed" -Command {
+    scp.exe `
+        -i $OpsKey `
+        -P $SshPort `
+        -o BatchMode=yes `
+        -o StrictHostKeyChecking=accept-new `
+        $RemoteScriptPath `
+        "holyops@${VpsHost}:/tmp/holy-life-configure-local-only.sh"
+}
+
 
 Write-Step "CONFIGURE LOCAL MONITORING AND DIAGNOSTICS"
 Invoke-Checked -Message "Local-only operations setup failed" -Command {
@@ -185,7 +229,7 @@ Invoke-Checked -Message "Local-only operations setup failed" -Command {
         -p $SshPort `
         -o BatchMode=yes `
         "holyops@$VpsHost" `
-        $RemoteCommand
+        "bash /tmp/holy-life-configure-local-only.sh"
 }
 
 Write-Step "VERIFY LIVE HEALTH"
@@ -236,6 +280,9 @@ Important:
     $Report,
     [Text.UTF8Encoding]::new($false)
 )
+
+Remove-Item -LiteralPath $Bundle -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $RemoteScriptPath -Force -ErrorAction SilentlyContinue
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
