@@ -18,6 +18,8 @@ MEMORY_WARN_PERCENT="${MEMORY_WARN_PERCENT:-90}"
 LOAD_WARN_MULTIPLIER="${LOAD_WARN_MULTIPLIER:-2}"
 BACKUP_MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-30}"
 RESTORE_TEST_MAX_AGE_HOURS="${RESTORE_TEST_MAX_AGE_HOURS:-192}"
+CHECK_OFFSITE_BACKUP="${CHECK_OFFSITE_BACKUP:-true}"
+CHECK_RESTORE_TEST="${CHECK_RESTORE_TEST:-true}"
 
 problems=()
 
@@ -70,8 +72,12 @@ check_stamp() {
   age="$(( ($(date +%s) - epoch) / 3600 ))"
   (( age > max_hours )) && problems+=("$label is stale (${age}h, maximum ${max_hours}h)")
 }
-check_stamp /var/lib/holy-life-ops/last-backup-success "$BACKUP_MAX_AGE_HOURS" "Off-site backup"
-check_stamp /var/lib/holy-life-ops/last-restore-test-success "$RESTORE_TEST_MAX_AGE_HOURS" "Restore test"
+if [[ "$CHECK_OFFSITE_BACKUP" == "true" ]]; then
+  check_stamp /var/lib/holy-life-ops/last-backup-success "$BACKUP_MAX_AGE_HOURS" "Off-site backup"
+fi
+if [[ "$CHECK_RESTORE_TEST" == "true" ]]; then
+  check_stamp /var/lib/holy-life-ops/last-restore-test-success "$RESTORE_TEST_MAX_AGE_HOURS" "Restore test"
+fi
 
 state_key="$(printf '%s\n' "${problems[@]:-healthy}" | sha256sum | cut -d' ' -f1)"
 old_key="$(cat "$STATE_DIR/last-state" 2>/dev/null || true)"

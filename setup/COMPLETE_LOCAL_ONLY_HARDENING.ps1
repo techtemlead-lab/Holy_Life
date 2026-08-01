@@ -1,0 +1,247 @@
+param(
+    [string] $VpsHost = "198.54.121.88",
+    [string] $Domain = "holylife.techteamlead.com",
+    [int] $SshPort = 22
+)
+
+$ErrorActionPreference = "Stop"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$Downloads = Join-Path $HOME "Downloads"
+$OpsKey = Join-Path $HOME ".ssh\holy_life_ops_ed25519"
+$Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$ReportPath = Join-Path $Downloads "Holy-Life-Local-Only-Hardening-Report-$Timestamp.txt"
+$Bundle = Join-Path $env:TEMP "holy-life-local-only-ops-$Timestamp.tar.gz"
+
+function Invoke-Checked {
+    param(
+        [Parameter(Mandatory)] [scriptblock] $Command,
+        [Parameter(Mandatory)] [string] $Message
+    )
+
+    & $Command
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Message (exit $LASTEXITCODE)"
+    }
+}
+
+function Write-Step {
+    param([Parameter(Mandatory)] [string] $Text)
+
+    Write-Host ""
+    Write-Host "=== $Text ===" -ForegroundColor Cyan
+}
+
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "HOLY LIFE LOCAL-ONLY OPERATIONS COMPLETION" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "R2/S3, off-site backup, restore testing, Telegram, SMTP," -ForegroundColor Yellow
+Write-Host "HCP Terraform, and automatic SSH lock are skipped." -ForegroundColor Yellow
+
+if (-not (Test-Path -LiteralPath $OpsKey)) {
+    throw "Operations SSH key পাওয়া যায়নি: $OpsKey"
+}
+
+$RequiredFiles = @(
+    "ops\monitor\holy-life-monitor.sh",
+    "ops\monitor\send-alert.py",
+    "ops\logs\collect-diagnostics.sh",
+    "ops\systemd\holy-life-monitor.service",
+    "ops\systemd\holy-life-monitor.timer",
+    "ops\systemd\holy-life-diagnostics.service",
+    "ops\systemd\holy-life-diagnostics.timer"
+)
+
+foreach ($RelativePath in $RequiredFiles) {
+    $FullPath = Join-Path $ProjectRoot $RelativePath
+    if (-not (Test-Path -LiteralPath $FullPath)) {
+        throw "Required operations file missing: $RelativePath"
+    }
+}
+
+Write-Step "VERIFY EXISTING HOLYOPS KEY ACCESS"
+Invoke-Checked -Message "holyops passwordless SSH/sudo access failed" -Command {
+    ssh.exe `
+        -i $OpsKey `
+        -p $SshPort `
+        -o BatchMode=yes `
+        -o StrictHostKeyChecking=accept-new `
+        "holyops@$VpsHost" `
+        "whoami && sudo -n true && docker version --format '{{.Server.Version}}'"
+}
+
+Write-Step "UPLOAD UPDATED LOCAL-ONLY OPERATIONS FILES"
+Push-Location $ProjectRoot
+try {
+    if (Test-Path -LiteralPath $Bundle) {
+        Remove-Item -LiteralPath $Bundle -Force
+    }
+
+    Invoke-Checked -Message "Operations bundle creation failed" -Command {
+        tar.exe -czf $Bundle ops
+    }
+}
+finally {
+    Pop-Location
+}
+
+Invoke-Checked -Message "Operations bundle upload failed" -Command {
+    scp.exe `
+        -i $OpsKey `
+        -P $SshPort `
+        -o BatchMode=yes `
+        -o StrictHostKeyChecking=accept-new `
+        $Bundle `
+        "holyops@${VpsHost}:/tmp/holy-life-local-only-ops.tar.gz"
+}
+
+$OpsValues = [ordered]@{
+    APP_DOMAIN = $Domain
+    HEALTH_URL = "https://$Domain/api/health"
+    CHECK_OFFSITE_BACKUP = "false"
+    CHECK_RESTORE_TEST = "false"
+    DISK_WARN_PERCENT = "85"
+    MEMORY_WARN_PERCENT = "90"
+    LOAD_WARN_MULTIPLIER = "2"
+    TELEGRAM_BOT_TOKEN = ""
+    TELEGRAM_CHAT_ID = ""
+    ALERT_SMTP_HOST = ""
+    ALERT_SMTP_PORT = "587"
+    ALERT_SMTP_USER = ""
+    ALERT_SMTP_PASSWORD = ""
+    ALERT_EMAIL_TO = ""
+    ALERT_EMAIL_FROM = ""
+    ALERT_SMTP_STARTTLS = "true"
+    ALERT_SMTP_SSL = "false"
+}
+
+$OpsJson = $OpsValues | ConvertTo-Json -Compress
+$OpsB64 = [Convert]::ToBase64String(
+    [Text.Encoding]::UTF8.GetBytes($OpsJson)
+)
+
+$RemoteCommand = @"
+set -Eeuo pipefail
+
+sudo install -d -m 700 /etc/holy-life /var/lib/holy-life-ops
+sudo tar -xzf /tmp/holy-life-local-only-ops.tar.gz -C /opt/holy-life
+sudo find /opt/holy-life/ops -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
+sudo chown -R holydeploy:holydeploy /opt/holy-life/ops
+rm -f /tmp/holy-life-local-only-ops.tar.gz
+
+printf '%s' '$OpsB64' | base64 -d > /tmp/holy-life-local-only-ops.json
+sudo python3 -c 'import json,shlex; d=json.load(open("/tmp/holy-life-local-only-ops.json", encoding="utf-8")); open("/etc/holy-life/ops.env","w",encoding="utf-8").write("".join(f"{k}={shlex.quote(str(v))}\n" for k,v in d.items()))'
+sudo chmod 600 /etc/holy-life/ops.env
+rm -f /tmp/holy-life-local-only-ops.json
+
+sudo systemctl disable --now \
+  holy-life-offsite-backup.timer \
+  holy-life-restore-test.timer \
+  holy-life-offsite-backup.service \
+  holy-life-restore-test.service 2>/dev/null || true
+
+for unit in \
+  holy-life-monitor.service \
+  holy-life-monitor.timer \
+  holy-life-diagnostics.service \
+  holy-life-diagnostics.timer; do
+  sudo install -m 644 \
+    "/opt/holy-life/ops/systemd/\$unit" \
+    "/etc/systemd/system/\$unit"
+done
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now \
+  holy-life-monitor.timer \
+  holy-life-diagnostics.timer
+
+sudo systemctl start holy-life-monitor.service || true
+sudo systemctl start holy-life-diagnostics.service || true
+
+echo
+echo '--- ACTIVE SECURITY SERVICES ---'
+sudo systemctl is-active fail2ban unattended-upgrades auditd
+echo
+echo '--- ACTIVE LOCAL OPERATIONS TIMERS ---'
+sudo systemctl list-timers \
+  holy-life-monitor.timer \
+  holy-life-diagnostics.timer \
+  --all \
+  --no-pager
+echo
+echo '--- MONITOR STATUS ---'
+(sudo systemctl --no-pager --full status \
+  holy-life-monitor.service \
+  holy-life-diagnostics.service || true) | sed -n '1,180p'
+echo
+echo '--- FIREWALL ---'
+sudo ufw status
+"@
+
+Write-Step "CONFIGURE LOCAL MONITORING AND DIAGNOSTICS"
+Invoke-Checked -Message "Local-only operations setup failed" -Command {
+    ssh.exe `
+        -i $OpsKey `
+        -p $SshPort `
+        -o BatchMode=yes `
+        "holyops@$VpsHost" `
+        $RemoteCommand
+}
+
+Write-Step "VERIFY LIVE HEALTH"
+Invoke-Checked -Message "Live health endpoint failed" -Command {
+    curl.exe `
+        --fail `
+        --silent `
+        --show-error `
+        --max-time 20 `
+        "https://$Domain/api/health"
+}
+
+$Report = @"
+Holy Life local-only production operations
+Generated: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz")
+Domain: https://$Domain
+Health: https://$Domain/api/health
+VPS: $VpsHost
+
+Enabled:
+- Existing holyops SSH key access
+- Fail2ban
+- UFW firewall and SSH rate limiting
+- Unattended security updates
+- auditd
+- Persistent journald retention
+- Application/database/resource/TLS monitoring every 5 minutes
+- Daily local diagnostics
+- CI container vulnerability scanning and SBOM
+- Production deployment workflow and runbooks
+
+Skipped by owner:
+- R2/S3 off-site backup
+- Automated off-site restore test
+- Telegram alerts
+- SMTP email alerts
+- HCP Terraform remote state
+- Automatic root/password SSH lock
+
+Important:
+- Monitoring alerts remain in systemd journal only.
+- Backups remain on the VPS; a total VPS loss can also lose those backups.
+- Root/password SSH login was not changed by this completion script.
+"@
+
+[IO.File]::WriteAllText(
+    $ReportPath,
+    $Report,
+    [Text.UTF8Encoding]::new($false)
+)
+
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Green
+Write-Host "LOCAL-ONLY HARDENING COMPLETED" -ForegroundColor Green
+Write-Host "============================================================" -ForegroundColor Green
+Write-Host "Live: https://$Domain" -ForegroundColor Green
+Write-Host "Report: $ReportPath" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "External backup, remote alerts, HCP state, and SSH lock were skipped." -ForegroundColor Yellow
