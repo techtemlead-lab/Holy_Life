@@ -157,13 +157,55 @@ for unit in \
     "/etc/systemd/system/$unit"
 done
 
+sudo install -d \
+  -o root \
+  -g root \
+  -m 700 \
+  /opt/holy-life/diagnostics
+
 sudo systemctl daemon-reload
+sudo systemctl reset-failed \
+  holy-life-monitor.service \
+  holy-life-diagnostics.service 2>/dev/null || true
 sudo systemctl enable --now \
   holy-life-monitor.timer \
   holy-life-diagnostics.timer
 
-sudo systemctl start holy-life-monitor.service || true
-sudo systemctl start holy-life-diagnostics.service || true
+sudo systemctl start holy-life-monitor.service
+sudo systemctl start holy-life-diagnostics.service
+
+monitor_result="$(sudo systemctl show \
+  holy-life-monitor.service \
+  --property=Result \
+  --value)"
+diagnostics_result="$(sudo systemctl show \
+  holy-life-diagnostics.service \
+  --property=Result \
+  --value)"
+
+if [[ "$monitor_result" != "success" ]]; then
+  echo "Holy Life monitor service result: $monitor_result" >&2
+  sudo systemctl status holy-life-monitor.service --no-pager >&2 || true
+  exit 1
+fi
+
+if [[ "$diagnostics_result" != "success" ]]; then
+  echo "Holy Life diagnostics service result: $diagnostics_result" >&2
+  sudo systemctl status holy-life-diagnostics.service --no-pager >&2 || true
+  exit 1
+fi
+
+latest_diagnostics="$(sudo find \
+  /opt/holy-life/diagnostics \
+  -maxdepth 1 \
+  -type f \
+  -name 'holy-life-diagnostics-*.txt' \
+  -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
+
+if [[ -z "$latest_diagnostics" ]]; then
+  echo "Diagnostics service reported success but no diagnostics file was created." >&2
+  exit 1
+fi
 
 sudo systemctl is-enabled \
   holy-life-monitor.timer \
@@ -171,6 +213,7 @@ sudo systemctl is-enabled \
 sudo systemctl is-active \
   holy-life-monitor.timer \
   holy-life-diagnostics.timer
+printf 'Latest diagnostics: %s\n' "$latest_diagnostics"
 
 echo
 echo '--- ACTIVE SECURITY SERVICES ---'
@@ -257,7 +300,7 @@ Enabled:
 - auditd
 - Persistent journald retention
 - Application/database/resource/TLS monitoring every 5 minutes
-- Daily local diagnostics
+- Daily local diagnostics (verified file creation)
 - CI container vulnerability scanning and SBOM
 - Production deployment workflow and runbooks
 
