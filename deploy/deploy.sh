@@ -103,11 +103,10 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
   up -d --pull missing --wait --wait-timeout 90 db
 
 if [[ "$MIGRATION_CHANGED" == "true" ]]; then
-  RUN_SEED=false
-  if [[ ! -f "$CURRENT_STATE" ]]; then
-    RUN_SEED=true
-  fi
-  echo "[deploy] Running Prisma migration (seed=${RUN_SEED})..."
+  # The seed is idempotent and must run whenever Prisma inputs change so new
+  # permissions, navigation, and CMS defaults are installed with the migration.
+  RUN_SEED=true
+  echo "[deploy] Running Prisma migration and idempotent seed..."
   RUN_SEED="$RUN_SEED" docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
     run --rm --no-deps --pull never -e RUN_SEED="$RUN_SEED" migrate
 fi

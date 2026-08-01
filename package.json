@@ -1,6 +1,6 @@
 {
   "name": "holy-life-platform",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "engines": {
     "node": ">=22 <23"
@@ -23,7 +23,10 @@
     "db:reset:dev": "prisma migrate reset",
     "test": "tsx --test tests/*.test.ts",
     "test:rbac": "tsx --test tests/rbac-*.test.ts",
-    "ci": "npm run db:generate && npm run lint && npm run typecheck && npm run test && npm run build"
+    "ci": "npm run db:generate && npm run lint && npm run typecheck && npm run test && npm run build",
+    "test:cms": "tsx --test tests/cms-*.test.ts",
+    "security:secrets": "python3 scripts/secret-scan.py .",
+    "security:audit": "npm audit --omit=dev --audit-level=critical"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.9.1",

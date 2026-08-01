@@ -32,3 +32,16 @@
 - Windows PowerShell execution
 
 The environment could not reach the npm registry and does not provide Docker. The source does not claim those checks passed. `RUN_UBUNTU.sh` and `RUN_WINDOWS.ps1` perform the actual image build, migration, seed, application start, and health check on a machine with Docker and internet access.
+
+## Phase 4 and production hardening validation
+
+- CMS schema/migration/seed static verification
+- CMS slug/content/default-page unit tests
+- same-origin and RBAC checks on CMS write routes
+- shell syntax validation for deploy/operations scripts
+- Docker Compose and GitHub Actions YAML parsing
+- high-confidence repository secret scan
+- production dependency critical audit in CI
+- pinned Trivy critical vulnerability gate and CycloneDX SBOM
+- encrypted backup followed by isolated restore verification
+- post-deployment public health verification

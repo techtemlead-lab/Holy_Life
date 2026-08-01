@@ -1,0 +1,19 @@
+[Unit]
+Description=Holy Life automated backup restore test
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/opt/holy-life/ops/backup/restore-test.sh
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/holy-life-ops /var/cache/holy-life-restic /var/run/docker.sock /tmp /var/tmp

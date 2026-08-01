@@ -1,8 +1,9 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/crypto";
 import { normalizeEmail, normalizePhone } from "../src/lib/auth/normalize";
+import { DEFAULT_WEBSITE_BRANDING, DEFAULT_WEBSITE_PAGES } from "../src/lib/cms/defaults";
 import {
   PERMISSION_CATALOG,
   ROLE_PRESETS,
@@ -56,6 +57,7 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.commerce.products", title: "Product management", href: "/admin/commerce/products", order: 10, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning", title: "Course management", iconKey: "learning", order: 40, depth: 0, department: "LEARNING", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning.courses", title: "Courses", href: "/admin/learning/courses", order: 10, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
+  { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
 
   { key: "super.overview", title: "System overview", href: "/super-admin", iconKey: "dashboard", order: 10, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
   { key: "super.administration", title: "Administration", iconKey: "users", order: 20, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
@@ -267,6 +269,67 @@ async function seedSiteConfiguration(): Promise<void> {
   });
 }
 
+async function seedPhase4WebsiteCms(): Promise<void> {
+  const marker = await prisma.systemSetting.findUnique({
+    where: { key: "phase4.cms.seed-version" },
+    select: { id: true },
+  });
+  const firstSeed = !marker;
+
+  for (const pageSeed of DEFAULT_WEBSITE_PAGES) {
+    const existing = await prisma.websitePage.findUnique({ where: { slug: pageSeed.slug }, select: { id: true } });
+    const page = existing
+      ? await prisma.websitePage.update({ where: { id: existing.id }, data: { isSystem: pageSeed.isSystem ?? false } })
+      : await prisma.websitePage.create({
+          data: {
+            slug: pageSeed.slug,
+            title: pageSeed.title,
+            navigationLabel: pageSeed.navigationLabel ?? null,
+            excerpt: pageSeed.excerpt,
+            status: "PUBLISHED",
+            isSystem: pageSeed.isSystem ?? false,
+            showInHeader: pageSeed.showInHeader ?? false,
+            showInFooter: pageSeed.showInFooter ?? false,
+            headerOrder: pageSeed.headerOrder ?? 0,
+            footerOrder: pageSeed.footerOrder ?? 0,
+            seoTitle: pageSeed.seoTitle ?? pageSeed.title,
+            seoDescription: pageSeed.seoDescription ?? pageSeed.excerpt,
+            canonicalPath: pageSeed.slug === "home" ? "/" : `/${pageSeed.slug}`,
+            publishedAt: new Date(),
+          },
+        });
+
+    if (firstSeed || !existing) {
+      for (const section of pageSeed.sections) {
+        await prisma.websiteSection.upsert({
+          where: { pageId_key: { pageId: page.id, key: section.key } },
+          update: {},
+          create: {
+            pageId: page.id,
+            key: section.key,
+            type: section.type,
+            title: section.title,
+            position: section.position,
+            isEnabled: true,
+            content: section.content as Prisma.InputJsonValue,
+          },
+        });
+      }
+    }
+  }
+
+  await prisma.systemSetting.upsert({
+    where: { key: "website.branding" },
+    update: {},
+    create: { key: "website.branding", value: DEFAULT_WEBSITE_BRANDING as Prisma.InputJsonValue },
+  });
+  await prisma.systemSetting.upsert({
+    where: { key: "phase4.cms.seed-version" },
+    update: { value: { version: 1, checkedAt: new Date().toISOString() } },
+    create: { key: "phase4.cms.seed-version", value: { version: 1, appliedAt: new Date().toISOString() } },
+  });
+}
+
 async function seedAuthUsers(): Promise<void> {
   const masterAdminRole = await prisma.role.findUniqueOrThrow({ where: { code: "MASTER_ADMIN" } });
   const memberRole = await prisma.role.findUniqueOrThrow({ where: { code: "MEMBER" } });
@@ -352,6 +415,7 @@ async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
   await seedSiteConfiguration();
+  await seedPhase4WebsiteCms();
   await seedAuthUsers();
 }
 

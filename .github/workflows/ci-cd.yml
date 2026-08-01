@@ -36,8 +36,12 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Scan repository for committed secrets
+        run: python3 scripts/secret-scan.py .
       - name: Install dependencies
         run: npm install --no-audit --no-fund --prefer-offline
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical
       - name: Generate Prisma Client
         run: npm run db:generate
       - name: Lint
@@ -118,12 +122,14 @@ jobs:
         run: |
           set -Eeuo pipefail
           {
-            printf '%s\0' 'holy-life-migrator-v2'
+            printf '%s\0' 'holy-life-migrator-v3'
             find prisma -type f -print0 | sort -z | xargs -0 sha256sum
-            sha256sum package.json prisma.config.ts \
+            sha256sum Dockerfile package.json prisma.config.ts \
               src/lib/auth/crypto.ts \
               src/lib/auth/normalize.ts \
-              src/lib/rbac/catalog.ts
+              src/lib/rbac/catalog.ts \
+              src/lib/cms/types.ts \
+              src/lib/cms/defaults.ts
           } > /tmp/migrator-inputs.txt
           tag="$(sha256sum /tmp/migrator-inputs.txt | cut -c1-32)"
           image="${MIGRATOR_IMAGE}:${tag}"
@@ -153,8 +159,83 @@ jobs:
           cache-from: type=gha,scope=migrator
           cache-to: type=gha,mode=max,scope=migrator
 
-  deploy-demo:
+
+  security-image:
     needs: [publish-app, publish-migrator]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Restore Trivy vulnerability database cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-v1-${{ runner.os }}
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan exact application image for critical vulnerabilities
+        run: |
+          mkdir -p security-reports
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            --scanners vuln \
+            --severity CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            --output /reports/trivy-critical.txt \
+            "${APP_IMAGE}:${GITHUB_SHA}"
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --format table --output /reports/trivy-migrator-critical.txt \
+            "${{ needs.publish-migrator.outputs.image }}"
+      - name: Create vulnerability report and CycloneDX SBOM
+        if: always()
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 0 \
+            --format json \
+            --output /reports/trivy-high-critical.json \
+            "${APP_IMAGE}:${GITHUB_SHA}"
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            --format cyclonedx \
+            --output /reports/holy-life-sbom.cdx.json \
+            "${APP_IMAGE}:${GITHUB_SHA}"
+      - name: Upload security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: holy-life-security-${{ github.sha }}
+          path: security-reports/
+          retention-days: 30
+
+  deploy-demo:
+    needs: [publish-app, publish-migrator, security-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: demo
@@ -179,9 +260,9 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
-          tar -czf - compose.production.yml deploy | \
+          tar -czf - compose.production.yml deploy ops | \
             ssh -i ~/.ssh/holy_life -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
-              'mkdir -p /opt/holy-life && tar -xzf - -C /opt/holy-life && chmod +x /opt/holy-life/deploy/*.sh'
+              'mkdir -p /opt/holy-life && tar -xzf - -C /opt/holy-life && find /opt/holy-life/deploy /opt/holy-life/ops -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +'
       - name: Deploy exact commit image
         shell: bash
         env:

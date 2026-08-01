@@ -18,6 +18,8 @@ COPY prisma ./prisma
 COPY src/lib/auth/crypto.ts ./src/lib/auth/crypto.ts
 COPY src/lib/auth/normalize.ts ./src/lib/auth/normalize.ts
 COPY src/lib/rbac/catalog.ts ./src/lib/rbac/catalog.ts
+COPY src/lib/cms/types.ts ./src/lib/cms/types.ts
+COPY src/lib/cms/defaults.ts ./src/lib/cms/defaults.ts
 RUN npm run db:generate
 CMD ["sh", "-c", "npm run db:deploy && if [ \"${RUN_SEED:-false}\" = \"true\" ]; then npm run db:seed; fi"]
 

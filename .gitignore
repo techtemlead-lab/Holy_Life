@@ -14,5 +14,24 @@ out
 *.tfvars
 !*.tfvars.example
 .phase3-rollback
+.phase4-rollback
 Holy-Life-Initial-Credentials.txt
 *.tsbuildinfo
+
+# Terraform state and generated HCP binding
+**/.terraform/*
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/cloud.auto.tf
+**/.state-migration-backup/
+
+# Operations credentials and reports
+ops.env
+*.restic-password
+Holy-Life-Operations-Credentials*.txt
+Holy-Life-Phase4-Hardening-Report*.txt
+
+# Python cache
+__pycache__/
+*.pyc

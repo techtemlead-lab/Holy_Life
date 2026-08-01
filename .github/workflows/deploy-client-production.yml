@@ -1,0 +1,126 @@
+name: Holy Life Client Production Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: "Exact tested commit SHA to deploy"
+        required: true
+        type: string
+      confirmation:
+        description: "Type DEPLOY_PRODUCTION"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: holy-life-client-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  APP_IMAGE: ghcr.io/${{ github.repository_owner }}/holy-life-app
+  MIGRATOR_IMAGE: ghcr.io/${{ github.repository_owner }}/holy-life-migrator
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      migrator_image: ${{ steps.migrator.outputs.image }}
+    steps:
+      - name: Validate explicit confirmation
+        run: test '${{ inputs.confirmation }}' = 'DEPLOY_PRODUCTION'
+      - name: Check out exact release
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_sha }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify immutable application image exists
+        run: docker buildx imagetools inspect "${APP_IMAGE}:${{ inputs.release_sha }}" >/dev/null
+      - id: migrator
+        name: Resolve immutable migrator image
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          {
+            printf '%s\0' 'holy-life-migrator-v3'
+            find prisma -type f -print0 | sort -z | xargs -0 sha256sum
+            sha256sum Dockerfile package.json prisma.config.ts \
+              src/lib/auth/crypto.ts src/lib/auth/normalize.ts src/lib/rbac/catalog.ts \
+              src/lib/cms/types.ts \
+              src/lib/cms/defaults.ts
+          } > /tmp/migrator-inputs.txt
+          tag="$(sha256sum /tmp/migrator-inputs.txt | cut -c1-32)"
+          image="${MIGRATOR_IMAGE}:${tag}"
+          docker buildx imagetools inspect "$image" >/dev/null
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Critical image vulnerability gate
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            aquasec/trivy:0.69.2 image \
+            --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            "${APP_IMAGE}:${{ inputs.release_sha }}"
+
+  deploy-client-production:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: client-production
+    steps:
+      - name: Check out exact release
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_sha }}
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/holy_life_production
+          chmod 600 ~/.ssh/holy_life_production
+          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+      - name: Upload immutable deployment and operations bundle
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          tar -czf - compose.production.yml deploy ops | \
+            ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+              'sudo mkdir -p /opt/holy-life && sudo tar -xzf - -C /opt/holy-life && sudo find /opt/holy-life/deploy /opt/holy-life/ops -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +'
+      - name: Create off-site pre-production backup
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            'sudo systemctl start holy-life-offsite-backup.service'
+      - name: Deploy exact approved release
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+          APP_IMAGE: ${{ env.APP_IMAGE }}:${{ inputs.release_sha }}
+          MIGRATOR_IMAGE: ${{ needs.validate.outputs.migrator_image }}
+        run: |
+          ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "sudo -H -u holydeploy /opt/holy-life/deploy/deploy.sh '$APP_IMAGE' '$MIGRATOR_IMAGE' '${{ inputs.release_sha }}'"
+      - name: Verify public production health
+        env:
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+        run: curl --fail --silent --show-error --retry 12 --retry-delay 5 "https://${APP_DOMAIN}/api/health"

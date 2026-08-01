@@ -210,3 +210,33 @@ Set-ExecutionPolicy -Scope Process Bypass
 ```
 
 See `docs/PHASE_3_RBAC_AND_DEPLOYMENT.md` before the first live deployment.
+
+---
+
+## Phase 4 + Production DevOps Hardening
+
+Phase 4 adds a structured Public Website CMS with page lifecycle, sections, navigation, SEO, media URLs, branding, revisions, RBAC, and audit-aware publishing.
+
+Production operations now include:
+
+- encrypted S3-compatible/Cloudflare R2 off-site PostgreSQL backup;
+- automated weekly restore verification;
+- five-minute health/resource/backup/TLS monitoring with Telegram or SMTP alerts;
+- journald retention and diagnostics snapshots;
+- Fail2ban, SSH rate limiting, key-only administration, unattended security updates, and hardened containers;
+- repository secret scanning, dependency audit, pinned Trivy image scan, and SBOM artifacts;
+- manual, approval-ready client production deployment;
+- HCP Terraform remote state migration;
+- terminal-only client installation and new-VPS disaster recovery.
+
+### Apply and run
+
+Use the replaceable ZIP's `APPLY_PHASE4_HARDENING_WINDOWS.ps1`, then run:
+
+```powershell
+Set-Location "G:\Current Project\Development\Holy Life Project\Holy Life Main\holy-life-phase-0-1-2"
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup\RUN_PHASE4_AND_HARDENING.ps1
+```
+
+External object-storage, alerting, GitHub, HCP Terraform, and initial VPS credentials are entered through secure terminal prompts; they are not committed to Git.

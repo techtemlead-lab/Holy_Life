@@ -73,6 +73,24 @@ enum VerificationChannel {
   PHONE
 }
 
+
+enum WebsitePageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WebsiteSectionType {
+  HERO
+  RICH_TEXT
+  FEATURE_GRID
+  STATS
+  CTA
+  FAQ
+  CARD_GRID
+  CONTACT
+}
+
 model User {
   id                    String      @id @default(cuid())
   email                 String?     @unique
@@ -94,6 +112,10 @@ model User {
   verificationChallenges VerificationChallenge[]
   auditEvents           AuditLog[] @relation("AuditActor")
   sentAdminInvitations  AdminInvitation[] @relation("InvitationSender")
+  websitePagesCreated    WebsitePage[] @relation("WebsitePageCreatedBy")
+  websitePagesUpdated    WebsitePage[] @relation("WebsitePageUpdatedBy")
+  websiteRevisions       WebsitePageRevision[]
+  websiteMediaCreated    WebsiteMedia[]
 
   @@index([status])
   @@index([isSuperAdmin, status])
@@ -274,6 +296,93 @@ model NavigationItem {
 
   @@index([surface, order])
   @@index([parentId, order])
+}
+
+
+model WebsitePage {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  title          String
+  navigationLabel String?
+  excerpt        String?
+  status         WebsitePageStatus @default(DRAFT)
+  isSystem       Boolean           @default(false)
+  showInHeader   Boolean           @default(false)
+  showInFooter   Boolean           @default(false)
+  headerOrder    Int               @default(0)
+  footerOrder    Int               @default(0)
+  seoTitle       String?
+  seoDescription String?
+  canonicalPath  String?
+  publishedAt    DateTime?
+  archivedAt     DateTime?
+  version        Int               @default(1)
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  createdBy      User?             @relation("WebsitePageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy      User?             @relation("WebsitePageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  sections       WebsiteSection[]
+  revisions      WebsitePageRevision[]
+
+  @@index([status, showInHeader, headerOrder])
+  @@index([status, showInFooter, footerOrder])
+  @@index([updatedAt])
+}
+
+model WebsiteSection {
+  id          String             @id @default(cuid())
+  pageId      String
+  key         String
+  type        WebsiteSectionType
+  title       String
+  position    Int                @default(0)
+  isEnabled   Boolean            @default(true)
+  content     Json
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  page        WebsitePage        @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, key])
+  @@index([pageId, position])
+}
+
+model WebsitePageRevision {
+  id          String      @id @default(cuid())
+  pageId      String
+  version     Int
+  note        String?
+  snapshot    Json
+  createdById String?
+  createdAt   DateTime    @default(now())
+
+  page        WebsitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdBy   User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, version])
+  @@index([pageId, createdAt])
+}
+
+model WebsiteMedia {
+  id          String    @id @default(cuid())
+  name        String
+  url         String
+  altText     String
+  mimeType    String?
+  width       Int?
+  height      Int?
+  provider    String    @default("REMOTE_URL")
+  isArchived  Boolean   @default(false)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([isArchived, createdAt])
 }
 
 model SiteSection {

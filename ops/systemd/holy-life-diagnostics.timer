@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Holy Life diagnostics snapshot
+
+[Timer]
+OnCalendar=*-*-* 04:10:00 Asia/Dhaka
+RandomizedDelaySec=10m
+Persistent=true
+Unit=holy-life-diagnostics.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Holy Life encrypted off-site backup
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 Asia/Dhaka
+RandomizedDelaySec=15m
+Persistent=true
+Unit=holy-life-offsite-backup.service
+
+[Install]
+WantedBy=timers.target

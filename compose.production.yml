@@ -18,6 +18,20 @@ x-auth-environment: &auth-environment
   VERIFICATION_RESEND_SECONDS: ${VERIFICATION_RESEND_SECONDS:-60}
   PASSWORD_RESET_TTL_MINUTES: ${PASSWORD_RESET_TTL_MINUTES:-30}
 
+x-journald-logging: &journald-logging
+  driver: journald
+  options:
+    tag: "holy-life-{{.Name}}"
+
+x-app-security: &app-security
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=128m
+
 services:
   db:
     image: postgres:17-alpine
@@ -34,6 +48,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+    logging: *journald-logging
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 300
+    mem_limit: 2g
+    cpus: 2.0
     networks:
       - holy_life_internal
 
@@ -55,6 +75,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    logging: *journald-logging
+    <<: *app-security
+    pids_limit: 180
+    mem_limit: 1g
+    cpus: 1.0
     networks:
       - holy_life_internal
 
@@ -78,6 +103,11 @@ services:
       timeout: 4s
       retries: 12
       start_period: 10s
+    logging: *journald-logging
+    <<: *app-security
+    pids_limit: 220
+    mem_limit: 1536m
+    cpus: 1.5
     networks:
       - holy_life_internal
 
