@@ -96,6 +96,8 @@ jobs:
             ${{ env.APP_IMAGE }}:${{ github.sha }}
             ${{ env.APP_IMAGE }}:demo-latest
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          pull: true
+          no-cache-filters: os-security
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
 
@@ -156,6 +158,8 @@ jobs:
             ${{ steps.image.outputs.image }}
             ${{ env.MIGRATOR_IMAGE }}:demo-latest
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          pull: true
+          no-cache-filters: os-security
           cache-from: type=gha,scope=migrator
           cache-to: type=gha,mode=max,scope=migrator
 
@@ -164,19 +168,76 @@ jobs:
     needs: [publish-app, publish-migrator]
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      # v0.69.3 is a known-safe immutable Trivy release.
+      TRIVY_IMAGE: aquasec/trivy:0.69.3
     steps:
       - name: Restore Trivy vulnerability database cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/trivy
-          key: trivy-db-v1-${{ runner.os }}
+          key: trivy-db-v2-${{ runner.os }}
       - name: Log in to GHCR
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Scan exact application image for critical vulnerabilities
+      - id: app_scan
+        name: Scan exact application image for fixable critical vulnerabilities
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          mkdir -p security-reports
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            "$TRIVY_IMAGE" image --cache-dir /root/.cache/trivy --timeout 10m \
+            --scanners vuln \
+            --pkg-types os,library \
+            --severity CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            --output /reports/trivy-app-critical.txt \
+            "${APP_IMAGE}:${GITHUB_SHA}"
+          status=$?
+          echo '::group::Application image critical-vulnerability report'
+          cat security-reports/trivy-app-critical.txt || true
+          echo '::endgroup::'
+          exit "$status"
+      - id: migrator_scan
+        name: Scan exact migrator image for fixable critical vulnerabilities
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          mkdir -p security-reports
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.docker:/root/.docker:ro" \
+            -v "$PWD/security-reports:/reports" \
+            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+            "$TRIVY_IMAGE" image --cache-dir /root/.cache/trivy --timeout 10m \
+            --scanners vuln \
+            --pkg-types os,library \
+            --severity CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            --output /reports/trivy-migrator-critical.txt \
+            "${{ needs.publish-migrator.outputs.image }}"
+          status=$?
+          echo '::group::Migrator image critical-vulnerability report'
+          cat security-reports/trivy-migrator-critical.txt || true
+          echo '::endgroup::'
+          exit "$status"
+      - name: Create vulnerability report and CycloneDX SBOM
+        if: always()
+        shell: bash
         run: |
           mkdir -p security-reports
           docker run --rm \
@@ -184,33 +245,9 @@ jobs:
             -v "$HOME/.docker:/root/.docker:ro" \
             -v "$PWD/security-reports:/reports" \
             -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            "$TRIVY_IMAGE" image --cache-dir /root/.cache/trivy --timeout 10m \
             --scanners vuln \
-            --severity CRITICAL \
-            --ignore-unfixed \
-            --exit-code 1 \
-            --format table \
-            --output /reports/trivy-critical.txt \
-            "${APP_IMAGE}:${GITHUB_SHA}"
-          docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$HOME/.docker:/root/.docker:ro" \
-            -v "$PWD/security-reports:/reports" \
-            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
-            --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
-            --format table --output /reports/trivy-migrator-critical.txt \
-            "${{ needs.publish-migrator.outputs.image }}"
-      - name: Create vulnerability report and CycloneDX SBOM
-        if: always()
-        run: |
-          docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$HOME/.docker:/root/.docker:ro" \
-            -v "$PWD/security-reports:/reports" \
-            -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
-            --scanners vuln \
+            --pkg-types os,library \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
             --exit-code 0 \
@@ -222,7 +259,7 @@ jobs:
             -v "$HOME/.docker:/root/.docker:ro" \
             -v "$PWD/security-reports:/reports" \
             -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            "$TRIVY_IMAGE" image --cache-dir /root/.cache/trivy --timeout 10m \
             --format cyclonedx \
             --output /reports/holy-life-sbom.cdx.json \
             "${APP_IMAGE}:${GITHUB_SHA}"
@@ -233,6 +270,18 @@ jobs:
           name: holy-life-security-${{ github.sha }}
           path: security-reports/
           retention-days: 30
+      - name: Enforce critical-vulnerability gate
+        if: always()
+        shell: bash
+        run: |
+          app_outcome='${{ steps.app_scan.outcome }}'
+          migrator_outcome='${{ steps.migrator_scan.outcome }}'
+          if [ "$app_outcome" != 'success' ] || [ "$migrator_outcome" != 'success' ]; then
+            echo 'One or more fixable CRITICAL vulnerabilities remain.' >&2
+            echo 'Read the grouped reports above or download the uploaded security evidence.' >&2
+            exit 1
+          fi
+          echo 'No fixable CRITICAL vulnerabilities found in app or migrator images.'
 
   deploy-demo:
     needs: [publish-app, publish-migrator, security-image]
