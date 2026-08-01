@@ -32,9 +32,11 @@ fi
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUTPUT="$BACKUP_DIR/holy-life-$STAMP.sql.gz"
 
+# gzip -1 is intentionally used for fast pre-deploy safety backups.
+# Scheduled/off-server backups can use stronger compression separately.
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db \
   pg_dump --clean --if-exists --no-owner --no-privileges -U "$POSTGRES_USER" "$POSTGRES_DB" \
-  | gzip -9 > "$OUTPUT"
+  | gzip -1 > "$OUTPUT"
 
 test -s "$OUTPUT"
 find "$BACKUP_DIR" -type f -name 'holy-life-*.sql.gz' -mtime "+$RETENTION_DAYS" -delete

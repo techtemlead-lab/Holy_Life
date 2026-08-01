@@ -11,9 +11,15 @@ RUN npm install --no-audit --no-fund
 FROM dependencies AS migrator
 WORKDIR /app
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public
-COPY . .
+# Keep the migration image stable when ordinary application files change.
+# Only Prisma assets and the small set of seed dependencies are included.
+COPY prisma.config.ts ./
+COPY prisma ./prisma
+COPY src/lib/auth/crypto.ts ./src/lib/auth/crypto.ts
+COPY src/lib/auth/normalize.ts ./src/lib/auth/normalize.ts
+COPY src/lib/rbac/catalog.ts ./src/lib/rbac/catalog.ts
 RUN npm run db:generate
-CMD ["sh", "-c", "npm run db:deploy && npm run db:seed"]
+CMD ["sh", "-c", "npm run db:deploy && if [ \"${RUN_SEED:-false}\" = \"true\" ]; then npm run db:seed; fi"]
 
 FROM dependencies AS builder
 WORKDIR /app

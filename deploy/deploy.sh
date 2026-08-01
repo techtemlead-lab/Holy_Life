@@ -11,6 +11,8 @@ RELEASE_SHA="${3:-unknown}"
 STATE_DIR="$APP_DIR/releases"
 CURRENT_STATE="$STATE_DIR/current.env"
 PREVIOUS_STATE="$STATE_DIR/previous.env"
+DEPLOY_LOCK="$APP_DIR/.deploy.lock"
+DEPLOY_STARTED="$(date +%s)"
 
 mkdir -p "$STATE_DIR" "$APP_DIR/backups"
 chmod 700 "$STATE_DIR" "$APP_DIR/backups"
@@ -18,11 +20,27 @@ test -f "$ENV_FILE"
 test -f "$COMPOSE_FILE"
 test -f "$DOTENV_READER"
 
-if [[ -f "$CURRENT_STATE" ]]; then
-  cp "$CURRENT_STATE" "$PREVIOUS_STATE"
+exec 9>"$DEPLOY_LOCK"
+if ! flock -n 9; then
+  echo "Another Holy Life deployment is already running." >&2
+  exit 75
 fi
 
-"$APP_DIR/deploy/backup-database.sh"
+elapsed() {
+  local started="$1"
+  echo "$(( $(date +%s) - started ))s"
+}
+
+CURRENT_MIGRATOR_IMAGE=""
+if [[ -f "$CURRENT_STATE" ]]; then
+  cp "$CURRENT_STATE" "$PREVIOUS_STATE"
+  CURRENT_MIGRATOR_IMAGE="$(awk -F= '$1 == "HOLY_LIFE_MIGRATOR_IMAGE" {sub(/^[^=]*=/, ""); print; exit}' "$CURRENT_STATE")"
+fi
+
+MIGRATION_CHANGED=true
+if [[ -n "$CURRENT_MIGRATOR_IMAGE" && "$CURRENT_MIGRATOR_IMAGE" == "$NEW_MIGRATOR_IMAGE" ]]; then
+  MIGRATION_CHANGED=false
+fi
 
 python3 - "$ENV_FILE" "$NEW_APP_IMAGE" "$NEW_MIGRATOR_IMAGE" <<'PY'
 from pathlib import Path
@@ -48,10 +66,56 @@ PY
 
 APP_BIND_PORT="$(python3 "$DOTENV_READER" "$ENV_FILE" APP_BIND_PORT 3100)"
 
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull db app migrate
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d db
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" run --rm migrate
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --no-deps app
+if [[ "$MIGRATION_CHANGED" == "true" ]]; then
+  backup_started="$(date +%s)"
+  echo "[deploy] Database backup and migration are required."
+  "$APP_DIR/deploy/backup-database.sh"
+  echo "[deploy] Backup step: $(elapsed "$backup_started")"
+else
+  echo "[deploy] Prisma inputs are unchanged; backup and migration are skipped."
+fi
+
+pull_started="$(date +%s)"
+services=(app)
+if [[ "$MIGRATION_CHANGED" == "true" ]]; then
+  services+=(migrate)
+fi
+
+echo "[deploy] Pulling ${services[*]} with quiet parallel progress..."
+if ! timeout 420 docker compose \
+  --env-file "$ENV_FILE" \
+  -f "$COMPOSE_FILE" \
+  --parallel 2 \
+  --progress quiet \
+  pull --policy missing "${services[@]}"; then
+  echo "[deploy] Quiet parallel pull failed; retrying once with diagnostic output." >&2
+  timeout 420 docker compose \
+    --env-file "$ENV_FILE" \
+    -f "$COMPOSE_FILE" \
+    --parallel 1 \
+    --progress plain \
+    pull --policy missing "${services[@]}"
+fi
+echo "[deploy] Image pull step: $(elapsed "$pull_started")"
+
+runtime_started="$(date +%s)"
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
+  up -d --pull missing --wait --wait-timeout 90 db
+
+if [[ "$MIGRATION_CHANGED" == "true" ]]; then
+  RUN_SEED=false
+  if [[ ! -f "$CURRENT_STATE" ]]; then
+    RUN_SEED=true
+  fi
+  echo "[deploy] Running Prisma migration (seed=${RUN_SEED})..."
+  RUN_SEED="$RUN_SEED" docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
+    run --rm --no-deps --pull never -e RUN_SEED="$RUN_SEED" migrate
+fi
+
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
+  up -d --no-deps --pull never --wait --wait-timeout 90 app
+
+echo "[deploy] Runtime/migration step: $(elapsed "$runtime_started")"
 
 if "$APP_DIR/deploy/health-check.sh" "http://127.0.0.1:${APP_BIND_PORT}/api/health"; then
   cat > "$CURRENT_STATE" <<STATE
@@ -60,8 +124,9 @@ HOLY_LIFE_MIGRATOR_IMAGE=$NEW_MIGRATOR_IMAGE
 RELEASE_SHA=$RELEASE_SHA
 DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 STATE
-  docker image prune -f >/dev/null 2>&1 || true
+  (docker image prune -f >/dev/null 2>&1 || true) &
   echo "Deployment completed: $RELEASE_SHA"
+  echo "Total remote deployment time: $(elapsed "$DEPLOY_STARTED")"
   exit 0
 fi
 

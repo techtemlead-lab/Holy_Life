@@ -7,3 +7,11 @@ coverage
 README.md
 docs
 *.tsbuildinfo
+.phase3-rollback
+.VSCodeCounter
+backups
+releases
+*.zip
+*.sql
+*.sql.gz
+infrastructure/terraform/**/.terraform

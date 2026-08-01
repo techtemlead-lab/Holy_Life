@@ -21,6 +21,7 @@ env:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     env:
       DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
       AUTH_SECRET: ci-only-auth-secret-at-least-32-characters-long
@@ -36,7 +37,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --prefer-offline
       - name: Generate Prisma Client
         run: npm run db:generate
       - name: Lint
@@ -45,11 +46,12 @@ jobs:
         run: npm run typecheck
       - name: Run tests
         run: npm run test
-      - name: Build Next.js
-        run: npm run build
+      # The production Next.js build is performed once in publish-app.
+      # This avoids building the same application twice in one workflow.
 
   terraform-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -65,31 +67,23 @@ jobs:
         working-directory: infrastructure/terraform/github-environment
         run: terraform validate
 
-  publish:
+  publish-app:
     needs: [quality, terraform-check]
     runs-on: ubuntu-latest
-    outputs:
-      app_image: ${{ steps.images.outputs.app_image }}
-      migrator_image: ${{ steps.images.outputs.migrator_image }}
+    timeout-minutes: 12
     steps:
       - name: Check out source
         uses: actions/checkout@v5
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: images
-        name: Resolve immutable image tags
-        shell: bash
-        run: |
-          echo "app_image=${APP_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-          echo "migrator_image=${MIGRATOR_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
       - name: Build and publish application image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: runner
@@ -100,22 +94,69 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
+
+  publish-migrator:
+    needs: [quality, terraform-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        name: Resolve content-addressed migrator tag
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          {
+            printf '%s\0' 'holy-life-migrator-v2'
+            find prisma -type f -print0 | sort -z | xargs -0 sha256sum
+            sha256sum package.json prisma.config.ts \
+              src/lib/auth/crypto.ts \
+              src/lib/auth/normalize.ts \
+              src/lib/rbac/catalog.ts
+          } > /tmp/migrator-inputs.txt
+          tag="$(sha256sum /tmp/migrator-inputs.txt | cut -c1-32)"
+          image="${MIGRATOR_IMAGE}:${tag}"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "Migrator image: ${image}"
+      - id: existing
+        name: Check whether migrator image already exists
+        shell: bash
+        run: |
+          if docker buildx imagetools inspect '${{ steps.image.outputs.image }}' >/dev/null 2>&1; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+            echo 'Unchanged migration image already exists; build skipped.'
+          else
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build and publish migration image
-        uses: docker/build-push-action@v6
+        if: steps.existing.outputs.exists != 'true'
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: migrator
           push: true
           tags: |
-            ${{ env.MIGRATOR_IMAGE }}:${{ github.sha }}
+            ${{ steps.image.outputs.image }}
             ${{ env.MIGRATOR_IMAGE }}:demo-latest
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=migrator
           cache-to: type=gha,mode=max,scope=migrator
 
   deploy-demo:
-    needs: publish
+    needs: [publish-app, publish-migrator]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: demo
     steps:
       - name: Check out source
@@ -147,8 +188,8 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
-          APP_IMAGE: ${{ needs.publish.outputs.app_image }}
-          MIGRATOR_IMAGE: ${{ needs.publish.outputs.migrator_image }}
+          APP_IMAGE: ${{ env.APP_IMAGE }}:${{ github.sha }}
+          MIGRATOR_IMAGE: ${{ needs.publish-migrator.outputs.image }}
         run: |
           ssh -i ~/.ssh/holy_life -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
             "/opt/holy-life/deploy/deploy.sh '$APP_IMAGE' '$MIGRATOR_IMAGE' '${GITHUB_SHA}'"
