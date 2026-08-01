@@ -44,11 +44,26 @@ Write-Host "============================================================" -Foreg
 
 & (Join-Path $PSScriptRoot "01_INSTALL_REQUIRED_TOOLS.ps1")
 
-Write-Step "VERIFY GITHUB AUTHENTICATION"
-gh auth status *> $null
-if ($LASTEXITCODE -ne 0) { gh auth login --hostname github.com --web --git-protocol https }
-gh auth refresh --hostname github.com --scopes repo,workflow,read:packages,write:packages
-Invoke-Checked -Message "Cannot access $Repository" -Command { gh repo view $Repository *> $null }
+if (-not $SkipGitPushAndCi) {
+    Write-Step "VERIFY GITHUB AUTHENTICATION"
+
+    gh auth status --hostname github.com *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "GitHub login is required once for commit, CI, and deployment." -ForegroundColor Yellow
+        Invoke-Checked -Message "GitHub authentication failed" -Command {
+            gh auth login --hostname github.com --web --git-protocol https
+        }
+    }
+
+    Invoke-Checked -Message "Cannot access $Repository" -Command {
+        gh repo view $Repository *> $null
+    }
+}
+else {
+    Write-Step "OPERATIONS-ONLY RESUME MODE"
+    Write-Host "GitHub login, token refresh, commit, CI, image publishing, and demo deployment are skipped." -ForegroundColor Green
+    Write-Host "The script will continue directly from VPS operations hardening." -ForegroundColor Green
+}
 
 if (-not $SkipGitPushAndCi) {
     Write-Step "COMMIT AND PUSH PHASE 4 + HARDENING"
