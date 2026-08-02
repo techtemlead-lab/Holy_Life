@@ -15,6 +15,7 @@ out
 !*.tfvars.example
 .phase3-rollback
 .phase4-rollback
+.phase5-rollback
 Holy-Life-Initial-Credentials.txt
 *.tsbuildinfo
 

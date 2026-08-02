@@ -2,6 +2,9 @@ import type { NavigationItem } from "@/config/navigation";
 
 const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/healthcare/appointments", "healthcare.appointments.appointment.view"],
+  ["/admin/healthcare/doctors", "healthcare.doctors.doctor.view"],
+  ["/admin/healthcare/departments", "healthcare.doctors.department.view"],
+  ["/admin/healthcare/schedules", "healthcare.doctors.schedule.manage"],
   ["/admin/healthcare/patients", "healthcare.patients.patient.view"],
   ["/admin/healthcare/prescriptions", "healthcare.prescriptions.prescription.view"],
   ["/admin/healthcare/programs", "healthcare.wellness.program.view"],

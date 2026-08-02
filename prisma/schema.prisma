@@ -91,6 +91,52 @@ enum WebsiteSectionType {
   CONTACT
 }
 
+enum DoctorStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum PatientStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum PatientGender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentSource {
+  PUBLIC
+  ADMIN
+}
+
+enum AppointmentPaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+enum ScheduleOverrideKind {
+  AVAILABLE
+  BLOCKED
+  LEAVE
+}
+
 model User {
   id                    String      @id @default(cuid())
   email                 String?     @unique
@@ -116,6 +162,11 @@ model User {
   websitePagesUpdated    WebsitePage[] @relation("WebsitePageUpdatedBy")
   websiteRevisions       WebsitePageRevision[]
   websiteMediaCreated    WebsiteMedia[]
+  doctorProfile          DoctorProfile? @relation("DoctorAccount")
+  patientProfile         PatientProfile? @relation("PatientAccount")
+  appointments           Appointment[]
+  appointmentsCreated    Appointment[] @relation("AppointmentCreatedBy")
+  appointmentsUpdated    Appointment[] @relation("AppointmentUpdatedBy")
 
   @@index([status])
   @@index([isSuperAdmin, status])
@@ -426,4 +477,166 @@ model AuditLog {
   @@index([targetType, targetId])
   @@index([department, createdAt])
   @@index([action, createdAt])
+}
+
+model MedicalDepartment {
+  id           String          @id @default(cuid())
+  code         String          @unique
+  slug         String          @unique
+  name         String
+  description  String?
+  isActive     Boolean         @default(true)
+  displayOrder Int             @default(0)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  doctors      DoctorProfile[]
+  appointments Appointment[]
+
+  @@index([isActive, displayOrder])
+}
+
+model DoctorProfile {
+  id                String       @id @default(cuid())
+  userId            String?      @unique
+  departmentId      String
+  code              String       @unique
+  slug              String       @unique
+  name              String
+  email             String?
+  phone             String?
+  designation       String       @default("Consultant")
+  specialization    String
+  qualifications    String?
+  experienceYears   Int          @default(0)
+  bio               String?
+  consultationFee   Decimal      @default(0) @db.Decimal(10, 2)
+  followUpFee       Decimal      @default(0) @db.Decimal(10, 2)
+  imageUrl          String?
+  roomLabel         String?
+  location          String?
+  status            DoctorStatus @default(ACTIVE)
+  isFeatured        Boolean      @default(false)
+  displayOrder      Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  user              User?        @relation("DoctorAccount", fields: [userId], references: [id], onDelete: SetNull)
+  department        MedicalDepartment @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  schedules         DoctorSchedule[]
+  availability      DoctorAvailabilityOverride[]
+  appointments      Appointment[]
+
+  @@index([departmentId, status, displayOrder])
+  @@index([status, isFeatured, displayOrder])
+}
+
+model DoctorSchedule {
+  id           String        @id @default(cuid())
+  doctorId     String
+  weekday      Int
+  startTime    String
+  endTime      String
+  slotMinutes  Int           @default(30)
+  maxPatients  Int           @default(1)
+  breakStart   String?
+  breakEnd     String?
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  doctor       DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, weekday, startTime, endTime])
+  @@index([doctorId, weekday, isActive])
+}
+
+model DoctorAvailabilityOverride {
+  id           String               @id @default(cuid())
+  doctorId     String
+  date         DateTime             @db.Date
+  kind         ScheduleOverrideKind
+  startTime    String?
+  endTime      String?
+  slotMinutes  Int?
+  maxPatients  Int?
+  reason       String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  doctor       DoctorProfile        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, date, kind])
+}
+
+model PatientProfile {
+  id                   String        @id @default(cuid())
+  userId               String?       @unique
+  patientCode          String        @unique
+  name                 String
+  phone                String
+  email                String?
+  gender               PatientGender?
+  dateOfBirth          DateTime?     @db.Date
+  bloodGroup           String?
+  address              String?
+  emergencyContactName String?
+  emergencyContactPhone String?
+  allergies            String?
+  status               PatientStatus @default(ACTIVE)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  user                 User?         @relation("PatientAccount", fields: [userId], references: [id], onDelete: SetNull)
+  appointments         Appointment[]
+
+  @@index([phone, name])
+  @@index([status, createdAt])
+}
+
+model Appointment {
+  id                 String                   @id @default(cuid())
+  code               String                   @unique
+  patientId          String
+  userId             String?
+  doctorId           String
+  departmentId       String
+  appointmentDate    DateTime                 @db.Date
+  startTime          String
+  endTime            String
+  slotNumber         Int                      @default(1)
+  serialNumber       Int?
+  serviceType        String                   @default("Consultation")
+  reason             String?
+  notes              String?
+  patientName        String
+  patientPhone       String
+  patientEmail       String?
+  status             AppointmentStatus        @default(PENDING)
+  source             AppointmentSource        @default(PUBLIC)
+  paymentStatus      AppointmentPaymentStatus @default(UNPAID)
+  fee                Decimal                  @default(0) @db.Decimal(10, 2)
+  checkedInAt        DateTime?
+  consultationStartedAt DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  createdById        String?
+  updatedById        String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  patient            PatientProfile           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  user               User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  doctor             DoctorProfile            @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  department         MedicalDepartment        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdBy          User?                    @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy          User?                    @relation("AppointmentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([doctorId, appointmentDate, startTime, slotNumber])
+  @@index([appointmentDate, status])
+  @@index([doctorId, appointmentDate, status])
+  @@index([patientId, appointmentDate])
+  @@index([userId, appointmentDate])
+  @@index([patientPhone, appointmentDate])
 }

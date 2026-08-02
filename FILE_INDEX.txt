@@ -175,3 +175,24 @@ docs/DISASTER_RECOVERY.md
 docs/CLIENT_PRODUCTION_DELIVERY.md
 docs/TERRAFORM_REMOTE_STATE.md
 VALIDATE_PHASE4_WINDOWS.ps1
+
+
+PHASE 5 DOCTOR + APPOINTMENT
+prisma/migrations/20260801193000_phase5_doctor_appointment/migration.sql
+src/lib/appointments/*
+src/components/appointments/*
+src/app/appointment/*
+src/app/doctors/[slug]/page.tsx
+src/app/admin/healthcare/departments/*
+src/app/admin/healthcare/doctors/*
+src/app/admin/healthcare/schedules/*
+src/app/admin/healthcare/appointments/*
+src/app/admin/healthcare/patients/*
+src/app/api/appointments/*
+src/app/api/admin/healthcare/*
+src/app/api/dashboard/appointments/*
+src/app/dashboard/healthcare/appointments/*
+tests/appointment-*.test.ts
+setup/RUN_PHASE5_WINDOWS.ps1
+VALIDATE_PHASE5_WINDOWS.ps1
+docs/PHASE_5_DOCTOR_APPOINTMENT.md

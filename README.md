@@ -217,16 +217,15 @@ See `docs/PHASE_3_RBAC_AND_DEPLOYMENT.md` before the first live deployment.
 
 Phase 4 adds a structured Public Website CMS with page lifecycle, sections, navigation, SEO, media URLs, branding, revisions, RBAC, and audit-aware publishing.
 
-Production operations now include:
+Production operations support optional encrypted off-site backup and remote alerts. The current Holy Life demo VPS intentionally runs in local-only operations mode:
 
-- encrypted S3-compatible/Cloudflare R2 off-site PostgreSQL backup;
-- automated weekly restore verification;
-- five-minute health/resource/backup/TLS monitoring with Telegram or SMTP alerts;
+- five-minute application, database, disk, memory, load, and TLS monitoring in systemd/journald;
+- daily local diagnostics snapshots;
 - journald retention and diagnostics snapshots;
 - Fail2ban, SSH rate limiting, key-only administration, unattended security updates, and hardened containers;
 - repository secret scanning, dependency audit, pinned Trivy image scan, and SBOM artifacts;
 - manual, approval-ready client production deployment;
-- HCP Terraform remote state migration;
+- optional HCP Terraform remote state migration;
 - terminal-only client installation and new-VPS disaster recovery.
 
 ### Apply and run
@@ -239,4 +238,27 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\setup\RUN_PHASE4_AND_HARDENING.ps1
 ```
 
-External object-storage, alerting, GitHub, HCP Terraform, and initial VPS credentials are entered through secure terminal prompts; they are not committed to Git.
+External object storage, Telegram/SMTP alerts, HCP Terraform, and automatic SSH lock are optional and are disabled on the current demo VPS by owner decision. They are not required for Phase 5.
+
+
+---
+
+## Phase 5: Doctor and Appointment Operations
+
+Phase 5 adds database-backed medical departments, doctor profiles, recurring schedules, date-specific availability overrides, live appointment slots, public/member booking, receptionist booking, patient identity records, status workflow, rescheduling, cancellation, queue management, user appointment history, audit logs, and concurrency-safe capacity protection.
+
+Primary routes:
+
+```text
+/appointment
+/doctors/[slug]
+/dashboard/healthcare/appointments
+/admin/healthcare/doctors
+/admin/healthcare/schedules
+/admin/healthcare/appointments
+/admin/healthcare/patients
+```
+
+Run the replace patch's `APPLY_PHASE5_WINDOWS.ps1`. The patch validates the baseline, creates a rollback copy, commits directly to `main`, watches GitHub Actions, deploys the exact image, and verifies the live health endpoint.
+
+See `docs/PHASE_5_DOCTOR_APPOINTMENT.md`.

@@ -52,7 +52,11 @@ const navigationItems: NavigationSeed[] = [
 
   { key: "admin.overview", title: "Dashboard", href: "/admin", iconKey: "dashboard", order: 10, depth: 0, surface: "ADMIN_PANEL" },
   { key: "admin.healthcare", title: "Doctor & appointment", iconKey: "doctor", order: 20, depth: 0, department: "HEALTHCARE", requiredPermissionKey: "healthcare.appointments.appointment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.doctors", title: "Doctors", href: "/admin/healthcare/doctors", order: 5, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.doctors.doctor.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.departments", title: "Departments", href: "/admin/healthcare/departments", order: 6, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.doctors.department.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.schedules", title: "Schedules", href: "/admin/healthcare/schedules", order: 8, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.doctors.schedule.manage", surface: "ADMIN_PANEL" },
   { key: "admin.healthcare.appointments", title: "Appointment management", href: "/admin/healthcare/appointments", order: 10, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.appointments.appointment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.patients", title: "Patients", href: "/admin/healthcare/patients", order: 20, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.patients.patient.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce", title: "E-commerce", iconKey: "shop", order: 30, depth: 0, department: "COMMERCE", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce.products", title: "Product management", href: "/admin/commerce/products", order: 10, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning", title: "Course management", iconKey: "learning", order: 40, depth: 0, department: "LEARNING", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
@@ -330,6 +334,215 @@ async function seedPhase4WebsiteCms(): Promise<void> {
   });
 }
 
+
+async function seedPhase5Healthcare(): Promise<void> {
+  const departments = [
+    {
+      code: "LIFESTYLE_MEDICINE",
+      slug: "lifestyle-medicine",
+      name: "Lifestyle Medicine",
+      description: "Doctor-led prevention, metabolic health, and sustainable lifestyle care.",
+      displayOrder: 10,
+    },
+    {
+      code: "NUTRITION",
+      slug: "nutrition",
+      name: "Nutrition & Dietetics",
+      description: "Evidence-based nutrition assessment and follow-up care.",
+      displayOrder: 20,
+    },
+    {
+      code: "FITNESS_REHAB",
+      slug: "fitness-rehab",
+      name: "Fitness & Rehabilitation",
+      description: "Safe movement, fitness assessment, and rehabilitation support.",
+      displayOrder: 30,
+    },
+  ];
+
+  const departmentByCode = new Map<string, string>();
+  for (const item of departments) {
+    const department = await prisma.medicalDepartment.upsert({
+      where: { code: item.code },
+      update: { ...item, isActive: true },
+      create: { ...item, isActive: true },
+      select: { id: true },
+    });
+    departmentByCode.set(item.code, department.id);
+  }
+
+  const owner = await prisma.user.findFirst({
+    where: { isSuperAdmin: true, status: "ACTIVE" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, email: true, phone: true },
+  });
+
+  const doctorSeeds = [
+    {
+      code: "DOC-0001",
+      slug: "dr-kawsar-ahmed",
+      name: "Dr. Kawsar Ahmed",
+      email: owner?.email ?? null,
+      phone: owner?.phone ?? null,
+      userId: owner?.id ?? null,
+      departmentCode: "LIFESTYLE_MEDICINE",
+      designation: "Consultant Physician",
+      specialization: "Lifestyle Medicine & Metabolic Health",
+      qualifications: "MBBS · Lifestyle Medicine Practitioner",
+      experienceYears: 12,
+      bio: "Doctor-led consultation focused on prevention, diabetes risk, weight management, sleep, and sustainable lifestyle change.",
+      consultationFee: new Prisma.Decimal(1000),
+      followUpFee: new Prisma.Decimal(700),
+      roomLabel: "Consultation Room 1",
+      location: "Holy Life, Rangpur",
+      isFeatured: true,
+      displayOrder: 10,
+    },
+    {
+      code: "DOC-0002",
+      slug: "dr-nusrat-jahan",
+      name: "Dr. Nusrat Jahan",
+      email: null,
+      phone: null,
+      userId: null,
+      departmentCode: "NUTRITION",
+      designation: "Clinical Nutrition Consultant",
+      specialization: "Nutrition, PCOS & Weight Management",
+      qualifications: "MBBS · Certificate in Clinical Nutrition",
+      experienceYears: 8,
+      bio: "Personalized nutrition assessment and follow-up planning for metabolic health, PCOS, and practical weight management.",
+      consultationFee: new Prisma.Decimal(800),
+      followUpFee: new Prisma.Decimal(600),
+      roomLabel: "Consultation Room 2",
+      location: "Holy Life, Rangpur",
+      isFeatured: true,
+      displayOrder: 20,
+    },
+    {
+      code: "DOC-0003",
+      slug: "dr-farhan-kabir",
+      name: "Dr. Farhan Kabir",
+      email: null,
+      phone: null,
+      userId: null,
+      departmentCode: "FITNESS_REHAB",
+      designation: "Rehabilitation & Fitness Consultant",
+      specialization: "Movement, Fitness Assessment & Rehabilitation",
+      qualifications: "MBBS · Sports & Exercise Medicine Training",
+      experienceYears: 7,
+      bio: "Clinical fitness assessment, safe exercise planning, mobility support, and rehabilitation-oriented consultation.",
+      consultationFee: new Prisma.Decimal(800),
+      followUpFee: new Prisma.Decimal(600),
+      roomLabel: "Assessment Room",
+      location: "Holy Life, Rangpur",
+      isFeatured: false,
+      displayOrder: 30,
+    },
+  ];
+
+  for (const item of doctorSeeds) {
+    const departmentId = departmentByCode.get(item.departmentCode);
+    if (!departmentId) throw new Error(`Missing medical department: ${item.departmentCode}`);
+    const { departmentCode: _departmentCode, ...doctorData } = item;
+    void _departmentCode;
+    const doctor = await prisma.doctorProfile.upsert({
+      where: { code: item.code },
+      update: {
+        ...doctorData,
+        departmentId,
+        status: "ACTIVE",
+      },
+      create: {
+        ...doctorData,
+        departmentId,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+
+    for (const weekday of [0, 1, 2, 3, 4, 6]) {
+      await prisma.doctorSchedule.upsert({
+        where: {
+          doctorId_weekday_startTime_endTime: {
+            doctorId: doctor.id,
+            weekday,
+            startTime: weekday === 5 ? "15:00" : "09:00",
+            endTime: weekday === 5 ? "19:00" : "14:00",
+          },
+        },
+        update: {
+          slotMinutes: 30,
+          maxPatients: 1,
+          breakStart: weekday === 5 ? null : "11:30",
+          breakEnd: weekday === 5 ? null : "12:00",
+          isActive: true,
+        },
+        create: {
+          doctorId: doctor.id,
+          weekday,
+          startTime: weekday === 5 ? "15:00" : "09:00",
+          endTime: weekday === 5 ? "19:00" : "14:00",
+          slotMinutes: 30,
+          maxPatients: 1,
+          breakStart: weekday === 5 ? null : "11:30",
+          breakEnd: weekday === 5 ? null : "12:00",
+          isActive: true,
+        },
+      });
+    }
+  }
+
+  const initialMemberEmail = process.env.INITIAL_MEMBER_EMAIL
+    ? normalizeEmail(process.env.INITIAL_MEMBER_EMAIL)
+    : null;
+  if (initialMemberEmail) {
+    const member = await prisma.user.findUnique({
+      where: { email: initialMemberEmail },
+      select: { id: true, name: true, phone: true, email: true },
+    });
+    if (member?.phone) {
+      await prisma.patientProfile.upsert({
+        where: { userId: member.id },
+        update: {
+          name: member.name,
+          phone: member.phone,
+          email: member.email,
+          status: "ACTIVE",
+        },
+        create: {
+          userId: member.id,
+          patientCode: `HLP-${member.id.slice(-8).toUpperCase()}`,
+          name: member.name,
+          phone: member.phone,
+          email: member.email,
+          status: "ACTIVE",
+        },
+      });
+    }
+  }
+
+  await prisma.systemSetting.upsert({
+    where: { key: "phase5.appointments.settings" },
+    update: {},
+    create: {
+      key: "phase5.appointments.settings",
+      value: {
+        bookingWindowDays: 90,
+        allowSameDayBooking: true,
+        defaultSlotMinutes: 30,
+        cancellationHours: 12,
+        timezone: "Asia/Dhaka",
+      },
+    },
+  });
+
+  await prisma.systemSetting.upsert({
+    where: { key: "phase5.healthcare.seed-version" },
+    update: { value: { version: 1, checkedAt: new Date().toISOString() } },
+    create: { key: "phase5.healthcare.seed-version", value: { version: 1, appliedAt: new Date().toISOString() } },
+  });
+}
+
 async function seedAuthUsers(): Promise<void> {
   const masterAdminRole = await prisma.role.findUniqueOrThrow({ where: { code: "MASTER_ADMIN" } });
   const memberRole = await prisma.role.findUniqueOrThrow({ where: { code: "MEMBER" } });
@@ -417,6 +630,7 @@ async function main(): Promise<void> {
   await seedSiteConfiguration();
   await seedPhase4WebsiteCms();
   await seedAuthUsers();
+  await seedPhase5Healthcare();
 }
 
 main()

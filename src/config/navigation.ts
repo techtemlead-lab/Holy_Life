@@ -169,6 +169,33 @@ export const adminNavigation: NavigationItem[] = [
     icon: "doctor",
     children: [
       {
+        id: "admin-doctors",
+        label: "Doctors",
+        href: "/admin/healthcare/doctors",
+        children: [
+          {
+            id: "admin-doctor-list",
+            label: "Doctor profiles",
+            href: "/admin/healthcare/doctors",
+          },
+          {
+            id: "admin-doctor-create",
+            label: "Add doctor",
+            href: "/admin/healthcare/doctors/create",
+          },
+          {
+            id: "admin-medical-departments",
+            label: "Departments",
+            href: "/admin/healthcare/departments",
+          },
+          {
+            id: "admin-doctor-schedules",
+            label: "Schedules",
+            href: "/admin/healthcare/schedules",
+          },
+        ],
+      },
+      {
         id: "admin-appointments",
         label: "Appointment management",
         href: "/admin/healthcare/appointments",

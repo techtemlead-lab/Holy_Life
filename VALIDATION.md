@@ -45,3 +45,15 @@ The environment could not reach the npm registry and does not provide Docker. Th
 - pinned Trivy critical vulnerability gate and CycloneDX SBOM
 - encrypted backup followed by isolated restore verification
 - post-deployment public health verification
+
+
+## Phase 5 doctor and appointment validation
+
+- Prisma schema and SQL migration contract checked for departments, doctors, schedules, overrides, patients, appointments, indexes, and foreign keys.
+- TypeScript/TSX syntax parse: PASS.
+- Internal `@/` source import existence check: PASS.
+- Pure appointment scheduling/time/status/data-scope tests: PASS — 14 tests.
+- RBAC permission and route coverage static checks: PASS.
+- Public/admin write routes include same-origin, authentication, permission, validation, and audit controls.
+- Full Prisma generation, ESLint, semantic TypeScript checking, project tests, Next.js image build, Trivy gate, migration, seed, and live deployment run in GitHub Actions after patch application.
+- Local full npm validation was not claimed because the artifact environment could not reliably reach the npm registry.
