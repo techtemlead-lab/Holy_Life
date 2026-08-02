@@ -57,3 +57,8 @@ The environment could not reach the npm registry and does not provide Docker. Th
 - Public/admin write routes include same-origin, authentication, permission, validation, and audit controls.
 - Full Prisma generation, ESLint, semantic TypeScript checking, project tests, Next.js image build, Trivy gate, migration, seed, and live deployment run in GitHub Actions after patch application.
 - Local full npm validation was not claimed because the artifact environment could not reliably reach the npm registry.
+
+
+## Phase 6 E-commerce
+
+Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund, review and commerce reporting workflows. See `docs/PHASE_6_ECOMMERCE.md`.

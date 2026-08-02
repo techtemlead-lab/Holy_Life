@@ -137,6 +137,66 @@ enum ScheduleOverrideKind {
   LEAVE
 }
 
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum CommerceOrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum CommercePaymentStatus {
+  UNPAID
+  PENDING_VERIFICATION
+  PAID
+  PARTIAL
+  REFUNDED
+}
+
+enum CommercePaymentMethod {
+  CASH_ON_DELIVERY
+  MANUAL_PAYMENT
+}
+
+enum StockMovementType {
+  OPENING
+  PURCHASE
+  SALE
+  SALE_REVERSAL
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  RETURN_IN
+  DAMAGE_OUT
+}
+
+enum CouponType {
+  FIXED
+  PERCENTAGE
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
 model User {
   id                    String      @id @default(cuid())
   email                 String?     @unique
@@ -167,6 +227,15 @@ model User {
   appointments           Appointment[]
   appointmentsCreated    Appointment[] @relation("AppointmentCreatedBy")
   appointmentsUpdated    Appointment[] @relation("AppointmentUpdatedBy")
+  commerceCarts          CommerceCart[]
+  commerceAddresses      CommerceAddress[]
+  commerceOrders         CommerceOrder[]
+  commerceOrdersUpdated  CommerceOrder[] @relation("CommerceOrderUpdatedBy")
+  stockMovementsCreated  StockMovement[] @relation("StockMovementCreatedBy")
+  couponRedemptions      CouponRedemption[]
+  productReviews         ProductReview[]
+  refundRequests         RefundRequest[]
+  refundsResolved        RefundRequest[] @relation("RefundResolvedBy")
 
   @@index([status])
   @@index([isSuperAdmin, status])
@@ -639,4 +708,364 @@ model Appointment {
   @@index([patientId, appointmentDate])
   @@index([userId, appointmentDate])
   @@index([patientPhone, appointmentDate])
+}
+
+model ProductCategory {
+  id          String   @id @default(cuid())
+  parentId    String?
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent      ProductCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    ProductCategory[] @relation("CategoryTree")
+  products    Product[]
+
+  @@index([parentId, isActive, displayOrder])
+  @@index([isActive, displayOrder])
+}
+
+model ProductBrand {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  logoUrl     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products    Product[]
+
+  @@index([isActive, name])
+}
+
+model Product {
+  id              String        @id @default(cuid())
+  categoryId      String
+  brandId         String?
+  name            String
+  slug            String        @unique
+  shortDescription String?
+  description     String?
+  status          ProductStatus @default(DRAFT)
+  isFeatured      Boolean       @default(false)
+  requiresShipping Boolean      @default(true)
+  taxRate         Decimal       @default(0) @db.Decimal(5, 2)
+  seoTitle        String?
+  seoDescription  String?
+  displayOrder    Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  category        ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand           ProductBrand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  images          ProductImage[]
+  variants        ProductVariant[]
+  orderItems      CommerceOrderItem[]
+  reviews         ProductReview[]
+
+  @@index([categoryId, status, displayOrder])
+  @@index([brandId, status])
+  @@index([status, isFeatured, displayOrder])
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  productId   String
+  url         String
+  altText     String?
+  position    Int      @default(0)
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id            String   @id @default(cuid())
+  productId     String
+  sku           String   @unique
+  name          String
+  attributes    Json?
+  price         Decimal  @db.Decimal(12, 2)
+  compareAtPrice Decimal? @db.Decimal(12, 2)
+  costPrice     Decimal? @db.Decimal(12, 2)
+  stockOnHand   Int      @default(0)
+  reservedStock Int      @default(0)
+  lowStockAt    Int      @default(5)
+  weightGrams   Int?
+  isDefault     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems     CommerceCartItem[]
+  orderItems    CommerceOrderItem[]
+  movements     StockMovement[]
+
+  @@index([productId, isActive])
+  @@index([stockOnHand, lowStockAt])
+}
+
+model CommerceCart {
+  id          String   @id @default(cuid())
+  userId      String
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       CommerceCartItem[]
+
+  @@unique([userId])
+  @@index([updatedAt])
+}
+
+model CommerceCartItem {
+  id          String   @id @default(cuid())
+  cartId      String
+  variantId   String
+  quantity    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cart        CommerceCart  @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+}
+
+model CommerceAddress {
+  id          String   @id @default(cuid())
+  userId      String
+  label       String   @default("Home")
+  recipientName String
+  phone       String
+  addressLine1 String
+  addressLine2 String?
+  area        String?
+  city        String
+  district    String?
+  postalCode  String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders      CommerceOrder[]
+
+  @@index([userId, isDefault])
+}
+
+model ShippingMethod {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  fee         Decimal  @default(0) @db.Decimal(12, 2)
+  freeAbove   Decimal? @db.Decimal(12, 2)
+  estimatedDays String?
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders      CommerceOrder[]
+
+  @@index([isActive, displayOrder])
+}
+
+model Coupon {
+  id            String     @id @default(cuid())
+  code          String     @unique
+  name          String
+  type          CouponType
+  value         Decimal    @db.Decimal(12, 2)
+  minimumSubtotal Decimal? @db.Decimal(12, 2)
+  maximumDiscount Decimal? @db.Decimal(12, 2)
+  usageLimit    Int?
+  perUserLimit  Int        @default(1)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  isActive      Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  orders        CommerceOrder[]
+  redemptions   CouponRedemption[]
+
+  @@index([isActive, startsAt, endsAt])
+}
+
+model CouponRedemption {
+  id          String   @id @default(cuid())
+  couponId    String
+  userId      String
+  orderId     String   @unique
+  amount      Decimal  @db.Decimal(12, 2)
+  createdAt   DateTime @default(now())
+
+  coupon      Coupon        @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order       CommerceOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([couponId, userId, createdAt])
+}
+
+model CommerceOrder {
+  id              String                @id @default(cuid())
+  code            String                @unique
+  checkoutKey     String                @unique
+  userId          String
+  addressId       String?
+  shippingMethodId String?
+  couponId        String?
+  status          CommerceOrderStatus   @default(PENDING)
+  paymentStatus   CommercePaymentStatus @default(UNPAID)
+  paymentMethod   CommercePaymentMethod
+  manualPaymentReference String?
+  subtotal        Decimal               @db.Decimal(12, 2)
+  discountTotal   Decimal               @default(0) @db.Decimal(12, 2)
+  shippingTotal   Decimal               @default(0) @db.Decimal(12, 2)
+  taxTotal        Decimal               @default(0) @db.Decimal(12, 2)
+  grandTotal      Decimal               @db.Decimal(12, 2)
+  currency        String                @default("BDT")
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  shippingAddress Json
+  customerNote    String?
+  adminNote       String?
+  confirmedAt     DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  cancellationReason String?
+  updatedById     String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address         CommerceAddress?      @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  shippingMethod  ShippingMethod?       @relation(fields: [shippingMethodId], references: [id], onDelete: SetNull)
+  coupon          Coupon?               @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  updatedBy       User?                 @relation("CommerceOrderUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  items           CommerceOrderItem[]
+  statusHistory   OrderStatusHistory[]
+  couponRedemption CouponRedemption?
+  refundRequests  RefundRequest[]
+  reviews         ProductReview[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus, createdAt])
+}
+
+model CommerceOrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  productId       String
+  variantId       String
+  productName     String
+  variantName     String
+  sku             String
+  unitPrice       Decimal  @db.Decimal(12, 2)
+  quantity        Int
+  lineTotal       Decimal  @db.Decimal(12, 2)
+  attributes      Json?
+  createdAt       DateTime @default(now())
+
+  order           CommerceOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product         Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant         ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId, createdAt])
+  @@index([variantId, createdAt])
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  variantId     String
+  type          StockMovementType
+  quantity      Int
+  balanceAfter  Int
+  referenceType String?
+  referenceId   String?
+  note          String?
+  createdById   String?
+  createdAt     DateTime          @default(now())
+
+  variant       ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  createdBy     User?          @relation("StockMovementCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+model OrderStatusHistory {
+  id          String               @id @default(cuid())
+  orderId     String
+  fromStatus  CommerceOrderStatus?
+  toStatus    CommerceOrderStatus
+  note        String?
+  actorId     String?
+  createdAt   DateTime             @default(now())
+
+  order       CommerceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+model RefundRequest {
+  id          String       @id @default(cuid())
+  orderId     String
+  userId      String
+  status      RefundStatus @default(REQUESTED)
+  amount      Decimal      @db.Decimal(12, 2)
+  reason      String
+  resolutionNote String?
+  resolvedById String?
+  resolvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  order       CommerceOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  resolvedBy  User?         @relation("RefundResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, status])
+  @@index([status, createdAt])
+}
+
+model ProductReview {
+  id          String       @id @default(cuid())
+  productId   String
+  orderId     String
+  userId      String
+  rating      Int
+  title       String?
+  body        String?
+  status      ReviewStatus @default(PENDING)
+  moderatedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  product     Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order       CommerceOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, orderId, userId])
+  @@index([productId, status, createdAt])
+  @@index([status, createdAt])
 }

@@ -275,60 +275,27 @@ export const adminNavigation: NavigationItem[] = [
     icon: "shop",
     children: [
       {
-        id: "admin-products",
-        label: "Product management",
-        href: "/admin/commerce/products",
+        id: "admin-products", label: "Product management", href: "/admin/commerce/products",
         children: [
-          {
-            id: "admin-product-list",
-            label: "Products",
-            href: "/admin/commerce/products/list",
-          },
-          {
-            id: "admin-product-categories",
-            label: "Categories",
-            href: "/admin/commerce/products/categories",
-          },
-          {
-            id: "admin-inventory",
-            label: "Inventory",
-            href: "/admin/commerce/products/inventory",
-          },
+          { id: "admin-product-list", label: "Products", href: "/admin/commerce/products" },
+          { id: "admin-product-create", label: "Add product", href: "/admin/commerce/products/create" },
+          { id: "admin-product-categories", label: "Categories & brands", href: "/admin/commerce/products/categories" },
+          { id: "admin-inventory", label: "Inventory", href: "/admin/commerce/products/inventory" },
         ],
       },
       {
-        id: "admin-orders",
-        label: "Order management",
-        href: "/admin/commerce/orders",
+        id: "admin-orders", label: "Order management", href: "/admin/commerce/orders",
         children: [
-          {
-            id: "admin-all-orders",
-            label: "All orders",
-            href: "/admin/commerce/orders/all",
-          },
-          {
-            id: "admin-pending-orders",
-            label: "Pending orders",
-            href: "/admin/commerce/orders/pending",
-            badge: "5",
-          },
-          {
-            id: "admin-returns",
-            label: "Returns & refunds",
-            href: "/admin/commerce/orders/returns",
-          },
+          { id: "admin-all-orders", label: "All orders", href: "/admin/commerce/orders" },
+          { id: "admin-pending-orders", label: "Pending orders", href: "/admin/commerce/orders/pending" },
+          { id: "admin-returns", label: "Returns & refunds", href: "/admin/commerce/orders/returns" },
         ],
       },
-      {
-        id: "admin-commerce-payments",
-        label: "Payments",
-        href: "/admin/commerce/payments",
-      },
-      {
-        id: "admin-reviews",
-        label: "Reviews",
-        href: "/admin/commerce/reviews",
-      },
+      { id: "admin-commerce-payments", label: "Payments", href: "/admin/commerce/payments" },
+      { id: "admin-coupons", label: "Coupons", href: "/admin/commerce/coupons" },
+      { id: "admin-commerce-settings", label: "Shipping settings", href: "/admin/commerce/settings" },
+      { id: "admin-reviews", label: "Reviews", href: "/admin/commerce/reviews" },
+      { id: "admin-commerce-reports", label: "Reports", href: "/admin/commerce/reports" },
     ],
   },
   {

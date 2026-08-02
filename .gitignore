@@ -16,6 +16,7 @@ out
 .phase3-rollback
 .phase4-rollback
 .phase5-rollback
+.phase6-rollback
 Holy-Life-Initial-Credentials.txt
 *.tsbuildinfo
 
@@ -36,3 +37,6 @@ Holy-Life-Phase4-Hardening-Report*.txt
 # Python cache
 __pycache__/
 *.pyc
+
+# Local VS Code Counter reports
+.VSCodeCounter/

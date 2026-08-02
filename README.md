@@ -262,3 +262,8 @@ Primary routes:
 Run the replace patch's `APPLY_PHASE5_WINDOWS.ps1`. The patch validates the baseline, creates a rollback copy, commits directly to `main`, watches GitHub Actions, deploys the exact image, and verifies the live health endpoint.
 
 See `docs/PHASE_5_DOCTOR_APPOINTMENT.md`.
+
+
+## Phase 6 E-commerce
+
+Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund, review and commerce reporting workflows. See `docs/PHASE_6_ECOMMERCE.md`.

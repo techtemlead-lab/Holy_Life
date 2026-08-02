@@ -59,6 +59,13 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.healthcare.patients", title: "Patients", href: "/admin/healthcare/patients", order: 20, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.patients.patient.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce", title: "E-commerce", iconKey: "shop", order: 30, depth: 0, department: "COMMERCE", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce.products", title: "Product management", href: "/admin/commerce/products", order: 10, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.categories", title: "Categories & brands", href: "/admin/commerce/products/categories", order: 12, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.category.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.inventory", title: "Inventory", href: "/admin/commerce/products/inventory", order: 14, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.inventory.stock.view", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.orders", title: "Order management", href: "/admin/commerce/orders", order: 20, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.orders.order.view", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.coupons", title: "Coupons", href: "/admin/commerce/coupons", order: 30, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.coupon.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.shipping", title: "Shipping settings", href: "/admin/commerce/settings", order: 40, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.shipping.shipping.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.reviews", title: "Reviews", href: "/admin/commerce/reviews", order: 50, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.product.edit", surface: "ADMIN_PANEL" },
+  { key: "admin.commerce.reports", title: "Commerce reports", href: "/admin/commerce/reports", order: 60, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.reports.commerce-report.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning", title: "Course management", iconKey: "learning", order: 40, depth: 0, department: "LEARNING", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning.courses", title: "Courses", href: "/admin/learning/courses", order: 10, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
   { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
@@ -543,6 +550,95 @@ async function seedPhase5Healthcare(): Promise<void> {
   });
 }
 
+
+
+async function seedPhase6Commerce(): Promise<void> {
+  const categories = [
+    { name: "Nutrition & supplements", slug: "nutrition-supplements", description: "Nutrition and wellness support products.", displayOrder: 10 },
+    { name: "Healthy foods", slug: "healthy-foods", description: "Practical healthier food choices.", displayOrder: 20 },
+    { name: "Fitness & recovery", slug: "fitness-recovery", description: "Movement, recovery and fitness essentials.", displayOrder: 30 },
+  ];
+  const categoryIds = new Map<string, string>();
+  for (const item of categories) {
+    const category = await prisma.productCategory.upsert({
+      where: { slug: item.slug },
+      update: { name: item.name, description: item.description, displayOrder: item.displayOrder, isActive: true },
+      create: { ...item, isActive: true },
+      select: { id: true },
+    });
+    categoryIds.set(item.slug, category.id);
+  }
+
+  const brand = await prisma.productBrand.upsert({
+    where: { slug: "holy-life" },
+    update: { name: "Holy Life", description: "Holy Life selected wellness products.", isActive: true },
+    create: { name: "Holy Life", slug: "holy-life", description: "Holy Life selected wellness products.", isActive: true },
+    select: { id: true },
+  });
+
+  const products = [
+    {
+      slug: "daily-wellness-starter-pack", name: "Daily Wellness Starter Pack", category: "nutrition-supplements",
+      shortDescription: "A simple daily wellness bundle selected for consistent routines.",
+      description: "A practical Holy Life starter bundle for customers building a consistent daily wellness routine.",
+      sku: "HL-WELLNESS-001", variantName: "Standard pack", price: 1490, compareAtPrice: 1690, stock: 40,
+      imageUrl: "/commerce/wellness-pack.svg", featured: true, order: 10,
+    },
+    {
+      slug: "healthy-breakfast-box", name: "Healthy Breakfast Box", category: "healthy-foods",
+      shortDescription: "Balanced pantry essentials for convenient healthier breakfasts.",
+      description: "A curated collection of breakfast staples designed for convenience and portion-aware meal planning.",
+      sku: "HL-FOOD-001", variantName: "7-day box", price: 1190, compareAtPrice: null, stock: 30,
+      imageUrl: "/commerce/breakfast-box.svg", featured: true, order: 20,
+    },
+    {
+      slug: "recovery-resistance-band", name: "Recovery Resistance Band", category: "fitness-recovery",
+      shortDescription: "Portable resistance support for guided movement and recovery routines.",
+      description: "A compact resistance band suitable for coach-guided mobility, fitness and rehabilitation routines.",
+      sku: "HL-FIT-001", variantName: "Medium resistance", price: 650, compareAtPrice: 750, stock: 55,
+      imageUrl: "/commerce/resistance-band.svg", featured: false, order: 30,
+    },
+  ];
+
+  for (const item of products) {
+    const categoryId = categoryIds.get(item.category);
+    if (!categoryId) throw new Error(`Missing product category: ${item.category}`);
+    const existing = await prisma.product.findUnique({ where: { slug: item.slug }, select: { id: true } });
+    const product = existing
+      ? await prisma.product.update({ where: { id: existing.id }, data: { name: item.name, categoryId, brandId: brand.id, shortDescription: item.shortDescription, description: item.description, status: "ACTIVE", isFeatured: item.featured, displayOrder: item.order } })
+      : await prisma.product.create({ data: { name: item.name, slug: item.slug, categoryId, brandId: brand.id, shortDescription: item.shortDescription, description: item.description, status: "ACTIVE", isFeatured: item.featured, displayOrder: item.order } });
+
+    const existingVariant = await prisma.productVariant.findUnique({ where: { sku: item.sku }, select: { id: true } });
+    const variant = existingVariant
+      ? await prisma.productVariant.update({ where: { id: existingVariant.id }, data: { productId: product.id, name: item.variantName, price: new Prisma.Decimal(item.price), compareAtPrice: item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null, isDefault: true, isActive: true } })
+      : await prisma.productVariant.create({ data: { productId: product.id, sku: item.sku, name: item.variantName, price: new Prisma.Decimal(item.price), compareAtPrice: item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null, stockOnHand: item.stock, lowStockAt: 5, isDefault: true, isActive: true } });
+    if (!existingVariant && item.stock > 0) {
+      await prisma.stockMovement.create({ data: { variantId: variant.id, type: "OPENING", quantity: item.stock, balanceAfter: item.stock, note: "Phase 6 demo opening stock" } });
+    }
+    const existingImage = await prisma.productImage.findFirst({ where: { productId: product.id, isPrimary: true }, select: { id: true } });
+    if (existingImage) await prisma.productImage.update({ where: { id: existingImage.id }, data: { url: item.imageUrl, altText: item.name, position: 0 } });
+    else await prisma.productImage.create({ data: { productId: product.id, url: item.imageUrl, altText: item.name, isPrimary: true, position: 0 } });
+  }
+
+  const shippingMethods = [
+    { code: "DHAKA_STANDARD", name: "Dhaka standard delivery", fee: 80, freeAbove: 3000, estimatedDays: "1-2 business days", displayOrder: 10 },
+    { code: "BANGLADESH_STANDARD", name: "Outside Dhaka delivery", fee: 150, freeAbove: 5000, estimatedDays: "2-4 business days", displayOrder: 20 },
+  ];
+  for (const item of shippingMethods) {
+    await prisma.shippingMethod.upsert({ where: { code: item.code }, update: { ...item, fee: new Prisma.Decimal(item.fee), freeAbove: new Prisma.Decimal(item.freeAbove), isActive: true }, create: { ...item, fee: new Prisma.Decimal(item.fee), freeAbove: new Prisma.Decimal(item.freeAbove), isActive: true } });
+  }
+  await prisma.coupon.upsert({
+    where: { code: "WELCOME10" },
+    update: { name: "Welcome 10%", type: "PERCENTAGE", value: new Prisma.Decimal(10), maximumDiscount: new Prisma.Decimal(500), minimumSubtotal: new Prisma.Decimal(1000), perUserLimit: 1, isActive: true },
+    create: { code: "WELCOME10", name: "Welcome 10%", type: "PERCENTAGE", value: new Prisma.Decimal(10), maximumDiscount: new Prisma.Decimal(500), minimumSubtotal: new Prisma.Decimal(1000), perUserLimit: 1, isActive: true },
+  });
+  await prisma.systemSetting.upsert({
+    where: { key: "phase6.commerce.seed-version" },
+    update: { value: { version: 1, checkedAt: new Date().toISOString() } },
+    create: { key: "phase6.commerce.seed-version", value: { version: 1, appliedAt: new Date().toISOString(), currency: "BDT", paymentMethods: ["CASH_ON_DELIVERY", "MANUAL_PAYMENT"] } },
+  });
+}
+
 async function seedAuthUsers(): Promise<void> {
   const masterAdminRole = await prisma.role.findUniqueOrThrow({ where: { code: "MASTER_ADMIN" } });
   const memberRole = await prisma.role.findUniqueOrThrow({ where: { code: "MEMBER" } });
@@ -631,6 +727,7 @@ async function main(): Promise<void> {
   await seedPhase4WebsiteCms();
   await seedAuthUsers();
   await seedPhase5Healthcare();
+  await seedPhase6Commerce();
 }
 
 main()
