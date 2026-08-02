@@ -62,3 +62,7 @@ The environment could not reach the npm registry and does not provide Docker. Th
 ## Phase 6 E-commerce
 
 Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund, review and commerce reporting workflows. See `docs/PHASE_6_ECOMMERCE.md`.
+
+
+## Phase 7 validation
+Run `powershell -ExecutionPolicy Bypass -File .\VALIDATE_PHASE7_WINDOWS.ps1` and `npm run test:learning`.

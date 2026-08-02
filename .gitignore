@@ -17,6 +17,7 @@ out
 .phase4-rollback
 .phase5-rollback
 .phase6-rollback
+.phase7-rollback
 Holy-Life-Initial-Credentials.txt
 *.tsbuildinfo
 

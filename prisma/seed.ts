@@ -68,6 +68,9 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.commerce.reports", title: "Commerce reports", href: "/admin/commerce/reports", order: 60, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.reports.commerce-report.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning", title: "Course management", iconKey: "learning", order: 40, depth: 0, department: "LEARNING", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning.courses", title: "Courses", href: "/admin/learning/courses", order: 10, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.courses.course.view", surface: "ADMIN_PANEL" },
+  { key: "admin.learning.enrollments", title: "Enrollments", href: "/admin/learning/enrollments", order: 20, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.enrollments.enrollment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.learning.assessments", title: "Assessments", href: "/admin/learning/assessments", order: 30, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.assessments.quiz.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.learning.certificates", title: "Certificates", href: "/admin/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.certificates.certificate.issue", surface: "ADMIN_PANEL" },
   { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
 
   { key: "super.overview", title: "System overview", href: "/super-admin", iconKey: "dashboard", order: 10, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
@@ -720,6 +723,81 @@ async function seedAuthUsers(): Promise<void> {
   }
 }
 
+
+async function seedPhase7Learning(): Promise<void> {
+  const category = await prisma.courseCategory.upsert({
+    where: { slug: "healthy-living" },
+    update: { name: "Healthy Living", description: "Practical wellness and lifestyle learning.", isActive: true },
+    create: { name: "Healthy Living", slug: "healthy-living", description: "Practical wellness and lifestyle learning.", displayOrder: 10 },
+  });
+
+  const instructor = await prisma.instructorProfile.upsert({
+    where: { slug: "holy-life-academy" },
+    update: { name: "Holy Life Academy", title: "Health education team", isActive: true },
+    create: { name: "Holy Life Academy", slug: "holy-life-academy", title: "Health education team", bio: "A multidisciplinary learning team focused on practical and accessible health education.", expertise: ["Wellness", "Nutrition", "Healthy habits"] },
+  });
+
+  const course = await prisma.course.upsert({
+    where: { slug: "healthy-habits-foundation" },
+    update: { categoryId: category.id, instructorId: instructor.id, status: "PUBLISHED", publishedAt: new Date() },
+    create: {
+      categoryId: category.id,
+      instructorId: instructor.id,
+      title: "Healthy Habits Foundation",
+      slug: "healthy-habits-foundation",
+      shortDescription: "Build a realistic daily routine for sleep, food, movement and stress management.",
+      description: "A beginner-friendly course with short lessons, practical actions and measurable progress.",
+      learningOutcomes: ["Create a sustainable daily health routine", "Understand the basics of balanced meals", "Improve sleep and recovery habits"],
+      requirements: ["No prior health education required", "A willingness to track simple daily habits"],
+      level: "BEGINNER",
+      status: "PUBLISHED",
+      language: "Bangla",
+      price: 0,
+      isFeatured: true,
+      certificateEnabled: true,
+      estimatedMinutes: 75,
+      publishedAt: new Date(),
+      displayOrder: 10,
+    },
+  });
+
+  const moduleOne = await prisma.courseModule.upsert({
+    where: { courseId_position: { courseId: course.id, position: 1 } },
+    update: { title: "Start with the basics", isPublished: true },
+    create: { courseId: course.id, title: "Start with the basics", description: "Understand the foundation before changing your routine.", position: 1 },
+  });
+
+  await prisma.courseLesson.upsert({
+    where: { moduleId_slug: { moduleId: moduleOne.id, slug: "your-health-baseline" } },
+    update: { title: "Your health baseline", isPublished: true },
+    create: { moduleId: moduleOne.id, title: "Your health baseline", slug: "your-health-baseline", type: "ARTICLE", summary: "Create a simple snapshot of your current habits.", content: "Before changing your routine, observe it for three days. Record sleep, water, meals, movement and stress without judging yourself.\nUse the notes to choose one small improvement for the next week.", durationMinutes: 15, position: 1, isPreview: true },
+  });
+
+  await prisma.courseLesson.upsert({
+    where: { moduleId_slug: { moduleId: moduleOne.id, slug: "the-four-daily-pillars" } },
+    update: { title: "The four daily pillars", isPublished: true },
+    create: { moduleId: moduleOne.id, title: "The four daily pillars", slug: "the-four-daily-pillars", type: "VIDEO", summary: "Sleep, food, movement and recovery work together.", content: "Focus on consistency instead of perfection. A realistic routine repeated most days is more useful than an extreme plan followed briefly.", durationMinutes: 20, position: 2 },
+  });
+
+  const moduleTwo = await prisma.courseModule.upsert({
+    where: { courseId_position: { courseId: course.id, position: 2 } },
+    update: { title: "Build your weekly plan", isPublished: true },
+    create: { courseId: course.id, title: "Build your weekly plan", description: "Turn the foundation into a repeatable plan.", position: 2 },
+  });
+
+  await prisma.courseLesson.upsert({
+    where: { moduleId_slug: { moduleId: moduleTwo.id, slug: "design-a-seven-day-plan" } },
+    update: { title: "Design a seven-day plan", isPublished: true },
+    create: { moduleId: moduleTwo.id, title: "Design a seven-day plan", slug: "design-a-seven-day-plan", type: "ARTICLE", summary: "Choose simple actions that fit your schedule.", content: "Select one action for sleep, one for meals and one for movement. Make each action small enough to complete on a busy day.", durationMinutes: 20, position: 1 },
+  });
+
+  await prisma.systemSetting.upsert({
+    where: { key: "phase7.learning.seed-version" },
+    update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+    create: { key: "phase7.learning.seed-version", value: { version: 1, appliedAt: new Date().toISOString() } },
+  });
+}
+
 async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
@@ -728,6 +806,7 @@ async function main(): Promise<void> {
   await seedAuthUsers();
   await seedPhase5Healthcare();
   await seedPhase6Commerce();
+  await seedPhase7Learning();
 }
 
 main()

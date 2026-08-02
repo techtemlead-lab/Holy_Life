@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { PublicPageRenderer } from "@/components/cms/public-page-renderer";
+import Link from "next/link";
+import { CourseCard } from "@/components/learning/course-card";
 import { PublicShell } from "@/components/layout/public-shell";
-import { getPublishedWebsitePage } from "@/lib/cms/queries";
-
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPublishedWebsitePage("courses");
-  return { title: page?.seoTitle ?? page?.title ?? "Holy Life", description: page?.seoDescription ?? page?.excerpt ?? undefined, alternates: { canonical: page?.canonicalPath ?? "/courses" } };
-}
-
-export default async function PublicSystemPage() {
-  const page = await getPublishedWebsitePage("courses");
-  return <PublicShell>{page ? <PublicPageRenderer page={page} /> : null}</PublicShell>;
-}
+import { db } from "@/lib/db";
+import { listPublishedCourses } from "@/lib/learning/queries";
+export const dynamic="force-dynamic";
+export const metadata:Metadata={title:"Courses | Holy Life",description:"Practical health, wellness and professional learning from Holy Life."};
+export default async function CoursesPage({searchParams}:{searchParams:Promise<{category?:string;q?:string}>}){const query=await searchParams;const [courses,categories]=await Promise.all([listPublishedCourses({category:query.category,q:query.q}),db.courseCategory.findMany({where:{isActive:true},orderBy:[{displayOrder:"asc"},{name:"asc"}]})]);return <PublicShell><section className="learning-hero"><div className="public-container"><span className="commerce-eyebrow">Holy Life Academy</span><h1>Learn practical skills for a healthier life.</h1><p>Structured courses, measurable progress, assessments and verified certificates.</p><div className="commerce-hero-actions"><Link className="public-primary-button" href="#course-catalog">Explore courses</Link><Link className="public-login-link" href="/dashboard/learning/courses">My learning</Link></div></div></section><section className="public-container learning-catalog" id="course-catalog"><form className="commerce-filter-bar" method="get"><input aria-label="Search courses" name="q" placeholder="Search course or instructor" defaultValue={query.q??""}/><select aria-label="Category" name="category" defaultValue={query.category??""}><option value="">All categories</option>{categories.map((item)=><option key={item.id} value={item.slug}>{item.name}</option>)}</select><button className="public-primary-button" type="submit">Search</button></form><div className="commerce-section-heading"><div><span>Course catalog</span><h2>{courses.length} course{courses.length===1?"":"s"}</h2></div><Link href="/dashboard/learning/courses">Student dashboard →</Link></div>{courses.length?<div className="learning-course-grid">{courses.map((course)=><CourseCard course={course} key={course.id}/>)}</div>:<div className="commerce-empty-public"><h2>No matching courses</h2><p>Try another keyword or category.</p><Link className="public-primary-button" href="/courses">Reset filters</Link></div>}</section></PublicShell>}

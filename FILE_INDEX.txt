@@ -336,3 +336,12 @@ tests/rbac-catalog.test.ts
 tests/rbac-role-code.test.ts
 tests/rbac-scope.test.ts
 tsconfig.json
+
+PHASE 7 LEARNING
+- prisma/migrations/20260802180000_phase7_learning/migration.sql
+- src/lib/learning/*
+- src/components/learning/*
+- src/app/courses/*
+- src/app/admin/learning/*
+- src/app/dashboard/learning/*
+- tests/learning-*.test.ts
