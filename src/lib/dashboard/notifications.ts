@@ -3,6 +3,7 @@ import type {
   DepartmentCode,
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { queueAutomaticMessaging } from "@/lib/messaging/service";
 
 export async function createDashboardNotification(input: {
   userId?: string | null;
@@ -40,6 +41,18 @@ export async function createDashboardNotification(input: {
         href: input.href ?? null,
       },
     });
+    try {
+      await queueAutomaticMessaging({
+        userId: input.userId,
+        dedupeKey: input.dedupeKey,
+        department: input.department ?? null,
+        title: input.title,
+        message: input.message ?? null,
+        href: input.href ?? null,
+      });
+    } catch (error) {
+      console.error("External messaging queue failed", error);
+    }
   } catch (error) {
     // Notifications are supplemental. A failed inbox write must never undo a
     // successful appointment, order, enrollment, or certificate operation.

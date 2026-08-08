@@ -77,6 +77,7 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.learning.assessments", title: "Assessments", href: "/admin/learning/assessments", order: 30, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.assessments.quiz.manage", surface: "ADMIN_PANEL" },
   { key: "admin.learning.certificates", title: "Certificates", href: "/admin/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.certificates.certificate.issue", surface: "ADMIN_PANEL" },
   { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
+  { key: "admin.messages", title: "Communications", href: "/admin/messages", iconKey: "message", order: 55, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.messaging.campaign.view", surface: "ADMIN_PANEL" },
   { key: "admin.finance", title: "Finance & reports", iconKey: "reports", order: 60, depth: 0, department: "SYSTEM", surface: "ADMIN_PANEL" },
   { key: "admin.finance.payments", title: "Manual payments", href: "/admin/finance/payments", order: 10, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
   { key: "admin.finance.transactions", title: "Transactions", href: "/admin/finance/transactions", order: 20, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
@@ -925,6 +926,61 @@ async function seedPhase9Finance(): Promise<void> {
   });
 }
 
+async function seedPhase10Messaging(): Promise<void> {
+  const phase10PermissionKeys = [
+    "system.messaging.template.view",
+    "system.messaging.template.manage",
+    "system.messaging.campaign.view",
+    "system.messaging.campaign.send",
+    "system.messaging.campaign.cancel",
+    "system.messaging.delivery.view",
+    "system.messaging.delivery.retry",
+  ];
+
+  const masterAdmin = await prisma.role.findUnique({
+    where: { code: "MASTER_ADMIN" },
+    select: { id: true },
+  });
+  if (masterAdmin) {
+    const permissions = await prisma.permission.findMany({
+      where: { key: { in: phase10PermissionKeys } },
+      select: { id: true },
+    });
+    for (const permission of permissions) {
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: masterAdmin.id, permissionId: permission.id } },
+        update: { allowed: true },
+        create: { roleId: masterAdmin.id, permissionId: permission.id, allowed: true },
+      });
+    }
+  }
+
+  await prisma.systemSetting.upsert({
+    where: { key: "phase10.messaging.seed-version" },
+    update: {
+      value: {
+        version: 1,
+        architecture: "DB_OUTBOX_SIGNED_WEBHOOK",
+        providerNeutral: true,
+        externalMessagingDefault: "DISABLED",
+        marketingRequiresOptIn: true,
+        appliedAt: new Date().toISOString(),
+      },
+    },
+    create: {
+      key: "phase10.messaging.seed-version",
+      value: {
+        version: 1,
+        architecture: "DB_OUTBOX_SIGNED_WEBHOOK",
+        providerNeutral: true,
+        externalMessagingDefault: "DISABLED",
+        marketingRequiresOptIn: true,
+        appliedAt: new Date().toISOString(),
+      },
+    },
+  });
+}
+
 async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
@@ -936,6 +992,7 @@ async function main(): Promise<void> {
   await seedPhase7Learning();
   await seedPhase8Dashboard();
   await seedPhase9Finance();
+  await seedPhase10Messaging();
 }
 
 main()

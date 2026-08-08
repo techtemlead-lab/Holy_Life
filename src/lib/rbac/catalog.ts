@@ -123,6 +123,13 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   permission("SYSTEM", "reports", "financial-report", "view", "View unified financial and revenue reports."),
   permission("SYSTEM", "reports", "financial-report", "export", "Export unified finance reports."),
   permission("SYSTEM", "notifications", "notification", "manage", "Send local in-app dashboard notifications."),
+  permission("SYSTEM", "messaging", "template", "view", "View external messaging templates."),
+  permission("SYSTEM", "messaging", "template", "manage", "Create and manage external messaging templates."),
+  permission("SYSTEM", "messaging", "campaign", "view", "View external messaging campaigns."),
+  permission("SYSTEM", "messaging", "campaign", "send", "Queue external service or consented marketing campaigns."),
+  permission("SYSTEM", "messaging", "campaign", "cancel", "Cancel queued external messaging campaigns."),
+  permission("SYSTEM", "messaging", "delivery", "view", "View external messaging delivery history."),
+  permission("SYSTEM", "messaging", "delivery", "retry", "Retry terminal external messaging failures."),
   permission("SYSTEM", "settings", "setting", "manage", "Manage platform settings."),
 ];
 
@@ -271,6 +278,16 @@ export const ROLE_PRESETS = [
     isAdminRole: true,
     isMasterAdmin: false,
     patterns: ["system.finance.*", "system.reports.*", "system.notifications.notification.manage"],
+  },
+  {
+    code: "COMMUNICATION_MANAGER",
+    name: "Communication Manager",
+    description: "Message templates, service/marketing campaigns, delivery review, and retries.",
+    defaultDataScope: "ALL" as DataScopeValue,
+    isSystem: true,
+    isAdminRole: true,
+    isMasterAdmin: false,
+    patterns: ["system.messaging.*", "system.notifications.notification.manage"],
   },
   {
     code: "WEBSITE_CONTENT_MANAGER",

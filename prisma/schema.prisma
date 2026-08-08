@@ -262,6 +262,45 @@ enum DashboardNotificationKind {
   ACTION
 }
 
+
+enum MessagingChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum MessagingPurpose {
+  SERVICE
+  MARKETING
+}
+
+enum MessagingTemplateStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum MessagingCampaignStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  CANCELED
+}
+
+enum MessagingDeliveryStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  FAILED
+  CANCELED
+}
+
+enum MessagingAudience {
+  USER
+  ALL_ACTIVE
+}
+
 enum SavedItemType {
   DOCTOR
   PRODUCT
@@ -355,6 +394,11 @@ model User {
   certificatesIssued     CourseCertificate[] @relation("CertificateIssuedBy")
   reviewsModerated       CourseReview[] @relation("CourseReviewModeratedBy")
   dashboardNotifications DashboardNotification[]
+  messagingPreference   MessagingPreference?
+  messagingTemplatesCreated MessagingTemplate[] @relation("MessagingTemplateCreatedBy")
+  messagingTemplatesUpdated MessagingTemplate[] @relation("MessagingTemplateUpdatedBy")
+  messagingCampaignsCreated MessagingCampaign[] @relation("MessagingCampaignCreatedBy")
+  messagingDeliveries   MessagingDelivery[]
   savedItems             SavedItem[]
   paymentAccounts        PaymentAccount[]
   paymentTransactionsSubmitted PaymentTransaction[] @relation("PaymentTransactionSubmittedBy")
@@ -1543,6 +1587,111 @@ model DashboardNotification {
   @@unique([userId, dedupeKey])
   @@index([userId, isRead, createdAt])
   @@index([userId, department, createdAt])
+}
+
+
+model MessagingPreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  emailEnabled      Boolean  @default(true)
+  smsEnabled        Boolean  @default(true)
+  whatsappEnabled   Boolean  @default(false)
+  marketingEnabled  Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MessagingTemplate {
+  id            String                  @id @default(cuid())
+  code          String                  @unique
+  name          String
+  channel       MessagingChannel
+  department    DepartmentCode?
+  subject       String?
+  body          String
+  status        MessagingTemplateStatus @default(DRAFT)
+  createdById   String?
+  updatedById   String?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+
+  createdBy     User?                   @relation("MessagingTemplateCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy     User?                   @relation("MessagingTemplateUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  campaigns     MessagingCampaign[]
+  deliveries    MessagingDelivery[]
+
+  @@index([channel, status])
+  @@index([department, status])
+}
+
+model MessagingCampaign {
+  id             String                  @id @default(cuid())
+  code           String                  @unique
+  name           String
+  channel        MessagingChannel
+  purpose        MessagingPurpose        @default(SERVICE)
+  audience       MessagingAudience
+  department     DepartmentCode?
+  templateId     String?
+  recipient      String?
+  subject        String?
+  body           String?
+  status         MessagingCampaignStatus @default(QUEUED)
+  scheduledAt    DateTime?
+  queuedAt       DateTime                 @default(now())
+  completedAt    DateTime?
+  recipientCount Int                      @default(0)
+  sentCount      Int                      @default(0)
+  deliveredCount Int                     @default(0)
+  failedCount    Int                      @default(0)
+  createdById    String?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  template       MessagingTemplate?       @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  createdBy      User?                    @relation("MessagingCampaignCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  deliveries     MessagingDelivery[]
+
+  @@index([status, scheduledAt])
+  @@index([channel, createdAt])
+  @@index([purpose, createdAt])
+}
+
+model MessagingDelivery {
+  id                String                  @id @default(cuid())
+  campaignId        String?
+  templateId        String?
+  userId            String?
+  channel           MessagingChannel
+  purpose           MessagingPurpose        @default(SERVICE)
+  target            String
+  subject           String?
+  body              String
+  status            MessagingDeliveryStatus @default(QUEUED)
+  dedupeKey         String                  @unique
+  attemptCount      Int                     @default(0)
+  maxAttempts       Int                     @default(5)
+  nextAttemptAt     DateTime                 @default(now())
+  lockedAt          DateTime?
+  providerMessageId String?
+  providerStatus    String?
+  lastError         String?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  failedAt          DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  campaign          MessagingCampaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  template          MessagingTemplate?       @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  user              User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+  @@index([campaignId, status])
+  @@index([userId, createdAt])
+  @@index([providerMessageId])
 }
 
 model SavedItem {

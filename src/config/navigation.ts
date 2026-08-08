@@ -394,7 +394,7 @@ export const adminNavigation: NavigationItem[] = [
   },
   {
     id: "admin-messages",
-    label: "Messages",
+    label: "Communications",
     href: "/admin/messages",
     icon: "message",
   },

@@ -2,6 +2,7 @@ import { EmptyState, PageHeader, SectionCard, TabBar } from "@/components/ui/pan
 import { NotificationList } from "@/components/dashboard/notification-list";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { listDashboardNotifications } from "@/lib/dashboard/queries";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +14,10 @@ export default async function NotificationsPage({
   const query = await searchParams;
   const session = await requireAuthenticatedSession("/dashboard/notifications");
   const mode = query.view === "unread" ? "unread" : "all";
-  const [notifications, unread] = await Promise.all([
+  const [notifications, unread, messagingPreference] = await Promise.all([
     listDashboardNotifications(session.user.id, mode),
     listDashboardNotifications(session.user.id, "unread"),
+    db.messagingPreference.findUnique({ where: { userId: session.user.id } }),
   ]);
 
   return (
@@ -37,6 +39,16 @@ export default async function NotificationsPage({
       ]} />
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
+
+      <SectionCard title="External messaging preferences" description="Service messages use verified contact details. Marketing delivery always requires explicit opt-in.">
+        <form action="/api/dashboard/notifications/preferences" className="admin-form-stack" method="post">
+          <label className="form-field"><span><input defaultChecked={messagingPreference?.emailEnabled ?? true} name="emailEnabled" type="checkbox" /> Email service messages</span></label>
+          <label className="form-field"><span><input defaultChecked={messagingPreference?.smsEnabled ?? true} name="smsEnabled" type="checkbox" /> SMS service messages</span></label>
+          <label className="form-field"><span><input defaultChecked={messagingPreference?.whatsappEnabled ?? false} name="whatsappEnabled" type="checkbox" /> WhatsApp service messages</span></label>
+          <label className="form-field"><span><input defaultChecked={messagingPreference?.marketingEnabled ?? false} name="marketingEnabled" type="checkbox" /> Allow marketing messages on enabled channels</span></label>
+          <button className="ui-button ui-button-secondary" type="submit">Save messaging preferences</button>
+        </form>
+      </SectionCard>
       <SectionCard title={mode === "unread" ? "Unread notifications" : "All notifications"} description={`${notifications.length} update${notifications.length === 1 ? "" : "s"} in this view.`}>
         {notifications.length ? <NotificationList notifications={notifications} /> : <EmptyState icon="bell" title="No notifications here" description="New account and department updates will appear automatically." />}
       </SectionCard>

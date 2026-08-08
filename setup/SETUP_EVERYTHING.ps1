@@ -53,7 +53,7 @@ function Invoke-Checked {
     }
 }
 
-Write-Host "" 
+Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "HOLY LIFE TERMINAL-ONLY VPS + TERRAFORM + CI/CD SETUP" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
@@ -92,7 +92,7 @@ $BootstrapText = Get-Content (Join-Path $ProjectRoot "deploy\bootstrap-vps.sh") 
 $BootstrapB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($BootstrapText))
 $RemoteBootstrap = "printf '%s' '$BootstrapB64' | base64 -d | bash -s -- '$Domain' '$PublicKeyB64'"
 
-Write-Host "" 
+Write-Host ""
 Write-Host "First VPS authentication may request the existing root password once." -ForegroundColor Yellow
 Invoke-Checked -FailureMessage "VPS bootstrap failed" -Command {
     ssh.exe -o StrictHostKeyChecking=accept-new -p $VpsPort "$rootUser@$VpsHost" $RemoteBootstrap
@@ -105,6 +105,9 @@ Invoke-Checked -FailureMessage "Deploy user key authentication failed" -Command 
 
 $PostgresPassword = New-RandomSecret 42
 $AuthSecret = New-RandomSecret 48
+$MessagingWebhookSecret = New-RandomSecret 48
+$MessagingCallbackSecret = New-RandomSecret 48
+$MessagingDispatchSecret = New-RandomSecret 48
 $OwnerPassword = New-RandomSecret 24
 $OwnerEmail = Read-Host "Primary owner email (default: admin@gmail.com)"
 if ([string]::IsNullOrWhiteSpace($OwnerEmail)) { $OwnerEmail = "admin@gmail.com" }
@@ -130,6 +133,18 @@ TRUST_PROXY=true
 AUTH_DELIVERY_MODE=disabled
 AUTH_DELIVERY_WEBHOOK_URL=
 AUTH_DELIVERY_WEBHOOK_SECRET=
+MESSAGING_MODE=disabled
+MESSAGING_WEBHOOK_URL=
+MESSAGING_WEBHOOK_SECRET=$MessagingWebhookSecret
+MESSAGING_CALLBACK_SECRET=$MessagingCallbackSecret
+MESSAGING_DISPATCH_SECRET=$MessagingDispatchSecret
+MESSAGING_AUTO_CHANNELS=
+MESSAGING_MAX_ATTEMPTS=5
+MESSAGING_DISPATCH_BATCH_SIZE=50
+MESSAGING_CAMPAIGN_MAX_RECIPIENTS=5000
+MESSAGING_RETRY_BASE_SECONDS=60
+MESSAGING_PROVIDER_TIMEOUT_MS=10000
+MESSAGING_STALE_LOCK_MINUTES=10
 SESSION_DAYS=14
 MAX_ACTIVE_SESSIONS=8
 LOGIN_MAX_ATTEMPTS=5
@@ -226,7 +241,7 @@ Write-Host "Waiting for GitHub Actions workflow..." -ForegroundColor Cyan
 Start-Sleep -Seconds 8
 gh run list --repo $Repository --workflow "Holy Life CI and Demo Deployment" --limit 5
 
-Write-Host "" 
+Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host "SETUP COMPLETED AND MAIN PUSHED" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green

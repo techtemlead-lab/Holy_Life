@@ -300,3 +300,7 @@ print-friendly reporting.
 
 This deployment is intentionally **local/manual only**. It does not enable an
 online payment gateway, email, SMS, push notifications, or external webhooks.
+
+## Phase 10 — Messaging automation
+
+The current platform also includes a DB-backed external messaging outbox, reusable communication templates, service/marketing campaigns, user channel preferences, signed provider webhook delivery, retry/backoff, delivery callbacks, and a Communication Manager role. External messaging is provider-neutral and disabled by default. See `docs/PHASE_10_MESSAGING_AUTOMATION.md` before enabling any provider.

@@ -374,3 +374,18 @@ PHASE 9 — LOCAL/MANUAL FINANCE, NOTIFICATIONS & REPORTING
 - docs/PHASE_9_MANUAL_FINANCE_REPORTING.md
 - VALIDATE_PHASE9_WINDOWS.ps1
 - setup/RUN_PHASE9_WINDOWS.ps1
+
+PHASE 10 — MESSAGING & NOTIFICATION AUTOMATION
+- prisma/migrations/20260809030000_phase10_messaging_automation/migration.sql
+- src/lib/messaging/*
+- src/app/admin/messages/page.tsx
+- src/app/api/admin/messages/*
+- src/app/api/dashboard/notifications/preferences/route.ts
+- src/app/api/internal/messaging/dispatch/route.ts
+- src/app/api/integrations/messaging/status/route.ts
+- ops/messaging/dispatch.sh
+- ops/systemd/holy-life-messaging-dispatch.{service,timer}
+- tests/messaging-*.test.ts
+- docs/PHASE_10_MESSAGING_AUTOMATION.md
+- VALIDATE_PHASE10_WINDOWS.ps1
+- setup/RUN_PHASE10_WINDOWS.ps1

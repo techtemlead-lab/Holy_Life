@@ -27,6 +27,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/finance/payments", "system.finance.payment.view"],
   ["/admin/finance/transactions", "system.finance.payment.view"],
   ["/admin/reports", "system.reports.financial-report.view"],
+  ["/admin/messages", "system.messaging.campaign.view"],
   ["/admin/notifications", "system.notifications.notification.manage"],
   ["/admin/settings", "system.settings.setting.manage"],
 ];

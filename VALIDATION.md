@@ -94,3 +94,21 @@ deployment, and protected live finance/reporting routes.
 - Pre-Phase 9 direct appointment/order payment-status mutation APIs are disabled in favor of the unified ledger.
 - Existing commerce manual checkout references are migrated into pending verification transactions.
 - Historical partial payment amounts are not fabricated; those accounts require explicit reconciliation.
+
+## Phase 10 validation target
+
+Phase 10 adds provider-neutral external messaging through a PostgreSQL outbox and signed webhook boundary.
+
+CI must verify:
+
+- Prisma generation and Phase 10 migration compatibility;
+- strict TypeScript type checking and lint;
+- messaging signature, template, validation, and existing repository tests;
+- RBAC route coverage for campaigns, templates, deliveries, and retries;
+- same-origin checks on user/admin form writes;
+- bearer protection on the internal dispatcher;
+- timestamped HMAC validation on provider callbacks;
+- marketing opt-in and verified-contact rules in the queue service;
+- provider-neutral implementation with no vendor SDK dependency;
+- application/migrator image builds and Trivy critical-vulnerability gates;
+- deployment and protected live communications routes.

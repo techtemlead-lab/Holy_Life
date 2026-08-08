@@ -1,0 +1,12 @@
+[Unit]
+Description=Dispatch Holy Life messaging outbox every minute
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=1m
+AccuracySec=15s
+Persistent=true
+Unit=holy-life-messaging-dispatch.service
+
+[Install]
+WantedBy=timers.target

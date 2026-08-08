@@ -1,0 +1,14 @@
+[Unit]
+Description=Holy Life messaging outbox dispatcher
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/opt/holy-life/ops/messaging/dispatch.sh
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
