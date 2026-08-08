@@ -271,3 +271,21 @@ Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund,
 
 ## Phase 7
 Course and Learning Management is available at `/courses`, `/dashboard/learning/courses`, and `/admin/learning/courses`.
+
+## Phase 8 — Unified Public User Dashboard
+
+Phase 8 unifies member-facing appointment, shopping, course, payment, notification, saved-item, profile, and address workflows under `/dashboard`.
+
+Key routes:
+
+```text
+/dashboard
+/dashboard/activity
+/dashboard/notifications
+/dashboard/payments
+/dashboard/saved
+/dashboard/profile
+/dashboard/profile/addresses
+```
+
+Implementation and security boundaries are documented in `docs/PHASE_8_UNIFIED_DASHBOARD.md`.

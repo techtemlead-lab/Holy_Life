@@ -345,3 +345,16 @@ PHASE 7 LEARNING
 - src/app/admin/learning/*
 - src/app/dashboard/learning/*
 - tests/learning-*.test.ts
+
+
+PHASE 8 — UNIFIED PUBLIC USER DASHBOARD
+- prisma/migrations/20260803170000_phase8_unified_dashboard/migration.sql
+- src/lib/dashboard/*
+- src/components/dashboard/*
+- src/app/dashboard/{activity,notifications,payments,saved,profile/addresses}
+- src/app/api/dashboard/{profile,addresses,notifications,saved}
+- tests/dashboard-status.test.ts
+- tests/dashboard-validation.test.ts
+- docs/PHASE_8_UNIFIED_DASHBOARD.md
+- VALIDATE_PHASE8_WINDOWS.ps1
+- setup/RUN_PHASE8_WINDOWS.ps1

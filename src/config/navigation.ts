@@ -124,11 +124,28 @@ export const dashboardNavigation: NavigationItem[] = [
     ],
   },
   {
+    id: "dashboard-activity",
+    label: "Activity",
+    href: "/dashboard/activity",
+    icon: "activity",
+  },
+  {
+    id: "dashboard-payments-unified",
+    label: "Payments",
+    href: "/dashboard/payments",
+    icon: "file",
+  },
+  {
+    id: "dashboard-saved",
+    label: "Saved items",
+    href: "/dashboard/saved",
+    icon: "heart",
+  },
+  {
     id: "dashboard-notifications",
     label: "Notifications",
     href: "/dashboard/notifications",
     icon: "bell",
-    badge: "3",
   },
   {
     id: "dashboard-support",
@@ -146,6 +163,11 @@ export const dashboardNavigation: NavigationItem[] = [
         id: "dashboard-profile-overview",
         label: "Profile",
         href: "/dashboard/profile",
+      },
+      {
+        id: "dashboard-profile-addresses",
+        label: "Address book",
+        href: "/dashboard/profile/addresses",
       },
       {
         id: "dashboard-profile-security",

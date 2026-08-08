@@ -7,6 +7,7 @@ import { appointmentAccessWhere } from "@/lib/appointments/access";
 import { APPOINTMENT_STATUSES, canTransitionAppointment, type AppointmentStatusValue } from "@/lib/appointments/status";
 import { formLongText, formText } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 
 const PERMISSION_BY_STATUS: Partial<Record<AppointmentStatusValue, string>> = {
   CONFIRMED: "healthcare.appointments.appointment.confirm",
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!APPOINTMENT_STATUSES.includes(statusRaw)) return appointmentRedirect(request, path, "error", "Invalid appointment status.");
     const permission = PERMISSION_BY_STATUS[statusRaw] ?? "healthcare.appointments.appointment.edit";
     if (!hasPermission(session.user, permission)) return appointmentRedirect(request, path, "error", "You do not have permission for this status change.");
-    const appointment = await db.appointment.findFirst({ where: { AND: [{ id: appointmentId }, appointmentAccessWhere(session.user, permission)] }, select: { status: true } });
+    const appointment = await db.appointment.findFirst({ where: { AND: [{ id: appointmentId }, appointmentAccessWhere(session.user, permission)] }, select: { status: true, userId: true, code: true } });
     if (!appointment) return appointmentRedirect(request, "/admin/healthcare/appointments", "error", "Appointment not found.");
     if (!canTransitionAppointment(appointment.status, statusRaw)) return appointmentRedirect(request, path, "error", `Cannot move an appointment from ${appointment.status} to ${statusRaw}.`);
     const now = new Date();
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     });
     await writeAuditLog({ actorId: session.user.id, action: "STATUS_CHANGE", department: "HEALTHCARE", targetType: "Appointment", targetId: appointmentId, metadata: { from: appointment.status, to: statusRaw, cancellationReason }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    await createDashboardNotification({ userId: appointment.userId, dedupeKey: `appointment:${appointmentId}:status:${statusRaw}`, kind: statusRaw === "CANCELLED" ? "WARNING" : statusRaw === "COMPLETED" ? "SUCCESS" : "INFO", department: "HEALTHCARE", title: `Appointment ${statusRaw.replaceAll("_", " ").toLowerCase()}`, message: appointment.code, href: `/dashboard/healthcare/appointments/${appointmentId}` });
     return appointmentRedirect(request, path, "success", `Appointment status changed to ${statusRaw.replaceAll("_", " ").toLowerCase()}.`);
   } catch (error) {
     console.error("Appointment status update failed", error);

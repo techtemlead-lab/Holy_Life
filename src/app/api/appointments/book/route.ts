@@ -4,6 +4,7 @@ import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { AppointmentBookingError, createAppointment } from "@/lib/appointments/service";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { readAppointmentForm, validateAppointmentForm } from "@/lib/appointments/validation";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -53,6 +54,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
+    });
+
+    await createDashboardNotification({
+      userId: session.user.id,
+      dedupeKey: `appointment:${appointment.id}:created`,
+      kind: "ACTION",
+      department: "HEALTHCARE",
+      title: "Appointment request submitted",
+      message: `${appointment.doctor.name} · ${appointment.code}`,
+      href: `/dashboard/healthcare/appointments/${appointment.id}`,
     });
 
     const successUrl = new URL("/appointment/success", request.url);

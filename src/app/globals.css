@@ -5016,3 +5016,511 @@ button.public-primary-button {
 @media(max-width:960px){.learning-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-detail-hero,.learning-detail-grid{grid-template-columns:1fr}.learning-enroll-panel{position:static}.learning-player{grid-template-columns:1fr}.learning-player-sidebar{border-right:0;border-bottom:1px solid var(--border)}.learning-enrollment-grid,.learning-certificate-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.learning-course-grid{grid-template-columns:1fr}.learning-player-main{padding:22px}.learning-player-main header{display:block}.learning-lesson-row{grid-template-columns:1fr}.learning-hero{padding:58px 0}}
 .learning-quiz-page{max-width:860px;margin:0 auto;padding:48px 24px 80px}.learning-quiz-page header{margin-bottom:28px}.learning-quiz-page form{display:grid;gap:18px}.learning-quiz-page fieldset{display:grid;gap:10px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}.learning-quiz-page legend{padding:0 8px;font-weight:800}.learning-quiz-page label{display:flex;gap:10px;align-items:flex-start;padding:9px;border-radius:8px;background:var(--surface-soft)}
+
+/* Phase 8 — Unified public user dashboard */
+.unified-dashboard-grid,
+.unified-profile-grid,
+.unified-address-layout {
+  align-items: start;
+}
+
+.unified-list-link {
+  color: inherit;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.unified-list-link:hover {
+  background: var(--surface-soft);
+  transform: translateX(2px);
+}
+
+.unified-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.unified-quick-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unified-quick-actions .ui-button {
+  min-height: 44px;
+  justify-content: flex-start;
+}
+
+.unified-overview-notifications {
+  display: grid;
+}
+
+.unified-overview-notifications > a {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: background 150ms ease;
+}
+
+.unified-overview-notifications > a:last-child {
+  border-bottom: 0;
+}
+
+.unified-overview-notifications > a:hover {
+  background: var(--surface-soft);
+}
+
+.unified-overview-notifications > a.is-unread {
+  background: var(--primary-soft);
+}
+
+.unified-overview-notifications > a > span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.unified-overview-notifications strong,
+.unified-overview-notifications small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unified-overview-notifications strong {
+  font-size: 12.5px;
+}
+
+.unified-overview-notifications small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.unified-unread-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.unified-profile-progress {
+  display: grid;
+  gap: 14px;
+}
+
+.unified-profile-progress p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.unified-activity-list,
+.unified-notification-list {
+  display: grid;
+}
+
+.unified-activity-list > a {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: center;
+  padding: 15px 17px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: background 150ms ease;
+}
+
+.unified-activity-list > a:last-child,
+.unified-notification-list > article:last-child {
+  border-bottom: 0;
+}
+
+.unified-activity-list > a:hover {
+  background: var(--surface-soft);
+}
+
+.unified-activity-icon,
+.unified-notification-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.unified-activity-icon.activity-healthcare {
+  color: var(--health);
+}
+
+.unified-activity-icon.activity-commerce {
+  color: var(--commerce);
+}
+
+.unified-activity-icon.activity-learning {
+  color: var(--learning);
+}
+
+.unified-activity-copy,
+.unified-notification-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.unified-activity-copy strong,
+.unified-notification-copy strong {
+  font-size: 13px;
+}
+
+.unified-activity-copy small,
+.unified-notification-copy p,
+.unified-notification-copy > span {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.unified-activity-meta {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+}
+
+.unified-activity-meta time {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.unified-notification-list > article {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 17px;
+  border-bottom: 1px solid var(--border);
+}
+
+.unified-notification-list > article.is-unread {
+  background: var(--primary-soft);
+}
+
+.unified-notification-copy > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.unified-notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.unified-payment-table a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.unified-payment-table a strong,
+.unified-payment-table a span {
+  display: block;
+}
+
+.unified-payment-table a span {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.unified-saved-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+}
+
+.unified-saved-grid > article {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 150px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.unified-saved-media {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--primary);
+  background: var(--surface-soft);
+  text-decoration: none;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.unified-saved-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.unified-saved-copy {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 16px;
+}
+
+.unified-saved-copy h2,
+.unified-saved-copy p {
+  margin: 0;
+}
+
+.unified-saved-copy h2 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.unified-saved-copy h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.unified-saved-copy p {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.unified-profile-form,
+.unified-address-form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.unified-profile-form label,
+.unified-address-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.unified-profile-form input,
+.unified-profile-form select,
+.unified-profile-form textarea,
+.unified-address-form input,
+.unified-address-form select,
+.unified-address-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 500;
+}
+
+.unified-profile-form textarea,
+.unified-address-form textarea {
+  resize: vertical;
+}
+
+.unified-profile-form input:focus,
+.unified-profile-form select:focus,
+.unified-profile-form textarea:focus,
+.unified-address-form input:focus,
+.unified-address-form select:focus,
+.unified-address-form textarea:focus {
+  outline: 2px solid var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.unified-profile-form .form-grid,
+.unified-address-form .form-grid {
+  display: grid;
+  gap: 13px;
+}
+
+.unified-profile-form .form-grid-two,
+.unified-address-form .form-grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unified-address-subgrid {
+  grid-column: 1 / -1;
+}
+
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 9px !important;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.checkbox-row input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+}
+
+.unified-address-list {
+  display: grid;
+}
+
+.unified-address-list > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: start;
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.unified-address-list > article:last-child {
+  border-bottom: 0;
+}
+
+.unified-address-summary {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.unified-address-summary h3,
+.unified-address-summary p {
+  margin: 0;
+}
+
+.unified-address-summary h3 {
+  font-size: 14px;
+}
+
+.unified-address-summary p,
+.unified-address-summary address {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.unified-address-summary address {
+  max-width: 620px;
+  font-style: normal;
+}
+
+.unified-address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.unified-address-edit {
+  position: relative;
+}
+
+.unified-address-edit > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.unified-address-edit > summary::-webkit-details-marker {
+  display: none;
+}
+
+.unified-address-edit[open] {
+  width: min(620px, 70vw);
+}
+
+.unified-address-edit[open] > summary {
+  margin-bottom: 10px;
+}
+
+.unified-address-edit .unified-address-form {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.public-detail-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.public-detail-actions form,
+.learning-enroll-panel form[action="/api/dashboard/saved/toggle"] {
+  display: grid;
+}
+
+.public-detail-actions form button,
+.learning-enroll-panel form[action="/api/dashboard/saved/toggle"] button {
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .unified-saved-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .unified-quick-actions,
+  .unified-profile-form .form-grid-two,
+  .unified-address-form .form-grid-two,
+  .unified-saved-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .unified-activity-list > a,
+  .unified-notification-list > article,
+  .unified-address-list > article {
+    grid-template-columns: 1fr;
+  }
+
+  .unified-activity-icon,
+  .unified-notification-icon {
+    display: none;
+  }
+
+  .unified-activity-meta,
+  .unified-notification-actions,
+  .unified-address-actions {
+    justify-items: start;
+    justify-content: flex-start;
+  }
+
+  .unified-address-edit[open] {
+    width: 100%;
+  }
+}

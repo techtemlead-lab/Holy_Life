@@ -7,6 +7,7 @@ import { commerceRedirect } from "@/lib/commerce/api";
 import { transitionOrderStatus } from "@/lib/commerce/service";
 import { type CommerceOrderState } from "@/lib/commerce/status";
 import { optionalText, requiredText } from "@/lib/commerce/validation";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 
 export async function POST(
   request: NextRequest,
@@ -42,6 +43,15 @@ export async function POST(
       metadata: { from: result.previousStatus, to: next },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
+    });
+    await createDashboardNotification({
+      userId: result.order.userId,
+      dedupeKey: `order:${result.order.id}:status:${next}`,
+      kind: next === "CANCELLED" ? "WARNING" : next === "DELIVERED" ? "SUCCESS" : "INFO",
+      department: "COMMERCE",
+      title: `Order ${next.replaceAll("_", " ").toLowerCase()}`,
+      message: result.order.code,
+      href: `/dashboard/shopping/orders/detail?code=${encodeURIComponent(result.order.code)}`,
     });
     return commerceRedirect(request, path, "success", `Order moved to ${next}.`);
   } catch (error) {

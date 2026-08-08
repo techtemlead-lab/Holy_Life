@@ -66,3 +66,18 @@ Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund,
 
 ## Phase 7 validation
 Run `powershell -ExecutionPolicy Bypass -File .\VALIDATE_PHASE7_WINDOWS.ps1` and `npm run test:learning`.
+
+## Phase 8 validation
+
+The Phase 8 replacement package validates:
+
+- exact Phase 7 commit and normalized baseline hashes;
+- Prisma models, enums, migration, and seed integration;
+- required authenticated dashboard pages and write routes;
+- same-origin protection on every new POST route;
+- user ownership filters for addresses, notifications, profile, and saved items;
+- notification integration for appointments, orders, enrollments, and certificates;
+- TypeScript/TSX syntax and internal import resolution;
+- dashboard pure-function tests;
+- whitespace and committed-secret checks;
+- complete GitHub Actions quality, Docker, Trivy, migration, deployment, and live-route checks.

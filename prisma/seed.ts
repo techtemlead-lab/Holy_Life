@@ -47,8 +47,13 @@ const navigationItems: NavigationSeed[] = [
   { key: "dashboard.learning.courses", title: "My courses", href: "/dashboard/learning/courses", order: 10, depth: 1, department: "LEARNING", parentKey: "dashboard.learning", surface: "USER_DASHBOARD" },
   { key: "dashboard.shopping", title: "Shopping", iconKey: "shop", order: 40, depth: 0, department: "COMMERCE", surface: "USER_DASHBOARD" },
   { key: "dashboard.shopping.orders", title: "My orders", href: "/dashboard/shopping/orders", order: 10, depth: 1, department: "COMMERCE", parentKey: "dashboard.shopping", surface: "USER_DASHBOARD" },
+  { key: "dashboard.activity", title: "Activity", href: "/dashboard/activity", iconKey: "activity", order: 50, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
+  { key: "dashboard.payments", title: "Payments", href: "/dashboard/payments", iconKey: "file", order: 60, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
+  { key: "dashboard.saved", title: "Saved items", href: "/dashboard/saved", iconKey: "heart", order: 70, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
+  { key: "dashboard.notifications", title: "Notifications", href: "/dashboard/notifications", iconKey: "bell", order: 80, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.profile", title: "Profile & security", href: "/dashboard/profile", iconKey: "profile", order: 90, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
-  { key: "dashboard.profile.security", title: "Security & sessions", href: "/dashboard/profile/security", order: 10, depth: 1, department: "SYSTEM", parentKey: "dashboard.profile", surface: "USER_DASHBOARD" },
+  { key: "dashboard.profile.addresses", title: "Address book", href: "/dashboard/profile/addresses", order: 10, depth: 1, department: "SYSTEM", parentKey: "dashboard.profile", surface: "USER_DASHBOARD" },
+  { key: "dashboard.profile.security", title: "Security & sessions", href: "/dashboard/profile/security", order: 20, depth: 1, department: "SYSTEM", parentKey: "dashboard.profile", surface: "USER_DASHBOARD" },
 
   { key: "admin.overview", title: "Dashboard", href: "/admin", iconKey: "dashboard", order: 10, depth: 0, surface: "ADMIN_PANEL" },
   { key: "admin.healthcare", title: "Doctor & appointment", iconKey: "doctor", order: 20, depth: 0, department: "HEALTHCARE", requiredPermissionKey: "healthcare.appointments.appointment.view", surface: "ADMIN_PANEL" },
@@ -798,6 +803,55 @@ async function seedPhase7Learning(): Promise<void> {
   });
 }
 
+async function seedPhase8Dashboard(): Promise<void> {
+  await prisma.systemSetting.upsert({
+    where: { key: "phase8.dashboard.seed-version" },
+    update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+    create: {
+      key: "phase8.dashboard.seed-version",
+      value: {
+        version: 1,
+        appliedAt: new Date().toISOString(),
+        features: ["notifications", "saved-items", "unified-activity", "address-book"],
+      },
+    },
+  });
+
+  const memberEmailRaw = process.env.INITIAL_MEMBER_EMAIL;
+  if (!memberEmailRaw) return;
+
+  const member = await prisma.user.findUnique({
+    where: { email: normalizeEmail(memberEmailRaw) },
+    select: { id: true },
+  });
+  if (!member) return;
+
+  await prisma.dashboardNotification.upsert({
+    where: {
+      userId_dedupeKey: {
+        userId: member.id,
+        dedupeKey: "phase8:welcome",
+      },
+    },
+    update: {
+      kind: "INFO",
+      department: "SYSTEM",
+      title: "Your unified dashboard is ready",
+      message: "Appointments, orders, courses, payments, and saved items now share one workspace.",
+      href: "/dashboard",
+    },
+    create: {
+      userId: member.id,
+      dedupeKey: "phase8:welcome",
+      kind: "INFO",
+      department: "SYSTEM",
+      title: "Your unified dashboard is ready",
+      message: "Appointments, orders, courses, payments, and saved items now share one workspace.",
+      href: "/dashboard",
+    },
+  });
+}
+
 async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
@@ -807,6 +861,7 @@ async function main(): Promise<void> {
   await seedPhase5Healthcare();
   await seedPhase6Commerce();
   await seedPhase7Learning();
+  await seedPhase8Dashboard();
 }
 
 main()
