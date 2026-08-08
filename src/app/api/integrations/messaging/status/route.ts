@@ -5,11 +5,12 @@ import { verifyMessagingSignature } from "@/lib/messaging/signature";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    if (!messagingConfig.callbackSecret) return NextResponse.json({ success: false, message: "Messaging callback is disabled." }, { status: 503 });
+    const callbackSigningKey = messagingConfig.callbackSecret;
+    if (!callbackSigningKey) return NextResponse.json({ success: false, message: "Messaging callback is disabled." }, { status: 503 });
     const rawBody = await request.text();
     const timestamp = request.headers.get("x-holy-life-timestamp") ?? "";
     const signature = request.headers.get("x-holy-life-signature") ?? "";
-    if (!verifyMessagingSignature({ secret: messagingConfig.callbackSecret, timestamp, signature, body: rawBody })) {
+    if (!verifyMessagingSignature({ secret: callbackSigningKey, timestamp, signature, body: rawBody })) {
       return NextResponse.json({ success: false, message: "Invalid callback signature." }, { status: 401 });
     }
 
