@@ -1,4 +1,4 @@
-import { RefundStatus } from "@/generated/prisma/client";
+import { Prisma, RefundStatus } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
@@ -7,6 +7,8 @@ import { commerceRedirect } from "@/lib/commerce/api";
 import { assertRefundTransition, type RefundState } from "@/lib/commerce/status";
 import { optionalText, requiredText } from "@/lib/commerce/validation";
 import { db } from "@/lib/db";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
+import { recordVerifiedTransactionInTransaction } from "@/lib/finance/service";
 
 export async function POST(
   request: NextRequest,
@@ -29,7 +31,16 @@ export async function POST(
       const existing = await tx.refundRequest.findUnique({ where: { id: refundId }, include: { order: true } });
       if (!existing) throw new Error("Refund request was not found.");
       const next = status as RefundState;
-      if (existing.status === next) return { refund: existing, orderId: existing.orderId, changed: false };
+      if (existing.status === next) {
+        return {
+          refund: existing,
+          orderId: existing.orderId,
+          userId: existing.userId,
+          code: existing.order.code,
+          financeTransactionId: null,
+          changed: false,
+        };
+      }
       assertRefundTransition(existing.status as RefundState, next);
       if (Number(existing.amount) > Number(existing.order.grandTotal)) {
         throw new Error("Refund exceeds the paid order total.");
@@ -43,6 +54,34 @@ export async function POST(
         });
         if (completedCount > 0) throw new Error("This order has already been refunded.");
       }
+      let financeTransactionId: string | null = null;
+      if (next === "COMPLETED") {
+        const paymentAccount = await tx.paymentAccount.findUnique({
+          where: {
+            domain_referenceType_referenceId: {
+              domain: "COMMERCE",
+              referenceType: "CommerceOrder",
+              referenceId: existing.orderId,
+            },
+          },
+          select: { id: true },
+        });
+        if (!paymentAccount) {
+          throw new Error("The unified finance account for this order is missing.");
+        }
+
+        const financeResult = await recordVerifiedTransactionInTransaction(tx, {
+          accountId: paymentAccount.id,
+          actorId: session.user.id,
+          code: `RFD-REQUEST-${existing.id}`,
+          type: "REFUND",
+          amount: Number(existing.amount),
+          transactionReference: `REFUND:${existing.id}`,
+          note: resolutionNote || "Commerce refund request completed.",
+        });
+        financeTransactionId = financeResult.transaction.id;
+      }
+
       const refund = await tx.refundRequest.update({
         where: { id: refundId },
         data: {
@@ -67,15 +106,38 @@ export async function POST(
           },
         });
       }
-      return { refund, orderId: existing.orderId, changed: true };
+      return {
+        refund,
+        orderId: existing.orderId,
+        userId: existing.userId,
+        code: existing.order.code,
+        financeTransactionId,
+        changed: true,
+      };
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      timeout: 20_000,
     });
+
+    if (result.financeTransactionId) {
+      await createDashboardNotification({
+        userId: result.userId,
+        dedupeKey: `commerce-refund:${result.refund.id}:completed`,
+        kind: "WARNING",
+        department: "COMMERCE",
+        title: "Order refund completed",
+        message: `${result.code} · BDT ${Number(result.refund.amount).toFixed(2)}`,
+        href: "/dashboard/payments",
+      });
+    }
+
     await writeAuditLog({
       actorId: session.user.id,
       action: "STATUS_CHANGE",
       department: "COMMERCE",
       targetType: "RefundRequest",
       targetId: result.refund.id,
-      metadata: { status, orderId: result.orderId, amount: result.refund.amount.toString(), changed: result.changed },
+      metadata: { status, orderId: result.orderId, amount: result.refund.amount.toString(), financeTransactionId: result.financeTransactionId, changed: result.changed },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

@@ -77,6 +77,11 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.learning.assessments", title: "Assessments", href: "/admin/learning/assessments", order: 30, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.assessments.quiz.manage", surface: "ADMIN_PANEL" },
   { key: "admin.learning.certificates", title: "Certificates", href: "/admin/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.certificates.certificate.issue", surface: "ADMIN_PANEL" },
   { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
+  { key: "admin.finance", title: "Finance & reports", iconKey: "reports", order: 60, depth: 0, department: "SYSTEM", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.payments", title: "Manual payments", href: "/admin/finance/payments", order: 10, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.transactions", title: "Transactions", href: "/admin/finance/transactions", order: 20, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.reports", title: "Revenue reports", href: "/admin/reports", order: 30, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.reports.financial-report.view", surface: "ADMIN_PANEL" },
+  { key: "admin.notifications", title: "Notifications", href: "/admin/notifications", iconKey: "bell", order: 70, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.notifications.notification.manage", surface: "ADMIN_PANEL" },
 
   { key: "super.overview", title: "System overview", href: "/super-admin", iconKey: "dashboard", order: 10, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
   { key: "super.administration", title: "Administration", iconKey: "users", order: 20, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
@@ -852,6 +857,74 @@ async function seedPhase8Dashboard(): Promise<void> {
   });
 }
 
+async function seedPhase9Finance(): Promise<void> {
+  const phase9PermissionKeys = [
+    "system.finance.payment.view",
+    "system.finance.payment.record",
+    "system.finance.payment.verify",
+    "system.finance.payment.refund",
+    "system.reports.financial-report.view",
+    "system.reports.financial-report.export",
+    "system.notifications.notification.manage",
+  ];
+
+  const masterAdmin = await prisma.role.findUnique({
+    where: { code: "MASTER_ADMIN" },
+    select: { id: true },
+  });
+
+  if (masterAdmin) {
+    const permissions = await prisma.permission.findMany({
+      where: { key: { in: phase9PermissionKeys } },
+      select: { id: true },
+    });
+
+    for (const permission of permissions) {
+      await prisma.rolePermission.upsert({
+        where: {
+          roleId_permissionId: {
+            roleId: masterAdmin.id,
+            permissionId: permission.id,
+          },
+        },
+        update: { allowed: true },
+        create: {
+          roleId: masterAdmin.id,
+          permissionId: permission.id,
+          allowed: true,
+        },
+      });
+    }
+  }
+
+  await prisma.systemSetting.upsert({
+    where: { key: "phase9.finance.seed-version" },
+    update: {
+      value: {
+        version: 1,
+        mode: "LOCAL_MANUAL_ONLY",
+        appliedAt: new Date().toISOString(),
+        externalPaymentGateway: false,
+        externalEmail: false,
+        externalSms: false,
+        externalPush: false,
+      },
+    },
+    create: {
+      key: "phase9.finance.seed-version",
+      value: {
+        version: 1,
+        mode: "LOCAL_MANUAL_ONLY",
+        appliedAt: new Date().toISOString(),
+        externalPaymentGateway: false,
+        externalEmail: false,
+        externalSms: false,
+        externalPush: false,
+      },
+    },
+  });
+}
+
 async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
@@ -862,6 +935,7 @@ async function main(): Promise<void> {
   await seedPhase6Commerce();
   await seedPhase7Learning();
   await seedPhase8Dashboard();
+  await seedPhase9Finance();
 }
 
 main()

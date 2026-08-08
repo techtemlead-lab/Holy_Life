@@ -5524,3 +5524,134 @@ button.public-primary-button {
     width: 100%;
   }
 }
+
+
+/* Phase 9 — local/manual finance, reporting, and in-app operations */
+.finance-balance-grid,
+.three-column-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.finance-balance-grid > div,
+.three-column-grid > .section-card {
+  min-width: 0;
+}
+
+.finance-balance-grid > div {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.finance-balance-grid span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.finance-balance-grid strong,
+.finance-report-number {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.finance-payment-form,
+.finance-filter-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.finance-payment-form .ui-button,
+.finance-filter-form .ui-button {
+  min-height: 42px;
+}
+
+.finance-admin-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.finance-admin-actions .finance-payment-form {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.finance-pending-stack {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.finance-pending-stack h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.finance-review-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.finance-review-row > div {
+  display: grid;
+  gap: 3px;
+}
+
+.finance-review-row span,
+.muted-copy {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media print {
+  .panel-sidebar,
+  .panel-topbar,
+  .page-header-actions,
+  .finance-filter-form,
+  .finance-payment-form,
+  .finance-admin-actions,
+  .finance-review-row button {
+    display: none !important;
+  }
+
+  .panel-main,
+  .panel-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .section-card,
+  .metric-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .finance-balance-grid,
+  .three-column-grid,
+  .finance-admin-actions,
+  .finance-payment-form,
+  .finance-filter-form,
+  .finance-review-row {
+    grid-template-columns: 1fr;
+  }
+}

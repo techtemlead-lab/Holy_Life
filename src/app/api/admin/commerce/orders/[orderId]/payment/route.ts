@@ -1,1 +1,28 @@
-import { CommercePaymentStatus } from "@/generated/prisma/client";import { NextRequest, NextResponse } from "next/server";import { writeAuditLog } from "@/lib/auth/audit";import { assertSameOrigin,clientIp,readForm,userAgent } from "@/lib/auth/request";import { getCurrentSession,hasPermission } from "@/lib/auth/session";import { commerceRedirect } from "@/lib/commerce/api";import { requiredText } from "@/lib/commerce/validation";import { db } from "@/lib/db";export async function POST(request:NextRequest,{params}:{params:Promise<{orderId:string}>}):Promise<NextResponse>{const {orderId}=await params;const path=`/admin/commerce/orders/${orderId}`;try{assertSameOrigin(request);const session=await getCurrentSession();if(!session||!hasPermission(session.user,"commerce.orders.order.update-status"))return commerceRedirect(request,path,"error","Order update permission is required.");const form=await readForm(request);const paymentStatus=requiredText(form,"paymentStatus",40);if(!Object.values(CommercePaymentStatus).includes(paymentStatus as CommercePaymentStatus)||paymentStatus==="REFUNDED")return commerceRedirect(request,path,"error","Payment status is invalid. Complete a refund request to mark an order refunded.");const order=await db.commerceOrder.update({where:{id:orderId},data:{paymentStatus:paymentStatus as CommercePaymentStatus,updatedById:session.user.id}});await writeAuditLog({actorId:session.user.id,action:"STATUS_CHANGE",department:"COMMERCE",targetType:"CommerceOrderPayment",targetId:order.id,metadata:{paymentStatus},ipAddress:clientIp(request),userAgent:userAgent(request)});return commerceRedirect(request,path,"success","Payment status updated.");}catch(error){console.error("Payment update failed",error);return commerceRedirect(request,path,"error","Payment status could not be updated.");}}
+import { NextRequest, NextResponse } from "next/server";
+import { assertSameOrigin } from "@/lib/auth/request";
+import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { financeRedirect } from "@/lib/finance/api";
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ orderId: string }> },
+): Promise<NextResponse> {
+  assertSameOrigin(request);
+  const session = await getCurrentSession();
+  if (!session || !hasPermission(session.user, "system.finance.payment.view")) {
+    return financeRedirect(
+      request,
+      "/admin/finance/payments?domain=COMMERCE",
+      "error",
+      "Unified finance access is required.",
+    );
+  }
+
+  const { orderId } = await params;
+  return financeRedirect(
+    request,
+    `/admin/finance/payments?domain=COMMERCE&search=${encodeURIComponent(orderId)}`,
+    "error",
+    "Direct order payment-status changes are disabled. Record or verify the payment in the Phase 9 finance ledger.",
+  );
+}

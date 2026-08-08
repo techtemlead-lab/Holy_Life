@@ -116,6 +116,13 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   permission("SYSTEM", "authorization", "permission", "manage", "Manage permission assignments."),
   permission("SYSTEM", "navigation", "navigation", "manage", "Manage permission-aware navigation."),
   permission("SYSTEM", "audit", "audit-log", "view", "View audit and activity logs."),
+  permission("SYSTEM", "finance", "payment", "view", "View unified manual payment accounts and transactions."),
+  permission("SYSTEM", "finance", "payment", "record", "Record verified manual payments."),
+  permission("SYSTEM", "finance", "payment", "verify", "Verify or reject user-submitted manual payment references."),
+  permission("SYSTEM", "finance", "payment", "refund", "Record manual refunds against verified balances."),
+  permission("SYSTEM", "reports", "financial-report", "view", "View unified financial and revenue reports."),
+  permission("SYSTEM", "reports", "financial-report", "export", "Export unified finance reports."),
+  permission("SYSTEM", "notifications", "notification", "manage", "Send local in-app dashboard notifications."),
   permission("SYSTEM", "settings", "setting", "manage", "Manage platform settings."),
 ];
 
@@ -254,6 +261,16 @@ export const ROLE_PRESETS = [
     isAdminRole: true,
     isMasterAdmin: false,
     patterns: ["learning.enrollments.*", "learning.certificates.*"],
+  },
+  {
+    code: "FINANCE_MANAGER",
+    name: "Finance Manager",
+    description: "Local manual payments, refunds, in-app finance notifications, and financial reporting.",
+    defaultDataScope: "ALL" as DataScopeValue,
+    isSystem: true,
+    isAdminRole: true,
+    isMasterAdmin: false,
+    patterns: ["system.finance.*", "system.reports.*", "system.notifications.notification.manage"],
   },
   {
     code: "WEBSITE_CONTENT_MANAGER",

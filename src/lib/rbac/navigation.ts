@@ -24,7 +24,10 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/learning/assessments", "learning.assessments.quiz.manage"],
   ["/admin/learning/certificates", "learning.certificates.certificate.issue"],
   ["/admin/website", "website.cms.content.view"],
-  ["/admin/reports", "commerce.reports.commerce-report.view"],
+  ["/admin/finance/payments", "system.finance.payment.view"],
+  ["/admin/finance/transactions", "system.finance.payment.view"],
+  ["/admin/reports", "system.reports.financial-report.view"],
+  ["/admin/notifications", "system.notifications.notification.manage"],
   ["/admin/settings", "system.settings.setting.manage"],
 ];
 

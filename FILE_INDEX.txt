@@ -358,3 +358,19 @@ PHASE 8 — UNIFIED PUBLIC USER DASHBOARD
 - docs/PHASE_8_UNIFIED_DASHBOARD.md
 - VALIDATE_PHASE8_WINDOWS.ps1
 - setup/RUN_PHASE8_WINDOWS.ps1
+
+PHASE 9 — LOCAL/MANUAL FINANCE, NOTIFICATIONS & REPORTING
+- prisma/migrations/20260808191500_phase9_manual_finance_reporting/migration.sql
+- src/lib/finance/*
+- src/app/dashboard/payments/page.tsx
+- src/app/api/dashboard/payments/submit/route.ts
+- src/app/admin/finance/*
+- src/app/api/admin/finance/*
+- src/app/admin/reports/page.tsx
+- src/app/api/admin/reports/finance.csv/route.ts
+- src/app/admin/notifications/page.tsx
+- src/app/api/admin/notifications/send/route.ts
+- tests/finance-*.test.ts
+- docs/PHASE_9_MANUAL_FINANCE_REPORTING.md
+- VALIDATE_PHASE9_WINDOWS.ps1
+- setup/RUN_PHASE9_WINDOWS.ps1

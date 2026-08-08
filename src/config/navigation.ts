@@ -399,10 +399,32 @@ export const adminNavigation: NavigationItem[] = [
     icon: "message",
   },
   {
-    id: "admin-reports",
-    label: "Reports",
-    href: "/admin/reports",
+    id: "admin-finance",
+    label: "Finance & reports",
     icon: "reports",
+    children: [
+      {
+        id: "admin-finance-payments",
+        label: "Manual payments",
+        href: "/admin/finance/payments",
+      },
+      {
+        id: "admin-finance-transactions",
+        label: "Transactions",
+        href: "/admin/finance/transactions",
+      },
+      {
+        id: "admin-finance-reports",
+        label: "Revenue reports",
+        href: "/admin/reports",
+      },
+    ],
+  },
+  {
+    id: "admin-notifications",
+    label: "Notifications",
+    href: "/admin/notifications",
+    icon: "bell",
   },
   {
     id: "admin-settings",

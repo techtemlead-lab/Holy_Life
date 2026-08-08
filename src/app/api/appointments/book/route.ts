@@ -6,6 +6,7 @@ import { appointmentRedirect } from "@/lib/appointments/api";
 import { AppointmentBookingError, createAppointment } from "@/lib/appointments/service";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { readAppointmentForm, validateAppointmentForm } from "@/lib/appointments/validation";
+import { ensurePaymentAccount } from "@/lib/finance/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -65,6 +66,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       message: `${appointment.doctor.name} · ${appointment.code}`,
       href: `/dashboard/healthcare/appointments/${appointment.id}`,
     });
+
+    try {
+      await ensurePaymentAccount({
+        userId: session.user.id,
+        domain: "HEALTHCARE",
+        referenceType: "Appointment",
+        referenceId: appointment.id,
+        referenceCode: appointment.code,
+        description: `${appointment.doctor.name} consultation`,
+        amountDue: appointment.fee,
+        currency: "BDT",
+      });
+    } catch (financeError) {
+      console.error("Appointment payment account sync failed", financeError);
+    }
 
     const successUrl = new URL("/appointment/success", request.url);
     successUrl.searchParams.set("code", appointment.code);

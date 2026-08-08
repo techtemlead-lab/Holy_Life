@@ -11,6 +11,7 @@ import {
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { learningRedirect } from "@/lib/learning/api";
 import { enrollStudent, LearningError } from "@/lib/learning/service";
+import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -46,6 +47,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       message: "Continue learning from your dashboard.",
       href: "/dashboard/learning/courses",
     });
+
+    try {
+      await reconcilePaymentAccountForReference({
+        domain: "LEARNING",
+        referenceType: "CourseEnrollment",
+        referenceId: enrollment.id,
+      });
+    } catch (financeError) {
+      console.error("Course payment account sync failed", financeError);
+    }
 
     return learningRedirect(
       request,

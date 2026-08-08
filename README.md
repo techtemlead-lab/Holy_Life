@@ -289,3 +289,14 @@ Key routes:
 ```
 
 Implementation and security boundaries are documented in `docs/PHASE_8_UNIFIED_DASHBOARD.md`.
+
+
+## Phase 9 — local/manual finance and reporting
+
+Phase 9 adds an auditable local payment ledger across healthcare, commerce, and
+learning; user-submitted manual payment references; admin verification/refunds;
+in-app notification management; revenue/transaction reports; CSV export; and
+print-friendly reporting.
+
+This deployment is intentionally **local/manual only**. It does not enable an
+online payment gateway, email, SMS, push notifications, or external webhooks.

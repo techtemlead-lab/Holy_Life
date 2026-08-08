@@ -81,3 +81,16 @@ The Phase 8 replacement package validates:
 - dashboard pure-function tests;
 - whitespace and committed-secret checks;
 - complete GitHub Actions quality, Docker, Trivy, migration, deployment, and live-route checks.
+
+
+## Phase 9 validation target
+
+Phase 9 adds local/manual finance only. CI must verify Prisma generation,
+migration compatibility, lint, full TypeScript type checking, finance tests,
+the complete repository test suite, application/migrator images, Trivy gates,
+deployment, and protected live finance/reporting routes.
+
+- Finance ledger mutations use serializable database transactions with retry for serialization conflicts.
+- Pre-Phase 9 direct appointment/order payment-status mutation APIs are disabled in favor of the unified ledger.
+- Existing commerce manual checkout references are migrated into pending verification transactions.
+- Historical partial payment amounts are not fabricated; those accounts require explicit reconciliation.
