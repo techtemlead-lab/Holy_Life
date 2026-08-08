@@ -93,7 +93,7 @@ async function deliverWebhook(delivery: {
   }
   if (!data || typeof data !== "object") throw new Error("Messaging provider response is invalid.");
   const record = data as Record<string, unknown>;
-  const status = record.status === "DELIVERED" ? "DELIVERED" : "SENT";
+  const status: MessagingDeliveryStatus = record.status === "DELIVERED" ? "DELIVERED" : "SENT";
   const providerMessageId = typeof record.providerMessageId === "string" ? record.providerMessageId.slice(0, 500) : null;
   const providerStatus = typeof record.status === "string" ? record.status.slice(0, 100) : null;
   return { status, providerMessageId, providerStatus };
