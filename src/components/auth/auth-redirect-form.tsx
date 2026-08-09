@@ -50,13 +50,15 @@ export function AuthRedirectForm({
         },
       });
 
+      // A successful auth POST redirects to a normal same-origin page. Some browser/proxy
+      // combinations can report redirect metadata inconsistently after a followed 303, so
+      // the final same-origin URL is the authoritative navigation target instead.
       const destination = sameOriginRedirectPath(response.url, window.location.origin);
-      if (!response.ok || !response.redirected || !destination) {
+      if (!response.ok || !destination) {
         throw new Error(`Unexpected auth response (${response.status}).`);
       }
 
       router.replace(destination, { scroll: true });
-      router.refresh();
     } catch (error) {
       console.error("Auth navigation failed", error);
       setClientError("The request could not be completed. Please try again.");
