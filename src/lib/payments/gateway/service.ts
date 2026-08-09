@@ -100,12 +100,23 @@ export async function createPaymentGatewayAttempt(input: {
     if (normalizedCurrency(account.currency) !== "BDT") {
       throw new PaymentGatewayError("SSLCOMMERZ payments are enabled only for BDT accounts.");
     }
-    if (!account.user.email || !account.user.emailVerifiedAt) {
+
+    const accountUser = account.user;
+    if (!accountUser) {
+      throw new PaymentGatewayError("Online payment requires a user-owned payment account.");
+    }
+    if (!accountUser.email || !accountUser.emailVerifiedAt) {
       throw new PaymentGatewayError("A verified email address is required for online payment.");
     }
-    if (!account.user.phone || !account.user.phoneVerifiedAt) {
+    if (!accountUser.phone || !accountUser.phoneVerifiedAt) {
       throw new PaymentGatewayError("A verified phone number is required for online payment.");
     }
+
+    const customer = {
+      name: accountUser.name,
+      email: accountUser.email,
+      phone: accountUser.phone,
+    };
 
     let verifiedPayments = Number(account.openingPaidAmount);
     let verifiedRefunds = Number(account.openingRefundedAmount);
@@ -152,7 +163,7 @@ export async function createPaymentGatewayAttempt(input: {
       },
     });
 
-    return { attempt, created: true as const, account };
+    return { attempt, created: true as const, account, customer };
   });
 
   let prepared: Awaited<ReturnType<typeof prepareAttempt>>;
@@ -193,9 +204,7 @@ export async function createPaymentGatewayAttempt(input: {
       attemptId: prepared.attempt.id,
       accountId: prepared.account.id,
       customer: {
-        name: prepared.account.user.name,
-        email: prepared.account.user.email!,
-        phone: prepared.account.user.phone!,
+        ...prepared.customer,
         addressLine1: input.billing.addressLine1,
         city: input.billing.city,
         district: input.billing.district,
