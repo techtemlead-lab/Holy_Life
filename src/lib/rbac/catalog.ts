@@ -120,6 +120,8 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   permission("SYSTEM", "finance", "payment", "record", "Record verified manual payments."),
   permission("SYSTEM", "finance", "payment", "verify", "Verify or reject user-submitted manual payment references."),
   permission("SYSTEM", "finance", "payment", "refund", "Record manual refunds against verified balances."),
+  permission("SYSTEM", "finance", "gateway", "view", "View online payment gateway attempts and reconciliation evidence."),
+  permission("SYSTEM", "finance", "gateway", "manage", "Revalidate online payment gateway attempts against the provider."),
   permission("SYSTEM", "reports", "financial-report", "view", "View unified financial and revenue reports."),
   permission("SYSTEM", "reports", "financial-report", "export", "Export unified finance reports."),
   permission("SYSTEM", "notifications", "notification", "manage", "Send local in-app dashboard notifications."),
@@ -272,7 +274,7 @@ export const ROLE_PRESETS = [
   {
     code: "FINANCE_MANAGER",
     name: "Finance Manager",
-    description: "Local manual payments, refunds, in-app finance notifications, and financial reporting.",
+    description: "Manual and online payments, refunds, gateway reconciliation, notifications, and financial reporting.",
     defaultDataScope: "ALL" as DataScopeValue,
     isSystem: true,
     isAdminRole: true,

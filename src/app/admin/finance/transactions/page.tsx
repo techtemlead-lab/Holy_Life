@@ -39,7 +39,7 @@ export default async function FinanceTransactionsPage({
                   <td><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
                   <td><strong>{transaction.account.referenceCode}</strong><span>{paymentStatusLabel(transaction.account.domain)}</span></td>
                   <td>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></td>
-                  <td>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : "—"}</span></td>
+                  <td>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></td>
                   <td><StatusBadge tone={transaction.status === "VERIFIED" ? "success" : transaction.status === "REJECTED" ? "danger" : "warning"}>{paymentStatusLabel(transaction.status)}</StatusBadge></td>
                   <td>{formatMoney(transaction.amount, transaction.account.currency)}</td>
                   <td>{transaction.verifiedBy?.name ?? "Pending"}</td>

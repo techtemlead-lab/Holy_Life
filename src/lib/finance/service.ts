@@ -363,6 +363,62 @@ export async function recordVerifiedTransactionInTransaction(
   return { transaction, refreshed };
 }
 
+export async function recordVerifiedGatewayPaymentInTransaction(
+  tx: Prisma.TransactionClient,
+  input: {
+    accountId: string;
+    userId: string;
+    gatewayAttemptId: string;
+    amount: number;
+    transactionReference: string;
+    note?: string | null;
+  },
+) {
+  const existing = await tx.paymentTransaction.findUnique({
+    where: { gatewayAttemptId: input.gatewayAttemptId },
+    include: { account: true },
+  });
+  if (existing) {
+    return { transaction: existing, conflict: null as string | null };
+  }
+
+  const totals = await accountTotals(tx, input.accountId);
+  if (totals.account.userId !== input.userId) {
+    throw new FinanceError("Gateway payment account access denied.");
+  }
+  if (input.amount > totals.outstanding + 0.001) {
+    return { transaction: null, conflict: "AMOUNT_EXCEEDS_OUTSTANDING" };
+  }
+
+  const transaction = await tx.paymentTransaction.create({
+    data: {
+      code: transactionCode("PAYMENT"),
+      accountId: input.accountId,
+      type: "PAYMENT",
+      amount: decimal(input.amount),
+      method: null,
+      status: "VERIFIED",
+      transactionReference: input.transactionReference,
+      note: input.note ?? "Verified automatically through the online payment gateway.",
+      submittedById: input.userId,
+      verifiedAt: new Date(),
+      gatewayAttemptId: input.gatewayAttemptId,
+    },
+    include: { account: true },
+  });
+
+  await refreshPaymentAccountInTransaction(tx, input.accountId, input.userId);
+
+  if (transaction.account.domain === "COMMERCE" && transaction.account.referenceType === "CommerceOrder") {
+    await tx.commerceOrder.updateMany({
+      where: { id: transaction.account.referenceId },
+      data: { paymentMethod: "ONLINE_GATEWAY", updatedById: input.userId },
+    });
+  }
+
+  return { transaction, conflict: null as string | null };
+}
+
 export async function recordVerifiedTransaction(input: {
   accountId: string;
   actorId: string;

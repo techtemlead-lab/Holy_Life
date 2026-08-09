@@ -27,6 +27,8 @@ test("finance manager preset covers the Phase 9 finance permissions", () => {
     "system.finance.payment.record",
     "system.finance.payment.verify",
     "system.finance.payment.refund",
+    "system.finance.gateway.view",
+    "system.finance.gateway.manage",
     "system.reports.financial-report.view",
     "system.reports.financial-report.export",
     "system.notifications.notification.manage",

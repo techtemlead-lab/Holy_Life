@@ -8,6 +8,8 @@ import { optionalText, requiredText } from "@/lib/commerce/validation";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { ensurePaymentAccount, submitManualPayment } from "@/lib/finance/service";
 import { manualPaymentMethod } from "@/lib/finance/validation";
+import { paymentGatewayAvailable } from "@/lib/payments/gateway/config";
+import { createPaymentGatewayAttempt, PaymentGatewayError } from "@/lib/payments/gateway/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -18,7 +20,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const form = await readForm(request);
     const paymentMethod = requiredText(form, "paymentMethod", 40);
-    if (!["CASH_ON_DELIVERY", "MANUAL_PAYMENT"].includes(paymentMethod)) {
+    if (!["CASH_ON_DELIVERY", "MANUAL_PAYMENT", "ONLINE_GATEWAY"].includes(paymentMethod)) {
       return commerceRedirect(request, "/checkout", "error", "Payment method is invalid.");
     }
 
@@ -29,6 +31,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         : null;
     if (paymentMethod === "MANUAL_PAYMENT" && !manualPaymentReference) {
       return commerceRedirect(request, "/checkout", "error", "Manual payment reference is required.");
+    }
+
+    if (paymentMethod === "ONLINE_GATEWAY") {
+      if (!paymentGatewayAvailable()) {
+        return commerceRedirect(request, "/checkout", "error", "Online payment gateway is currently unavailable.");
+      }
+      if (
+        !session.user.email ||
+        !session.user.emailVerifiedAt ||
+        !session.user.phone ||
+        !session.user.phoneVerifiedAt
+      ) {
+        return commerceRedirect(
+          request,
+          "/verify",
+          "error",
+          "Online payment requires both a verified email address and a verified phone number.",
+        );
+      }
     }
 
     const order = await checkout({
@@ -45,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       postalCode: optionalText(form, "postalCode", 20),
       shippingMethodId: requiredText(form, "shippingMethodId", 100),
       couponCode: optionalText(form, "couponCode", 50),
-      paymentMethod: paymentMethod as "CASH_ON_DELIVERY" | "MANUAL_PAYMENT",
+      paymentMethod: paymentMethod as "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY",
       manualPaymentReference,
       customerNote: optionalText(form, "customerNote", 1000),
     });
@@ -75,8 +96,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       href: `/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`,
     });
 
+    let paymentAccount: Awaited<ReturnType<typeof ensurePaymentAccount>> | null = null;
     try {
-      const paymentAccount = await ensurePaymentAccount({
+      paymentAccount = await ensurePaymentAccount({
         userId: session.user.id,
         domain: "COMMERCE",
         referenceType: "CommerceOrder",
@@ -99,6 +121,34 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
     } catch (financeError) {
       console.error("Order payment account sync failed", financeError);
+    }
+
+    if (paymentMethod === "ONLINE_GATEWAY" && paymentAccount) {
+      try {
+        const attempt = await createPaymentGatewayAttempt({
+          accountId: paymentAccount.id,
+          userId: session.user.id,
+          amount: Number(order.grandTotal),
+          idempotencyKey: `checkout:${order.id}`,
+          billing: {
+            addressLine1: requiredText(form, "addressLine1", 120),
+            city: requiredText(form, "city", 80),
+            district: optionalText(form, "district", 80),
+            postalCode: optionalText(form, "postalCode", 30),
+          },
+        });
+        if (attempt.gatewayUrl) return NextResponse.redirect(attempt.gatewayUrl, 303);
+      } catch (gatewayError) {
+        console.error("Checkout gateway initiation failed", gatewayError);
+        const url = new URL("/dashboard/payments", request.url);
+        url.searchParams.set(
+          "error",
+          gatewayError instanceof PaymentGatewayError
+            ? `${gatewayError.message} Your order was still created; retry from Payments.`
+            : "Online payment could not be started. Your order was still created; retry from Payments.",
+        );
+        return NextResponse.redirect(url, 303);
+      }
     }
 
     const url = new URL("/order-success", request.url);

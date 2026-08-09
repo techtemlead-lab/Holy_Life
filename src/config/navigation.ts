@@ -404,6 +404,11 @@ export const adminNavigation: NavigationItem[] = [
     icon: "reports",
     children: [
       {
+        id: "admin-finance-gateways",
+        label: "Online gateway",
+        href: "/admin/finance/gateways",
+      },
+      {
         id: "admin-finance-payments",
         label: "Manual payments",
         href: "/admin/finance/payments",

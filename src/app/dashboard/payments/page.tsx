@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { listUserPaymentAccounts } from "@/lib/finance/queries";
 import { paymentStatusLabel } from "@/lib/finance/status";
+import { paymentGatewayAvailable } from "@/lib/payments/gateway/config";
 
 export const dynamic = "force-dynamic";
 
@@ -28,14 +30,21 @@ export default async function UnifiedPaymentsPage({
   const session = await requireAuthenticatedSession("/dashboard/payments");
   const query = await searchParams;
   const accounts = await listUserPaymentAccounts(session.user.id);
+  const onlineGatewayAvailable = paymentGatewayAvailable();
+  const onlineIdentityReady = Boolean(
+    session.user.email &&
+      session.user.emailVerifiedAt &&
+      session.user.phone &&
+      session.user.phoneVerifiedAt,
+  );
 
   return (
     <div className="dashboard-page">
       <PageHeader
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Payments" }]}
-        eyebrow="Local manual finance"
+        eyebrow="Unified finance"
         title="Payments & receipts"
-        description="Appointment, shop, and course balances use local/manual verification only. No online gateway is enabled."
+        description={onlineGatewayAvailable ? "Pay online through SSLCOMMERZ or submit a manual payment for finance verification." : "Manual finance remains available. Online gateway payments are currently disabled."}
       />
 
       {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
@@ -55,6 +64,26 @@ export default async function UnifiedPaymentsPage({
                 <div><span>Verified paid</span><strong>{formatMoney(account.balance.netPaid, account.currency)}</strong></div>
                 <div><span>Outstanding</span><strong>{formatMoney(account.balance.outstanding, account.currency)}</strong></div>
               </div>
+
+              {onlineGatewayAvailable && onlineIdentityReady && account.balance.outstanding >= 10 && account.currency === "BDT" && account.balance.status !== "REFUNDED" ? (
+                <form action="/api/payments/gateway/sslcommerz/initiate" className="finance-payment-form" method="post">
+                  <input name="accountId" type="hidden" value={account.id} />
+                  <input name="requestKey" type="hidden" value={`dashboard:${account.id}:${randomUUID()}`} />
+                  <label className="form-field">
+                    <span>Online amount</span>
+                    <input defaultValue={account.balance.outstanding.toFixed(2)} max={account.balance.outstanding.toFixed(2)} min="10.00" name="amount" required step="0.01" type="number" />
+                  </label>
+                  <label className="form-field"><span>Billing address</span><input maxLength={120} name="addressLine1" required /></label>
+                  <label className="form-field"><span>City</span><input maxLength={80} name="city" required /></label>
+                  <label className="form-field"><span>District</span><input maxLength={80} name="district" /></label>
+                  <label className="form-field"><span>Postal code</span><input maxLength={30} name="postalCode" /></label>
+                  <button className="ui-button ui-button-primary" type="submit">Pay online with SSLCOMMERZ</button>
+                </form>
+              ) : null}
+
+              {onlineGatewayAvailable && !onlineIdentityReady && account.balance.outstanding > 0 ? (
+                <p className="muted-copy">Online payment requires both a verified email address and a verified phone number.</p>
+              ) : null}
 
               {account.balance.outstanding > 0 && account.balance.status !== "REFUNDED" ? (
                 <form action="/api/dashboard/payments/submit" className="finance-payment-form" method="post">
@@ -96,7 +125,7 @@ export default async function UnifiedPaymentsPage({
                           <td><strong>{transaction.code}</strong><span>{transaction.transactionReference ?? "No external reference"}</span></td>
                           <td>{dateFormatter.format(transaction.createdAt)}</td>
                           <td>{paymentStatusLabel(transaction.type)}</td>
-                          <td>{transaction.method ? paymentStatusLabel(transaction.method) : "—"}</td>
+                          <td>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</td>
                           <td><StatusBadge tone={tone(transaction.status)}>{paymentStatusLabel(transaction.status)}</StatusBadge></td>
                           <td>{formatMoney(transaction.amount, account.currency)}</td>
                         </tr>
@@ -104,7 +133,7 @@ export default async function UnifiedPaymentsPage({
                     </tbody>
                   </table>
                 </div>
-              ) : <p className="muted-copy">No Phase 9 transaction receipt has been recorded yet.</p>}
+              ) : <p className="muted-copy">No verified finance transaction has been recorded yet.</p>}
             </SectionCard>
           ))}
         </div>

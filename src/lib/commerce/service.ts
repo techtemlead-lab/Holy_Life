@@ -4,6 +4,7 @@ import { couponDiscount, lineTotal, money } from "@/lib/commerce/money";
 import { applyStockDelta, availableStock } from "@/lib/commerce/stock";
 import { assertOrderTransition, canCustomerCancel, type CommerceOrderState } from "@/lib/commerce/status";
 import { db } from "@/lib/db";
+import { gatewayAmount, GatewayValidationError } from "@/lib/payments/gateway/validation";
 
 export class CommerceError extends Error {
   constructor(message: string) { super(message); this.name = "CommerceError"; }
@@ -51,7 +52,7 @@ export type CheckoutInput = {
   postalCode: string | null;
   shippingMethodId: string;
   couponCode: string | null;
-  paymentMethod: "CASH_ON_DELIVERY" | "MANUAL_PAYMENT";
+  paymentMethod: "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY";
   manualPaymentReference: string | null;
   customerNote: string | null;
 };
@@ -91,6 +92,15 @@ async function checkoutTransaction(tx: Prisma.TransactionClient, input: Checkout
   const shippingTotal = shipping.freeAbove && subtotal >= Number(shipping.freeAbove) ? 0 : Number(shipping.fee);
   const taxTotal = money(cart.items.reduce((sum, item) => sum + lineTotal(item.variant.price.toString(), item.quantity) * (Number(item.variant.product.taxRate) / 100), 0));
   const grandTotal = money(subtotal - discountTotal + shippingTotal + taxTotal);
+
+  if (input.paymentMethod === "ONLINE_GATEWAY") {
+    try {
+      gatewayAmount(grandTotal);
+    } catch (error) {
+      if (error instanceof GatewayValidationError) throw new CommerceError(error.message);
+      throw error;
+    }
+  }
 
   const address = await tx.commerceAddress.create({ data: {
     userId: input.userId, recipientName: input.customerName, phone: input.customerPhone,

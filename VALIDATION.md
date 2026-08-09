@@ -112,3 +112,34 @@ CI must verify:
 - provider-neutral implementation with no vendor SDK dependency;
 - application/migrator image builds and Trivy critical-vulnerability gates;
 - deployment and protected live communications routes.
+
+## Phase 11 delivery validation
+
+Phase 11 adds the SSLCOMMERZ gateway attempt state machine, server-side session creation, IPN hash verification, independent Order Validation API checks, finance-ledger idempotency, risk/mismatch review, reconciliation, checkout preflight, RBAC, and sandbox/live activation tooling.
+
+Delivery-environment checks are recorded by `VALIDATE_PHASE11_WINDOWS.ps1`. The replace patch does not claim full semantic TypeScript/Prisma/build success locally when project dependencies are absent; GitHub Actions remains the authoritative gate for Prisma Client generation, ESLint, TypeScript, tests, image builds, Trivy, migrations and deployment.
+
+Security invariants include:
+
+- provider mode disabled by default;
+- no committed Store ID/Store Password;
+- browser fail/cancel callbacks do not mutate trusted payment state;
+- signed IPN is still independently validated through the provider API before credit;
+- amount/currency/reference/risk mismatches never auto-credit the ledger;
+- unique gateway-attempt-to-finance-transaction relation prevents double credit;
+- reconciliation endpoint uses timing-safe bearer-secret verification;
+- admin revalidation is same-origin, authenticated and permission-gated;
+- commerce gateway availability/contact/amount checks happen before order writes;
+- Phase 9 finance remains the source of truth.
+
+Phase 11 local delivery checks completed before packaging:
+
+- source snapshot SHA-256 matched the uploaded Phase 10 checksum;
+- semantic TypeScript/TSX transpilation: 354 files, 0 syntax errors;
+- pure payment-gateway tests: 6 passed, 0 failed;
+- high-confidence repository secret scan: PASS;
+- Phase 11-touched Bash scripts: `bash -n` PASS;
+- `package.json` / `tsconfig.json` parsing: PASS;
+- normalized baseline diff whitespace check: PASS.
+
+Full Prisma generation, semantic project typecheck, ESLint, complete test suite, Docker image builds, Trivy scans, migration execution and live deployment remain mandatory GitHub Actions/deployment gates because the delivery sandbox does not contain the project `node_modules` tree.

@@ -389,3 +389,19 @@ PHASE 10 — MESSAGING & NOTIFICATION AUTOMATION
 - docs/PHASE_10_MESSAGING_AUTOMATION.md
 - VALIDATE_PHASE10_WINDOWS.ps1
 - setup/RUN_PHASE10_WINDOWS.ps1
+
+PHASE 11 — ONLINE PAYMENT GATEWAY & PAYMENT AUTOMATION
+- prisma/migrations/20260809041000_phase11_online_payment_gateway/migration.sql
+- src/lib/payments/gateway/*
+- src/app/api/payments/gateway/sslcommerz/*
+- src/app/api/internal/payments/reconcile/route.ts
+- src/app/admin/finance/gateways/page.tsx
+- src/app/api/admin/finance/gateways/[attemptId]/revalidate/route.ts
+- src/app/payment/gateway/result/page.tsx
+- ops/payments/reconcile.sh
+- ops/systemd/holy-life-payment-reconcile.{service,timer}
+- tests/payment-gateway-*.test.ts
+- docs/PHASE_11_ONLINE_PAYMENT_GATEWAY.md
+- VALIDATE_PHASE11_WINDOWS.ps1
+- setup/RUN_PHASE11_WINDOWS.ps1
+- setup/CONFIGURE_SSLCOMMERZ_WINDOWS.ps1

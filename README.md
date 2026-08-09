@@ -304,3 +304,7 @@ online payment gateway, email, SMS, push notifications, or external webhooks.
 ## Phase 10 — Messaging automation
 
 The current platform also includes a DB-backed external messaging outbox, reusable communication templates, service/marketing campaigns, user channel preferences, signed provider webhook delivery, retry/backoff, delivery callbacks, and a Communication Manager role. External messaging is provider-neutral and disabled by default. See `docs/PHASE_10_MESSAGING_AUTOMATION.md` before enabling any provider.
+
+## Phase 11 — Online payment gateway & automation
+
+Phase 11 adds SSLCOMMERZ hosted checkout, signed IPN validation, mandatory server-side provider validation before ledger credit, idempotent `PaymentGatewayAttempt` records, missed-callback reconciliation, finance-admin revalidation, and member payment-result/history surfaces. The Phase 9 finance ledger remains the financial source of truth. The gateway is disabled by default and no provider credential is committed. See `docs/PHASE_11_ONLINE_PAYMENT_GATEWAY.md` before activation.
