@@ -308,3 +308,9 @@ The current platform also includes a DB-backed external messaging outbox, reusab
 ## Phase 11 — Online payment gateway & automation
 
 Phase 11 adds SSLCOMMERZ hosted checkout, signed IPN validation, mandatory server-side provider validation before ledger credit, idempotent `PaymentGatewayAttempt` records, missed-callback reconciliation, finance-admin revalidation, and member payment-result/history surfaces. The Phase 9 finance ledger remains the financial source of truth. The gateway is disabled by default and no provider credential is committed. See `docs/PHASE_11_ONLINE_PAYMENT_GATEWAY.md` before activation.
+
+## Phase 12 — Advanced Healthcare & Prescription
+
+Phase 12 adds longitudinal clinical profiles, per-appointment encounter notes, append-only vitals, versioned prescriptions, authenticated sign-and-lock, immutable signed history, print/PDF-ready prescription views, patient-owned health-record surfaces, and sensitive-data audit events. It reuses the healthcare RBAC permissions reserved in Phase 3. See `docs/PHASE_12_ADVANCED_HEALTHCARE.md`.
+
+Phase 11 SSLCOMMERZ sandbox acceptance remains pending and is not represented as `phase-11-complete`; Phase 12 is based on the successfully deployed Phase 11 commit.

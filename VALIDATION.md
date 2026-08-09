@@ -143,3 +143,34 @@ Phase 11 local delivery checks completed before packaging:
 - normalized baseline diff whitespace check: PASS.
 
 Full Prisma generation, semantic project typecheck, ESLint, complete test suite, Docker image builds, Trivy scans, migration execution and live deployment remain mandatory GitHub Actions/deployment gates because the delivery sandbox does not contain the project `node_modules` tree.
+
+## Phase 12 delivery validation
+
+Phase 12 adds clinical profiles, encounter records, append-only vitals, versioned prescriptions, authenticated sign-and-lock, immutable signed prescription history, patient-owned dashboard views, print/PDF-ready layouts, and sensitive-data auditing.
+
+Mandatory CI/deployment gates remain Prisma generation, ESLint, semantic TypeScript, the complete test suite, application/migrator image builds, Trivy critical-vulnerability enforcement, migration deployment, and live route checks.
+
+Security invariants include:
+
+- clinical admin reads require the existing clinical-record/prescription permissions;
+- mutation routes require same-origin, authenticated session, exact permission and data-scope checks;
+- patient dashboard clinical queries are owner-bound through the linked `PatientProfile.userId`;
+- signed and voided prescription versions are immutable in the application service;
+- corrections create a new revision instead of rewriting signed content;
+- only the linked appointment doctor or Primary Super Admin may sign/void a prescription;
+- audit metadata never stores diagnosis, medicines, or other clinical text;
+- patient views expose only signed prescriptions;
+- vitals are append-only through Phase 12 application routes;
+- browser print/PDF output does not claim a cryptographic signature;
+- over-limit clinical text is rejected instead of silently truncated;
+- unexpected infrastructure/database errors are not reflected back to the browser as raw error messages.
+
+Phase 12 local delivery checks before packaging:
+
+- uploaded Phase 11 source SHA-256 matched the supplied checksum;
+- changed/new TypeScript/TSX syntax scan: no syntax-class diagnostics;
+- clinical pure-function tests: 6 passed, 0 failed;
+- high-confidence repository secret scan: PASS;
+- invalid UI icon scan: PASS;
+- replacement/new import-path scan: PASS except generated Prisma client, which is created by CI;
+- normalized whitespace/diff checks: PASS.

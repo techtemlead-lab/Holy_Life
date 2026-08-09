@@ -248,7 +248,7 @@ export const adminNavigation: NavigationItem[] = [
           {
             id: "admin-patient-list",
             label: "Patient list",
-            href: "/admin/healthcare/patients/list",
+            href: "/admin/healthcare/patients",
           },
           {
             id: "admin-patient-history",
@@ -276,11 +276,6 @@ export const adminNavigation: NavigationItem[] = [
             id: "admin-prescription-history",
             label: "Prescription history",
             href: "/admin/healthcare/prescriptions/history",
-          },
-          {
-            id: "admin-prescription-templates",
-            label: "Templates",
-            href: "/admin/healthcare/prescriptions/templates",
           },
         ],
       },

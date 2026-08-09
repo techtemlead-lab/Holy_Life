@@ -405,3 +405,19 @@ PHASE 11 — ONLINE PAYMENT GATEWAY & PAYMENT AUTOMATION
 - VALIDATE_PHASE11_WINDOWS.ps1
 - setup/RUN_PHASE11_WINDOWS.ps1
 - setup/CONFIGURE_SSLCOMMERZ_WINDOWS.ps1
+
+PHASE 12 — ADVANCED HEALTHCARE & PRESCRIPTION
+- prisma/migrations/20260809112000_phase12_advanced_healthcare/migration.sql
+- src/lib/clinical/*
+- src/components/clinical/*
+- src/app/admin/healthcare/patients/[patientId]/page.tsx
+- src/app/admin/healthcare/patients/{records,history}/page.tsx
+- src/app/admin/healthcare/prescriptions/*
+- src/app/api/admin/healthcare/patients/[patientId]/{clinical-profile,vitals}/route.ts
+- src/app/api/admin/healthcare/appointments/[appointmentId]/clinical/route.ts
+- src/app/api/admin/healthcare/prescriptions/*
+- src/app/dashboard/healthcare/{records,prescriptions}/*
+- tests/clinical-*.test.ts
+- docs/PHASE_12_ADVANCED_HEALTHCARE.md
+- VALIDATE_PHASE12_WINDOWS.ps1
+- setup/RUN_PHASE12_WINDOWS.ps1

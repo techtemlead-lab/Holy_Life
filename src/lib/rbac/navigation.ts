@@ -5,6 +5,8 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/healthcare/departments", "healthcare.doctors.department.view"],
   ["/admin/healthcare/schedules", "healthcare.doctors.schedule.manage"],
   ["/admin/healthcare/doctors", "healthcare.doctors.doctor.view"],
+  ["/admin/healthcare/patients/records", "healthcare.patients.clinical-record.view"],
+  ["/admin/healthcare/patients/history", "healthcare.patients.clinical-record.view"],
   ["/admin/healthcare/patients", "healthcare.patients.patient.view"],
   ["/admin/healthcare/prescriptions", "healthcare.prescriptions.prescription.view"],
   ["/admin/healthcare/programs", "healthcare.wellness.program.view"],

@@ -137,6 +137,11 @@ enum ScheduleOverrideKind {
   LEAVE
 }
 
+enum PrescriptionStatus {
+  DRAFT
+  SIGNED
+  VOIDED
+}
 
 enum ProductStatus {
   DRAFT
@@ -420,6 +425,13 @@ model User {
   paymentTransactionsSubmitted PaymentTransaction[] @relation("PaymentTransactionSubmittedBy")
   paymentTransactionsVerified  PaymentTransaction[] @relation("PaymentTransactionVerifiedBy")
   paymentGatewayAttempts PaymentGatewayAttempt[]
+  clinicalProfilesUpdated PatientClinicalProfile[] @relation("ClinicalProfileUpdatedBy")
+  clinicalEncountersCreated ClinicalEncounter[] @relation("ClinicalEncounterCreatedBy")
+  clinicalEncountersUpdated ClinicalEncounter[] @relation("ClinicalEncounterUpdatedBy")
+  patientVitalsRecorded PatientVital[] @relation("PatientVitalRecordedBy")
+  prescriptionsCreated Prescription[] @relation("PrescriptionCreatedBy")
+  prescriptionsSigned Prescription[] @relation("PrescriptionSignedBy")
+  prescriptionsVoided Prescription[] @relation("PrescriptionVoidedBy")
 
   @@index([status])
   @@index([isSuperAdmin, status])
@@ -779,6 +791,8 @@ model DoctorProfile {
   schedules         DoctorSchedule[]
   availability      DoctorAvailabilityOverride[]
   appointments      Appointment[]
+  clinicalEncounters ClinicalEncounter[]
+  prescriptions      Prescription[]
 
   @@index([departmentId, status, displayOrder])
   @@index([status, isFeatured, displayOrder])
@@ -842,6 +856,10 @@ model PatientProfile {
 
   user                 User?         @relation("PatientAccount", fields: [userId], references: [id], onDelete: SetNull)
   appointments         Appointment[]
+  clinicalProfile      PatientClinicalProfile?
+  clinicalEncounters   ClinicalEncounter[]
+  vitals               PatientVital[]
+  prescriptions        Prescription[]
 
   @@index([phone, name])
   @@index([status, createdAt])
@@ -885,6 +903,9 @@ model Appointment {
   department         MedicalDepartment        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   createdBy          User?                    @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy          User?                    @relation("AppointmentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  clinicalEncounter  ClinicalEncounter?
+  vitals             PatientVital[]
+  prescriptions      Prescription[]
 
   @@unique([doctorId, appointmentDate, startTime, slotNumber])
   @@index([appointmentDate, status])
@@ -892,6 +913,135 @@ model Appointment {
   @@index([patientId, appointmentDate])
   @@index([userId, appointmentDate])
   @@index([patientPhone, appointmentDate])
+}
+
+
+model PatientClinicalProfile {
+  id                  String   @id @default(cuid())
+  patientId           String   @unique
+  chronicConditions   String?
+  currentMedications  String?
+  pastMedicalHistory  String?
+  surgicalHistory     String?
+  familyHistory       String?
+  socialHistory       String?
+  clinicalNotes       String?
+  updatedById         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  patient             PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  updatedBy           User? @relation("ClinicalProfileUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt])
+}
+
+model ClinicalEncounter {
+  id             String   @id @default(cuid())
+  appointmentId  String   @unique
+  patientId      String
+  doctorId       String
+  symptoms       String?
+  diagnosis      String?
+  clinicalNotes  String?
+  advice         String?
+  followUpDate   DateTime? @db.Date
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  patient        PatientProfile @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor         DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  createdBy      User? @relation("ClinicalEncounterCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy      User? @relation("ClinicalEncounterUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([patientId, createdAt])
+  @@index([doctorId, createdAt])
+}
+
+model PatientVital {
+  id                String   @id @default(cuid())
+  patientId         String
+  appointmentId     String?
+  recordedById      String?
+  recordedAt        DateTime @default(now())
+  heightCm          Decimal? @db.Decimal(6, 2)
+  weightKg          Decimal? @db.Decimal(6, 2)
+  temperatureC      Decimal? @db.Decimal(4, 1)
+  pulseBpm          Int?
+  systolicMmHg      Int?
+  diastolicMmHg     Int?
+  respiratoryRate   Int?
+  oxygenSaturation  Int?
+  bloodGlucoseMgDl  Decimal? @db.Decimal(8, 2)
+  notes             String?
+  createdAt         DateTime @default(now())
+
+  patient           PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointment       Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  recordedBy        User? @relation("PatientVitalRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([patientId, recordedAt])
+  @@index([appointmentId, recordedAt])
+}
+
+model Prescription {
+  id               String             @id @default(cuid())
+  code             String             @unique
+  appointmentId    String
+  patientId        String
+  doctorId         String
+  version          Int                @default(1)
+  status           PrescriptionStatus @default(DRAFT)
+  diagnosis        String?
+  notes            String?
+  advice           String?
+  followUpDate     DateTime?           @db.Date
+  supersedesId     String?             @unique
+  createdById      String?
+  signedById       String?
+  signedAt         DateTime?
+  voidedById       String?
+  voidedAt         DateTime?
+  voidReason       String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  patient          PatientProfile @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor           DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  supersedes       Prescription? @relation("PrescriptionRevision", fields: [supersedesId], references: [id], onDelete: SetNull)
+  revisions        Prescription[] @relation("PrescriptionRevision")
+  createdBy        User? @relation("PrescriptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  signedBy         User? @relation("PrescriptionSignedBy", fields: [signedById], references: [id], onDelete: SetNull)
+  voidedBy         User? @relation("PrescriptionVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  items            PrescriptionItem[]
+
+  @@unique([appointmentId, version])
+  @@index([patientId, createdAt])
+  @@index([doctorId, status, createdAt])
+  @@index([status, createdAt])
+}
+
+model PrescriptionItem {
+  id             String @id @default(cuid())
+  prescriptionId String
+  sortOrder      Int    @default(0)
+  medicineName   String
+  genericName    String?
+  strength       String?
+  dose           String
+  route          String?
+  frequency      String
+  duration       String
+  quantity       String?
+  instructions   String?
+
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId, sortOrder])
 }
 
 model ProductCategory {

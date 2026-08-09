@@ -5655,3 +5655,43 @@ button.public-primary-button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 12 — advanced healthcare and prescription records */
+.prescription-editor-table input,
+.prescription-editor-table textarea {
+  width: 100%;
+  min-width: 112px;
+  margin: 2px 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border, #dce5e3);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+}
+.prescription-editor-table textarea { resize: vertical; }
+.prescription-print-table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.prescription-print-table th,
+.prescription-print-table td {
+  padding: 0.75rem;
+  border: 1px solid #d8dfdc;
+  text-align: left;
+  vertical-align: top;
+}
+.prescription-print-table th { background: #f5f8f7; color: #38564d; }
+.prescription-print-table strong,
+.prescription-print-table small { display: block; }
+.prescription-print-table small { margin-top: 0.2rem; color: #667a73; }
+@media (max-width: 760px) {
+  .prescription-editor-table { overflow-x: auto; }
+  .prescription-editor-table table { min-width: 900px; }
+}
+@media print {
+  .prescription-print-table { page-break-inside: auto; }
+  .prescription-print-table tr { page-break-inside: avoid; }
+}
