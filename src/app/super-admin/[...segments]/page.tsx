@@ -1,4 +1,5 @@
 import { ModulePage } from "@/components/ui/module-page";
+import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { breadcrumbsFromSegments, pageTitleFromSegments } from "@/lib/panel-page";
 
 const controlTabs = [
@@ -21,6 +22,7 @@ export default async function SuperAdminModulePage({
 }) {
   const { segments } = await params;
   const activePath = `/super-admin/${segments.join("/")}`;
+  await requireSuperAdminSession(activePath);
   const section = segments[0] ?? "system";
   const title = pageTitleFromSegments(segments);
   const tabs = section === "control"

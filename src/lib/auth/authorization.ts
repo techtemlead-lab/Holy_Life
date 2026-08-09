@@ -22,9 +22,19 @@ export async function requireAdminSession(returnTo = "/admin"): Promise<AuthSess
   return session;
 }
 
-export async function requireSuperAdminSession(): Promise<AuthSession> {
-  const session = await requireAuthenticatedSession("/super-admin");
-  if (!session.user.isSuperAdmin) redirect("/admin?error=owner-access-required");
+export async function requireSuperAdminSession(returnTo = "/super-admin"): Promise<AuthSession> {
+  const session = await getCurrentSession();
+  if (!session) redirect(`/super-admin?returnTo=${encodeURIComponent(returnTo)}`);
+  if (!session.user.isSuperAdmin) {
+    redirect(
+      isAdminUser(session.user)
+        ? "/admin?error=owner-access-required"
+        : "/dashboard?error=owner-access-required",
+    );
+  }
+  if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
+    redirect("/verify?returnTo=%2Fsuper-admin");
+  }
   return session;
 }
 

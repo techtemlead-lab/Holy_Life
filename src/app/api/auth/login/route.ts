@@ -59,6 +59,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(loginUrl(request, "This account is not active. Contact support.", returnTo), 303);
     }
 
+    if (user.isSuperAdmin) {
+      return NextResponse.redirect(
+        new URL("/super-admin?error=Use+the+dedicated+Super+Admin+sign-in.", request.url),
+        303,
+      );
+    }
+
     await clearLoginThrottle(throttleKey);
     const agent = userAgent(request);
     const session = await createSession({

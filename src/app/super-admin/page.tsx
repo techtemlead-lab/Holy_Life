@@ -1,13 +1,102 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 
-const admins = [
-  { name: "Nusrat Jahan", role: "Master Admin", scope: "All operational modules", status: "Active" },
-  { name: "Rakib Hasan", role: "E-commerce Manager", scope: "Products, inventory, orders", status: "Active" },
-  { name: "Sumaiya Akter", role: "Course Manager", scope: "Courses, lessons, enrollments", status: "Active" },
-  { name: "Farhana Islam", role: "Receptionist", scope: "Appointments, patient entry", status: "Suspended" },
-];
 
-export default function SuperAdminPage() {
+export default async function SuperAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; returnTo?: string }>;
+}) {
+  const params = await searchParams;
+  const session = await getCurrentSession();
+
+  if (!session) {
+    const returnTo =
+      params.returnTo?.startsWith("/super-admin") && !params.returnTo.startsWith("//")
+        ? params.returnTo
+        : "/super-admin";
+
+    return (
+      <AuthShell
+        eyebrow="Owner access only"
+        title="Super Admin sign in"
+        description="Use the Super Admin credentials configured in the Holy Life server environment."
+        footer={<p>Staff or member account? <Link href="/login">Use the regular sign in</Link></p>}
+      >
+        {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
+        <form action="/api/super-admin/login" className="auth-form" method="post">
+          <input name="returnTo" type="hidden" value={returnTo} />
+          <label className="auth-field">
+            <span>Super Admin email</span>
+            <input
+              autoComplete="username"
+              maxLength={254}
+              name="email"
+              placeholder="Super Admin email"
+              required
+              type="email"
+            />
+          </label>
+          <PasswordInput
+            autoComplete="current-password"
+            label="Super Admin password"
+            name="password"
+            placeholder="Enter server-configured password"
+          />
+          <p className="auth-field-help">
+            This login is controlled by INITIAL_SUPER_ADMIN_EMAIL and INITIAL_SUPER_ADMIN_PASSWORD.
+          </p>
+          <button className="public-primary-button auth-submit" type="submit">
+            Open Super Admin Panel
+          </button>
+        </form>
+      </AuthShell>
+    );
+  }
+
+  if (!session.user.isSuperAdmin) {
+    redirect(
+      isAdminUser(session.user)
+        ? "/admin?error=owner-access-required"
+        : "/dashboard?error=owner-access-required",
+    );
+  }
+
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [admins, activeAdminCount, adminRoleCount, permissionCount, securityEvents] = await Promise.all([
+    db.user.findMany({
+      where: {
+        isSuperAdmin: false,
+        status: { not: "ARCHIVED" },
+        roles: { some: { role: { isAdminRole: true } } },
+      },
+      include: {
+        roles: {
+          where: { role: { isAdminRole: true } },
+          include: { role: true },
+          orderBy: { assignedAt: "asc" },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 6,
+    }),
+    db.user.count({
+      where: {
+        isSuperAdmin: false,
+        status: "ACTIVE",
+        roles: { some: { role: { isAdminRole: true } } },
+      },
+    }),
+    db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
+    db.permission.count(),
+    db.auditLog.count({ where: { createdAt: { gte: dayAgo } } }),
+  ]);
+
   return (
     <>
       <PageHeader
@@ -19,10 +108,10 @@ export default function SuperAdminPage() {
       />
 
       <section className="metric-grid metric-grid-four" aria-label="System summary">
-        <MetricCard label="Active admins" value="12" helper="3 custom roles" icon="users" tone="neutral" />
-        <MetricCard label="Permission rules" value="84" helper="Across 3 departments" icon="permission" tone="health" />
-        <MetricCard label="Public sections" value="18" helper="16 published" icon="globe" tone="learning" />
-        <MetricCard label="Security events" value="2" helper="Last 24 hours" icon="shield" tone="warning" />
+        <MetricCard label="Active admins" value={String(activeAdminCount)} helper={`${admins.length} recent accounts`} icon="users" tone="neutral" />
+        <MetricCard label="Admin roles" value={String(adminRoleCount)} helper="Preset and custom roles" icon="permission" tone="health" />
+        <MetricCard label="Permission rules" value={String(permissionCount)} helper="RBAC permission catalog" icon="shield" tone="learning" />
+        <MetricCard label="Audit events" value={String(securityEvents)} helper="Last 24 hours" icon="activity" tone="warning" />
       </section>
 
       <div className="content-grid content-grid-main">
@@ -30,7 +119,7 @@ export default function SuperAdminPage() {
           <SectionCard
             title="Admin access overview"
             description="Current operational accounts and their assigned scope."
-            action={<ButtonLink href="/super-admin/administration/admins/list" variant="quiet">Manage admins</ButtonLink>}
+            action={<ButtonLink href="/super-admin/administration/admins" variant="quiet">Manage admins</ButtonLink>}
           >
             <div className="data-table-wrap">
               <table className="data-table">
@@ -44,13 +133,14 @@ export default function SuperAdminPage() {
                 </thead>
                 <tbody>
                   {admins.map((admin) => (
-                    <tr key={admin.name}>
-                      <td><strong>{admin.name}</strong><span>Admin account</span></td>
-                      <td>{admin.role}</td>
-                      <td>{admin.scope}</td>
-                      <td><StatusBadge tone={admin.status === "Active" ? "success" : "danger"}>{admin.status}</StatusBadge></td>
+                    <tr key={admin.id}>
+                      <td><strong>{admin.name}</strong><span>{admin.email ?? admin.phone ?? "No contact"}</span></td>
+                      <td>{admin.roles.map(({ role }) => role.name).join(", ") || "No admin role"}</td>
+                      <td>{admin.roles.map(({ dataScope }) => dataScope).join(", ") || "—"}</td>
+                      <td><StatusBadge tone={admin.status === "ACTIVE" ? "success" : admin.status === "SUSPENDED" ? "danger" : "neutral"}>{admin.status}</StatusBadge></td>
                     </tr>
                   ))}
+                  {admins.length === 0 ? <tr><td colSpan={4}><span>No admin account has been created yet.</span></td></tr> : null}
                 </tbody>
               </table>
             </div>
@@ -96,7 +186,7 @@ export default function SuperAdminPage() {
             <div className="status-list">
               <div><span>Failed-login protection</span><StatusBadge tone="success">Configured</StatusBadge></div>
               <div><span>Audit logging foundation</span><StatusBadge tone="success">Enabled</StatusBadge></div>
-              <div><span>Automated off-server backup</span><StatusBadge tone="warning">Pending Phase 13</StatusBadge></div>
+              <div><span>Backup mode</span><StatusBadge tone="warning">Local-only UAT</StatusBadge></div>
               <div><span>Last restore test</span><StatusBadge tone="neutral">Not run</StatusBadge></div>
             </div>
           </SectionCard>

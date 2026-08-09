@@ -21,9 +21,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         await recordLoginFailure(throttleKey);
         const user = await db.user.findFirst({
           where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
-          select: { id: true, email: true, phone: true, status: true },
+          select: { id: true, email: true, phone: true, status: true, isSuperAdmin: true },
         });
-        if (user?.status === "ACTIVE") {
+        if (user?.status === "ACTIVE" && !user.isSuperAdmin) {
           const channel = identifier.includes("@") ? "EMAIL" : "PHONE";
           const target = channel === "EMAIL" ? user.email : user.phone;
           if (target) {

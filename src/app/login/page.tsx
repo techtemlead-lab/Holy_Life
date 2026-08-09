@@ -24,7 +24,7 @@ export default async function LoginPage({
       eyebrow="Welcome back"
       title="Sign in to Holy Life"
       description="Use your registered email address or Bangladesh mobile number."
-      footer={<p>New to Holy Life? <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>Create an account</Link></p>}
+      footer={<p>New to Holy Life? <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>Create an account</Link> · <Link href="/super-admin">Super Admin sign in</Link></p>}
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}

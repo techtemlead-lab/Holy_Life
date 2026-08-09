@@ -57,6 +57,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
+    const targetUser = await db.user.findUnique({
+      where: { id: consumed.userId },
+      select: { isSuperAdmin: true },
+    });
+    if (targetUser?.isSuperAdmin) {
+      return NextResponse.redirect(
+        resetUrl(request, token, "Super Admin credentials are managed from the server environment."),
+        303,
+      );
+    }
+
     const now = new Date();
     const passwordHash = await hashPassword(password);
     await db.$transaction([

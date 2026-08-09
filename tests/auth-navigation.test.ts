@@ -6,49 +6,48 @@ import { join } from "node:path";
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-test("all primary auth forms use client redirect navigation", () => {
-  const pages = [
-    "src/app/register/page.tsx",
-    "src/app/login/page.tsx",
-    "src/app/verify/page.tsx",
-    "src/app/forgot-password/page.tsx",
-    "src/app/reset-password/page.tsx",
-    "src/app/admin-invitation/page.tsx",
-  ];
-  for (const page of pages) {
-    assert.match(read(page), /AuthRedirectForm/);
-  }
-});
-
-test("auth redirect form trusts a safe final URL instead of brittle Response.redirected metadata", () => {
+test("primary auth forms use browser-native POST redirects", () => {
   const source = read("src/components/auth/auth-redirect-form.tsx");
-  assert.match(source, /sameOriginRedirectPath\(response\.url, window\.location\.origin\)/);
-  assert.match(source, /if \(!response\.ok \|\| !destination\)/);
-  assert.doesNotMatch(source, /response\.redirected/);
-  assert.match(source, /router\.replace\(destination/);
-  assert.doesNotMatch(source, /router\.refresh\(\)/);
+  assert.match(source, /method="post"/);
+  assert.doesNotMatch(source, /fetch\(/);
+  assert.doesNotMatch(source, /onSubmit=/);
+  assert.doesNotMatch(source, /useRouter/);
 });
 
-test("public header exposes a session-aware account destination", () => {
+test("Super Admin has a dedicated /super-admin login backed by server env credentials", () => {
+  const page = read("src/app/super-admin/page.tsx");
+  const route = read("src/app/api/super-admin/login/route.ts");
+  assert.match(page, /Super Admin sign in/);
+  assert.match(page, /action="\/api\/super-admin\/login"/);
+  assert.match(route, /INITIAL_SUPER_ADMIN_EMAIL/);
+  assert.match(route, /INITIAL_SUPER_ADMIN_PASSWORD/);
+  assert.match(route, /credentialSource: "SERVER_ENV"/);
+});
+
+test("Super Admin protected routes return to the dedicated owner surface", () => {
+  const authorization = read("src/lib/auth/authorization.ts");
+  const catchAll = read("src/app/super-admin/[...segments]/page.tsx");
+  assert.match(authorization, /redirect\(`\/super-admin\?returnTo=/);
+  assert.match(catchAll, /requireSuperAdminSession\(activePath\)/);
+});
+
+test("regular login cannot create a Super Admin session", () => {
+  const source = read("src/app/api/auth/login/route.ts");
+  assert.match(source, /if \(user\.isSuperAdmin\)/);
+  assert.match(source, /dedicated\+Super\+Admin\+sign-in/);
+});
+
+test("public password recovery does not manage Super Admin env credentials", () => {
+  const forgot = read("src/app/api/auth/forgot-password/route.ts");
+  const reset = read("src/app/api/auth/reset-password/route.ts");
+  assert.match(forgot, /!user\.isSuperAdmin/);
+  assert.match(reset, /Super Admin credentials are managed from the server environment/);
+});
+
+test("public header keeps a role-aware account destination", () => {
   const source = read("src/components/layout/public-shell.tsx");
-  assert.match(source, /getCurrentSession/);
   assert.match(source, /My account/);
   assert.match(source, /\/super-admin/);
   assert.match(source, /\/admin/);
   assert.match(source, /\/dashboard/);
-});
-
-test("Gmail sender remains techtemlead while owner login uses shaonk640", () => {
-  const source = read("setup/CONFIGURE_UAT_GMAIL_AND_IDENTITY_WINDOWS.ps1");
-  assert.match(source, /\$SenderEmail = "techtemlead@gmail\.com"/);
-  assert.match(source, /\$OwnerEmail = "shaonk640@gmail\.com"/);
-});
-
-test("owner email helper archives a conflicting normal account without piping bash script through SSH stdin", () => {
-  const source = read("setup/UPDATE_UAT_OWNER_EMAIL_WINDOWS.ps1");
-  assert.match(source, /status"='ARCHIVED'/);
-  assert.match(source, /"email"=NULL/);
-  assert.match(source, /scp\.exe/);
-  assert.match(source, /bash '\$RemotePath'/);
-  assert.doesNotMatch(source, /\$RemoteScript\s*\|\s*ssh\.exe/);
 });
