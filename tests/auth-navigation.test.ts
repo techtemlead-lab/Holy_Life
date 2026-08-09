@@ -51,3 +51,12 @@ test("public header keeps a role-aware account destination", () => {
   assert.match(source, /\/admin/);
   assert.match(source, /\/dashboard/);
 });
+test("production app container receives dedicated Super Admin env credentials", () => {
+  const compose = read("compose.production.yml");
+  const authEnvironment = compose.split("x-auth-environment: &auth-environment", 2)[1]?.split("x-journald-logging:", 1)[0] ?? "";
+  assert.match(authEnvironment, /INITIAL_SUPER_ADMIN_EMAIL:\s*\$\{INITIAL_SUPER_ADMIN_EMAIL\}/);
+  assert.match(authEnvironment, /INITIAL_SUPER_ADMIN_PASSWORD:\s*\$\{INITIAL_SUPER_ADMIN_PASSWORD\}/);
+
+  const appService = compose.split("\n  app:", 2)[1] ?? "";
+  assert.match(appService, /<<:\s*\*auth-environment/);
+});
