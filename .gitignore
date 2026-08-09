@@ -42,3 +42,26 @@ __pycache__/
 
 # Local VS Code Counter reports
 .VSCodeCounter/
+# Generated build/cache artifacts
+.turbo/
+.cache/
+dist/
+build/
+.pytest_cache/
+
+# Editor / OS / temporary artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*.stackdump
+
+# Local/generated project inspection artifacts
+Dockerfile.backup-*
+FILE_INDEX.txt

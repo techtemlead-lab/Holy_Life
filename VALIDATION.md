@@ -65,7 +65,7 @@ Phase 6 adds transactional catalog, cart, checkout, stock ledger, order, refund,
 
 
 ## Phase 7 validation
-Run `powershell -ExecutionPolicy Bypass -File .\VALIDATE_PHASE7_WINDOWS.ps1` and `npm run test:learning`.
+Run `npm run test:learning`. Historical phase-specific validator scripts were removed after the completed milestones; GitHub Actions is the authoritative full-project validation gate.
 
 ## Phase 8 validation
 
@@ -117,7 +117,7 @@ CI must verify:
 
 Phase 11 adds the SSLCOMMERZ gateway attempt state machine, server-side session creation, IPN hash verification, independent Order Validation API checks, finance-ledger idempotency, risk/mismatch review, reconciliation, checkout preflight, RBAC, and sandbox/live activation tooling.
 
-Delivery-environment checks are recorded by `VALIDATE_PHASE11_WINDOWS.ps1`. The replace patch does not claim full semantic TypeScript/Prisma/build success locally when project dependencies are absent; GitHub Actions remains the authoritative gate for Prisma Client generation, ESLint, TypeScript, tests, image builds, Trivy, migrations and deployment.
+Delivery-environment validation is enforced by the current GitHub Actions pipeline. Historical phase-specific validator scripts were removed after milestone completion; GitHub Actions remains the authoritative gate for Prisma Client generation, ESLint, TypeScript, tests, image builds, Trivy, migrations and deployment.
 
 Security invariants include:
 

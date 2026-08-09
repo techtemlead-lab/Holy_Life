@@ -67,7 +67,6 @@ export default async function SuperAdminPage({
     );
   }
 
-  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const [admins, activeAdminCount, adminRoleCount, permissionCount, securityEvents] = await Promise.all([
     db.user.findMany({
       where: {
@@ -94,7 +93,7 @@ export default async function SuperAdminPage({
     }),
     db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
     db.permission.count(),
-    db.auditLog.count({ where: { createdAt: { gte: dayAgo } } }),
+    db.auditLog.count(),
   ]);
 
   return (
@@ -111,7 +110,7 @@ export default async function SuperAdminPage({
         <MetricCard label="Active admins" value={String(activeAdminCount)} helper={`${admins.length} recent accounts`} icon="users" tone="neutral" />
         <MetricCard label="Admin roles" value={String(adminRoleCount)} helper="Preset and custom roles" icon="permission" tone="health" />
         <MetricCard label="Permission rules" value={String(permissionCount)} helper="RBAC permission catalog" icon="shield" tone="learning" />
-        <MetricCard label="Audit events" value={String(securityEvents)} helper="Last 24 hours" icon="activity" tone="warning" />
+        <MetricCard label="Audit events" value={String(securityEvents)} helper="Recorded audit trail" icon="activity" tone="warning" />
       </section>
 
       <div className="content-grid content-grid-main">
