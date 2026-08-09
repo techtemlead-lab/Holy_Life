@@ -20,6 +20,8 @@ Phase 13 builds on deployed Phase 12 commit `02f1dfdb19de4f8a7f59a0c61a27df11156
 ### Backup and recovery assurance
 The existing Phase 4 encrypted restic backup architecture remains authoritative. Phase 13 hardens it instead of introducing a second backup system.
 
+Phase 13 also preserves the previously selected operations mode. If `/etc/holy-life/ops.env` explicitly has both `CHECK_OFFSITE_BACKUP=false` and `CHECK_RESTORE_TEST=false`, the installation remains **local-only**: off-site backup, restore-test, and repository-check timers stay disabled, and monitoring does not require their success markers. If off-site mode is enabled, restic repository credentials remain mandatory and the repository integrity gate remains mandatory.
+
 - `pg_dump -Fc` custom-format database archive.
 - `pg_restore --list` archive-structure verification before upload.
 - SHA-256 recorded in the backup manifest and rechecked before restore/restore-test.

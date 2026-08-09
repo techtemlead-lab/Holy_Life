@@ -115,12 +115,17 @@ Require-Literal "ops\backup\restore-latest.sh" "backup dump checksum mismatch"
 Require-Literal "ops\backup\check-repository.sh" 'restic check --read-data-subset="$SUBSET"'
 Require-Literal "ops\systemd\holy-life-restic-check.timer" "Persistent=true"
 Require-Literal "ops\monitor\holy-life-monitor.sh" "last-repository-check-success"
+Require-Literal "ops\monitor\holy-life-monitor.sh" 'CHECK_REPOSITORY_INTEGRITY="false"'
 Require-Literal "ops\install-operations.sh" "holy-life-restic-check.timer"
+Require-Literal "ops\install-operations.sh" "configure_optional_timer"
+Require-Literal "ops\install-operations.sh" "RESTIC_REPOSITORY is required when backup/restore/repository checks are enabled"
 
 Require-Literal "compose.production.yml" 'OPERATIONS_REPORT_SECRET: ${OPERATIONS_REPORT_SECRET:-}'
 Require-Literal ".env.production.example" "OPERATIONS_REPORT_SECRET="
 Require-Literal "setup\RUN_PHASE4_AND_HARDENING.ps1" "REPOSITORY_CHECK_MAX_AGE_HOURS"
+Require-Literal "setup\RUN_PHASE4_AND_HARDENING.ps1" 'CHECK_REPOSITORY_INTEGRITY = "true"'
 Require-Literal "setup\CONFIGURE_PHASE13_OPERATIONS_WINDOWS.ps1" "PHASE13_OPERATIONS_CONFIGURATION_OK"
+Require-Literal "setup\CONFIGURE_PHASE13_OPERATIONS_WINDOWS.ps1" "PHASE13_BACKUP_MODE=local-only"
 Require-Literal "setup\CONFIGURE_PHASE13_OPERATIONS_WINDOWS.ps1" "systemctl start holy-life-restic-check.service"
 
 Require-Literal "src\lib\auth\session.ts" "hasGlobalPermission"

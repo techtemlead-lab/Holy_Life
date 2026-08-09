@@ -22,6 +22,19 @@ flock -n 9 || { echo "Another repository check is running."; exit 75; }
 
 # shellcheck disable=SC1090
 source "$OPS_ENV"
+
+if [[ "${CHECK_REPOSITORY_INTEGRITY:-true}" != "true" ]]; then
+  printf '[restic-check] Repository integrity checks are disabled by operations mode.\n'
+  exit 0
+fi
+
+: "${RESTIC_REPOSITORY:?RESTIC_REPOSITORY is required when repository integrity checks are enabled}"
+: "${RESTIC_PASSWORD:?RESTIC_PASSWORD is required when repository integrity checks are enabled}"
+if [[ "$RESTIC_REPOSITORY" == s3:* ]]; then
+  : "${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required for an S3 restic repository}"
+  : "${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required for an S3 restic repository}"
+fi
+
 export RESTIC_REPOSITORY RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-auto}"
 export AWS_REGION="$AWS_DEFAULT_REGION"

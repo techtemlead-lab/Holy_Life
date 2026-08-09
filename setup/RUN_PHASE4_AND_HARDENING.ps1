@@ -183,6 +183,9 @@ if ($UseEmail -eq "YES") {
 $OpsValues = [ordered]@{
     APP_DOMAIN = $Domain
     HEALTH_URL = "https://$Domain/api/health"
+    CHECK_OFFSITE_BACKUP = "true"
+    CHECK_RESTORE_TEST = "true"
+    CHECK_REPOSITORY_INTEGRITY = "true"
     RESTIC_REPOSITORY = $RepositoryUrl
     RESTIC_PASSWORD = $ResticPassword
     AWS_ACCESS_KEY_ID = $AccessKey
