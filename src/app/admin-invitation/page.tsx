@@ -1,4 +1,6 @@
+import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 import { hashOpaqueToken } from "@/lib/auth/crypto";
 import { db } from "@/lib/db";
 
@@ -33,17 +35,17 @@ export default async function AdminInvitationPage({
       {!valid ? (
         <AuthAlert type="error">This invitation is invalid, expired, already used, or revoked. Contact the primary owner.</AuthAlert>
       ) : (
-        <form action="/api/admin-invitation/accept" className="auth-form" method="post">
+        <AuthRedirectForm action="/api/admin-invitation/accept" className="auth-form">
           <input name="token" type="hidden" value={token} />
           <div className="auth-alert auth-alert-info">
             <strong>{invitation?.email}</strong><br />
             Roles: {invitation?.roles.map(({ role, dataScope }) => `${role.name} (${dataScope})`).join(", ")}
           </div>
-          <label className="auth-field"><span>New password</span><input autoComplete="new-password" minLength={6} name="password" required type="password" /></label>
-          <label className="auth-field"><span>Confirm password</span><input autoComplete="new-password" minLength={6} name="confirmPassword" required type="password" /></label>
+          <PasswordInput autoComplete="new-password" label="New password" name="password" />
+          <PasswordInput autoComplete="new-password" label="Confirm password" name="confirmPassword" />
           <PasswordRequirements />
           <button className="ui-button ui-button-primary auth-submit" type="submit">Accept invitation</button>
-        </form>
+        </AuthRedirectForm>
       )}
     </AuthShell>
   );

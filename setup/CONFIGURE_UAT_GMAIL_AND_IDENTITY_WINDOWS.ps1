@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = "Stop"
 $SenderEmail = "techtemlead@gmail.com"
 $OwnerName = "Dr. Kawsar Ahmed"
-$OwnerEmail = "techtemlead@gmail.com"
+$OwnerEmail = "shaonk640@gmail.com"
 $BrandName = "Holy Life"
 $Tagline = "Complete Healthcare, Shopping & Learning Platform"
 $SupportEmail = "techtemlead@gmail.com"

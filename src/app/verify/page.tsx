@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/auth/request";
@@ -60,8 +61,8 @@ export default async function VerifyPage({
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
-      {params.sent ? <AuthAlert type="info">A verification code was sent. In local log mode, view it with <code>docker compose logs -f app</code>.</AuthAlert> : null}
-      <form action="/api/auth/verify" className="auth-form" method="post">
+      {params.sent ? <AuthAlert type="info">A verification code has been sent. Check your inbox and spam folder.</AuthAlert> : null}
+      <AuthRedirectForm action="/api/auth/verify" className="auth-form">
         <input name="returnTo" type="hidden" value={returnTo} />
         {selectedChannel ? <input name="channel" type="hidden" value={selectedChannel} /> : null}
         {params.token ? <input name="token" type="hidden" value={params.token} /> : (
@@ -71,12 +72,12 @@ export default async function VerifyPage({
           </label>
         )}
         <button className="public-primary-button auth-submit" type="submit">{params.token ? "Verify secure link" : "Verify account"}</button>
-      </form>
+      </AuthRedirectForm>
       {session && selectedChannel ? (
-        <form action="/api/auth/resend-verification" className="auth-secondary-form" method="post">
+        <AuthRedirectForm action="/api/auth/resend-verification" className="auth-secondary-form">
           <input name="channel" type="hidden" value={selectedChannel} />
           <button type="submit">Send a new code</button>
-        </form>
+        </AuthRedirectForm>
       ) : null}
     </AuthShell>
   );

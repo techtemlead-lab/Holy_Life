@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -23,7 +24,7 @@ export default async function RegisterPage({
       footer={<p>Already registered? <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>Sign in</Link></p>}
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
-      <form action="/api/auth/register" className="auth-form" method="post">
+      <AuthRedirectForm action="/api/auth/register" className="auth-form">
         <input name="returnTo" type="hidden" value={returnTo} />
         <label className="auth-field">
           <span>Full name</span>
@@ -46,7 +47,7 @@ export default async function RegisterPage({
         </div>
         <PasswordRequirements />
         <button className="public-primary-button auth-submit" type="submit">Create account</button>
-      </form>
+      </AuthRedirectForm>
     </AuthShell>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authConfig } from "@/lib/auth/config";
@@ -27,7 +28,7 @@ export default async function LoginPage({
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
-      <form action="/api/auth/login" className="auth-form" method="post">
+      <AuthRedirectForm action="/api/auth/login" className="auth-form">
         <input name="returnTo" type="hidden" value={returnTo} />
         <label className="auth-field">
           <span>Email or phone</span>
@@ -39,7 +40,7 @@ export default async function LoginPage({
           <Link href="/forgot-password">Forgot password?</Link>
         </div>
         <button className="public-primary-button auth-submit" type="submit">Sign in</button>
-      </form>
+      </AuthRedirectForm>
     </AuthShell>
   );
 }

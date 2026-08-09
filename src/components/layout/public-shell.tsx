@@ -1,10 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getWebsiteBranding, getWebsiteNavigation } from "@/lib/cms/queries";
 
+function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession>>): string {
+  if (!session) return "/login";
+  if (session.user.isSuperAdmin) return "/super-admin";
+  if (isAdminUser(session.user)) return "/admin";
+  return "/dashboard";
+}
+
 export async function PublicHeader() {
-  const [navigation, branding] = await Promise.all([getWebsiteNavigation(), getWebsiteBranding()]);
+  const [navigation, branding, session] = await Promise.all([
+    getWebsiteNavigation(),
+    getWebsiteBranding(),
+    getCurrentSession(),
+  ]);
+  const accountHref = accountDestination(session);
+
   return (
     <header className="public-header">
       <div className="public-container public-nav-row">
@@ -16,8 +30,18 @@ export async function PublicHeader() {
           {navigation.header.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
         </nav>
         <div className="public-nav-actions">
-          <Link className="public-login-link" href="/login">Sign in</Link>
-          <Link className="public-primary-button" href="/register">Create account</Link>
+          {session ? (
+            <Link className="public-account-button" href={accountHref}>
+              <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
+              <span className="public-account-copy"><small>Signed in</small><strong>My account</strong></span>
+              <Icon name="chevron-right" size={16} />
+            </Link>
+          ) : (
+            <>
+              <Link className="public-login-link" href="/login">Sign in</Link>
+              <Link className="public-primary-button" href="/register">Create account</Link>
+            </>
+          )}
         </div>
       </div>
     </header>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 
@@ -17,7 +18,7 @@ export default async function ResetPasswordPage({
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {!params.token ? <AuthAlert type="info">Enter the same email or phone number used when requesting the reset code.</AuthAlert> : null}
-      <form action="/api/auth/reset-password" className="auth-form" method="post">
+      <AuthRedirectForm action="/api/auth/reset-password" className="auth-form">
         {params.token ? (
           <input name="token" type="hidden" value={params.token} />
         ) : (
@@ -36,7 +37,7 @@ export default async function ResetPasswordPage({
         <PasswordInput autoComplete="new-password" label="Confirm new password" name="confirmPassword" />
         <PasswordRequirements />
         <button className="public-primary-button auth-submit" type="submit">Update password</button>
-      </form>
+      </AuthRedirectForm>
     </AuthShell>
   );
 }
