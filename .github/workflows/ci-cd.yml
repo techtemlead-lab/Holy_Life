@@ -38,6 +38,8 @@ jobs:
           package-manager-cache: false
       - name: Scan repository for committed secrets
         run: python3 scripts/secret-scan.py .
+      - name: Reject unreviewed destructive migrations
+        run: python3 scripts/migration-safety-scan.py prisma/migrations
       - name: Install dependencies
         run: npm install --no-audit --no-fund --prefer-offline
       - name: Audit production dependencies
@@ -173,7 +175,7 @@ jobs:
       TRIVY_IMAGE: aquasec/trivy:0.69.3
     steps:
       - name: Restore Trivy vulnerability database cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/trivy
           key: trivy-db-v2-${{ runner.os }}
@@ -263,9 +265,16 @@ jobs:
             --format cyclonedx \
             --output /reports/holy-life-sbom.cdx.json \
             "${APP_IMAGE}:${GITHUB_SHA}"
+      - name: Normalize Trivy cache ownership
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$HOME/.cache/trivy" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/trivy"
+          fi
       - name: Upload security evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: holy-life-security-${{ github.sha }}
           path: security-reports/

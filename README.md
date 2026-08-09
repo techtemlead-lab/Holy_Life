@@ -331,3 +331,15 @@ Primary routes:
 ```
 
 See `docs/PHASE_13_ANALYTICS_AUDIT_BACKUP.md`. Phase 11 SSLCOMMERZ sandbox acceptance and Phase 12 clinical browser acceptance remain pending by project decision.
+
+## Phase 14 — Final Production Readiness & Launch
+
+Phase 14 turns launch readiness into a fail-closed operational gate instead of treating a successful deployment as client-launch approval. It adds `/admin/launch-readiness`, automated configuration/content/backup evidence checks, Primary Super Admin acceptance gates, production metadata/error surfaces, a deployment smoke gate, destructive-migration scanning, rollback-state hardening, and Holy-Life-only release-image retention.
+
+Production safety additions include CSP/HSTS/private no-store headers, `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, custom 404/global error recovery, GitHub Actions Node 24-compatible cache/artifact actions, and a deployment smoke suite that must pass health, metadata, security-header, private-cache, 404, and anonymous-admin checks before a release is accepted.
+
+The launch dashboard intentionally remains **LAUNCH BLOCKED** while required production evidence is absent. In the current project state this includes the pending Phase 11 SSLCOMMERZ acceptance, Phase 12 clinical browser acceptance, Phase 13 analytics/audit/backup browser acceptance, reviewed legal/public content, production auth/payment configuration, and encrypted off-site backup/restore/repository evidence. Phase 13 local-only backup mode is valid for the current demo environment but is not treated as client-production launch-ready.
+
+Image retention is scoped only to Holy Life repositories and keeps the current and previous application/migrator releases. It does not run a global Docker prune, delete volumes, backups, logs, other-project images, or build cache. Manual rollback requires `CONFIRM_ROLLBACK=YES_ROLLBACK_HOLY_LIFE`; successful rollback swaps current/previous release state, while database migrations remain forward-only.
+
+See `docs/PHASE_14_PRODUCTION_READINESS.md`. **Code deployment is not launch approval.** No Phase 11, 12, or 13 completion tag is implied by Phase 14.

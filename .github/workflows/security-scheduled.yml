@@ -23,12 +23,14 @@ jobs:
           package-manager-cache: false
       - name: Secret scan
         run: python3 scripts/secret-scan.py .
+      - name: Destructive migration safety scan
+        run: python3 scripts/migration-safety-scan.py prisma/migrations
       - name: Production dependency audit
         run: |
           npm install --no-audit --no-fund --prefer-offline
           npm audit --omit=dev --audit-level=critical
       - name: Restore Trivy vulnerability database cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/trivy
           key: trivy-db-v1-${{ runner.os }}
@@ -44,9 +46,15 @@ jobs:
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$HOME/.docker:/root/.docker:ro" \
             -v "$HOME/.cache/trivy:/root/.cache/trivy" \
-            aquasec/trivy:0.69.2 image --cache-dir /root/.cache/trivy --timeout 10m \
+            aquasec/trivy:0.69.3 image --cache-dir /root/.cache/trivy --timeout 10m \
             --scanners vuln \
             --severity CRITICAL \
             --ignore-unfixed \
             --exit-code 1 \
             "$APP_IMAGE"
+      - name: Normalize Trivy cache ownership
+        if: always()
+        run: |
+          if [ -d "$HOME/.cache/trivy" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/trivy"
+          fi

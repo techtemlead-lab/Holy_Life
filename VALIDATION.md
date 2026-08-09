@@ -197,3 +197,41 @@ Security and recovery invariants:
 - Git history is never automatically reset after a Phase 13 commit/push; post-commit failures use fix-forward.
 
 Local artifact validation before packaging covers payload/baseline hashes, secret scanning, TypeScript/TSX syntax transpilation, pure analytics/operations tests, Python compilation, Phase 13-touched shell syntax, JSON parsing, import-path checks, and whitespace/diff checks. Full Prisma generation, ESLint, semantic TypeScript, complete repository tests, Next.js/Docker builds, Trivy enforcement, migration and live deployment remain authoritative GitHub Actions/deployment gates.
+
+## Phase 14 delivery validation
+
+Phase 14 adds a fail-closed launch-readiness dashboard, owner acceptance evidence, public SEO metadata, custom 404/global error UX, security/cache headers, migration destructive-safety scanning, production deployment smoke checks, rollback-state hardening, and Holy-Life-only release image retention.
+
+Security and launch invariants:
+
+- deployment success does not set launch acceptance or create completion tags;
+- launch readiness is blocked whenever any automated blocker exists or any required manual acceptance gate is pending;
+- only Primary Super Admin may write launch acceptance state, and the route is same-origin protected;
+- acceptance audit metadata records only gate/status/note presence, not confidential evidence text;
+- payment readiness requires configured SSLCOMMERZ live mode; sandbox or disabled mode remains blocked;
+- local-only backup mode remains supported operationally but does not satisfy production off-site backup, restore-test, or repository-integrity evidence;
+- starter branding/legal placeholders block launch readiness;
+- private/authenticated routes are no-store and production responses carry CSP/HSTS/frame/content-type/referrer hardening;
+- robots/sitemap/manifest are public metadata only and do not expose private routes;
+- destructive Prisma migration tokens fail CI unless the explicit reviewed marker `HOLY_LIFE_ALLOW_DESTRUCTIVE_MIGRATION` is present with a rollout plan;
+- deployment smoke failure triggers application rollback before the release is accepted;
+- manual rollback requires `CONFIRM_ROLLBACK=YES_ROLLBACK_HOLY_LIFE`, updates current/previous release state, and never claims to reverse database migrations;
+- image cleanup is restricted to Holy Life app/migrator repositories and preserves current plus previous rollback releases; no global Docker/volume prune is used;
+- Git history is never automatically reset after a Phase 14 commit/push; CI/deploy failures are fix-forward.
+
+Local artifact validation before packaging covers uploaded baseline SHA matching, replacement/payload hashes, destructive-migration scanning, committed-secret scanning, shell/Python/JSON syntax, changed-file import checks, launch pure tests where dependencies permit, unsafe TypeScript bypass checks, raw internal-error exposure checks, whitespace/diff checks, and clean-baseline apply simulation. Full Prisma generation, ESLint, semantic TypeScript, the complete test suite, Next/Docker builds, Trivy enforcement, live migration/deployment and production smoke execution remain authoritative GitHub Actions/deployment gates.
+
+Phase 14 pre-package checks completed in the delivery environment:
+
+- uploaded Phase 13 source SHA-256 matched `6127ea0cf4d60ffae77bbec8fbf2dde18696cd24223d92b28cd7500fff9cfc11`;
+- migration destructive-safety scan: 13 migration files, PASS;
+- high-confidence committed-secret scan: PASS;
+- changed/new TypeScript/TSX local import resolution: PASS (generated Prisma client excluded by design);
+- changed/new TypeScript syntax-class scan: PASS;
+- launch readiness pure-logic assertions: PASS;
+- touched deployment shell scripts: `bash -n` PASS;
+- migration scanner Python compilation: PASS;
+- unsafe TypeScript bypass scan: PASS;
+- launch API raw internal-error exposure check: PASS;
+- package/tsconfig JSON parsing: PASS;
+- normalized Git whitespace/diff check: PASS.

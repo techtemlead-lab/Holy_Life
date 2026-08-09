@@ -446,6 +446,11 @@ export const adminNavigation: NavigationItem[] = [
         label: "Backup assurance",
         href: "/admin/operations/backups",
       },
+      {
+        id: "admin-launch-readiness",
+        label: "Launch readiness",
+        href: "/admin/launch-readiness",
+      },
     ],
   },
   {

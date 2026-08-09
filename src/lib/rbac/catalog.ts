@@ -120,6 +120,7 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   permission("SYSTEM", "analytics", "platform", "view", "View cross-module platform analytics."),
   permission("SYSTEM", "analytics", "platform", "export", "Export cross-module analytics summaries."),
   permission("SYSTEM", "operations", "backup", "view", "View backup, restore-test, and repository-integrity evidence."),
+  permission("SYSTEM", "operations", "launch-readiness", "view", "View production launch-readiness blockers and acceptance evidence."),
   permission("SYSTEM", "finance", "payment", "view", "View unified manual payment accounts and transactions."),
   permission("SYSTEM", "finance", "payment", "record", "Record verified manual payments."),
   permission("SYSTEM", "finance", "payment", "verify", "Verify or reject user-submitted manual payment references."),

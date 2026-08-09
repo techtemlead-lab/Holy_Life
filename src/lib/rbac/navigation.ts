@@ -33,6 +33,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/analytics", "system.analytics.platform.view"],
   ["/admin/audit", "system.audit.audit-log.view"],
   ["/admin/operations/backups", "system.operations.backup.view"],
+  ["/admin/launch-readiness", "system.operations.launch-readiness.view"],
   ["/admin/messages", "system.messaging.campaign.view"],
   ["/admin/notifications", "system.notifications.notification.manage"],
   ["/admin/settings", "system.settings.setting.manage"],

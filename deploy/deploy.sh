@@ -117,17 +117,27 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
 echo "[deploy] Runtime/migration step: $(elapsed "$runtime_started")"
 
 if "$APP_DIR/deploy/health-check.sh" "http://127.0.0.1:${APP_BIND_PORT}/api/health"; then
+  if ! "$APP_DIR/deploy/smoke-test.sh"; then
+    echo "[deploy] Production smoke gate failed; restoring the previous release." >&2
+    CONFIRM_ROLLBACK=AUTOMATIC_DEPLOY_FAILURE "$APP_DIR/deploy/rollback.sh"
+    exit 1
+  fi
+
   cat > "$CURRENT_STATE" <<STATE
 HOLY_LIFE_IMAGE=$NEW_APP_IMAGE
 HOLY_LIFE_MIGRATOR_IMAGE=$NEW_MIGRATOR_IMAGE
 RELEASE_SHA=$RELEASE_SHA
 DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 STATE
-  (docker image prune -f >/dev/null 2>&1 || true) &
+
+  if ! "$APP_DIR/deploy/prune-release-images.sh"; then
+    echo "[deploy] WARNING: Holy Life release-image retention cleanup failed; deployment remains healthy." >&2
+  fi
+
   echo "Deployment completed: $RELEASE_SHA"
   echo "Total remote deployment time: $(elapsed "$DEPLOY_STARTED")"
   exit 0
 fi
 
-"$APP_DIR/deploy/rollback.sh"
+CONFIRM_ROLLBACK=AUTOMATIC_DEPLOY_FAILURE "$APP_DIR/deploy/rollback.sh"
 exit 1
