@@ -1,0 +1,13 @@
+[Unit]
+Description=Holy Life encrypted backup repository integrity check
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=APP_DIR=/opt/holy-life
+ExecStart=/opt/holy-life/ops/backup/check-repository.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

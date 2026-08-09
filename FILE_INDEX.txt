@@ -421,3 +421,26 @@ PHASE 12 — ADVANCED HEALTHCARE & PRESCRIPTION
 - docs/PHASE_12_ADVANCED_HEALTHCARE.md
 - VALIDATE_PHASE12_WINDOWS.ps1
 - setup/RUN_PHASE12_WINDOWS.ps1
+
+
+PHASE 13 — REPORTS, ANALYTICS, AUDIT & BACKUP HARDENING
+- prisma/migrations/20260809131000_phase13_analytics_audit_backup/migration.sql
+- src/lib/analytics/*
+- src/lib/audit/*
+- src/lib/operations/*
+- src/app/admin/analytics/page.tsx
+- src/app/admin/audit/page.tsx
+- src/app/admin/operations/backups/page.tsx
+- src/app/api/admin/analytics/export.csv/route.ts
+- src/app/api/admin/audit/export.csv/route.ts
+- src/app/api/internal/operations/report/route.ts
+- ops/operations/*
+- ops/backup/check-repository.sh
+- ops/backup/{offsite-backup,restore-test,restore-latest}.sh
+- ops/systemd/holy-life-restic-check.{service,timer}
+- tests/analytics-*.test.ts
+- tests/operations-*.test.ts
+- docs/PHASE_13_ANALYTICS_AUDIT_BACKUP.md
+- VALIDATE_PHASE13_WINDOWS.ps1
+- setup/RUN_PHASE13_WINDOWS.ps1
+- setup/CONFIGURE_PHASE13_OPERATIONS_WINDOWS.ps1

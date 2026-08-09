@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Holy Life encrypted backup repository integrity check
+
+[Timer]
+OnCalendar=Thu *-*-* 03:45:00 Asia/Dhaka
+RandomizedDelaySec=30m
+Persistent=true
+Unit=holy-life-restic-check.service
+
+[Install]
+WantedBy=timers.target

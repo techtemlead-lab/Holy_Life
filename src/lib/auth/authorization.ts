@@ -3,6 +3,7 @@ import { authConfig } from "@/lib/auth/config";
 import {
   getCurrentSession,
   hasPermission,
+  hasGlobalPermission,
   hasVerifiedContact,
   isAdminUser,
   type AuthSession,
@@ -30,6 +31,12 @@ export async function requireSuperAdminSession(): Promise<AuthSession> {
 export async function requirePermission(permissionKey: string, returnTo = "/admin"): Promise<AuthSession> {
   const session = await requireAdminSession(returnTo);
   if (!hasPermission(session.user, permissionKey)) redirect("/admin?error=permission-denied");
+  return session;
+}
+
+export async function requireGlobalPermission(permissionKey: string, returnTo = "/admin"): Promise<AuthSession> {
+  const session = await requireAdminSession(returnTo);
+  if (!hasGlobalPermission(session.user, permissionKey)) redirect("/admin?error=global-scope-required");
   return session;
 }
 

@@ -4,6 +4,7 @@ import { listFinanceTransactions } from "@/lib/finance/queries";
 import { reportDate } from "@/lib/finance/validation";
 
 import { csvRows } from "@/lib/finance/csv";
+import { writeAuditLog } from "@/lib/auth/audit";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const session = await getCurrentSession();
@@ -49,6 +50,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ];
 
     const body = csvRows(rows);
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: "EXPORT",
+      department: "SYSTEM",
+      targetType: "FinanceReportExport",
+      metadata: { resultCount: transactions.length },
+    });
     return new NextResponse(body, {
       status: 200,
       headers: {

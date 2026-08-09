@@ -174,3 +174,26 @@ Phase 12 local delivery checks before packaging:
 - invalid UI icon scan: PASS;
 - replacement/new import-path scan: PASS except generated Prisma client, which is created by CI;
 - normalized whitespace/diff checks: PASS.
+
+
+## Phase 13 delivery validation
+
+Phase 13 adds cross-module analytics, filtered audit export, operational-run telemetry, and backup/restore assurance on top of the existing Phase 4 encrypted restic stack.
+
+Security and recovery invariants:
+
+- analytics revenue is derived from VERIFIED Phase 9 ledger payments minus VERIFIED refunds, not mutable order/payment-status flags;
+- analytics/audit/backup pages and exports use exact RBAC permissions and require an `ALL` data-scope grant (or Primary Super Admin) for global evidence;
+- every report export records an `EXPORT` audit event;
+- audit exports intentionally omit the `metadata` JSON field;
+- operational telemetry uses a dedicated `OPERATIONS_REPORT_SECRET`, constant-time bearer comparison, bounded text/JSON, and a unique idempotent run key;
+- operations telemetry stores status evidence only, never database contents, restic passwords, cloud credentials, or application secrets;
+- off-site dumps use PostgreSQL custom format and `pg_restore --list` archive checks;
+- backup manifests record dump SHA-256 and byte size; restore verification checks the manifest SHA before restoring;
+- weekly restore tests use an isolated temporary database and verify critical application tables;
+- weekly `restic check --read-data-subset` adds rotating repository data verification;
+- destructive restore remains terminal-only behind `CONFIRM_RESTORE=YES_RESTORE_HOLY_LIFE`;
+- Phase 13 deployment performs an initial repository check so the new monitor marker is established immediately;
+- Git history is never automatically reset after a Phase 13 commit/push; post-commit failures use fix-forward.
+
+Local artifact validation before packaging covers payload/baseline hashes, secret scanning, TypeScript/TSX syntax transpilation, pure analytics/operations tests, Python compilation, Phase 13-touched shell syntax, JSON parsing, import-path checks, and whitespace/diff checks. Full Prisma generation, ESLint, semantic TypeScript, complete repository tests, Next.js/Docker builds, Trivy enforcement, migration and live deployment remain authoritative GitHub Actions/deployment gates.

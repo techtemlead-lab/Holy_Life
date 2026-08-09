@@ -87,6 +87,13 @@ export function hasPermission(user: AuthenticatedUser, permissionKey: string): b
   return user.roles.some((role) => role.permissions.includes(permissionKey));
 }
 
+export function hasGlobalPermission(user: AuthenticatedUser, permissionKey: string): boolean {
+  if (user.isSuperAdmin) return true;
+  return user.roles.some(
+    (role) => role.dataScope === "ALL" && role.permissions.includes(permissionKey),
+  );
+}
+
 export async function createSession(input: {
   userId: string;
   sessionVersion: number;

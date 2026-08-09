@@ -314,3 +314,20 @@ Phase 11 adds SSLCOMMERZ hosted checkout, signed IPN validation, mandatory serve
 Phase 12 adds longitudinal clinical profiles, per-appointment encounter notes, append-only vitals, versioned prescriptions, authenticated sign-and-lock, immutable signed history, print/PDF-ready prescription views, patient-owned health-record surfaces, and sensitive-data audit events. It reuses the healthcare RBAC permissions reserved in Phase 3. See `docs/PHASE_12_ADVANCED_HEALTHCARE.md`.
 
 Phase 11 SSLCOMMERZ sandbox acceptance remains pending and is not represented as `phase-11-complete`; Phase 12 is based on the successfully deployed Phase 11 commit.
+
+
+## Phase 13 — Reports, Analytics, Audit & Backup Hardening
+
+Phase 13 adds cross-module platform analytics, ledger-backed revenue summaries, filtered audit exploration/export, and read-only backup/restore assurance. It hardens the existing encrypted restic backup system instead of introducing a second backup stack: PostgreSQL dumps use custom format, archive structure is checked before upload, restored dumps are checksum-verified, restore tests validate critical tables, and a weekly restic repository integrity check samples stored data.
+
+Operational jobs report bounded status evidence into `OperationalRun` through a dedicated bearer-protected endpoint; the VPS reporter uses the loopback application listener by default. Backup encryption keys, database contents, and provider credentials are never stored in operational telemetry. Destructive restore remains terminal-only and still requires `CONFIRM_RESTORE=YES_RESTORE_HOLY_LIFE`; there is intentionally no browser restore button.
+
+Primary routes:
+
+```text
+/admin/analytics
+/admin/audit
+/admin/operations/backups
+```
+
+See `docs/PHASE_13_ANALYTICS_AUDIT_BACKUP.md`. Phase 11 SSLCOMMERZ sandbox acceptance and Phase 12 clinical browser acceptance remain pending by project decision.

@@ -427,6 +427,28 @@ export const adminNavigation: NavigationItem[] = [
     icon: "bell",
   },
   {
+    id: "admin-insights",
+    label: "Insights & operations",
+    icon: "dashboard",
+    children: [
+      {
+        id: "admin-platform-analytics",
+        label: "Platform analytics",
+        href: "/admin/analytics",
+      },
+      {
+        id: "admin-audit-trail",
+        label: "Audit trail",
+        href: "/admin/audit",
+      },
+      {
+        id: "admin-backup-assurance",
+        label: "Backup assurance",
+        href: "/admin/operations/backups",
+      },
+    ],
+  },
+  {
     id: "admin-settings",
     label: "Settings",
     href: "/admin/settings",

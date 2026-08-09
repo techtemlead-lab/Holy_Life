@@ -157,6 +157,7 @@ if (@($Endpoint, $Bucket, $AccessKey, $SecretKey) | Where-Object { [string]::IsN
 }
 $RepositoryUrl = "s3:$($Endpoint.TrimEnd('/'))/$Bucket"
 $ResticPassword = New-RandomSecret 48
+$OperationsReportSecret = New-RandomSecret 48
 
 Write-Step "CONFIGURE MONITORING ALERTS"
 $TelegramToken = ""
@@ -190,8 +191,13 @@ $OpsValues = [ordered]@{
     RESTIC_KEEP_DAILY = "7"
     RESTIC_KEEP_WEEKLY = "4"
     RESTIC_KEEP_MONTHLY = "6"
+    RESTIC_KEEP_YEARLY = "2"
+    RESTIC_KEEP_LAST = "2"
+    RESTIC_CHECK_DATA_SUBSET = "10%"
     BACKUP_MAX_AGE_HOURS = "30"
     RESTORE_TEST_MAX_AGE_HOURS = "192"
+    REPOSITORY_CHECK_MAX_AGE_HOURS = "192"
+    OPERATIONS_REPORT_SECRET = $OperationsReportSecret
     DISK_WARN_PERCENT = "85"
     MEMORY_WARN_PERCENT = "90"
     LOAD_WARN_MULTIPLIER = "2"
@@ -216,6 +222,36 @@ rm -f /tmp/holy-life-ops.json
 "@
 Invoke-Checked -Message "Operations secret configuration failed" -Command {
     ssh.exe -i $OpsKey -p $SshPort "holyops@$VpsHost" $UploadEnv
+}
+
+$OperationsSecretB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($OperationsReportSecret))
+$SyncApplicationSecret = @"
+set -Eeuo pipefail
+export OPERATIONS_SECRET_B64='$OperationsSecretB64'
+sudo python3 - <<'PY'
+import base64
+import os
+from pathlib import Path
+
+path = Path("/opt/holy-life/.env.production")
+report_key = base64.b64decode(os.environ["OPERATIONS_SECRET_B64"]).decode("utf-8")
+lines = path.read_text(encoding="utf-8").splitlines()
+result = []
+written = False
+for line in lines:
+    if line.startswith("OPERATIONS_REPORT_SECRET="):
+        result.append(f"OPERATIONS_REPORT_SECRET={report_key}")
+        written = True
+    else:
+        result.append(line)
+if not written:
+    result.append(f"OPERATIONS_REPORT_SECRET={report_key}")
+path.write_text("\n".join(result) + "\n", encoding="utf-8")
+PY
+sudo chmod 600 /opt/holy-life/.env.production
+"@
+Invoke-Checked -Message "Application operations reporting secret synchronization failed" -Command {
+    ssh.exe -i $OpsKey -p $SshPort "holyops@$VpsHost" $SyncApplicationSecret
 }
 
 Write-Step "INSTALL TIMERS AND RUN BACKUP/RESTORE TEST"

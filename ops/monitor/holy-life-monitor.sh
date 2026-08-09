@@ -18,8 +18,10 @@ MEMORY_WARN_PERCENT="${MEMORY_WARN_PERCENT:-90}"
 LOAD_WARN_MULTIPLIER="${LOAD_WARN_MULTIPLIER:-2}"
 BACKUP_MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-30}"
 RESTORE_TEST_MAX_AGE_HOURS="${RESTORE_TEST_MAX_AGE_HOURS:-192}"
+REPOSITORY_CHECK_MAX_AGE_HOURS="${REPOSITORY_CHECK_MAX_AGE_HOURS:-192}"
 CHECK_OFFSITE_BACKUP="${CHECK_OFFSITE_BACKUP:-true}"
 CHECK_RESTORE_TEST="${CHECK_RESTORE_TEST:-true}"
+CHECK_REPOSITORY_INTEGRITY="${CHECK_REPOSITORY_INTEGRITY:-true}"
 
 problems=()
 
@@ -77,6 +79,9 @@ if [[ "$CHECK_OFFSITE_BACKUP" == "true" ]]; then
 fi
 if [[ "$CHECK_RESTORE_TEST" == "true" ]]; then
   check_stamp /var/lib/holy-life-ops/last-restore-test-success "$RESTORE_TEST_MAX_AGE_HOURS" "Restore test"
+fi
+if [[ "$CHECK_REPOSITORY_INTEGRITY" == "true" ]]; then
+  check_stamp /var/lib/holy-life-ops/last-repository-check-success "$REPOSITORY_CHECK_MAX_AGE_HOURS" "Repository integrity check"
 fi
 
 state_key="$(printf '%s\n' "${problems[@]:-healthy}" | sha256sum | cut -d' ' -f1)"

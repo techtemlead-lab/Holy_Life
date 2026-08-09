@@ -59,6 +59,7 @@ enum AuditAction {
   INVITE
   ARCHIVE
   VIEW_SENSITIVE_DATA
+  EXPORT
   ACCOUNT_LOCKED
 }
 
@@ -362,6 +363,40 @@ enum PaymentGatewayAttemptStatus {
   CANCELLED
   REVIEW_REQUIRED
   EXPIRED
+}
+
+enum OperationalRunKind {
+  BACKUP
+  RESTORE
+  RESTORE_TEST
+  REPOSITORY_CHECK
+  DIAGNOSTICS
+  SECURITY_SCAN
+}
+
+enum OperationalRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model OperationalRun {
+  id         String               @id @default(cuid())
+  runKey     String               @unique
+  kind       OperationalRunKind
+  status     OperationalRunStatus
+  startedAt  DateTime
+  finishedAt DateTime?
+  host       String?
+  release    String?
+  snapshotId String?
+  summary    String?
+  metadata   Json?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  @@index([kind, createdAt])
+  @@index([status, createdAt])
 }
 
 model User {
