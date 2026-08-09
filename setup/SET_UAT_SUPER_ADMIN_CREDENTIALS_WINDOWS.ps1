@@ -40,16 +40,16 @@ if (-not (Test-Path -LiteralPath $KeyPath -PathType Leaf)) { throw "SSH key not 
 Write-Host ""
 Write-Host "Super Admin email: $OwnerEmail" -ForegroundColor Cyan
 $SecurePassword = Read-Host "Enter NEW Super Admin password (hidden)" -AsSecureString
-$Password = ConvertFrom-SecureStringPlain $SecurePassword
+$OwnerCredentialPlain = ConvertFrom-SecureStringPlain $SecurePassword
 $SecureConfirm = Read-Host "Confirm NEW Super Admin password (hidden)" -AsSecureString
-$Confirm = ConvertFrom-SecureStringPlain $SecureConfirm
+$OwnerCredentialConfirm = ConvertFrom-SecureStringPlain $SecureConfirm
 
 try {
-    if ($Password -ne $Confirm) { throw "Passwords do not match." }
-    if ($Password.Length -lt 6 -or $Password.Length -gt 128) { throw "Password must be 6-128 characters." }
-    if ($Password -notmatch '[a-z]') { throw "Password must contain a lowercase letter." }
-    if ($Password -notmatch '[A-Z]') { throw "Password must contain an uppercase letter." }
-    if ($Password -notmatch '\d') { throw "Password must contain a number." }
+    if ($OwnerCredentialPlain -ne $OwnerCredentialConfirm) { throw "Passwords do not match." }
+    if ($OwnerCredentialPlain.Length -lt 6 -or $OwnerCredentialPlain.Length -gt 128) { throw "Password must be 6-128 characters." }
+    if ($OwnerCredentialPlain -notmatch '[a-z]') { throw "Password must contain a lowercase letter." }
+    if ($OwnerCredentialPlain -notmatch '[A-Z]') { throw "Password must contain an uppercase letter." }
+    if ($OwnerCredentialPlain -notmatch '\d') { throw "Password must contain a number." }
 
     $RemotePath = "/tmp/holy-life-set-super-admin-$([Guid]::NewGuid().ToString('N')).sh"
     $LocalTemp = Join-Path ([IO.Path]::GetTempPath()) "holy-life-set-super-admin-$([Guid]::NewGuid().ToString('N')).sh"
@@ -167,7 +167,7 @@ echo "Password was updated securely and was not printed."
         if ($LASTEXITCODE -ne 0) { throw "Could not upload Super Admin credential helper." }
 
         $RemoteCommand = "chmod 700 '$RemotePath' && bash '$RemotePath'; code=`$?; rm -f '$RemotePath'; exit `$code"
-        ($Password + "`n") | ssh.exe -i $KeyPath -p $SshPort "holydeploy@$VpsHost" $RemoteCommand
+        ($OwnerCredentialPlain + "`n") | ssh.exe -i $KeyPath -p $SshPort "holydeploy@$VpsHost" $RemoteCommand
         if ($LASTEXITCODE -ne 0) { throw "Remote Super Admin credential update failed." }
     }
     finally {
@@ -176,7 +176,7 @@ echo "Password was updated securely and was not printed."
     }
 
     Set-DotEnvValue -Path (Join-Path $ProjectPath ".env") -Key "INITIAL_SUPER_ADMIN_EMAIL" -Value $OwnerEmail
-    Set-DotEnvValue -Path (Join-Path $ProjectPath ".env") -Key "INITIAL_SUPER_ADMIN_PASSWORD" -Value $Password
+    Set-DotEnvValue -Path (Join-Path $ProjectPath ".env") -Key "INITIAL_SUPER_ADMIN_PASSWORD" -Value $OwnerCredentialPlain
 
     Write-Host ""
     Write-Host "Super Admin credentials updated." -ForegroundColor Green
@@ -185,6 +185,6 @@ echo "Password was updated securely and was not printed."
     Write-Host "Password: [hidden / stored in .env]"
 }
 finally {
-    $Password = $null
-    $Confirm = $null
+    $OwnerCredentialPlain = $null
+    $OwnerCredentialConfirm = $null
 }
