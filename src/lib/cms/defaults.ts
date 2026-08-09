@@ -23,9 +23,9 @@ export type WebsitePageSeed = {
 
 export const DEFAULT_WEBSITE_BRANDING: WebsiteBranding = {
   name: "Holy Life",
-  tagline: "Live Healthy, Stay Fit",
-  supportEmail: "support@holylife.example",
-  supportPhone: "+880 1XXX-XXXXXX",
+  tagline: "Complete Healthcare, Shopping & Learning Platform",
+  supportEmail: "techtemlead@gmail.com",
+  supportPhone: "+8801790789691",
   address: "Rangpur, Bangladesh",
   hours: "Every day, 8:00 AM–10:00 PM",
 };
@@ -222,7 +222,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 80,
     isSystem: true,
     sections: [
-      { key: "contact", type: "CONTACT", title: "Contact details", position: 10, content: { eyebrow: "Contact Holy Life", title: "We are here to help.", description: "Use the details below for general questions and support.", email: "support@holylife.example", phone: "+880 1XXX-XXXXXX", address: "Rangpur, Bangladesh", hours: "Every day, 8:00 AM–10:00 PM" } },
+      { key: "contact", type: "CONTACT", title: "Contact details", position: 10, content: { eyebrow: "Contact Holy Life", title: "We are here to help.", description: "Use the details below for general questions and support.", email: "techtemlead@gmail.com", phone: "+8801790789691", address: "Rangpur, Bangladesh", hours: "Every day, 8:00 AM–10:00 PM" } },
       { key: "faq", type: "FAQ", title: "Contact FAQ", position: 20, content: { eyebrow: "Before you contact us", title: "Common questions", items: [{ question: "Can I manage appointments, courses, and orders from one account?", answer: "Yes. Holy Life uses one member account across all three departments." }, { question: "Where can I see my activity?", answer: "Sign in and open your member dashboard to see current and historical activity." }] } },
     ],
   },

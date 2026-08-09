@@ -58,5 +58,5 @@ export function AuthAlert({ type, children }: { type: "error" | "success" | "inf
 }
 
 export function PasswordRequirements() {
-  return <p className="auth-field-help">Use at least 12 characters with uppercase, lowercase, and a number.</p>;
+  return <p className="auth-field-help">Use at least 6 characters with uppercase, lowercase, and a number.</p>;
 }

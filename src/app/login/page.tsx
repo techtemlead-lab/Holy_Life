@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 import { authConfig } from "@/lib/auth/config";
 import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/auth/request";
@@ -32,10 +33,7 @@ export default async function LoginPage({
           <span>Email or phone</span>
           <input autoComplete="username" maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />
         </label>
-        <label className="auth-field">
-          <span>Password</span>
-          <input autoComplete="current-password" maxLength={128} minLength={12} name="password" placeholder="Enter your password" required type="password" />
-        </label>
+        <PasswordInput autoComplete="current-password" label="Password" name="password" placeholder="Enter your password" />
         <div className="auth-form-row">
           <span className="auth-security-note">Secure, HttpOnly session</span>
           <Link href="/forgot-password">Forgot password?</Link>

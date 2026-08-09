@@ -39,8 +39,8 @@ export default async function AdminInvitationPage({
             <strong>{invitation?.email}</strong><br />
             Roles: {invitation?.roles.map(({ role, dataScope }) => `${role.name} (${dataScope})`).join(", ")}
           </div>
-          <label className="auth-field"><span>New password</span><input autoComplete="new-password" minLength={12} name="password" required type="password" /></label>
-          <label className="auth-field"><span>Confirm password</span><input autoComplete="new-password" minLength={12} name="confirmPassword" required type="password" /></label>
+          <label className="auth-field"><span>New password</span><input autoComplete="new-password" minLength={6} name="password" required type="password" /></label>
+          <label className="auth-field"><span>Confirm password</span><input autoComplete="new-password" minLength={6} name="confirmPassword" required type="password" /></label>
           <PasswordRequirements />
           <button className="ui-button ui-button-primary auth-submit" type="submit">Accept invitation</button>
         </form>

@@ -70,10 +70,17 @@ export async function launchReadinessSnapshot() {
       : block("verified-contact", "Verified contact enforcement", "AUTH_REQUIRE_VERIFIED_CONTACT must be enabled.", "CONFIGURATION"),
   );
 
+  const authDeliveryReady =
+    (authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl)) ||
+    (authConfig.deliveryMode === "smtp" &&
+      Boolean(authConfig.smtpHost) &&
+      Boolean(authConfig.smtpUser) &&
+      Boolean(authConfig.smtpPassword) &&
+      Boolean(authConfig.smtpFromEmail));
   checks.push(
-    authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl)
-      ? pass("auth-delivery", "Authentication delivery", "Verification and reset delivery webhook is configured.", "CONFIGURATION")
-      : block("auth-delivery", "Authentication delivery", "Production verification/reset delivery must use a configured webhook.", "CONFIGURATION"),
+    authDeliveryReady
+      ? pass("auth-delivery", "Authentication delivery", "Verification and reset delivery is configured.", "CONFIGURATION")
+      : block("auth-delivery", "Authentication delivery", "Configure SMTP or webhook verification/reset delivery before launch.", "CONFIGURATION"),
   );
 
   if (paymentGatewayConfig.mode !== "sslcommerz" || !paymentGatewayAvailable()) {

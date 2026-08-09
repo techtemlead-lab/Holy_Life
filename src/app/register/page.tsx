@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 import { getCurrentSession } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/auth/request";
 
@@ -40,14 +41,8 @@ export default async function RegisterPage({
         </div>
         <p className="auth-field-help">Enter at least one contact method. Email is preferred for account recovery.</p>
         <div className="auth-field-grid">
-          <label className="auth-field">
-            <span>Password</span>
-            <input autoComplete="new-password" maxLength={128} minLength={12} name="password" required type="password" />
-          </label>
-          <label className="auth-field">
-            <span>Confirm password</span>
-            <input autoComplete="new-password" maxLength={128} minLength={12} name="confirmPassword" required type="password" />
-          </label>
+          <PasswordInput autoComplete="new-password" label="Password" name="password" />
+          <PasswordInput autoComplete="new-password" label="Confirm password" name="confirmPassword" />
         </div>
         <PasswordRequirements />
         <button className="public-primary-button auth-submit" type="submit">Create account</button>

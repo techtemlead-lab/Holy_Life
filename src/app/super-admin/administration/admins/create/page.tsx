@@ -46,7 +46,7 @@ export default async function CreateAdminPage({
             <label><span>Full name</span><input autoComplete="name" name="name" required /></label>
             <label><span>Email</span><input autoComplete="email" name="email" required type="email" /></label>
             <label><span>Creation mode</span><select defaultValue="DIRECT" name="mode"><option value="DIRECT">Direct password</option><option value="INVITATION">Email invitation</option></select></label>
-            <label><span>Initial password</span><input autoComplete="new-password" minLength={12} name="password" placeholder="Required for direct mode" type="password" /></label>
+            <label><span>Initial password</span><input autoComplete="new-password" minLength={6} name="password" placeholder="Required for direct mode" type="password" /></label>
             <label><span>Data scope</span><select defaultValue="DEPARTMENT" name="dataScope">{DATA_SCOPES.map((scope) => <option key={scope} value={scope}>{scope}</option>)}</select></label>
           </div>
           <fieldset className="permission-fieldset">

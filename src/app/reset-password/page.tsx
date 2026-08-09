@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/auth-shell";
+import { PasswordInput } from "@/components/auth/password-input";
 
 export default async function ResetPasswordPage({
   searchParams,
@@ -31,14 +32,8 @@ export default async function ResetPasswordPage({
             </label>
           </div>
         )}
-        <label className="auth-field">
-          <span>New password</span>
-          <input autoComplete="new-password" maxLength={128} minLength={12} name="password" required type="password" />
-        </label>
-        <label className="auth-field">
-          <span>Confirm new password</span>
-          <input autoComplete="new-password" maxLength={128} minLength={12} name="confirmPassword" required type="password" />
-        </label>
+        <PasswordInput autoComplete="new-password" label="New password" name="password" />
+        <PasswordInput autoComplete="new-password" label="Confirm new password" name="confirmPassword" />
         <PasswordRequirements />
         <button className="public-primary-button auth-submit" type="submit">Update password</button>
       </form>

@@ -23,6 +23,14 @@ export const authConfig = {
   deliveryMode: process.env.AUTH_DELIVERY_MODE ?? "log",
   deliveryWebhookUrl: process.env.AUTH_DELIVERY_WEBHOOK_URL,
   deliveryWebhookSecret: process.env.AUTH_DELIVERY_WEBHOOK_SECRET,
+  smtpHost: process.env.SMTP_HOST,
+  smtpPort: integerFromEnv("SMTP_PORT", 587),
+  smtpSecure: process.env.SMTP_SECURE === "true",
+  smtpUser: process.env.SMTP_USER,
+  smtpPassword: process.env.SMTP_PASSWORD,
+  smtpFromName: process.env.SMTP_FROM_NAME ?? "Holy Life",
+  smtpFromEmail: process.env.SMTP_FROM_EMAIL,
+  smtpReplyTo: process.env.SMTP_REPLY_TO,
 } as const;
 
 export function appOrigin(): string {
