@@ -146,3 +146,19 @@ test("Phase B lint guard keeps seed and preference handlers React/Next-safe", ()
     /writePreferenceCookie\(LOCALE_COOKIE, nextLocale\);\s*document\.documentElement/,
   );
 });
+
+test("learning starter seed preserves existing lesson positions instead of colliding", () => {
+  const seed = read("prisma/seed.ts");
+
+  assert.match(seed, /const occupiedLessonPositions = new Set/);
+  assert.match(
+    seed,
+    /resolveSeedPosition\(\s*lessonPosition,\s*occupiedLessonPositions,\s*\)/,
+  );
+  assert.match(seed, /position: resolvedLessonPosition/);
+  assert.match(seed, /occupiedLessonPositions\.add\(createdLesson\.position\)/);
+  assert.doesNotMatch(
+    seed,
+    /courseLesson\.create\(\{[\s\S]{0,1200}position: lessonPosition/,
+  );
+});

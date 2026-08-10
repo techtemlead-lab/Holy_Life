@@ -9,6 +9,7 @@ import {
   ROLE_PRESETS,
   permissionKeysForPatterns,
 } from "../src/lib/rbac/catalog";
+import { resolveSeedPosition } from "./seed-utils";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -983,9 +984,26 @@ async function seedPhase7Learning(): Promise<void> {
         await prisma.courseModule.update({ where: { id: courseModule.id }, data: { titleBn: existingModule.titleBn ?? moduleSeed.titleBn, descriptionBn: existingModule.descriptionBn ?? moduleSeed.descriptionBn, isPublished: true } });
       }
 
+      const occupiedLessonPositions = new Set(
+        (
+          await prisma.courseLesson.findMany({
+            where: { moduleId: courseModule.id },
+            select: { position: true },
+          })
+        ).map((lesson) => lesson.position),
+      );
+
       for (const [lessonIndex, lessonSeed] of moduleSeed.lessons.entries()) {
         const lessonPosition = lessonIndex + 1;
-        const existingLesson = await prisma.courseLesson.findUnique({ where: { moduleId_slug: { moduleId: courseModule.id, slug: lessonSeed.slug } } });
+        const existingLesson = await prisma.courseLesson.findUnique({
+          where: {
+            moduleId_slug: {
+              moduleId: courseModule.id,
+              slug: lessonSeed.slug,
+            },
+          },
+        });
+
         if (existingLesson) {
           await prisma.courseLesson.update({
             where: { id: existingLesson.id },
@@ -996,11 +1014,33 @@ async function seedPhase7Learning(): Promise<void> {
               isPublished: true,
             },
           });
-        } else {
-          await prisma.courseLesson.create({
-            data: { moduleId: courseModule.id, title: lessonSeed.title, titleBn: lessonSeed.titleBn, slug: lessonSeed.slug, type: lessonSeed.type as "ARTICLE" | "VIDEO", summary: lessonSeed.summary, summaryBn: lessonSeed.summaryBn, content: lessonSeed.content, contentBn: lessonSeed.contentBn, durationMinutes: lessonSeed.durationMinutes, position: lessonPosition, isPreview: lessonSeed.isPreview, isPublished: true },
-          });
+          continue;
         }
+
+        const resolvedLessonPosition = resolveSeedPosition(
+          lessonPosition,
+          occupiedLessonPositions,
+        );
+
+        const createdLesson = await prisma.courseLesson.create({
+          data: {
+            moduleId: courseModule.id,
+            title: lessonSeed.title,
+            titleBn: lessonSeed.titleBn,
+            slug: lessonSeed.slug,
+            type: lessonSeed.type as "ARTICLE" | "VIDEO",
+            summary: lessonSeed.summary,
+            summaryBn: lessonSeed.summaryBn,
+            content: lessonSeed.content,
+            contentBn: lessonSeed.contentBn,
+            durationMinutes: lessonSeed.durationMinutes,
+            position: resolvedLessonPosition,
+            isPreview: lessonSeed.isPreview,
+            isPublished: true,
+          },
+        });
+
+        occupiedLessonPositions.add(createdLesson.position);
       }
     }
   }
