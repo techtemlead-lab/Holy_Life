@@ -973,19 +973,19 @@ async function seedPhase7Learning(): Promise<void> {
 
     for (const [moduleIndex, moduleSeed] of item.modules.entries()) {
       const position = moduleIndex + 1;
-      const module = await prisma.courseModule.upsert({
+      const courseModule = await prisma.courseModule.upsert({
         where: { courseId_position: { courseId: course.id, position } },
         update: { isPublished: true },
         create: { courseId: course.id, title: moduleSeed.title, titleBn: moduleSeed.titleBn, description: moduleSeed.description, descriptionBn: moduleSeed.descriptionBn, position, isPublished: true },
       });
-      const existingModule = await prisma.courseModule.findUnique({ where: { id: module.id } });
+      const existingModule = await prisma.courseModule.findUnique({ where: { id: courseModule.id } });
       if (existingModule && (!existingModule.titleBn || !existingModule.descriptionBn)) {
-        await prisma.courseModule.update({ where: { id: module.id }, data: { titleBn: existingModule.titleBn ?? moduleSeed.titleBn, descriptionBn: existingModule.descriptionBn ?? moduleSeed.descriptionBn, isPublished: true } });
+        await prisma.courseModule.update({ where: { id: courseModule.id }, data: { titleBn: existingModule.titleBn ?? moduleSeed.titleBn, descriptionBn: existingModule.descriptionBn ?? moduleSeed.descriptionBn, isPublished: true } });
       }
 
       for (const [lessonIndex, lessonSeed] of moduleSeed.lessons.entries()) {
         const lessonPosition = lessonIndex + 1;
-        const existingLesson = await prisma.courseLesson.findUnique({ where: { moduleId_slug: { moduleId: module.id, slug: lessonSeed.slug } } });
+        const existingLesson = await prisma.courseLesson.findUnique({ where: { moduleId_slug: { moduleId: courseModule.id, slug: lessonSeed.slug } } });
         if (existingLesson) {
           await prisma.courseLesson.update({
             where: { id: existingLesson.id },
@@ -998,7 +998,7 @@ async function seedPhase7Learning(): Promise<void> {
           });
         } else {
           await prisma.courseLesson.create({
-            data: { moduleId: module.id, title: lessonSeed.title, titleBn: lessonSeed.titleBn, slug: lessonSeed.slug, type: lessonSeed.type as "ARTICLE" | "VIDEO", summary: lessonSeed.summary, summaryBn: lessonSeed.summaryBn, content: lessonSeed.content, contentBn: lessonSeed.contentBn, durationMinutes: lessonSeed.durationMinutes, position: lessonPosition, isPreview: lessonSeed.isPreview, isPublished: true },
+            data: { moduleId: courseModule.id, title: lessonSeed.title, titleBn: lessonSeed.titleBn, slug: lessonSeed.slug, type: lessonSeed.type as "ARTICLE" | "VIDEO", summary: lessonSeed.summary, summaryBn: lessonSeed.summaryBn, content: lessonSeed.content, contentBn: lessonSeed.contentBn, durationMinutes: lessonSeed.durationMinutes, position: lessonPosition, isPreview: lessonSeed.isPreview, isPublished: true },
           });
         }
       }

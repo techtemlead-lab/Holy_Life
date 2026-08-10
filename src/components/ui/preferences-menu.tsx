@@ -45,6 +45,11 @@ export function PreferencesMenu({
   const [themeOpen, setThemeOpen] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.locale = locale;
+    document.documentElement.lang = locale === "bn" ? "bn-BD" : "en";
+  }, [locale]);
+
+  useEffect(() => {
     const applyResolvedTheme = () => {
       document.documentElement.dataset.themePreference = themePreference;
       document.documentElement.dataset.theme = resolveTheme(themePreference);
@@ -82,8 +87,6 @@ export function PreferencesMenu({
     setLocale(nextLocale);
     window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
     writePreferenceCookie(LOCALE_COOKIE, nextLocale);
-    document.documentElement.dataset.locale = nextLocale;
-    document.documentElement.lang = nextLocale === "bn" ? "bn-BD" : "en";
     router.refresh();
   };
 
@@ -92,8 +95,6 @@ export function PreferencesMenu({
     setThemeOpen(false);
     window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     writePreferenceCookie(THEME_COOKIE, nextTheme);
-    document.documentElement.dataset.themePreference = nextTheme;
-    document.documentElement.dataset.theme = resolveTheme(nextTheme);
   };
 
   const themeLabel = uiText(

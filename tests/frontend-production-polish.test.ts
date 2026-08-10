@@ -128,3 +128,21 @@ test("cart, checkout and appointment confirmation consume localized database con
   assert.match(checkout, /localizedText\(locale, method\.name, method\.nameBn\)/);
   assert.match(success, /localizedText\(locale, appointment\.doctor\.name, appointment\.doctor\.nameBn\)/);
 });
+
+test("Phase B lint guard keeps seed and preference handlers React/Next-safe", () => {
+  const seed = read("prisma/seed.ts");
+  const preferences = read("src/components/ui/preferences-menu.tsx");
+
+  assert.doesNotMatch(seed, /\b(?:const|let|var)\s+module\b/);
+  assert.match(seed, /const courseModule = await prisma\.courseModule\.upsert/);
+  assert.match(preferences, /document\.documentElement\.dataset\.locale = locale/);
+  assert.match(preferences, /document\.documentElement\.dataset\.themePreference = themePreference/);
+  assert.doesNotMatch(
+    preferences,
+    /writePreferenceCookie\(THEME_COOKIE, nextTheme\);\s*document\.documentElement/,
+  );
+  assert.doesNotMatch(
+    preferences,
+    /writePreferenceCookie\(LOCALE_COOKIE, nextLocale\);\s*document\.documentElement/,
+  );
+});
