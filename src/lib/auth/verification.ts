@@ -21,6 +21,7 @@ export async function createVerificationChallenge(input: {
   target: string;
   channel: VerificationChannel;
   purpose: VerificationPurpose;
+  recoverySurface?: "member" | "admin";
 }): Promise<{ id: string }> {
   const now = new Date();
   const latest = await db.verificationChallenge.findFirst({
@@ -77,6 +78,7 @@ export async function createVerificationChallenge(input: {
       purpose: input.purpose,
       code,
       token,
+      surface: input.recoverySurface,
     });
   } catch (error) {
     await db.verificationChallenge

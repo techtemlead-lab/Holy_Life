@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, safeReturnTo, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const form = await readForm(request);
     const returnTo = safeReturnTo(form.get("returnTo"), "/dashboard/saved");
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL(`/login?returnTo=${encodeURIComponent(returnTo)}`, request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl(`/login?returnTo=${encodeURIComponent(returnTo)}`), 303);
 
     const itemType = parseSavedItemType(form.get("itemType"));
     const referenceId = String(form.get("referenceId") ?? "").trim().slice(0, 120);

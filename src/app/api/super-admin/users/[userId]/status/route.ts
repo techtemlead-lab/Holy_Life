@@ -3,9 +3,10 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, key: "error" | "success", value: string): NextResponse {
-  const url = new URL("/super-admin/security", request.url);
+  const url = appUrl("/super-admin/security");
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
 }
@@ -18,7 +19,7 @@ export async function POST(
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session?.user.isSuperAdmin) {
-      return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+      return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     }
 
     const { userId } = await context.params;

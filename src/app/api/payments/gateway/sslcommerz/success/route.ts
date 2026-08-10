@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { db } from "@/lib/db";
 import { validateAndApplySslCommerz } from "@/lib/payments/gateway/service";
 
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     console.error("SSLCOMMERZ success callback validation failed", error);
   }
 
-  const url = new URL("/payment/gateway/result", request.url);
+  const url = appUrl("/payment/gateway/result");
   if (code) url.searchParams.set("attempt", code);
   return NextResponse.redirect(url, 303);
 }

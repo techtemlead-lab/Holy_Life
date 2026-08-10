@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { assertSameOrigin, readForm, safeReturnTo } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -9,7 +10,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL(`/login?returnTo=${encodeURIComponent(fallback)}`, request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl(`/login?returnTo=${encodeURIComponent(fallback)}`), 303);
     const form = await readForm(request);
     const returnTo = safeReturnTo(form.get("returnTo"), fallback);
     const { notificationId } = await params;

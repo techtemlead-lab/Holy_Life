@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL("/login?returnTo=/dashboard/payments", request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl("/login?returnTo=/dashboard/payments"), 303);
 
     const form = await readForm(request);
     const accountId = requiredFinanceText(form.get("accountId"), 120, "Payment account");

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import {
   assertSameOrigin,
@@ -25,7 +26,7 @@ export async function POST(
     const session = await getCurrentSession();
     if (!session) {
       return NextResponse.redirect(
-        new URL(`/login?returnTo=${encodeURIComponent(path)}`, request.url),
+        appUrl(`/login?returnTo=${encodeURIComponent(path)}`),
         303,
       );
     }

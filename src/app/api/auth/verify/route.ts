@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { hashOpaqueToken } from "@/lib/auth/crypto";
-import { assertSameOrigin, clientIp, readForm, safeReturnTo, userAgent } from "@/lib/auth/request";
-import { getCurrentSession } from "@/lib/auth/session";
+import { assertSameOrigin, clientIp, readForm, safeAdminReturnTo, safeMemberReturnTo, userAgent } from "@/lib/auth/request";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { consumeChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 function verifyRedirect(request: NextRequest, key: "error" | "success", value: string, returnTo: string): NextResponse {
-  const url = new URL("/verify", request.url);
+  const url = appUrl("/verify");
   url.searchParams.set(key, value);
   url.searchParams.set("returnTo", returnTo);
   return NextResponse.redirect(url, 303);
@@ -19,9 +20,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const form = await readForm(request);
     const token = String(form.get("token") ?? "").trim() || null;
     const code = String(form.get("code") ?? "").trim() || null;
-    const returnTo = safeReturnTo(form.get("returnTo"));
+    const rawReturnTo = form.get("returnTo");
     const requestedChannel = String(form.get("channel") ?? "");
     const session = await getCurrentSession();
+    const returnTo = session?.user.isSuperAdmin
+      ? "/super-admin"
+      : session && isAdminUser(session.user)
+        ? safeAdminReturnTo(rawReturnTo)
+        : safeMemberReturnTo(rawReturnTo);
 
     let purpose: "EMAIL_VERIFY" | "PHONE_VERIFY";
     if (requestedChannel === "phone" && session?.user.phone && !session.user.phoneVerifiedAt) purpose = "PHONE_VERIFY";
@@ -71,7 +77,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     const destination = session ? returnTo : "/login?success=verified";
-    return NextResponse.redirect(new URL(destination, request.url), 303);
+    return NextResponse.redirect(appUrl(destination), 303);
   } catch (error) {
     console.error("Verification failed", error);
     return verifyRedirect(request, "error", "Verification could not be completed.", "/dashboard");

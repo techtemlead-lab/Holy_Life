@@ -5,34 +5,44 @@ import { normalizeIdentifier, validatePassword } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { consumeChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
-function resetUrl(request: NextRequest, token: string, error: string): URL {
-  const url = new URL("/reset-password", request.url);
+function recoverySurface(value: FormDataEntryValue | null): "member" | "admin" {
+  return value === "admin" ? "admin" : "member";
+}
+
+function resetUrl(surface: "member" | "admin", token: string, error: string, identifier = ""): URL {
+  const url = appUrl(surface === "admin" ? "/admin-reset-password" : "/reset-password");
   if (token) url.searchParams.set("token", token);
+  if (identifier && !token) url.searchParams.set("identifier", identifier);
   url.searchParams.set("error", error);
   return url;
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  let surface: "member" | "admin" = "member";
+  let token = "";
+  let identifier = "";
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
-    const token = String(form.get("token") ?? "").trim();
-    const identifier = normalizeIdentifier(String(form.get("identifier") ?? ""));
+    surface = recoverySurface(form.get("surface"));
+    token = String(form.get("token") ?? "").trim();
+    identifier = normalizeIdentifier(String(form.get("identifier") ?? ""));
     const code = String(form.get("code") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const confirmPassword = String(form.get("confirmPassword") ?? "");
 
     if (!token && (!identifier || !/^\d{6}$/.test(code))) {
       return NextResponse.redirect(
-        resetUrl(request, token, "Enter your email/phone and the 6-digit reset code."),
+        resetUrl(surface, token, "Enter your email/phone and the 6-digit reset code.", identifier),
         303,
       );
     }
     const passwordError = validatePassword(password);
-    if (passwordError) return NextResponse.redirect(resetUrl(request, token, passwordError), 303);
+    if (passwordError) return NextResponse.redirect(resetUrl(surface, token, passwordError, identifier), 303);
     if (password !== confirmPassword) {
-      return NextResponse.redirect(resetUrl(request, token, "Passwords do not match."), 303);
+      return NextResponse.redirect(resetUrl(surface, token, "Passwords do not match.", identifier), 303);
     }
 
     let userId: string | null = null;
@@ -52,18 +62,24 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
     if (!consumed?.userId) {
       return NextResponse.redirect(
-        resetUrl(request, token, "Reset link or code is invalid, expired, or has too many attempts."),
+        resetUrl(surface, token, "Reset link or code is invalid, expired, or has too many attempts.", identifier),
         303,
       );
     }
 
     const targetUser = await db.user.findUnique({
       where: { id: consumed.userId },
-      select: { isSuperAdmin: true },
+      include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
     });
-    if (targetUser?.isSuperAdmin) {
+    if (!targetUser || targetUser.status !== "ACTIVE") {
       return NextResponse.redirect(
-        resetUrl(request, token, "Super Admin credentials are managed from the server environment."),
+        resetUrl(surface, token, "This account is not active. Contact support.", identifier),
+        303,
+      );
+    }
+    if (targetUser.isSuperAdmin) {
+      return NextResponse.redirect(
+        resetUrl(surface, token, "Super Admin credentials are managed from the server environment.", identifier),
         303,
       );
     }
@@ -93,14 +109,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    return NextResponse.redirect(
-      new URL("/login?success=Password+updated.+Sign+in+with+your+new+password.", request.url),
-      303,
-    );
+
+    const hasAdminRole = targetUser.roles.some(({ role }) => role.isAdminRole);
+    const destination = hasAdminRole ? "/admin-login" : "/login";
+    const url = appUrl(destination);
+    url.searchParams.set("success", "Password updated. Sign in with your new password.");
+    return NextResponse.redirect(url, 303);
   } catch (error) {
     console.error("Password reset failed", error);
     return NextResponse.redirect(
-      new URL("/reset-password?error=Password+reset+could+not+be+completed.", request.url),
+      resetUrl(surface, token, "Password reset could not be completed.", identifier),
       303,
     );
   }

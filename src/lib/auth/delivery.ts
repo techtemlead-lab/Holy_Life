@@ -7,6 +7,7 @@ export type AuthDelivery = {
   purpose: "EMAIL_VERIFY" | "PHONE_VERIFY" | "PASSWORD_RESET" | "ADMIN_INVITE";
   code: string;
   token: string;
+  surface?: "member" | "admin";
 };
 
 function escapeHtml(value: string): string {
@@ -98,6 +99,9 @@ async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Prom
       user: authConfig.smtpUser,
       pass: authConfig.smtpPassword,
     },
+    connectionTimeout: authConfig.smtpTimeoutMs,
+    greetingTimeout: authConfig.smtpTimeoutMs,
+    socketTimeout: authConfig.smtpTimeoutMs,
   });
   const content = emailContent(input, verificationUrl);
   const info = await transporter.sendMail({
@@ -114,12 +118,50 @@ async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Prom
   }
 }
 
+async function deliverPhoneByWebhook(input: AuthDelivery, verificationUrl: string): Promise<void> {
+  if (authConfig.phoneDeliveryMode !== "webhook" || !authConfig.phoneDeliveryWebhookUrl) {
+    throw new Error("Phone authentication delivery is not configured.");
+  }
+  const response = await fetch(authConfig.phoneDeliveryWebhookUrl, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(authConfig.phoneDeliveryWebhookSecret
+        ? { authorization: `Bearer ${authConfig.phoneDeliveryWebhookSecret}` }
+        : {}),
+    },
+    body: JSON.stringify({ ...input, url: verificationUrl }),
+    signal: AbortSignal.timeout(authConfig.smtpTimeoutMs),
+  });
+  if (!response.ok) throw new Error(`Phone auth delivery webhook failed with status ${response.status}.`);
+}
+
+export function authDeliveryAvailable(channel: "EMAIL" | "PHONE"): boolean {
+  if (channel === "PHONE") {
+    return authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl);
+  }
+  if (authConfig.deliveryMode === "smtp") {
+    return Boolean(authConfig.smtpHost && authConfig.smtpUser && authConfig.smtpPassword && authConfig.smtpFromEmail);
+  }
+  if (authConfig.deliveryMode === "webhook") return Boolean(authConfig.deliveryWebhookUrl);
+  if (authConfig.deliveryMode === "log") {
+    const hostname = new URL(appOrigin()).hostname;
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  }
+  return false;
+}
+
 export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
   const verificationUrl = input.purpose === "PASSWORD_RESET"
-    ? `${appOrigin()}/reset-password?token=${encodeURIComponent(input.token)}`
+    ? `${appOrigin()}${input.surface === "admin" ? "/admin-reset-password" : "/reset-password"}?token=${encodeURIComponent(input.token)}`
     : input.purpose === "ADMIN_INVITE"
       ? `${appOrigin()}/admin-invitation?token=${encodeURIComponent(input.token)}`
       : `${appOrigin()}/verify?token=${encodeURIComponent(input.token)}`;
+
+  if (input.channel === "PHONE") {
+    await deliverPhoneByWebhook(input, verificationUrl);
+    return;
+  }
 
   if (authConfig.deliveryMode === "log") {
     const hostname = new URL(appOrigin()).hostname;

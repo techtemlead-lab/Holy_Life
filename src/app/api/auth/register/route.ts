@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth/crypto";
+import { authDeliveryAvailable } from "@/lib/auth/delivery";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { normalizeEmail, normalizePhone, isValidEmail, isValidBangladeshPhone, validatePassword } from "@/lib/auth/normalize";
-import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeReturnTo, userAgent } from "@/lib/auth/request";
+import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeMemberReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { createVerificationChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectWithError(request: NextRequest, message: string): NextResponse {
-  const url = new URL("/register", request.url);
+  const url = appUrl("/register");
   url.searchParams.set("error", message);
   return NextResponse.redirect(url, 303);
 }
@@ -22,7 +24,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const phoneRaw = String(form.get("phone") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const confirmPassword = String(form.get("confirmPassword") ?? "");
-    const returnTo = safeReturnTo(form.get("returnTo"));
+    const returnTo = safeMemberReturnTo(form.get("returnTo"));
 
     if (name.length < 2 || name.length > 100) return redirectWithError(request, "Enter a valid full name.");
     if (!emailRaw && !phoneRaw) return redirectWithError(request, "Enter an email address or phone number.");
@@ -31,6 +33,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const phone = phoneRaw ? normalizePhone(phoneRaw) : null;
     if (email && !isValidEmail(email)) return redirectWithError(request, "Enter a valid email address.");
     if (phone && !isValidBangladeshPhone(phone)) return redirectWithError(request, "Enter a valid Bangladesh mobile number.");
+    if (!email && phone && !authDeliveryAvailable("PHONE")) {
+      return redirectWithError(request, "Phone verification is not configured. Register with an email address or contact support.");
+    }
+    if (email && !authDeliveryAvailable("EMAIL")) {
+      return redirectWithError(request, "Email verification is temporarily unavailable. Contact support.");
+    }
     const passwordError = validatePassword(password);
     if (passwordError) return redirectWithError(request, passwordError);
     if (password !== confirmPassword) return redirectWithError(request, "Passwords do not match.");
@@ -96,7 +104,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       metadata: { verificationChannel: channel },
     });
 
-    const url = new URL("/verify", request.url);
+    const url = appUrl("/verify");
     if (deliveryFailed) {
       url.searchParams.set(
         "error",

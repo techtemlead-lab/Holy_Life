@@ -3,14 +3,15 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 export async function POST(request: NextRequest, context: { params: Promise<{ userId: string }> }): Promise<NextResponse> {
   const { userId } = await context.params;
-  const url = new URL("/super-admin/administration/admins", request.url);
+  const url = appUrl("/super-admin/administration/admins");
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     if (userId === session.user.id) throw new Error("The primary owner cannot be archived.");
     const target = await db.user.findUnique({ where: { id: userId }, select: { id: true, isSuperAdmin: true } });
     if (!target || target.isSuperAdmin) throw new Error("Protected or missing account.");

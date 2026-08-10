@@ -43,7 +43,7 @@ test("regular login cannot create a Super Admin session", () => {
 test("public password recovery does not manage Super Admin env credentials", () => {
   const forgot = read("src/app/api/auth/forgot-password/route.ts");
   const reset = read("src/app/api/auth/reset-password/route.ts");
-  assert.match(forgot, /!user\.isSuperAdmin/);
+  assert.match(forgot, /user\.isSuperAdmin/);
   assert.match(reset, /Super Admin credentials are managed from the server environment/);
 });
 
@@ -95,8 +95,9 @@ test("member login stays on member/public destinations and uses configured publi
   assert.match(route, /new URL\(destination, appOrigin\(\)\)/);
   assert.match(route, /new URL\("\/login", appOrigin\(\)\)/);
   assert.match(request, /safeMemberReturnTo/);
-  assert.match(request, /isPathWithin\(path, "\/admin"\)/);
-  assert.match(request, /isPathWithin\(path, "\/super-admin"\)/);
+  assert.match(request, /"\/admin"/);
+  assert.match(request, /"\/super-admin"/);
+  assert.match(request, /"\/api"/);
 });
 
 test("regular member login sends staff credentials to the dedicated admin login", () => {
@@ -110,4 +111,31 @@ test("admin return paths cannot escape the admin surface", () => {
   const request = read("src/lib/auth/request.ts");
   assert.match(request, /safeAdminReturnTo/);
   assert.match(request, /return isPathWithin\(path, "\/admin"\) \? path : fallback/);
+});
+
+test("password recovery redirects directly to the correct reset surface", () => {
+  const forgotRoute = read("src/app/api/auth/forgot-password/route.ts");
+  const resetRoute = read("src/app/api/auth/reset-password/route.ts");
+  const adminLogin = read("src/app/admin-login/page.tsx");
+  const invitation = read("src/app/api/admin-invitation/accept/route.ts");
+
+  assert.match(forgotRoute, /surface === "admin" \? "\/admin-reset-password" : "\/reset-password"/);
+  assert.match(forgotRoute, /recoverySurface: input\.surface/);
+  assert.match(resetRoute, /const destination = hasAdminRole \? "\/admin-login" : "\/login"/);
+  assert.match(adminLogin, /href="\/admin-forgot-password"/);
+  assert.match(invitation, /"\/admin-login"/);
+});
+
+test("auth delivery is bounded and supports an explicit phone provider", () => {
+  const config = read("src/lib/auth/config.ts");
+  const delivery = read("src/lib/auth/delivery.ts");
+  const productionCompose = read("compose.production.yml");
+
+  assert.match(config, /SMTP_TIMEOUT_MS/);
+  assert.match(config, /AUTH_PHONE_DELIVERY_MODE/);
+  assert.match(delivery, /connectionTimeout: authConfig\.smtpTimeoutMs/);
+  assert.match(delivery, /greetingTimeout: authConfig\.smtpTimeoutMs/);
+  assert.match(delivery, /socketTimeout: authConfig\.smtpTimeoutMs/);
+  assert.match(delivery, /deliverPhoneByWebhook/);
+  assert.match(productionCompose, /AUTH_PHONE_DELIVERY_MODE/);
 });

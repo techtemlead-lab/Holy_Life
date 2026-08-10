@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session) {
-      const loginUrl = new URL("/login", request.url);
+      const loginUrl = appUrl("/login");
       loginUrl.searchParams.set("returnTo", "/appointment");
       loginUrl.searchParams.set("error", "Sign in before booking an appointment.");
       return NextResponse.redirect(loginUrl, 303);
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       console.error("Appointment payment account sync failed", financeError);
     }
 
-    const successUrl = new URL("/appointment/success", request.url);
+    const successUrl = appUrl("/appointment/success");
     successUrl.searchParams.set("code", appointment.code);
     return NextResponse.redirect(successUrl, 303);
   } catch (error) {

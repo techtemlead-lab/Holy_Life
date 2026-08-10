@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 
 export function cmsRedirect(request: NextRequest, path: string, key: "error" | "success", message: string): NextResponse {
-  const url = new URL(path, request.url);
+  void request;
+  const url = appUrl(path);
   url.searchParams.set(key, message);
   return NextResponse.redirect(url, 303);
 }

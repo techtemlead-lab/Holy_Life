@@ -7,9 +7,10 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { DATA_SCOPES, type DataScopeValue } from "@/lib/rbac/catalog";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, key: "error" | "success", value: string, invitation?: string): NextResponse {
-  const url = new URL("/super-admin/administration/admins/create", request.url);
+  const url = appUrl("/super-admin/administration/admins/create");
   url.searchParams.set(key, value);
   if (invitation) url.searchParams.set("invitation", invitation);
   return NextResponse.redirect(url, 303);
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     const form = await readForm(request);
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
     const email = normalizeEmail(String(form.get("email") ?? ""));

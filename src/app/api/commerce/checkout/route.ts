@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL("/login?returnTo=/checkout", request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl("/login?returnTo=/checkout"), 303);
     if (!hasVerifiedContact(session.user)) return commerceRedirect(request, "/verify", "error", "Verify your contact before checkout.");
 
     const form = await readForm(request);
@@ -140,7 +141,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (attempt.gatewayUrl) return NextResponse.redirect(attempt.gatewayUrl, 303);
       } catch (gatewayError) {
         console.error("Checkout gateway initiation failed", gatewayError);
-        const url = new URL("/dashboard/payments", request.url);
+        const url = appUrl("/dashboard/payments");
         url.searchParams.set(
           "error",
           gatewayError instanceof PaymentGatewayError
@@ -151,7 +152,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
     }
 
-    const url = new URL("/order-success", request.url);
+    const url = appUrl("/order-success");
     url.searchParams.set("code", order.code);
     return NextResponse.redirect(url, 303);
   } catch (error) {

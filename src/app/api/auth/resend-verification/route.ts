@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { authDeliveryAvailable } from "@/lib/auth/delivery";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import {
   createVerificationChallenge,
   VerificationCooldownError,
 } from "@/lib/auth/verification";
+import { appUrl } from "@/lib/http/redirect";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let selectedChannel: "email" | "phone" = "email";
@@ -16,7 +18,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const session = await getCurrentSession();
     if (!session) {
       return NextResponse.redirect(
-        new URL("/login?error=Sign+in+to+request+a+new+code.", request.url),
+        appUrl("/login?error=Sign+in+to+request+a+new+code."),
         303,
       );
     }
@@ -24,6 +26,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const { user } = session;
     if (requestedChannel === "phone" && user.phone && !user.phoneVerifiedAt) {
       selectedChannel = "phone";
+      if (!authDeliveryAvailable("PHONE")) {
+        const url = appUrl("/verify");
+        url.searchParams.set("error", "Phone verification delivery is not configured. Use email verification or contact support.");
+        url.searchParams.set("channel", selectedChannel);
+        return NextResponse.redirect(url, 303);
+      }
       await createVerificationChallenge({
         userId: user.id,
         target: user.phone,
@@ -32,6 +40,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (requestedChannel === "email" && user.email && !user.emailVerifiedAt) {
       selectedChannel = "email";
+      if (!authDeliveryAvailable("EMAIL")) throw new Error("Email verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.email,
@@ -40,6 +49,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (user.email && !user.emailVerifiedAt) {
       selectedChannel = "email";
+      if (!authDeliveryAvailable("EMAIL")) throw new Error("Email verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.email,
@@ -48,6 +58,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (user.phone && !user.phoneVerifiedAt) {
       selectedChannel = "phone";
+      if (!authDeliveryAvailable("PHONE")) throw new Error("Phone verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.phone,
@@ -55,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         purpose: "PHONE_VERIFY",
       });
     } else {
-      return NextResponse.redirect(new URL("/verify?success=Already+verified.", request.url), 303);
+      return NextResponse.redirect(appUrl("/verify?success=Already+verified."), 303);
     }
 
     await writeAuditLog({
@@ -65,13 +76,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    const url = new URL("/verify", request.url);
+    const url = appUrl("/verify");
     url.searchParams.set("success", "A new verification code was sent.");
     url.searchParams.set("channel", selectedChannel);
     return NextResponse.redirect(url, 303);
   } catch (error) {
     if (error instanceof VerificationCooldownError) {
-      const url = new URL("/verify", request.url);
+      const url = appUrl("/verify");
       url.searchParams.set(
         "error",
         `Wait ${error.retryAfterSeconds} seconds before requesting another code.`,
@@ -80,7 +91,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(url, 303);
     }
     console.error("Resend verification failed", error);
-    const url = new URL("/verify", request.url);
+    const url = appUrl("/verify");
     url.searchParams.set("error", "Could not send a new code.");
     url.searchParams.set("channel", selectedChannel);
     return NextResponse.redirect(url, 303);

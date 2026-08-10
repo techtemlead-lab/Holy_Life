@@ -3,14 +3,15 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 export async function POST(request: NextRequest, context: { params: Promise<{ roleId: string }> }): Promise<NextResponse> {
   const { roleId } = await context.params;
-  const url = new URL("/super-admin/administration/roles", request.url);
+  const url = appUrl("/super-admin/administration/roles");
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     const source = await db.role.findUnique({ where: { id: roleId }, include: { permissions: { where: { allowed: true } } } });
     if (!source || !source.isAdminRole) throw new Error("Role not found.");
     let suffix = 1;

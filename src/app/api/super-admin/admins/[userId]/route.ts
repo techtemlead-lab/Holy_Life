@@ -5,9 +5,10 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { DATA_SCOPES, type DataScopeValue } from "@/lib/rbac/catalog";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, userId: string, key: "error" | "success", value: string): NextResponse {
-  const url = new URL(`/super-admin/administration/admins/${userId}`, request.url);
+  const url = appUrl(`/super-admin/administration/admins/${userId}`);
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
 }
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ us
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     if (userId === session.user.id) return redirectResult(request, userId, "error", "The primary owner cannot be modified here.");
     const form = await readForm(request);
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");

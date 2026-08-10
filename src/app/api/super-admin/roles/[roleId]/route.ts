@@ -4,9 +4,10 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { DATA_SCOPES, PERMISSION_KEYS, type DataScopeValue } from "@/lib/rbac/catalog";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, roleId: string, key: "error" | "success", value: string): NextResponse {
-  const url = new URL(`/super-admin/administration/roles/${roleId}`, request.url);
+  const url = appUrl(`/super-admin/administration/roles/${roleId}`);
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
 }
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ro
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     const form = await readForm(request);
     const role = await db.role.findUnique({ where: { id: roleId }, include: { users: { include: { user: { select: { isSuperAdmin: true } } } }, permissions: { select: { permission: { select: { key: true } } } } } });
     if (!role || !role.isAdminRole) return redirectResult(request, roleId, "error", "Role was not found.");

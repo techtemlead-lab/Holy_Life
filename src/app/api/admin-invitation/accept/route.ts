@@ -4,9 +4,11 @@ import { hashOpaqueToken, hashPassword } from "@/lib/auth/crypto";
 import { validatePassword } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, token: string, key: "error" | "success", value: string, path = "/admin-invitation"): NextResponse {
-  const url = new URL(path, request.url);
+  void request;
+  const url = appUrl(path);
   if (token && path === "/admin-invitation") url.searchParams.set("token", token);
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
@@ -67,7 +69,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    return redirectResult(request, "", "success", "Invitation accepted. Sign in with your new password.", "/login");
+    return redirectResult(request, "", "success", "Invitation accepted. Sign in with your new password.", "/admin-login");
   } catch (error) {
     console.error("Admin invitation acceptance failed", error);
     return redirectResult(request, rawToken, "error", "Invitation could not be accepted.");

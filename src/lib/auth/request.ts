@@ -82,9 +82,21 @@ function isPathWithin(path: string, root: string): boolean {
 
 export function safeMemberReturnTo(value: FormDataEntryValue | string | null, fallback = "/dashboard"): string {
   const path = safeReturnTo(value, fallback);
-  if (isPathWithin(path, "/admin") || isPathWithin(path, "/admin-login") || isPathWithin(path, "/super-admin")) {
-    return fallback;
-  }
+  const blockedRoots = [
+    "/api",
+    "/admin",
+    "/admin-login",
+    "/admin-forgot-password",
+    "/admin-reset-password",
+    "/super-admin",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify",
+    "/admin-invitation",
+  ];
+  if (blockedRoots.some((root) => isPathWithin(path, root))) return fallback;
   return path;
 }
 

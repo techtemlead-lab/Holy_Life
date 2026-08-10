@@ -8,7 +8,7 @@ import { getUiPreferences } from "@/lib/i18n/server";
 export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; error?: string }>;
+  searchParams: Promise<{ token?: string; error?: string; identifier?: string; sent?: string }>;
 }) {
   const [params, { locale }] = await Promise.all([searchParams, getUiPreferences()]);
   return (
@@ -19,15 +19,17 @@ export default async function ResetPasswordPage({
       footer={<p>{uiText(locale, "auth.resetExpired")} <Link href="/forgot-password">{uiText(locale, "auth.requestNew")}</Link></p>}
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
+      {params.sent ? <AuthAlert type="success">{uiText(locale, "auth.resetInstructionsSent")}</AuthAlert> : null}
       {!params.token ? <AuthAlert type="info">{uiText(locale, "auth.resetCodeHelp")}</AuthAlert> : null}
       <AuthRedirectForm action="/api/auth/reset-password" className="auth-form">
+        <input name="surface" type="hidden" value="member" />
         {params.token ? (
           <input name="token" type="hidden" value={params.token} />
         ) : (
           <div className="auth-field-grid">
             <label className="auth-field">
               <span>{uiText(locale, "auth.emailOrPhone")}</span>
-              <input autoComplete="username" maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />
+              <input autoComplete="username" defaultValue={params.identifier ?? ""} maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />
             </label>
             <label className="auth-field">
               <span>{uiText(locale, "auth.resetCode")}</span>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { assertSameOrigin, readForm } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { dashboardRedirect } from "@/lib/dashboard/api";
@@ -9,7 +10,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL(`/login?returnTo=${encodeURIComponent(path)}`, request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl(`/login?returnTo=${encodeURIComponent(path)}`), 303);
     const form = await readForm(request);
     await saveMessagingPreference({
       userId: session.user.id,

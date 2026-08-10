@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL(`/login?returnTo=${encodeURIComponent(path)}`, request.url), 303);
+    if (!session) return NextResponse.redirect(appUrl(`/login?returnTo=${encodeURIComponent(path)}`), 303);
     const { addressId } = await params;
     const address = await db.commerceAddress.findFirst({ where: { id: addressId, userId: session.user.id } });
     if (!address) return dashboardRedirect(request, path, "error", "Address not found.");

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 
 export function messagingRedirect(
   request: NextRequest,
@@ -6,7 +7,8 @@ export function messagingRedirect(
   key: "success" | "error",
   message: string,
 ): NextResponse {
-  const url = new URL(path, request.url);
+  void request;
+  const url = appUrl(path);
   url.searchParams.set(key, message);
   return NextResponse.redirect(url, 303);
 }

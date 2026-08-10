@@ -31,6 +31,10 @@ export const authConfig = {
   smtpFromName: process.env.SMTP_FROM_NAME ?? "Holy Life",
   smtpFromEmail: process.env.SMTP_FROM_EMAIL,
   smtpReplyTo: process.env.SMTP_REPLY_TO,
+  smtpTimeoutMs: integerFromEnv("SMTP_TIMEOUT_MS", 10_000, 1_000),
+  phoneDeliveryMode: process.env.AUTH_PHONE_DELIVERY_MODE ?? "disabled",
+  phoneDeliveryWebhookUrl: process.env.AUTH_PHONE_DELIVERY_WEBHOOK_URL,
+  phoneDeliveryWebhookSecret: process.env.AUTH_PHONE_DELIVERY_WEBHOOK_SECRET,
 } as const;
 
 export function appOrigin(): string {

@@ -49,7 +49,10 @@ export default async function AdminLoginPage({
           <input autoComplete="username" maxLength={254} name="identifier" placeholder="admin@example.com or 01XXXXXXXXX" required />
         </label>
         <PasswordInput autoComplete="current-password" label={uiText(locale, "auth.password")} name="password" placeholder={uiText(locale, "auth.enterPassword")} />
-        <p className="auth-field-help">{uiText(locale, "auth.adminCredentialHelp")}</p>
+        <div className="auth-form-row">
+          <span className="auth-security-note">{uiText(locale, "auth.adminCredentialHelp")}</span>
+          <Link href="/admin-forgot-password">{uiText(locale, "auth.forgotPassword")}</Link>
+        </div>
         <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "auth.openAdmin")}</button>
       </AuthRedirectForm>
     </AuthShell>

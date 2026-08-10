@@ -1,4 +1,5 @@
 import { authConfig, appOrigin } from "@/lib/auth/config";
+import { authDeliveryAvailable } from "@/lib/auth/delivery";
 import { getWebsiteBranding } from "@/lib/cms/queries";
 import { db } from "@/lib/db";
 import { LAUNCH_ACCEPTANCE_GATES, parseLaunchAcceptance } from "@/lib/launch/validation";
@@ -81,6 +82,12 @@ export async function launchReadinessSnapshot() {
     authDeliveryReady
       ? pass("auth-delivery", "Authentication delivery", "Verification and reset delivery is configured.", "CONFIGURATION")
       : block("auth-delivery", "Authentication delivery", "Configure SMTP or webhook verification/reset delivery before launch.", "CONFIGURATION"),
+  );
+
+  checks.push(
+    authDeliveryAvailable("PHONE")
+      ? pass("phone-auth-delivery", "Phone verification delivery", "Phone verification and password recovery delivery is configured.", "CONFIGURATION")
+      : warn("phone-auth-delivery", "Phone verification delivery", "Phone-only registration and recovery remain unavailable until an authenticated phone delivery webhook is configured.", "CONFIGURATION"),
   );
 
   if (paymentGatewayConfig.mode !== "sslcommerz" || !paymentGatewayAvailable()) {

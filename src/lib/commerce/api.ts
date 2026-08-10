@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-export function commerceRedirect(request: NextRequest, path: string, kind: "success" | "error", message: string): NextResponse {
-  const url = new URL(path, request.url);
+import { appUrl } from "@/lib/http/redirect";
+
+export function commerceRedirect(
+  request: NextRequest,
+  path: string,
+  kind: "success" | "error",
+  message: string,
+): NextResponse {
+  void request;
+  const url = appUrl(path);
   url.searchParams.set(kind, message);
   return NextResponse.redirect(url, 303);
 }

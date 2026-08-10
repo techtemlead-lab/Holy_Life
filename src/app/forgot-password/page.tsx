@@ -7,7 +7,7 @@ import { getUiPreferences } from "@/lib/i18n/server";
 export default async function ForgotPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const [params, { locale }] = await Promise.all([searchParams, getUiPreferences()]);
   return (
@@ -17,9 +17,9 @@ export default async function ForgotPasswordPage({
       description={uiText(locale, "auth.resetPasswordDescription")}
       footer={<p>{uiText(locale, "auth.rememberedPassword")} <Link href="/login">{uiText(locale, "auth.returnSignIn")}</Link></p>}
     >
-      {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       <AuthRedirectForm action="/api/auth/forgot-password" className="auth-form">
+        <input name="surface" type="hidden" value="member" />
         <label className="auth-field">
           <span>{uiText(locale, "auth.emailOrPhone")}</span>
           <input autoComplete="username" maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />

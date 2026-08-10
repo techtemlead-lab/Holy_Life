@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/launch/validation";
 
 function redirectWithMessage(request: NextRequest, kind: "success" | "error", message: string): NextResponse {
-  const url = new URL("/admin/launch-readiness", request.url);
+  const url = appUrl("/admin/launch-readiness");
   url.searchParams.set(kind, message);
   return NextResponse.redirect(url, 303);
 }

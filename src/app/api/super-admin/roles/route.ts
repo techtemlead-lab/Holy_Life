@@ -5,9 +5,10 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { DATA_SCOPES, PERMISSION_KEYS, type DataScopeValue } from "@/lib/rbac/catalog";
 import { normalizeRoleCode, validateRoleCode } from "@/lib/rbac/role-code";
+import { appUrl } from "@/lib/http/redirect";
 
 function redirectResult(request: NextRequest, key: "error" | "success", value: string, path = "/super-admin/administration/roles/create"): NextResponse {
-  const url = new URL(path, request.url);
+  const url = appUrl(path);
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
 }
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session?.user.isSuperAdmin) return NextResponse.redirect(new URL("/login?error=Owner+access+required.", request.url), 303);
+    if (!session?.user.isSuperAdmin) return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     const form = await readForm(request);
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
     const code = normalizeRoleCode(String(form.get("code") ?? name));

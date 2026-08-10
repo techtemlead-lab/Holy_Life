@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
     });
     await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "LEARNING", targetType: "Course", targetId: course.id, metadata: { title: course.title, slug: course.slug }, ipAddress: clientIp(request), userAgent: userAgent(request) });
-    return NextResponse.redirect(new URL(`/admin/learning/courses/${course.id}?success=${encodeURIComponent("Course created.")}`, request.url), 303);
+    return NextResponse.redirect(appUrl(`/admin/learning/courses/${course.id}?success=${encodeURIComponent("Course created.")}`), 303);
   } catch (error) {
     console.error(error);
     return learningRedirect(request, path, "error", "Course could not be created. Check category and duplicate slug.");

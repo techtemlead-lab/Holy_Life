@@ -5,6 +5,7 @@ import { authConfig } from "@/lib/auth/config";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { clearSessionCookie, revokeSessionByToken } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/http/redirect";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   assertSameOrigin(request);
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (sessionId) {
     await writeAuditLog({ actorId: userId, action: "LOGOUT", targetType: "Session", targetId: sessionId, ipAddress: clientIp(request), userAgent: userAgent(request) });
   }
-  const response = NextResponse.redirect(new URL("/login?success=signed-out", request.url), 303);
+  const response = NextResponse.redirect(appUrl("/login?success=signed-out"), 303);
   clearSessionCookie(response);
   return response;
 }

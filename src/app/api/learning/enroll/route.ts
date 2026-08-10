@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appUrl } from "@/lib/http/redirect";
 import {
   assertSameOrigin,
   readForm,
-  safeReturnTo,
+  safeMemberReturnTo,
 } from "@/lib/auth/request";
 import {
   getCurrentSession,
@@ -17,18 +18,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
-    const returnTo = safeReturnTo(form.get("returnTo"), "/courses");
+    const returnTo = safeMemberReturnTo(form.get("returnTo"), "/courses");
     const session = await getCurrentSession();
 
     if (!session) {
       return NextResponse.redirect(
-        new URL(`/login?returnTo=${encodeURIComponent(returnTo)}`, request.url),
+        appUrl(`/login?returnTo=${encodeURIComponent(returnTo)}`),
         303,
       );
     }
 
     if (!hasVerifiedContact(session.user)) {
-      const verificationUrl = new URL("/verify", request.url);
+      const verificationUrl = appUrl("/verify");
       verificationUrl.searchParams.set("returnTo", returnTo);
       return NextResponse.redirect(verificationUrl, 303);
     }
