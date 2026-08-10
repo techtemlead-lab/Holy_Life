@@ -474,6 +474,18 @@ export const superAdminNavigation: NavigationItem[] = [
     icon: "users",
     children: [
       {
+        id: "super-admin-users",
+        label: "Users & access",
+        href: "/super-admin/administration/users",
+        children: [
+          {
+            id: "super-admin-user-list",
+            label: "All users",
+            href: "/super-admin/administration/users",
+          },
+        ],
+      },
+      {
         id: "super-admin-admins",
         label: "Admin management",
         href: "/super-admin/administration/admins",
@@ -567,6 +579,12 @@ export const superAdminNavigation: NavigationItem[] = [
         href: "/super-admin/departments/learning",
       },
     ],
+  },
+  {
+    id: "super-admin-master-operations",
+    label: "Master Admin operations",
+    icon: "dashboard",
+    children: adminNavigation,
   },
   {
     id: "super-admin-audit",

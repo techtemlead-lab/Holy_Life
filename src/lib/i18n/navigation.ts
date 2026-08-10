@@ -86,6 +86,8 @@ const bnNavigation: Record<string, string> = {
   "Settings": "সেটিংস",
   "System overview": "সিস্টেম সারসংক্ষেপ",
   "Administration": "প্রশাসন",
+  "Users & access": "ইউজার ও অ্যাক্সেস",
+  "All users": "সব ইউজার",
   "Admin management": "অ্যাডমিন ব্যবস্থাপনা",
   "All admins": "সব অ্যাডমিন",
   "Create admin": "অ্যাডমিন তৈরি করুন",
@@ -104,6 +106,7 @@ const bnNavigation: Record<string, string> = {
   "Security": "নিরাপত্তা",
   "Backup": "ব্যাকআপ",
   "Global settings": "গ্লোবাল সেটিংস",
+  "Master Admin operations": "মাস্টার অ্যাডমিন অপারেশন",
 };
 
 const publicBn: Record<string, string> = {

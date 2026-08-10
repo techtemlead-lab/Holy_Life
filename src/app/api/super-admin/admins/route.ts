@@ -26,13 +26,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const email = normalizeEmail(String(form.get("email") ?? ""));
     const mode = String(form.get("mode") ?? "DIRECT");
     const password = String(form.get("password") ?? "");
-    const dataScope = String(form.get("dataScope") ?? "DEPARTMENT") as DataScopeValue;
     const roleIds = [...new Set(form.getAll("roleId").map(String).filter(Boolean))];
 
     if (name.length < 2 || name.length > 100) return redirectResult(request, "error", "Enter a valid full name.");
     if (!isValidEmail(email)) return redirectResult(request, "error", "Enter a valid email address.");
     if (mode !== "DIRECT" && mode !== "INVITATION") return redirectResult(request, "error", "Invalid account creation mode.");
-    if (!DATA_SCOPES.includes(dataScope)) return redirectResult(request, "error", "Invalid data scope.");
     if (roleIds.length === 0) return redirectResult(request, "error", "Select at least one admin role.");
     if (mode === "DIRECT") {
       const passwordError = validatePassword(password);
@@ -41,9 +39,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const roles = await db.role.findMany({
       where: { id: { in: roleIds }, isAdminRole: true, status: "ACTIVE" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, defaultDataScope: true },
     });
     if (roles.length !== roleIds.length) return redirectResult(request, "error", "One or more selected roles are unavailable.");
+
+    const assignments = roles.map((role) => {
+      const rawScope = String(form.get(`scope_${role.id}`) ?? role.defaultDataScope) as DataScopeValue;
+      if (!DATA_SCOPES.includes(rawScope)) throw new Error(`Invalid data scope for role ${role.id}.`);
+      return { roleId: role.id, dataScope: rawScope };
+    });
 
     const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
     if (existing) return redirectResult(request, "error", "An account already exists with this email.");
@@ -59,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           emailVerifiedAt: now,
           status: "ACTIVE",
           roles: {
-            create: roleIds.map((roleId) => ({ roleId, dataScope, assignedById: session.user.id })),
+            create: assignments.map((assignment) => ({ ...assignment, assignedById: session.user.id })),
           },
         },
         select: { id: true },
@@ -69,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         action: "CREATE",
         targetType: "AdminUser",
         targetId: admin.id,
-        metadata: { mode, email, roleIds, dataScope },
+        metadata: { mode, email, assignments },
         ipAddress: clientIp(request),
         userAgent: userAgent(request),
       });
@@ -91,7 +95,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           tokenHash,
           expiresAt,
           invitedById: session.user.id,
-          roles: { create: roleIds.map((roleId) => ({ roleId, dataScope })) },
+          roles: { create: assignments },
         },
       });
     });
@@ -112,7 +116,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       actorId: session.user.id,
       action: "INVITE",
       targetType: "AdminInvitation",
-      metadata: { email, roleIds, dataScope, expiresAt: expiresAt.toISOString(), delivered },
+      metadata: { email, assignments, expiresAt: expiresAt.toISOString(), delivered },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

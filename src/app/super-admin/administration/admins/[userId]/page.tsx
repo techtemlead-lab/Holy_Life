@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import { AdminAccessBuilder, type AdminAccessRole } from "@/components/rbac/admin-access-builder";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
-import { DATA_SCOPES } from "@/lib/rbac/catalog";
+import type { DataScopeValue } from "@/lib/rbac/catalog";
 
 export default async function EditAdminPage({
   params,
@@ -18,17 +19,39 @@ export default async function EditAdminPage({
       where: { id: userId },
       include: { roles: { include: { role: true } }, sessions: { where: { revokedAt: null, expiresAt: { gt: new Date() } } } },
     }),
-    db.role.findMany({ where: { isAdminRole: true, status: "ACTIVE" }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] }),
+    db.role.findMany({
+      where: { isAdminRole: true, status: "ACTIVE" },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      include: {
+        permissions: {
+          where: { allowed: true },
+          include: { permission: { select: { department: true } } },
+        },
+      },
+    }),
     db.auditLog.findMany({ where: { targetId: userId }, orderBy: { createdAt: "desc" }, take: 20, include: { actor: { select: { name: true } } } }),
   ]);
   if (!admin || admin.isSuperAdmin) notFound();
-  const assignments = new Map(admin.roles.map((item) => [item.roleId, item.dataScope]));
+
+  const accessRoles: AdminAccessRole[] = roles.map((role) => ({
+    id: role.id,
+    name: role.name,
+    code: role.code,
+    description: role.description,
+    defaultDataScope: role.defaultDataScope as DataScopeValue,
+    isMasterAdmin: role.isMasterAdmin,
+    permissionCount: role.permissions.length,
+    departments: [...new Set(role.permissions.map((item) => item.permission.department))],
+  }));
+  const initialAssignments = Object.fromEntries(
+    admin.roles.map((item) => [item.roleId, item.dataScope as DataScopeValue]),
+  );
 
   return (
     <>
       <PageHeader
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Admins", href: "/super-admin/administration/admins" }, { label: admin.name }]}
-        description="Edit identity, lifecycle status, multiple roles, and role-specific data scope. Every change revokes current sessions."
+        description="Edit identity, lifecycle status, multiple roles, and role-specific data scope. Every access change revokes current sessions."
         eyebrow="Admin control"
         title={admin.name}
       />
@@ -41,22 +64,9 @@ export default async function EditAdminPage({
             <label><span>Email</span><input defaultValue={admin.email ?? ""} name="email" required type="email" /></label>
             <label><span>Status</span><select defaultValue={admin.status} name="status"><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></select></label>
           </div>
-          <fieldset className="permission-fieldset">
-            <legend>Roles and individual data scope</legend>
-            <div className="role-assignment-grid">
-              {roles.map((role) => {
-                const scope = assignments.get(role.id) ?? role.defaultDataScope;
-                return (
-                  <article className="role-assignment-row" key={role.id}>
-                    <label className="role-choice">
-                      <input defaultChecked={assignments.has(role.id)} name="roleId" type="checkbox" value={role.id} />
-                      <span><strong>{role.name}</strong><small>{role.description ?? role.code}</small></span>
-                    </label>
-                    <select aria-label={`${role.name} data scope`} defaultValue={scope} name={`scope_${role.id}`}>{DATA_SCOPES.map((item) => <option key={item} value={item}>{item}</option>)}</select>
-                  </article>
-                );
-              })}
-            </div>
+          <fieldset className="permission-fieldset permission-fieldset-access-builder">
+            <legend>Roles, department filters & individual data scope</legend>
+            <AdminAccessBuilder initialAssignments={initialAssignments} roles={accessRoles} />
           </fieldset>
           <div className="rbac-form-actions">
             <button className="ui-button ui-button-primary" type="submit">Save and refresh permissions</button>

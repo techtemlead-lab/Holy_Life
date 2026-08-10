@@ -7931,3 +7931,371 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
     display: none;
   }
 }
+
+/* Admin/Super Admin form system hardening and owner access controls. */
+.panel-form {
+  display: grid;
+  gap: 22px;
+}
+
+.panel-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panel-form .form-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panel-form > label:not(.form-check),
+.panel-form .form-grid > label:not(.form-check) {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.panel-form > label:not(.form-check) input,
+.panel-form > label:not(.form-check) select,
+.panel-form > label:not(.form-check) textarea,
+.panel-form .form-grid > label:not(.form-check) input,
+.panel-form .form-grid > label:not(.form-check) select,
+.panel-form .form-grid > label:not(.form-check) textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.panel-form > label:not(.form-check) textarea,
+.panel-form .form-grid > label:not(.form-check) textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.panel-form > label:not(.form-check) :is(input, select, textarea):focus,
+.panel-form .form-grid > label:not(.form-check) :is(input, select, textarea):focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.panel-form .span-2,
+.panel-form .form-span-2 {
+  grid-column: 1 / -1;
+}
+
+.panel-form .form-grid.three .form-check {
+  min-height: 100%;
+}
+
+.permission-fieldset-access-builder {
+  padding: 18px;
+}
+
+.admin-access-builder {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-access-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(190px, .8fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.admin-access-filter-field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.admin-access-filter-field > span,
+.admin-access-scope-field > span {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-access-filter-field :is(input, select),
+.admin-access-scope-field select,
+.user-control-filter :is(input, select) {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.admin-access-filter-field :is(input, select):focus,
+.admin-access-scope-field select:focus,
+.user-control-filter :is(input, select):focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.admin-access-toolbar-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.admin-access-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.admin-access-summary strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-access-summary span {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.admin-access-role-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-access-role-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-access-role-card.is-selected {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 38%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.admin-access-role-main {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.admin-access-role-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-access-role-choice input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+
+.admin-access-role-choice > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.admin-access-role-choice strong {
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.admin-access-role-choice small,
+.admin-access-scope-field small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.admin-access-role-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 27px;
+}
+
+.admin-access-chip {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.admin-access-chip.is-master {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.admin-access-scope-field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.admin-access-scope-field select:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+.admin-access-empty {
+  padding: 18px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.user-control-filter {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(160px, .7fr) minmax(180px, .8fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.user-control-filter > label {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.user-control-filter > label > span {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.user-control-filter-actions,
+.user-control-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-control-detail-list {
+  display: grid;
+  gap: 0;
+}
+
+.user-control-detail-list > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-control-detail-list > div:last-child {
+  border-bottom: 0;
+}
+
+.user-control-detail-list span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.user-control-detail-list strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.user-control-role-stack {
+  align-content: start;
+}
+
+.user-control-metric-text {
+  font-size: 19px !important;
+  letter-spacing: -.02em !important;
+}
+
+.user-control-archive-button {
+  color: var(--danger, #a63c3c);
+}
+
+@media (max-width: 1180px) {
+  .panel-form .form-grid.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-access-toolbar,
+  .user-control-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-access-toolbar-actions,
+  .user-control-filter-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .panel-form .form-grid,
+  .panel-form .form-grid.three,
+  .admin-access-toolbar,
+  .user-control-filter,
+  .admin-access-role-card {
+    grid-template-columns: 1fr;
+  }
+  .panel-form .span-2,
+  .panel-form .form-span-2 {
+    grid-column: auto;
+  }
+  .admin-access-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-access-summary span {
+    text-align: left;
+  }
+  .admin-access-role-meta {
+    padding-left: 0;
+  }
+  .user-control-detail-list > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

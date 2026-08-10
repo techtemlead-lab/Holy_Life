@@ -5,8 +5,8 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
 
-function redirectResult(request: NextRequest, key: "error" | "success", value: string): NextResponse {
-  const url = appUrl("/super-admin/security");
+function redirectResult(userId: string, key: "error" | "success", value: string): NextResponse {
+  const url = appUrl(`/super-admin/administration/users/${userId}`);
   url.searchParams.set(key, value);
   return NextResponse.redirect(url, 303);
 }
@@ -15,6 +15,7 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ userId: string }> },
 ): Promise<NextResponse> {
+  const { userId } = await context.params;
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
@@ -22,23 +23,22 @@ export async function POST(
       return NextResponse.redirect(appUrl("/super-admin?error=Owner+access+required."), 303);
     }
 
-    const { userId } = await context.params;
     const form = await readForm(request);
     const status = String(form.get("status") ?? "");
     if (status !== "ACTIVE" && status !== "SUSPENDED") {
-      return redirectResult(request, "error", "Invalid account status.");
+      return redirectResult(userId, "error", "Invalid account status.");
     }
     if (userId === session.user.id) {
-      return redirectResult(request, "error", "You cannot suspend your own owner account.");
+      return redirectResult(userId, "error", "You cannot suspend your own owner account.");
     }
 
     const target = await db.user.findUnique({
       where: { id: userId },
       select: { id: true, status: true, isSuperAdmin: true },
     });
-    if (!target) return redirectResult(request, "error", "Account was not found.");
+    if (!target) return redirectResult(userId, "error", "Account was not found.");
     if (target.isSuperAdmin) {
-      return redirectResult(request, "error", "Owner accounts cannot be changed from this screen.");
+      return redirectResult(userId, "error", "Owner accounts cannot be changed from this screen.");
     }
 
     const now = new Date();
@@ -67,9 +67,9 @@ export async function POST(
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    return redirectResult(request, "success", status === "ACTIVE" ? "Account activated." : "Account suspended and sessions revoked.");
+    return redirectResult(userId, "success", status === "ACTIVE" ? "Account activated." : "Account suspended and sessions revoked.");
   } catch (error) {
     console.error("Account status update failed", error);
-    return redirectResult(request, "error", "Account status could not be updated.");
+    return redirectResult(userId, "error", "Account status could not be updated.");
   }
 }

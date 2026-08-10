@@ -11,6 +11,7 @@ const controlTabs = [
 ];
 
 const administrationTabs = [
+  { label: "Users & access", href: "/super-admin/administration/users" },
   { label: "Admins", href: "/super-admin/administration/admins" },
   { label: "Roles & permissions", href: "/super-admin/administration/roles" },
 ];
