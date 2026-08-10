@@ -7862,3 +7862,72 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
   .doctors-directory-hero .appointment-section-heading { align-items: stretch; }
   .doctors-directory-hero .appointment-section-heading > .public-primary-button { width: 100%; }
 }
+
+
+/* Public header single-line hardening: desktop navigation and auth controls never wrap. */
+@media (min-width: 1025px) {
+  .public-header .public-container {
+    width: min(1460px, calc(100% - 48px));
+  }
+
+  .public-header .public-nav-row {
+    gap: clamp(14px, 1.35vw, 22px);
+  }
+
+  .public-header .public-brand {
+    flex: 0 0 auto;
+  }
+
+  .public-header .public-nav-links {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(12px, 1.05vw, 18px);
+    min-width: 0;
+  }
+
+  .public-header .public-nav-links a,
+  .public-header .public-login-link,
+  .public-header .public-nav-actions .public-primary-button,
+  .public-header .public-account-button,
+  .public-header .locale-switcher button,
+  .public-header .theme-selector-trigger {
+    white-space: nowrap;
+  }
+
+  .public-header .public-nav-links a,
+  .public-header .public-login-link,
+  .public-header .public-nav-actions > *,
+  .public-header .public-desktop-preferences {
+    flex: 0 0 auto;
+  }
+
+  .public-header .public-nav-actions {
+    flex: 0 0 auto;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .public-header .public-nav-actions .public-primary-button {
+    padding-inline: 15px;
+  }
+
+  .public-header .public-account-copy {
+    display: block;
+    line-height: 1.2;
+  }
+
+  .public-header .public-account-copy small {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .public-header .public-mobile-menu-wrap {
+    display: block;
+    margin-left: auto;
+  }
+
+  .public-header .public-nav-links {
+    display: none;
+  }
+}

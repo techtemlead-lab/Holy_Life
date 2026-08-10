@@ -101,3 +101,18 @@ test("frontend shell avoids lint-unsafe render/effect patterns", () => {
   assert.doesNotMatch(layout, /catch \(_\)/);
   assert.match(layout, /catch \{\}/);
 });
+
+
+test("public desktop header keeps navigation and account actions on one line", () => {
+  const css = read("src/app/globals.css");
+  const dictionary = read("src/lib/i18n/dictionary.ts");
+
+  assert.match(css, /Public header single-line hardening/);
+  assert.match(css, /\.public-header \.public-container \{[\s\S]*width: min\(1460px, calc\(100% - 48px\)\)/);
+  assert.match(css, /\.public-header \.public-nav-links a,[\s\S]*white-space: nowrap/);
+  assert.match(css, /\.public-header \.public-nav-actions \{[\s\S]*white-space: nowrap/);
+  assert.match(css, /@media \(min-width: 1025px\) and \(max-width: 1280px\) \{[\s\S]*\.public-header \.public-nav-links \{[\s\S]*display: none/);
+  assert.match(dictionary, /"public\.createAccount": "অ্যাকাউন্ট তৈরি"/);
+  assert.match(dictionary, /"appointment\.createAccount": "অ্যাকাউন্ট তৈরি"/);
+  assert.doesNotMatch(dictionary, /"public\.createAccount": "অ্যাকাউন্ট তৈরি করুন"/);
+});
