@@ -37,3 +37,12 @@ test("home page inserts premium task and confidence sections before its final CT
   assert.match(experience, /What would you like to do today\?/);
   assert.match(experience, /One account\. Three departments\./);
 });
+test("public site keeps the premium multi-department color system scoped away from admin panels", () => {
+  const css = read("src/app/globals.css");
+  assert.match(css, /2026 public colorful premium refinement/);
+  assert.match(css, /\.public-site \{\s*--public-health:/);
+  assert.match(css, /\.public-site \.cms-hero-commerce/);
+  assert.match(css, /\.public-site \.home-tone-learning/);
+  assert.match(css, /\.public-site \.public-footer::before/);
+  assert.doesNotMatch(css, /\.panel-app\s*\{[^}]*--public-health:/);
+});

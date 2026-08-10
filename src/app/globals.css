@@ -6538,3 +6538,415 @@ samp {
   input,
   select { min-height: 44px; }
 }
+/* 2026 public colorful premium refinement */
+.public-site {
+  --public-health: #14836f;
+  --public-health-strong: #0b6657;
+  --public-health-soft: #eaf8f3;
+  --public-blue: #2f6fb0;
+  --public-blue-soft: #edf6ff;
+  --public-learning: #6657b8;
+  --public-learning-soft: #f2efff;
+  --public-commerce: #bd6d2d;
+  --public-commerce-soft: #fff3e7;
+  --public-rose: #b85276;
+  --public-rose-soft: #fff0f5;
+  --public-ink: #17212b;
+  background:
+    radial-gradient(circle at 10% 5%, rgb(20 131 111 / 5%), transparent 22%),
+    radial-gradient(circle at 90% 14%, rgb(102 87 184 / 5%), transparent 24%),
+    #ffffff;
+}
+
+.public-site .public-header {
+  border-bottom-color: rgb(28 72 78 / 9%);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 26px rgb(27 58 66 / 4%);
+}
+
+.public-site .public-header::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--public-health) 0 25%,
+    var(--public-blue) 25% 50%,
+    var(--public-learning) 50% 75%,
+    var(--public-commerce) 75% 100%
+  );
+  content: "";
+}
+
+.public-site .public-brand-mark {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--public-health) 0%, var(--public-blue) 100%);
+  box-shadow: 0 8px 20px rgb(20 131 111 / 22%);
+}
+
+.public-site .public-nav-links a {
+  position: relative;
+}
+
+.public-site .public-nav-links a::after {
+  position: absolute;
+  inset: auto 50% -10px;
+  width: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--public-health), var(--public-blue));
+  content: "";
+  transition: width 160ms ease, inset 160ms ease;
+}
+
+.public-site .public-nav-links a:hover::after {
+  inset-inline: 0;
+  width: 100%;
+}
+
+.public-site .public-primary-button {
+  background: linear-gradient(135deg, #137864 0%, #286fa5 100%);
+  box-shadow: 0 9px 24px rgb(25 104 113 / 16%);
+}
+
+.public-site .public-primary-button:hover {
+  background: linear-gradient(135deg, #0d6554 0%, #205e8d 100%);
+}
+
+.public-site .public-secondary-button {
+  border-color: #d9e5e9;
+  background: rgb(255 255 255 / 90%);
+}
+
+.public-site .public-eyebrow {
+  border-color: rgb(20 131 111 / 18%);
+  color: #0c6655;
+  background: linear-gradient(90deg, #e6f7f1, #eef6ff);
+}
+
+/* Hero receives a visible but restrained multi-department color wash. */
+.public-site .cms-hero {
+  background:
+    radial-gradient(circle at 8% 10%, rgb(29 157 125 / 13%), transparent 27%),
+    radial-gradient(circle at 82% 2%, rgb(47 111 176 / 12%), transparent 26%),
+    radial-gradient(circle at 96% 85%, rgb(189 109 45 / 9%), transparent 24%),
+    linear-gradient(180deg, #f5fbfa 0%, #fbfdff 58%, #ffffff 100%);
+}
+
+.public-site .cms-hero-learning {
+  background:
+    radial-gradient(circle at 10% 12%, rgb(102 87 184 / 15%), transparent 29%),
+    radial-gradient(circle at 88% 4%, rgb(47 111 176 / 10%), transparent 25%),
+    linear-gradient(180deg, #f8f6ff 0%, #fbfdff 62%, #ffffff 100%);
+}
+
+.public-site .cms-hero-commerce {
+  background:
+    radial-gradient(circle at 10% 14%, rgb(189 109 45 / 14%), transparent 28%),
+    radial-gradient(circle at 90% 5%, rgb(184 82 118 / 9%), transparent 25%),
+    linear-gradient(180deg, #fff8f0 0%, #fffdf9 62%, #ffffff 100%);
+}
+
+.public-site .cms-hero::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0%) 96%, rgb(20 131 111 / 3%) 96%),
+    linear-gradient(90deg, rgb(255 255 255 / 0%) 96%, rgb(47 111 176 / 3%) 96%);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 45%), transparent 82%);
+  content: "";
+}
+
+.public-site .cms-hero-panel {
+  overflow: hidden;
+  border-color: rgb(20 131 111 / 16%);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 96%), rgb(241 251 248 / 90%));
+  box-shadow:
+    0 30px 74px rgb(23 70 66 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 75%);
+}
+
+.public-site .cms-hero-panel::before {
+  height: 5px;
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(90deg, var(--public-health), var(--public-blue), var(--public-learning));
+  content: "";
+}
+
+.public-site .cms-hero-learning .cms-hero-panel {
+  border-color: rgb(102 87 184 / 17%);
+  background: linear-gradient(145deg, #ffffff, #f7f5ff);
+}
+
+.public-site .cms-hero-learning .cms-hero-panel::before {
+  background: linear-gradient(90deg, var(--public-learning), var(--public-blue));
+}
+
+.public-site .cms-hero-commerce .cms-hero-panel {
+  border-color: rgb(189 109 45 / 18%);
+  background: linear-gradient(145deg, #ffffff, #fff8ee);
+}
+
+.public-site .cms-hero-commerce .cms-hero-panel::before {
+  background: linear-gradient(90deg, var(--public-commerce), var(--public-rose));
+}
+
+.public-site .cms-hero-learning .cms-hero-panel-mark {
+  color: var(--public-learning);
+  background: var(--public-learning-soft);
+}
+
+.public-site .cms-hero-commerce .cms-hero-panel-mark {
+  color: var(--public-commerce);
+  background: var(--public-commerce-soft);
+}
+
+.public-site .cms-hero-panel-lines i:nth-child(1) {
+  background: linear-gradient(90deg, #ccebe2, #dcecff);
+}
+.public-site .cms-hero-panel-lines i:nth-child(2) {
+  background: linear-gradient(90deg, #e2dcff, #eaf1ff);
+}
+.public-site .cms-hero-panel-lines i:nth-child(3) {
+  background: linear-gradient(90deg, #ffe0c5, #fff0e3);
+}
+
+/* Trust/stat band */
+.public-site .public-trust-strip {
+  border-block-color: #ddeaea;
+  background: linear-gradient(90deg, #f2fbf8 0%, #f5f8ff 36%, #f8f5ff 68%, #fff8f0 100%);
+}
+
+.public-site .public-trust-grid > div + div {
+  border-left-color: rgb(42 88 99 / 10%);
+}
+
+.public-site .public-trust-grid > div:nth-child(4n + 1) strong { color: var(--public-health); }
+.public-site .public-trust-grid > div:nth-child(4n + 2) strong { color: var(--public-blue); }
+.public-site .public-trust-grid > div:nth-child(4n + 3) strong { color: var(--public-learning); }
+.public-site .public-trust-grid > div:nth-child(4n + 4) strong { color: var(--public-commerce); }
+
+/* Public sections and CMS cards */
+.public-site .public-section-soft {
+  background:
+    radial-gradient(circle at 8% 12%, rgb(20 131 111 / 5%), transparent 24%),
+    radial-gradient(circle at 92% 88%, rgb(102 87 184 / 5%), transparent 24%),
+    #f8fafb;
+}
+
+.public-site .public-section-heading > span,
+.public-site .public-cta-card > div > span,
+.public-site .home-section-heading > div > span {
+  color: var(--public-health);
+}
+
+.public-site .public-department-card,
+.public-site .cms-content-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #dce9e6;
+  background: linear-gradient(180deg, #f5fcfa 0%, #ffffff 46%);
+  box-shadow: 0 12px 34px rgb(25 62 67 / 5%);
+}
+
+.public-site .public-department-card::before,
+.public-site .cms-content-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--public-health);
+  content: "";
+}
+
+.public-site .cms-tone-learning.public-department-card,
+.public-site .cms-tone-learning.cms-content-card {
+  border-color: #e1dcf6;
+  background: linear-gradient(180deg, #f8f6ff 0%, #ffffff 46%);
+}
+
+.public-site .cms-tone-learning.public-department-card::before,
+.public-site .cms-tone-learning.cms-content-card::before {
+  background: var(--public-learning);
+}
+
+.public-site .cms-tone-commerce.public-department-card,
+.public-site .cms-tone-commerce.cms-content-card {
+  border-color: #f1dfce;
+  background: linear-gradient(180deg, #fff8f0 0%, #ffffff 46%);
+}
+
+.public-site .cms-tone-commerce.public-department-card::before,
+.public-site .cms-tone-commerce.cms-content-card::before {
+  background: var(--public-commerce);
+}
+
+.public-site .cms-tone-learning.public-department-card a,
+.public-site .cms-tone-learning.cms-content-card a {
+  color: var(--public-learning);
+}
+
+.public-site .cms-tone-commerce.public-department-card a,
+.public-site .cms-tone-commerce.cms-content-card a {
+  color: var(--public-commerce);
+}
+
+/* Home Quick Access cards use four distinct department colors. */
+.public-site .home-quick-section {
+  background:
+    radial-gradient(circle at 5% 10%, rgb(20 131 111 / 6%), transparent 22%),
+    radial-gradient(circle at 95% 86%, rgb(189 109 45 / 6%), transparent 23%),
+    #ffffff;
+}
+
+.public-site .home-quick-card {
+  border-width: 1px;
+  box-shadow: 0 12px 34px rgb(25 62 67 / 6%);
+}
+
+.public-site .home-tone-health {
+  border-color: #cfe8e1;
+  background: linear-gradient(155deg, #effaf6 0%, #ffffff 62%);
+}
+.public-site .home-tone-learning {
+  border-color: #ddd7f4;
+  background: linear-gradient(155deg, #f4f1ff 0%, #ffffff 62%);
+}
+.public-site .home-tone-commerce {
+  border-color: #efd9c5;
+  background: linear-gradient(155deg, #fff5eb 0%, #ffffff 62%);
+}
+.public-site .home-tone-dashboard {
+  border-color: #d2e3ef;
+  background: linear-gradient(155deg, #eef8fd 0%, #ffffff 62%);
+}
+
+.public-site .home-tone-health .home-quick-arrow { color: var(--public-health); background: #e9f7f3; }
+.public-site .home-tone-learning .home-quick-arrow { color: var(--public-learning); background: #f0edff; }
+.public-site .home-tone-commerce .home-quick-arrow { color: var(--public-commerce); background: #fff0e2; }
+.public-site .home-tone-dashboard .home-quick-arrow { color: var(--public-blue); background: #eaf5fb; }
+
+.public-site .home-confidence-section {
+  background:
+    radial-gradient(circle at 5% 20%, rgb(20 131 111 / 11%), transparent 28%),
+    radial-gradient(circle at 73% 7%, rgb(102 87 184 / 10%), transparent 25%),
+    radial-gradient(circle at 96% 86%, rgb(189 109 45 / 9%), transparent 27%),
+    linear-gradient(135deg, #f0faf7 0%, #f5f8ff 48%, #faf6ff 74%, #fff8ef 100%);
+}
+
+.public-site .home-confidence-board {
+  border-color: rgb(47 111 176 / 14%);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 28px 76px rgb(45 69 102 / 12%);
+}
+
+.public-site .home-board-list article:nth-child(4n + 1) > span {
+  color: var(--public-health);
+  background: var(--public-health-soft);
+}
+.public-site .home-board-list article:nth-child(4n + 2) > span {
+  color: var(--public-learning);
+  background: var(--public-learning-soft);
+}
+.public-site .home-board-list article:nth-child(4n + 3) > span {
+  color: var(--public-commerce);
+  background: var(--public-commerce-soft);
+}
+.public-site .home-board-list article:nth-child(4n + 4) > span {
+  color: var(--public-blue);
+  background: var(--public-blue-soft);
+}
+
+/* FAQ/contact areas also get lightweight color cues. */
+.public-site .cms-faq-list details {
+  border-color: #dfe8eb;
+  box-shadow: 0 8px 24px rgb(31 61 71 / 4%);
+}
+.public-site .cms-faq-list details:nth-child(3n + 1) { background: #f6fcfa; }
+.public-site .cms-faq-list details:nth-child(3n + 2) { background: #f8f7ff; }
+.public-site .cms-faq-list details:nth-child(3n + 3) { background: #fff9f3; }
+
+.public-site .cms-contact-list > div:nth-child(4n + 1) > span {
+  color: var(--public-health);
+  background: var(--public-health-soft);
+}
+.public-site .cms-contact-list > div:nth-child(4n + 2) > span {
+  color: var(--public-blue);
+  background: var(--public-blue-soft);
+}
+.public-site .cms-contact-list > div:nth-child(4n + 3) > span {
+  color: var(--public-commerce);
+  background: var(--public-commerce-soft);
+}
+.public-site .cms-contact-list > div:nth-child(4n + 4) > span {
+  color: var(--public-learning);
+  background: var(--public-learning-soft);
+}
+
+/* CTA and footer feel richer without changing the admin visual language. */
+.public-site .public-cta-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 18%, rgb(102 87 184 / 35%), transparent 28%),
+    radial-gradient(circle at 98% 92%, rgb(189 109 45 / 30%), transparent 26%),
+    linear-gradient(135deg, #123f38 0%, #174e5d 48%, #3d3f7d 100%);
+  box-shadow: 0 30px 70px rgb(23 54 62 / 14%);
+}
+
+.public-site .public-cta-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #51c6a7, #69a8df, #9c8ce0, #ecaa68);
+  content: "";
+}
+
+.public-site .public-footer {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 8% 0%, rgb(20 131 111 / 22%), transparent 26%),
+    radial-gradient(circle at 88% 12%, rgb(102 87 184 / 18%), transparent 24%),
+    #12242b;
+}
+
+.public-site .public-footer::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #2ca88d, #4386c4, #796ac6, #d88443);
+  content: "";
+}
+
+.public-site .public-footer h3 {
+  color: #effffb;
+}
+
+.public-site .public-footer a:hover {
+  color: #8fe1cf;
+}
+
+/* Mobile drawer uses the same public palette. */
+.public-site .public-mobile-drawer {
+  background:
+    radial-gradient(circle at 100% 0%, rgb(102 87 184 / 8%), transparent 24%),
+    linear-gradient(180deg, #ffffff, #f8fbfb);
+}
+
+.public-site .public-mobile-menu-button {
+  border-color: #d5e6e4;
+  color: var(--public-health);
+  background: #f0faf7;
+}
+
+@media (max-width: 760px) {
+  .public-site .public-header::before { height: 2px; }
+  .public-site .cms-hero::before { background-size: 34px 34px; }
+  .public-site .public-trust-grid {
+    background: linear-gradient(180deg, #f3fbf8 0%, #f7f7ff 50%, #fff8f0 100%);
+  }
+}
