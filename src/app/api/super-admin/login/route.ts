@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { appOrigin } from "@/lib/auth/config";
 import { normalizeEmail } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -30,7 +31,7 @@ function safeSuperAdminReturnTo(value: FormDataEntryValue | null): string {
 }
 
 function redirectToLogin(request: NextRequest, error: string, returnTo: string): NextResponse {
-  const url = new URL("/super-admin", request.url);
+  const url = new URL("/super-admin", appOrigin());
   url.searchParams.set("error", error);
   if (returnTo !== "/super-admin") url.searchParams.set("returnTo", returnTo);
   return NextResponse.redirect(url, 303);
@@ -102,7 +103,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       metadata: { surface: "SUPER_ADMIN", credentialSource: "SERVER_ENV" },
     });
 
-    const response = NextResponse.redirect(new URL(returnTo, request.url), 303);
+    const response = NextResponse.redirect(new URL(returnTo, appOrigin()), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);
     return response;
   } catch (error) {
