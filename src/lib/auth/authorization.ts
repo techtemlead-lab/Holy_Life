@@ -17,8 +17,12 @@ export async function requireAuthenticatedSession(returnTo = "/dashboard"): Prom
 }
 
 export async function requireAdminSession(returnTo = "/admin"): Promise<AuthSession> {
-  const session = await requireAuthenticatedSession(returnTo);
+  const session = await getCurrentSession();
+  if (!session) redirect(`/admin-login?returnTo=${encodeURIComponent(returnTo)}`);
   if (!isAdminUser(session.user)) redirect("/dashboard?error=admin-access-required");
+  if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
+    redirect(`/verify?returnTo=${encodeURIComponent(returnTo)}`);
+  }
   return session;
 }
 

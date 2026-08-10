@@ -5,7 +5,7 @@ import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authConfig } from "@/lib/auth/config";
 import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
-import { safeReturnTo } from "@/lib/auth/request";
+import { safeMemberReturnTo } from "@/lib/auth/request";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 
@@ -15,7 +15,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; success?: string; returnTo?: string }>;
 }) {
   const [params, preferences] = await Promise.all([searchParams, getUiPreferences()]);
-  const returnTo = safeReturnTo(params.returnTo ?? null);
+  const returnTo = safeMemberReturnTo(params.returnTo ?? null);
   const session = await getCurrentSession();
   const { locale } = preferences;
 
@@ -28,7 +28,13 @@ export default async function LoginPage({
       eyebrow={uiText(locale, "auth.welcomeBack")}
       title={uiText(locale, "auth.signInTitle")}
       description={uiText(locale, "auth.signInDescription")}
-      footer={<p>{uiText(locale, "auth.newToHolyLife")} <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.createAccount")}</Link> · <Link href="/super-admin">{uiText(locale, "auth.superAdminSignIn")}</Link></p>}
+      footer={
+        <p>
+          {uiText(locale, "auth.newToHolyLife")} <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.createAccount")}</Link>
+          {" · "}<Link href="/admin-login">{uiText(locale, "auth.adminSignIn")}</Link>
+          {" · "}<Link href="/super-admin">{uiText(locale, "auth.superAdminSignIn")}</Link>
+        </p>
+      }
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}

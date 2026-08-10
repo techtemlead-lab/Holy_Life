@@ -29,7 +29,7 @@ export default async function SuperAdminPage({
         eyebrow={uiText(locale, "auth.ownerOnly")}
         title={uiText(locale, "auth.superAdminSignIn")}
         description={uiText(locale, "auth.ownerSignInDescription")}
-        footer={<p>{uiText(locale, "auth.staffMemberAccount")} <Link href="/login">{uiText(locale, "auth.regularSignIn")}</Link></p>}
+        footer={<p>{uiText(locale, "auth.adminSignIn")} <Link href="/admin-login">{uiText(locale, "auth.openAdmin")}</Link> · {uiText(locale, "auth.memberAccount")} <Link href="/login">{uiText(locale, "auth.memberSignIn")}</Link></p>}
       >
         {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
         <form action="/api/super-admin/login" className="auth-form" method="post">

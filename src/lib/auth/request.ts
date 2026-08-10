@@ -76,6 +76,24 @@ export function safeReturnTo(value: FormDataEntryValue | string | null, fallback
   }
 }
 
+function isPathWithin(path: string, root: string): boolean {
+  return path === root || path.startsWith(`${root}/`) || path.startsWith(`${root}?`) || path.startsWith(`${root}#`);
+}
+
+export function safeMemberReturnTo(value: FormDataEntryValue | string | null, fallback = "/dashboard"): string {
+  const path = safeReturnTo(value, fallback);
+  if (isPathWithin(path, "/admin") || isPathWithin(path, "/admin-login") || isPathWithin(path, "/super-admin")) {
+    return fallback;
+  }
+  return path;
+}
+
+export function safeAdminReturnTo(value: FormDataEntryValue | string | null, fallback = "/admin"): string {
+  const path = safeReturnTo(value, fallback);
+  if (isPathWithin(path, "/admin-login")) return fallback;
+  return isPathWithin(path, "/admin") ? path : fallback;
+}
+
 export async function readForm(request: NextRequest): Promise<FormData> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("application/x-www-form-urlencoded") && !contentType.includes("multipart/form-data")) {

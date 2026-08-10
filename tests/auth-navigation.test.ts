@@ -74,3 +74,40 @@ test("Super Admin login redirects only to the configured public APP_URL origin",
   assert.doesNotMatch(route, /new URL\(returnTo, request\.url\)/);
   assert.doesNotMatch(route, /new URL\("\/super-admin", request\.url\)/);
 });
+
+test("Admin has a dedicated login surface and protected admin routes return there", () => {
+  const page = read("src/app/admin-login/page.tsx");
+  const route = read("src/app/api/admin/login/route.ts");
+  const authorization = read("src/lib/auth/authorization.ts");
+
+  assert.match(page, /action="\/api\/admin\/login"/);
+  assert.match(page, /auth\.adminSignInTitle/);
+  assert.match(route, /hasAdminRole/);
+  assert.match(route, /surface: "ADMIN"/);
+  assert.match(authorization, /redirect\(`\/admin-login\?returnTo=/);
+});
+
+test("member login stays on member/public destinations and uses configured public origin", () => {
+  const route = read("src/app/api/auth/login/route.ts");
+  const request = read("src/lib/auth/request.ts");
+
+  assert.match(route, /safeMemberReturnTo/);
+  assert.match(route, /new URL\(destination, appOrigin\(\)\)/);
+  assert.match(route, /new URL\("\/login", appOrigin\(\)\)/);
+  assert.match(request, /safeMemberReturnTo/);
+  assert.match(request, /isPathWithin\(path, "\/admin"\)/);
+  assert.match(request, /isPathWithin\(path, "\/super-admin"\)/);
+});
+
+test("regular member login sends staff credentials to the dedicated admin login", () => {
+  const route = read("src/app/api/auth/login/route.ts");
+  assert.match(route, /const isAdmin = user\.roles\.some/);
+  assert.match(route, /new URL\("\/admin-login", appOrigin\(\)\)/);
+  assert.match(route, /Use the dedicated Admin sign in/);
+});
+
+test("admin return paths cannot escape the admin surface", () => {
+  const request = read("src/lib/auth/request.ts");
+  assert.match(request, /safeAdminReturnTo/);
+  assert.match(request, /return isPathWithin\(path, "\/admin"\) \? path : fallback/);
+});
