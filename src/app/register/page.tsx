@@ -5,48 +5,51 @@ import { AuthAlert, AuthShell, PasswordRequirements } from "@/components/auth/au
 import { PasswordInput } from "@/components/auth/password-input";
 import { getCurrentSession } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/auth/request";
+import { uiText } from "@/lib/i18n/dictionary";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
-  const params = await searchParams;
+  const [params, preferences] = await Promise.all([searchParams, getUiPreferences()]);
   const returnTo = safeReturnTo(params.returnTo ?? null);
   const session = await getCurrentSession();
+  const { locale } = preferences;
   if (session) redirect("/dashboard");
 
   return (
     <AuthShell
-      eyebrow="Create your account"
-      title="Join Holy Life"
-      description="One account gives you access to healthcare, learning, and shopping."
-      footer={<p>Already registered? <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>Sign in</Link></p>}
+      eyebrow={uiText(locale, "auth.createAccountEyebrow")}
+      title={uiText(locale, "auth.joinHolyLife")}
+      description={uiText(locale, "auth.registerDescription")}
+      footer={<p>{uiText(locale, "auth.alreadyRegistered")} <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.signIn")}</Link></p>}
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       <AuthRedirectForm action="/api/auth/register" className="auth-form">
         <input name="returnTo" type="hidden" value={returnTo} />
         <label className="auth-field">
-          <span>Full name</span>
-          <input autoComplete="name" maxLength={100} minLength={2} name="name" placeholder="Your full name" required />
+          <span>{uiText(locale, "auth.fullName")}</span>
+          <input autoComplete="name" maxLength={100} minLength={2} name="name" placeholder={uiText(locale, "auth.yourFullName")} required />
         </label>
         <div className="auth-field-grid">
           <label className="auth-field">
-            <span>Email address</span>
+            <span>{uiText(locale, "auth.emailAddress")}</span>
             <input autoComplete="email" maxLength={254} name="email" placeholder="name@example.com" type="email" />
           </label>
           <label className="auth-field">
-            <span>Mobile number</span>
+            <span>{uiText(locale, "auth.mobileNumber")}</span>
             <input autoComplete="tel" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" />
           </label>
         </div>
-        <p className="auth-field-help">Enter at least one contact method. Email is preferred for account recovery.</p>
+        <p className="auth-field-help">{uiText(locale, "auth.contactHelp")}</p>
         <div className="auth-field-grid">
-          <PasswordInput autoComplete="new-password" label="Password" name="password" />
-          <PasswordInput autoComplete="new-password" label="Confirm password" name="confirmPassword" />
+          <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.password")} name="password" />
+          <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.confirmPassword")} name="confirmPassword" />
         </div>
         <PasswordRequirements />
-        <button className="public-primary-button auth-submit" type="submit">Create account</button>
+        <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "public.createAccount")}</button>
       </AuthRedirectForm>
     </AuthShell>
   );

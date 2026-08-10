@@ -5,6 +5,8 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { uiText } from "@/lib/i18n/dictionary";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 
 export default async function SuperAdminPage({
@@ -13,6 +15,7 @@ export default async function SuperAdminPage({
   searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
   const params = await searchParams;
+  const { locale } = await getUiPreferences();
   const session = await getCurrentSession();
 
   if (!session) {
@@ -23,36 +26,36 @@ export default async function SuperAdminPage({
 
     return (
       <AuthShell
-        eyebrow="Owner access only"
-        title="Super Admin sign in"
-        description="Use the Super Admin credentials configured in the Holy Life server environment."
-        footer={<p>Staff or member account? <Link href="/login">Use the regular sign in</Link></p>}
+        eyebrow={uiText(locale, "auth.ownerOnly")}
+        title={uiText(locale, "auth.superAdminSignIn")}
+        description={uiText(locale, "auth.ownerSignInDescription")}
+        footer={<p>{uiText(locale, "auth.staffMemberAccount")} <Link href="/login">{uiText(locale, "auth.regularSignIn")}</Link></p>}
       >
         {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
         <form action="/api/super-admin/login" className="auth-form" method="post">
           <input name="returnTo" type="hidden" value={returnTo} />
           <label className="auth-field">
-            <span>Super Admin email</span>
+            <span>{uiText(locale, "auth.superAdminEmail")}</span>
             <input
               autoComplete="username"
               maxLength={254}
               name="email"
-              placeholder="Super Admin email"
+              placeholder={uiText(locale, "auth.superAdminEmail")}
               required
               type="email"
             />
           </label>
           <PasswordInput
             autoComplete="current-password"
-            label="Super Admin password"
+            label={uiText(locale, "auth.superAdminPassword")}
             name="password"
-            placeholder="Enter server-configured password"
+            placeholder={uiText(locale, "auth.ownerPasswordPlaceholder")}
           />
           <p className="auth-field-help">
-            This login is controlled by INITIAL_SUPER_ADMIN_EMAIL and INITIAL_SUPER_ADMIN_PASSWORD.
+            {uiText(locale, "auth.ownerCredentialHelp")}
           </p>
           <button className="public-primary-button auth-submit" type="submit">
-            Open Super Admin Panel
+            {uiText(locale, "auth.openSuperAdmin")}
           </button>
         </form>
       </AuthShell>

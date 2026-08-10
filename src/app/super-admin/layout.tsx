@@ -3,9 +3,13 @@ import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { superAdminNavigation } from "@/config/navigation";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export default async function SuperAdminLayout({ children }: { children: ReactNode }) {
-  const session = await getCurrentSession();
+  const [session, preferences] = await Promise.all([
+    getCurrentSession(),
+    getUiPreferences(),
+  ]);
 
   if (!session) return <>{children}</>;
 
@@ -19,9 +23,11 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
 
   return (
     <PanelShell
+      locale={preferences.locale}
       navigation={superAdminNavigation}
-      subtitle="Owner control center"
+      subtitle={preferences.locale === "bn" ? "Owner control center" : "Owner control center"}
       surface="super-admin"
+      themePreference={preferences.themePreference}
       title="Super Admin"
       userName={session.user.name}
       userRole="Super Admin"

@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import { uiText } from "@/lib/i18n/dictionary";
+import type { Locale, ThemePreference } from "@/lib/i18n/config";
 
 type PublicNavItem = {
   href: string;
@@ -14,21 +18,42 @@ export function PublicMobileMenu({
   accountHref,
   signedIn,
   userName,
+  locale,
+  themePreference,
 }: {
   navigation: PublicNavItem[];
   accountHref: string;
   signedIn: boolean;
   userName?: string;
+  locale: Locale;
+  themePreference: ThemePreference;
 }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+
+  useEffect(() => close(), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <div className="public-mobile-menu-wrap">
       <button
         aria-controls="public-mobile-drawer"
         aria-expanded={open}
-        aria-label={open ? "Close navigation" : "Open navigation"}
+        aria-label={open ? `${uiText(locale, "common.close")} navigation` : `${uiText(locale, "common.open")} navigation`}
         className="public-mobile-menu-button"
         onClick={() => setOpen((current) => !current)}
         type="button"
@@ -37,9 +62,10 @@ export function PublicMobileMenu({
       </button>
 
       <button
-        aria-label="Close navigation"
+        aria-label={`${uiText(locale, "common.close")} navigation`}
         className={`public-mobile-backdrop ${open ? "is-visible" : ""}`}
         onClick={close}
+        tabIndex={open ? 0 : -1}
         type="button"
       />
 
@@ -47,13 +73,14 @@ export function PublicMobileMenu({
         aria-hidden={!open}
         className={`public-mobile-drawer ${open ? "is-open" : ""}`}
         id="public-mobile-drawer"
+        inert={!open ? true : undefined}
       >
         <div className="public-mobile-drawer-head">
           <div>
             <span>Holy Life</span>
-            <strong>Explore the platform</strong>
+            <strong>{uiText(locale, "public.explorePlatform")}</strong>
           </div>
-          <button aria-label="Close navigation" className="icon-button" onClick={close} type="button">
+          <button aria-label={`${uiText(locale, "common.close")} navigation`} className="icon-button" onClick={close} type="button">
             <Icon name="close" size={21} />
           </button>
         </div>
@@ -67,6 +94,10 @@ export function PublicMobileMenu({
           ))}
         </nav>
 
+        <div className="public-mobile-preferences">
+          <PreferencesMenu locale={locale} placement="mobile" themePreference={themePreference} />
+        </div>
+
         <div className="public-mobile-account">
           {signedIn ? (
             <Link className="public-mobile-account-card" href={accountHref} onClick={close}>
@@ -74,15 +105,15 @@ export function PublicMobileMenu({
                 {(userName ?? "H").trim().charAt(0).toUpperCase()}
               </span>
               <span>
-                <small>Signed in as</small>
+                <small>{uiText(locale, "public.signedInAs")}</small>
                 <strong>{userName ?? "Holy Life member"}</strong>
               </span>
               <Icon name="chevron-right" size={18} />
             </Link>
           ) : (
             <div className="public-mobile-auth-actions">
-              <Link className="public-secondary-button" href="/login" onClick={close}>Sign in</Link>
-              <Link className="public-primary-button" href="/register" onClick={close}>Create account</Link>
+              <Link className="public-secondary-button" href="/login" onClick={close}>{uiText(locale, "public.signIn")}</Link>
+              <Link className="public-primary-button" href="/register" onClick={close}>{uiText(locale, "public.createAccount")}</Link>
             </div>
           )}
         </div>

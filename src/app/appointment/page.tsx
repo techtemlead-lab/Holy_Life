@@ -7,6 +7,9 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { getDoctorAvailability, listActiveDoctors } from "@/lib/appointments/queries";
 import { addDaysToDateInput, compareDateInputs, formatDisplayDate, isDateInput, todayInDhaka } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
+import { intlLocale } from "@/lib/i18n/config";
+import { uiText } from "@/lib/i18n/dictionary";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +29,8 @@ type AppointmentPageSearch = {
 
 export default async function AppointmentPage({ searchParams }: { searchParams: Promise<AppointmentPageSearch> }) {
   const params = await searchParams;
+  const { locale } = await getUiPreferences();
+  const numberLocale = intlLocale(locale);
   const today = todayInDhaka();
   const maximumDate = addDaysToDateInput(today, 90);
   const requestedDate = isDateInput(params.date ?? "") ? params.date! : today;
@@ -35,9 +40,7 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
     listActiveDoctors(params.department ?? null),
     getCurrentSession(),
   ]);
-  const selectedDoctorId = doctors.some((doctor) => doctor.id === params.doctorId)
-    ? params.doctorId!
-    : doctors[0]?.id ?? "";
+  const selectedDoctorId = doctors.some((doctor) => doctor.id === params.doctorId) ? params.doctorId! : doctors[0]?.id ?? "";
   const availability = selectedDoctorId ? await getDoctorAvailability(selectedDoctorId, selectedDate) : null;
   const selectedDoctor = availability?.doctor ?? doctors.find((doctor) => doctor.id === selectedDoctorId) ?? null;
   const dateChoices = Array.from({ length: 7 }, (_, index) => addDaysToDateInput(today, index));
@@ -47,18 +50,18 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
       <section className="appointment-hero">
         <div className="public-container appointment-hero-grid">
           <div>
-            <span className="public-eyebrow">Doctor-led care · Real availability</span>
-            <h1>Book the right consultation without waiting on the phone.</h1>
-            <p>Review doctor profiles, choose a live slot, and track every appointment from your Holy Life dashboard.</p>
+            <span className="public-eyebrow">{uiText(locale, "appointment.heroEyebrow")}</span>
+            <h1>{uiText(locale, "appointment.heroTitle")}</h1>
+            <p>{uiText(locale, "appointment.heroDescription")}</p>
             <div className="appointment-hero-actions">
-              <Link className="public-primary-button" href="#book">Book appointment</Link>
-              <Link className="public-secondary-button" href="#doctors">Meet the doctors</Link>
+              <Link className="public-primary-button" href="#book">{uiText(locale, "appointment.book")}</Link>
+              <Link className="public-secondary-button" href="#doctors">{uiText(locale, "appointment.meetDoctors")}</Link>
             </div>
           </div>
           <div className="appointment-trust-card">
-            <div><Icon name="doctor" size={21} /><span><strong>{doctors.length}</strong> active doctors</span></div>
-            <div><Icon name="calendar" size={21} /><span><strong>Live</strong> schedule and capacity</span></div>
-            <div><Icon name="shield" size={21} /><span><strong>Secure</strong> patient account history</span></div>
+            <div><Icon name="doctor" size={21} /><span><strong>{new Intl.NumberFormat(numberLocale).format(doctors.length)}</strong> {uiText(locale, "appointment.activeDoctors")}</span></div>
+            <div><Icon name="calendar" size={21} /><span><strong>{uiText(locale, "appointment.live")}</strong> {uiText(locale, "appointment.scheduleCapacity")}</span></div>
+            <div><Icon name="shield" size={21} /><span><strong>{uiText(locale, "appointment.secure")}</strong> {uiText(locale, "appointment.patientHistory")}</span></div>
           </div>
         </div>
       </section>
@@ -67,41 +70,37 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
         <div className="public-container">
           <AppointmentFlash error={params.error} success={params.success} />
           <div className="appointment-section-heading">
-            <div><span className="content-kicker">Availability</span><h2>Choose doctor, date, and time</h2><p>Slots shown below are calculated from the doctor&apos;s weekly schedule, leave, blocked time, and existing bookings.</p></div>
+            <div><span className="content-kicker">{uiText(locale, "appointment.availability")}</span><h2>{uiText(locale, "appointment.chooseDoctorDateTime")}</h2><p>{uiText(locale, "appointment.slotDescription")}</p></div>
           </div>
 
           <div className="appointment-booking-layout">
             <aside className="appointment-selector-card">
               <form action="/appointment" method="get">
                 <label className="form-field">
-                  <span>Department</span>
+                  <span>{uiText(locale, "appointment.department")}</span>
                   <select defaultValue={params.department ?? ""} name="department">
-                    <option value="">All departments</option>
+                    <option value="">{uiText(locale, "appointment.allDepartments")}</option>
                     {departments.map((department) => <option key={department.id} value={department.slug}>{department.name}</option>)}
                   </select>
                 </label>
                 <label className="form-field">
-                  <span>Doctor</span>
+                  <span>{uiText(locale, "appointment.doctor")}</span>
                   <select defaultValue={selectedDoctorId} name="doctorId" required>
                     {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name} — {doctor.specialization}</option>)}
                   </select>
                 </label>
                 <label className="form-field">
-                  <span>Appointment date</span>
+                  <span>{uiText(locale, "appointment.date")}</span>
                   <input min={today} max={maximumDate} defaultValue={selectedDate} name="date" required type="date" />
                 </label>
-                <button className="public-primary-button public-button-full" type="submit">Check live availability</button>
+                <button className="public-primary-button public-button-full" type="submit">{uiText(locale, "appointment.checkLive")}</button>
               </form>
 
-              <div className="appointment-date-shortcuts" aria-label="Next seven days">
+              <div className="appointment-date-shortcuts" aria-label={uiText(locale, "appointment.nextSevenDays")}>
                 {dateChoices.map((date) => (
-                  <Link
-                    className={date === selectedDate ? "is-active" : ""}
-                    href={`/appointment?doctorId=${encodeURIComponent(selectedDoctorId)}&date=${date}${params.department ? `&department=${encodeURIComponent(params.department)}` : ""}#book`}
-                    key={date}
-                  >
-                    <strong>{new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</strong>
-                    <span>{date.slice(8)}</span>
+                  <Link className={date === selectedDate ? "is-active" : ""} href={`/appointment?doctorId=${encodeURIComponent(selectedDoctorId)}&date=${date}${params.department ? `&department=${encodeURIComponent(params.department)}` : ""}#book`} key={date}>
+                    <strong>{new Date(`${date}T00:00:00Z`).toLocaleDateString(numberLocale, { weekday: "short", timeZone: "UTC" })}</strong>
+                    <span>{new Intl.NumberFormat(numberLocale).format(Number(date.slice(8)))}</span>
                   </Link>
                 ))}
               </div>
@@ -116,7 +115,7 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                       <span className="content-kicker">{selectedDoctor.department.name}</span>
                       <h3>{selectedDoctor.name}</h3>
                       <p>{selectedDoctor.designation} · {selectedDoctor.specialization}</p>
-                      <span>{formatDisplayDate(selectedDate)} · Consultation fee ৳{Number(selectedDoctor.consultationFee).toLocaleString("en-BD")}</span>
+                      <span>{formatDisplayDate(selectedDate, numberLocale)} · {uiText(locale, "appointment.consultationFee")} ৳{Number(selectedDoctor.consultationFee).toLocaleString(numberLocale)}</span>
                     </div>
                   </div>
 
@@ -124,31 +123,28 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                     <form action="/api/appointments/book" className="appointment-booking-form" method="post">
                       <input name="doctorId" type="hidden" value={selectedDoctor.id} />
                       <input name="date" type="hidden" value={selectedDate} />
-                      <div className="form-field">
-                        <span>Available time</span>
-                        <SlotPicker slots={availability?.slots ?? []} />
-                      </div>
+                      <div className="form-field"><span>{uiText(locale, "appointment.availableTime")}</span><SlotPicker locale={locale} slots={availability?.slots ?? []} /></div>
                       <div className="appointment-form-grid">
-                        <label className="form-field"><span>Patient name</span><input defaultValue={session.user.name} maxLength={100} name="patientName" required /></label>
-                        <label className="form-field"><span>Mobile number</span><input defaultValue={session.user.phone ?? ""} inputMode="tel" maxLength={20} name="patientPhone" placeholder="01XXXXXXXXX" required /></label>
-                        <label className="form-field"><span>Email</span><input defaultValue={session.user.email ?? ""} maxLength={254} name="patientEmail" type="email" /></label>
-                        <label className="form-field"><span>Service</span><select defaultValue="Consultation" name="serviceType"><option>Consultation</option><option>Follow-up</option><option>Nutrition consultation</option><option>Fitness assessment</option></select></label>
+                        <label className="form-field"><span>{uiText(locale, "appointment.patientName")}</span><input defaultValue={session.user.name} maxLength={100} name="patientName" required /></label>
+                        <label className="form-field"><span>{uiText(locale, "appointment.mobileNumber")}</span><input defaultValue={session.user.phone ?? ""} inputMode="tel" maxLength={20} name="patientPhone" placeholder="01XXXXXXXXX" required /></label>
+                        <label className="form-field"><span>{uiText(locale, "appointment.email")}</span><input defaultValue={session.user.email ?? ""} maxLength={254} name="patientEmail" type="email" /></label>
+                        <label className="form-field"><span>{uiText(locale, "appointment.service")}</span><select defaultValue="Consultation" name="serviceType"><option value="Consultation">{uiText(locale, "appointment.serviceConsultation")}</option><option value="Follow-up">{uiText(locale, "appointment.serviceFollowUp")}</option><option value="Nutrition consultation">{uiText(locale, "appointment.serviceNutrition")}</option><option value="Fitness assessment">{uiText(locale, "appointment.serviceFitness")}</option></select></label>
                       </div>
-                      <label className="form-field"><span>Reason for visit</span><textarea maxLength={1000} name="reason" placeholder="Briefly describe what you want to discuss." rows={4} /></label>
-                      <button className="public-primary-button public-button-full" disabled={!availability?.slots.some((slot) => slot.available > 0)} type="submit">Request appointment</button>
-                      <p className="appointment-form-note">Your request starts as Pending. Holy Life staff can confirm, reschedule, or contact you from the appointment queue.</p>
+                      <label className="form-field"><span>{uiText(locale, "appointment.reason")}</span><textarea maxLength={1000} name="reason" placeholder={uiText(locale, "appointment.reasonPlaceholder")} rows={4} /></label>
+                      <button className="public-primary-button public-button-full" disabled={!availability?.slots.some((slot) => slot.available > 0)} type="submit">{uiText(locale, "appointment.request")}</button>
+                      <p className="appointment-form-note">{uiText(locale, "appointment.pendingNote")}</p>
                     </form>
                   ) : (
                     <div className="appointment-signin-prompt">
                       <Icon name="lock" size={23} />
-                      <h3>Sign in before booking</h3>
-                      <p>Your appointment will be connected to your patient dashboard and protected account history.</p>
-                      <div><Link className="public-primary-button" href={`/login?returnTo=${encodeURIComponent(`/appointment?doctorId=${selectedDoctor.id}&date=${selectedDate}`)}`}>Sign in</Link><Link className="public-secondary-button" href="/register">Create account</Link></div>
+                      <h3>{uiText(locale, "appointment.signInBefore")}</h3>
+                      <p>{uiText(locale, "appointment.signInDescription")}</p>
+                      <div><Link className="public-primary-button" href={`/login?returnTo=${encodeURIComponent(`/appointment?doctorId=${selectedDoctor.id}&date=${selectedDate}`)}`}>{uiText(locale, "appointment.signIn")}</Link><Link className="public-secondary-button" href="/register">{uiText(locale, "appointment.createAccount")}</Link></div>
                     </div>
                   )}
                 </>
               ) : (
-                <div className="appointment-empty-inline"><Icon name="doctor" size={24} /><div><strong>No active doctor found</strong><span>Try another department or check again later.</span></div></div>
+                <div className="appointment-empty-inline"><Icon name="doctor" size={24} /><div><strong>{uiText(locale, "appointment.noDoctor")}</strong><span>{uiText(locale, "appointment.noDoctorHelp")}</span></div></div>
               )}
             </div>
           </div>
@@ -157,10 +153,8 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
 
       <section className="public-section public-section-muted" id="doctors">
         <div className="public-container">
-          <div className="appointment-section-heading"><div><span className="content-kicker">Clinical team</span><h2>Meet Holy Life doctors</h2><p>Profiles, specialization, fees, and current availability are managed from the permission-protected admin panel.</p></div></div>
-          <div className="doctor-card-grid">
-            {doctors.map((doctor) => <DoctorCard doctor={doctor} key={doctor.id} selectedDate={selectedDate} />)}
-          </div>
+          <div className="appointment-section-heading"><div><span className="content-kicker">{uiText(locale, "appointment.clinicalTeam")}</span><h2>{uiText(locale, "appointment.meetHolyDoctors")}</h2><p>{uiText(locale, "appointment.clinicalTeamDescription")}</p></div></div>
+          <div className="doctor-card-grid">{doctors.map((doctor) => <DoctorCard doctor={doctor} key={doctor.id} locale={locale} selectedDate={selectedDate} />)}</div>
         </div>
       </section>
     </PublicShell>

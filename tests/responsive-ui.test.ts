@@ -34,8 +34,9 @@ test("home page inserts premium task and confidence sections before its final CT
 
   assert.match(home, /insertBeforeFinalCta=\{<HomeExperience \/>\}/);
   assert.match(renderer, /insertBeforeFinalCta\?: ReactNode/);
-  assert.match(experience, /What would you like to do today\?/);
-  assert.match(experience, /One account\. Three departments\./);
+  assert.match(experience, /home\.quickTitle/);
+  assert.match(experience, /home\.confidenceTitle/);
+  assert.match(experience, /getUiPreferences/);
 });
 test("public site keeps the premium multi-department color system scoped away from admin panels", () => {
   const css = read("src/app/globals.css");

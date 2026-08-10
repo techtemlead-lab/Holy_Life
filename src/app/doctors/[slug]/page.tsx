@@ -9,6 +9,9 @@ import { formatDisplayTime, todayInDhaka } from "@/lib/appointments/time";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { isSavedItem } from "@/lib/dashboard/queries";
+import { intlLocale } from "@/lib/i18n/config";
+import { uiText } from "@/lib/i18n/dictionary";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return doctor ? { title: `${doctor.name} | Holy Life`, description: doctor.specialization } : { title: "Doctor not found | Holy Life" };
 }
 
-const weekdayLabels = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function weekdayLabel(weekday: number, locale: string): string {
+  const sunday = new Date(Date.UTC(2026, 7, 9 + weekday));
+  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(sunday);
+}
 
-export default async function DoctorProfilePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ success?: string; error?: string }>;
-}) {
-  const [{ slug }, query, session] = await Promise.all([params, searchParams, getCurrentSession()]);
+export default async function DoctorProfilePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ success?: string; error?: string }> }) {
+  const [{ slug }, query, session, preferences] = await Promise.all([params, searchParams, getCurrentSession(), getUiPreferences()]);
+  const { locale } = preferences;
+  const numberLocale = intlLocale(locale);
   const doctor = await db.doctorProfile.findFirst({
     where: { slug, status: "ACTIVE", department: { isActive: true } },
     include: { department: true, schedules: { where: { isActive: true }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }] } },
@@ -40,26 +42,26 @@ export default async function DoctorProfilePage({
       <section className="public-section doctor-profile-page">
         <div className="public-container doctor-profile-grid">
           <aside className="doctor-profile-card">
-            <DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} />
+            <div className="doctor-profile-portrait"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} /></div>
             <span className="content-kicker">{doctor.department.name}</span>
             <h1>{doctor.name}</h1>
             <p>{doctor.designation} · {doctor.specialization}</p>
             {query.success ? <div className="form-alert success">{query.success}</div> : null}
             {query.error ? <div className="form-alert error">{query.error}</div> : null}
             <div className="doctor-profile-facts">
-              <span><Icon name="file" size={17} />{doctor.qualifications ?? "Clinical consultant"}</span>
-              <span><Icon name="activity" size={17} />{doctor.experienceYears} years experience</span>
-              <span><Icon name="appointment" size={17} />Consultation ৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</span>
+              <span><Icon name="file" size={17} />{doctor.qualifications ?? uiText(locale, "doctor.clinicalConsultant")}</span>
+              <span><Icon name="activity" size={17} />{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "doctor.yearsExperience")}</span>
+              <span><Icon name="appointment" size={17} />{uiText(locale, "doctor.consultation")} ৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
               {doctor.location ? <span><Icon name="home" size={17} />{doctor.location}{doctor.roomLabel ? ` · ${doctor.roomLabel}` : ""}</span> : null}
             </div>
             <div className="public-detail-actions">
-              <Link className="public-primary-button" href={`/appointment?doctorId=${doctor.id}&date=${todayInDhaka()}#book`}>Check availability</Link>
+              <Link className="public-primary-button" href={`/appointment?doctorId=${doctor.id}&date=${todayInDhaka()}#book`}>{uiText(locale, "doctor.checkAvailability")}</Link>
               <SaveButton className="public-secondary-button" itemType="DOCTOR" referenceId={doctor.id} returnTo={`/doctors/${doctor.slug}`} saved={saved} />
             </div>
           </aside>
           <div className="doctor-profile-content">
-            <div><span className="content-kicker">About</span><h2>Clinical profile</h2><p>{doctor.bio ?? "A Holy Life clinical professional providing patient-centered consultation and follow-up care."}</p></div>
-            <div className="doctor-schedule-public"><span className="content-kicker">Weekly schedule</span><h2>Regular consultation hours</h2><div className="doctor-schedule-list">{doctor.schedules.map((schedule) => <div key={schedule.id}><strong>{weekdayLabels[schedule.weekday] ?? `Day ${schedule.weekday}`}</strong><span>{formatDisplayTime(schedule.startTime)} – {formatDisplayTime(schedule.endTime)}</span><small>{schedule.slotMinutes}-minute slots{schedule.breakStart && schedule.breakEnd ? ` · Break ${formatDisplayTime(schedule.breakStart)}–${formatDisplayTime(schedule.breakEnd)}` : ""}</small></div>)}</div></div>
+            <div><span className="content-kicker">{uiText(locale, "doctor.about")}</span><h2>{uiText(locale, "doctor.clinicalProfile")}</h2><p>{doctor.bio ?? uiText(locale, "doctor.defaultBio")}</p></div>
+            <div className="doctor-schedule-public"><span className="content-kicker">{uiText(locale, "doctor.weeklySchedule")}</span><h2>{uiText(locale, "doctor.regularHours")}</h2><div className="doctor-schedule-list">{doctor.schedules.map((schedule) => <div key={schedule.id}><strong>{weekdayLabel(schedule.weekday, numberLocale)}</strong><span>{formatDisplayTime(schedule.startTime, numberLocale)} – {formatDisplayTime(schedule.endTime, numberLocale)}</span><small>{new Intl.NumberFormat(numberLocale).format(schedule.slotMinutes)}-{uiText(locale, "doctor.minuteSlots")}{schedule.breakStart && schedule.breakEnd ? ` · ${uiText(locale, "doctor.break")} ${formatDisplayTime(schedule.breakStart, numberLocale)}–${formatDisplayTime(schedule.breakEnd, numberLocale)}` : ""}</small></div>)}</div></div>
           </div>
         </div>
       </section>

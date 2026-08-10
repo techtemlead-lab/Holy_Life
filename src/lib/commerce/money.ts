@@ -6,8 +6,8 @@ export function money(value: MoneyInput): number {
   return Math.round((parsed + Number.EPSILON) * 100) / 100;
 }
 
-export function formatMoney(value: MoneyInput, currency = "BDT"): string {
-  return new Intl.NumberFormat("en-BD", { style: "currency", currency, maximumFractionDigits: 2 }).format(money(value));
+export function formatMoney(value: MoneyInput, currency = "BDT", locale = "en-BD"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(money(value));
 }
 
 export function lineTotal(unitPrice: MoneyInput, quantity: number): number {

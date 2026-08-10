@@ -58,9 +58,9 @@ export function compareDateInputs(left: string, right: string): number {
   return left.localeCompare(right);
 }
 
-export function formatDisplayDate(value: Date | string): string {
+export function formatDisplayDate(value: Date | string, locale = "en-GB"): string {
   const date = typeof value === "string" ? dateInputToUtc(value) : value;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: "short",
     day: "2-digit",
@@ -69,11 +69,13 @@ export function formatDisplayDate(value: Date | string): string {
   }).format(date);
 }
 
-export function formatDisplayTime(value: string): string {
+export function formatDisplayTime(value: string, locale = "en-BD"): string {
   const minutes = timeToMinutes(value);
-  const hour = Math.floor(minutes / 60);
-  const minute = minutes % 60;
-  const suffix = hour >= 12 ? "PM" : "AM";
-  const displayHour = hour % 12 || 12;
-  return `${displayHour}:${String(minute).padStart(2, "0")} ${suffix}`;
+  const date = new Date(Date.UTC(2026, 0, 1, Math.floor(minutes / 60), minutes % 60));
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
 }
