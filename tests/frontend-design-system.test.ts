@@ -88,3 +88,15 @@ test("Bangla typography and target viewport strategy are explicit", () => {
   assert.match(css, /@media \(max-width: 900px\)/);
   assert.match(css, /@media \(max-width: 1180px\)/);
 });
+
+test("frontend shell avoids lint-unsafe render/effect patterns", () => {
+  const menu = read("src/components/layout/public-mobile-menu.tsx");
+  const layout = read("src/app/layout.tsx");
+
+  assert.doesNotMatch(menu, /useEffect\(\(\) => close\(\), \[pathname\]\)/);
+  assert.match(menu, /const \[openPath, setOpenPath\] = useState<string \| null>\(null\)/);
+  assert.match(menu, /const open = openPath === pathname/);
+  assert.match(menu, /setOpenPath\(\(current\) => \(current === pathname \? null : pathname\)\)/);
+  assert.doesNotMatch(layout, /catch \(_\)/);
+  assert.match(layout, /catch \{\}/);
+});

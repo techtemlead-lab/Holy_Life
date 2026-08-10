@@ -52,7 +52,7 @@ const themeBootScript = `(() => {
     root.dataset.theme = resolved;
     root.dataset.locale = locale;
     root.lang = locale === 'bn' ? 'bn-BD' : 'en';
-  } catch (_) {}
+  } catch {}
 })();`;
 
 export default async function RootLayout({

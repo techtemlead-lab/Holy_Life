@@ -29,10 +29,9 @@ export function PublicMobileMenu({
   themePreference: ThemePreference;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-
-  useEffect(() => close(), [pathname]);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const close = () => setOpenPath(null);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +54,7 @@ export function PublicMobileMenu({
         aria-expanded={open}
         aria-label={open ? `${uiText(locale, "common.close")} navigation` : `${uiText(locale, "common.open")} navigation`}
         className="public-mobile-menu-button"
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => setOpenPath((current) => (current === pathname ? null : pathname))}
         type="button"
       >
         <Icon name={open ? "close" : "menu"} size={22} />
