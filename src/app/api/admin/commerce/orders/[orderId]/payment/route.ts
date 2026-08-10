@@ -23,6 +23,6 @@ export async function POST(
     request,
     `/admin/finance/payments?domain=COMMERCE&search=${encodeURIComponent(orderId)}`,
     "error",
-    "Direct order payment-status changes are disabled. Record or verify the payment in the Phase 9 finance ledger.",
+    "Direct order payment-status changes are disabled. Record or verify the payment in the auditable finance ledger.",
   );
 }

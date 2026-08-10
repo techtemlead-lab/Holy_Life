@@ -25,7 +25,7 @@ export default async function AnalyticsPage({
   return (
     <div className="admin-page">
       <PageHeader
-        eyebrow="Phase 13 insights"
+        eyebrow="Platform insights"
         title="Platform analytics"
         description="Cross-module operational KPIs backed by healthcare, commerce, learning, finance, and audit records."
         actions={hasGlobalPermission(session.user, "system.analytics.platform.export") ? (

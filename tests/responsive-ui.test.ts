@@ -27,13 +27,15 @@ test("responsive overhaul keeps panels, tables, forms and touch targets usable",
   assert.match(css, /@media \(hover: none\) and \(pointer: coarse\)/);
 });
 
-test("home page inserts premium task and confidence sections before its final CTA", () => {
+test("home page keeps premium task and confidence sections but removes the mismatched final CTA", () => {
   const home = read("src/app/page.tsx");
   const renderer = read("src/components/cms/public-page-renderer.tsx");
   const experience = read("src/components/home/home-experience.tsx");
 
   assert.match(home, /insertBeforeFinalCta=\{<HomeExperience \/>\}/);
+  assert.match(home, /hideFinalCta/);
   assert.match(renderer, /insertBeforeFinalCta\?: ReactNode/);
+  assert.match(renderer, /hideFinalCta\?: boolean/);
   assert.match(experience, /home\.quickTitle/);
   assert.match(experience, /home\.confidenceTitle/);
   assert.match(experience, /getUiPreferences/);

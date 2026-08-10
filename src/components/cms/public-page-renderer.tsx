@@ -65,49 +65,49 @@ function HeroVisual({ variant, locale }: { variant: HeroVisualVariant; locale: L
     health: {
       icon: "heart", titleKey: "hero.healthTitle", descriptionKey: "hero.healthDescription",
       points: [
-        { icon: "doctor", en: "Doctor-led guidance", bn: "Doctor-led guidance" },
-        { icon: "learning", en: "Practical learning", bn: "Practical learning" },
-        { icon: "shop", en: "Wellness choices", bn: "Wellness choice" },
+        { icon: "doctor", en: "Doctor-led guidance", bn: "চিকিৎসকের নির্দেশনা" },
+        { icon: "learning", en: "Practical learning", bn: "ব্যবহারিক স্বাস্থ্যশিক্ষা" },
+        { icon: "shop", en: "Wellness choices", bn: "সুস্থতার প্রয়োজনীয় পণ্য" },
       ],
     },
     doctors: {
       icon: "doctor", titleKey: "hero.doctorsTitle", descriptionKey: "hero.doctorsDescription",
       points: [
-        { icon: "profile", en: "Clear profiles", bn: "পরিষ্কার Profile" },
-        { icon: "activity", en: "Specialty & experience", bn: "Specialty ও experience" },
-        { icon: "appointment", en: "Booking path", bn: "Booking path" },
+        { icon: "profile", en: "Clear profiles", bn: "পরিষ্কার প্রোফাইল" },
+        { icon: "activity", en: "Specialty & experience", bn: "বিশেষত্ব ও অভিজ্ঞতা" },
+        { icon: "appointment", en: "Booking path", bn: "সহজ অ্যাপয়েন্টমেন্ট" },
       ],
     },
     appointment: {
       icon: "appointment", titleKey: "hero.appointmentTitle", descriptionKey: "hero.appointmentDescription",
       points: [
-        { icon: "calendar", en: "Live schedule", bn: "Live schedule" },
-        { icon: "doctor", en: "Doctor selection", bn: "Doctor selection" },
-        { icon: "shield", en: "Protected history", bn: "Protected history" },
+        { icon: "calendar", en: "Live schedule", bn: "হালনাগাদ সময়সূচি" },
+        { icon: "doctor", en: "Doctor selection", bn: "ডাক্তার নির্বাচন" },
+        { icon: "shield", en: "Protected history", bn: "সুরক্ষিত ইতিহাস" },
       ],
     },
     learning: {
       icon: "learning", titleKey: "hero.learningTitle", descriptionKey: "hero.learningDescription",
       points: [
-        { icon: "book", en: "Structured lessons", bn: "Structured lesson" },
-        { icon: "activity", en: "Progress tracking", bn: "Progress tracking" },
-        { icon: "file", en: "Assessments & certificates", bn: "Assessment ও certificate" },
+        { icon: "book", en: "Structured lessons", bn: "গোছানো পাঠ" },
+        { icon: "activity", en: "Progress tracking", bn: "অগ্রগতি অনুসরণ" },
+        { icon: "file", en: "Assessments & certificates", bn: "মূল্যায়ন ও সনদ" },
       ],
     },
     commerce: {
       icon: "shop", titleKey: "hero.commerceTitle", descriptionKey: "hero.commerceDescription",
       points: [
-        { icon: "inventory", en: "Controlled stock", bn: "Controlled stock" },
-        { icon: "cart", en: "Clear checkout", bn: "Clear checkout" },
-        { icon: "package", en: "Order tracking", bn: "Order tracking" },
+        { icon: "inventory", en: "Controlled stock", bn: "নিয়ন্ত্রিত স্টক" },
+        { icon: "cart", en: "Clear checkout", bn: "সহজ চেকআউট" },
+        { icon: "package", en: "Order tracking", bn: "অর্ডার অনুসরণ" },
       ],
     },
     about: {
       icon: "globe", titleKey: "hero.aboutTitle", descriptionKey: "hero.aboutDescription",
       points: [
-        { icon: "heart", en: "Healthcare", bn: "Healthcare" },
-        { icon: "learning", en: "Learning", bn: "Learning" },
-        { icon: "shop", en: "Commerce", bn: "Commerce" },
+        { icon: "heart", en: "Healthcare", bn: "স্বাস্থ্যসেবা" },
+        { icon: "learning", en: "Learning", bn: "স্বাস্থ্যশিক্ষা" },
+        { icon: "shop", en: "Commerce", bn: "কেনাকাটা" },
       ],
     },
   };
@@ -177,7 +177,7 @@ function GridSection({ section, locale, cards = false }: { section: PublicWebsit
         <SectionHeading content={section.content} locale={locale} />
         <div className={`${cards ? "cms-card-grid" : "public-department-grid"} ${journeyLike ? "cms-card-grid-journey" : ""}`}>
           {items.map((item, index) => {
-            const title = localize(locale, typeof item.title === "string" ? item.title : `Item ${index + 1}`);
+            const title = localize(locale, typeof item.title === "string" ? item.title : locale === "bn" ? `আইটেম ${index + 1}` : `Item ${index + 1}`);
             const description = localize(locale, typeof item.description === "string" ? item.description : "");
             const label = localize(locale, typeof item.label === "string" ? item.label : "");
             const href = safeHref(item.href);
@@ -202,7 +202,7 @@ function StatsSection({ section, locale }: { section: PublicWebsiteSection; loca
   return (
     <section className="public-trust-strip">
       <div className="public-container public-trust-grid">
-        {items.map((item, index) => <div key={`${section.id}-${index}`}><strong>{typeof item.value === "string" ? item.value : "—"}</strong><span>{localize(locale, typeof item.label === "string" ? item.label : "Metric")}</span></div>)}
+        {items.map((item, index) => <div key={`${section.id}-${index}`}><strong>{typeof item.value === "string" ? item.value : "—"}</strong><span>{localize(locale, typeof item.label === "string" ? item.label : locale === "bn" ? "তথ্য" : "Metric")}</span></div>)}
       </div>
     </section>
   );
@@ -232,7 +232,7 @@ function FaqSection({ section, locale }: { section: PublicWebsiteSection; locale
       <div className="public-container cms-faq-wrap">
         <SectionHeading content={section.content} locale={locale} />
         <div className="cms-faq-list">
-          {items.map((item, index) => <details key={`${section.id}-${index}`}><summary>{localize(locale, typeof item.question === "string" ? item.question : "Question")}</summary><p>{localize(locale, typeof item.answer === "string" ? item.answer : "")}</p></details>)}
+          {items.map((item, index) => <details key={`${section.id}-${index}`}><summary>{localize(locale, typeof item.question === "string" ? item.question : locale === "bn" ? "প্রশ্ন" : "Question")}</summary><p>{localize(locale, typeof item.answer === "string" ? item.answer : "")}</p></details>)}
         </div>
       </div>
     </section>
@@ -242,8 +242,8 @@ function FaqSection({ section, locale }: { section: PublicWebsiteSection; locale
 function ContactSection({ section, locale }: { section: PublicWebsiteSection; locale: Locale }) {
   const content = section.content;
   const contactItems = [
-    { icon: "message" as IconName, label: locale === "bn" ? "Email" : "Email", value: readString(content, "email"), href: `mailto:${readString(content, "email")}` },
-    { icon: "appointment" as IconName, label: locale === "bn" ? "Phone" : "Phone", value: readString(content, "phone"), href: `tel:${readString(content, "phone").replace(/\s/g, "")}` },
+    { icon: "message" as IconName, label: locale === "bn" ? "ইমেইল" : "Email", value: readString(content, "email"), href: `mailto:${readString(content, "email")}` },
+    { icon: "appointment" as IconName, label: locale === "bn" ? "ফোন" : "Phone", value: readString(content, "phone"), href: `tel:${readString(content, "phone").replace(/\s/g, "")}` },
     { icon: "home" as IconName, label: locale === "bn" ? "ঠিকানা" : "Address", value: localize(locale, readString(content, "address")), href: "#" },
     { icon: "calendar" as IconName, label: locale === "bn" ? "সময়" : "Hours", value: localize(locale, readString(content, "hours")), href: "#" },
   ];
@@ -277,9 +277,11 @@ function renderSection(section: PublicWebsiteSection, locale: Locale) {
 export async function PublicPageRenderer({
   page,
   insertBeforeFinalCta,
+  hideFinalCta = false,
 }: {
   page: PublicWebsitePage;
   insertBeforeFinalCta?: ReactNode;
+  hideFinalCta?: boolean;
 }) {
   const { locale } = await getUiPreferences();
   const sections = page.sections
@@ -292,7 +294,7 @@ export async function PublicPageRenderer({
       {sections.map((section, index) => (
         <Fragment key={section.id}>
           {insertBeforeFinalCta && index === finalCtaIndex ? insertBeforeFinalCta : null}
-          {renderSection(section, locale)}
+          {hideFinalCta && index === finalCtaIndex ? null : renderSection(section, locale)}
         </Fragment>
       ))}
       {insertBeforeFinalCta && finalCtaIndex === -1 ? insertBeforeFinalCta : null}

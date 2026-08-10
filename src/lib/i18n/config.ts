@@ -1,7 +1,7 @@
 export type Locale = "bn" | "en";
 export type ThemePreference = "light" | "dark" | "system";
 
-export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_LOCALE: Locale = "bn";
 export const DEFAULT_THEME_PREFERENCE: ThemePreference = "system";
 
 export const LOCALE_COOKIE = "holy_life_locale";

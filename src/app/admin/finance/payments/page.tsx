@@ -35,7 +35,7 @@ export default async function FinancePaymentsPage({
     <div className="admin-page">
       <PageHeader
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Finance" }, { label: "Payments" }]}
-        eyebrow="Phase 9 · local/manual only"
+        eyebrow="Manual payment operations"
         title="Payment verification"
         description="Cash, bKash, Nagad, Rocket, bank transfer, and other manual references are verified locally. No gateway callback can mark an account paid."
       />

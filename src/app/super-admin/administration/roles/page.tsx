@@ -18,7 +18,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
         actions={<ButtonLink href="/super-admin/administration/roles/create">Create custom role</ButtonLink>}
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Administration" }, { label: "Roles & permissions" }]}
         description="Preset and custom roles support multiple assignments, nested permissions, default data scopes, cloning, renaming, and archive-only removal."
-        eyebrow="Phase 3 authorization"
+        eyebrow="Role authorization"
         title="Roles & permission matrix"
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}

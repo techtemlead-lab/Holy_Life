@@ -67,7 +67,7 @@ export default async function BackupOperationsPage() {
                   <td><strong>{run.summary ?? "—"}</strong><span>{run.snapshotId ? `Snapshot ${run.snapshotId.slice(0, 16)}` : ""}</span></td>
                 </tr>
               ))}
-              {!data.recentRuns.length ? <tr><td colSpan={5}>No Phase 13 operational telemetry has been reported yet.</td></tr> : null}
+              {!data.recentRuns.length ? <tr><td colSpan={5}>No operational backup telemetry has been reported yet.</td></tr> : null}
             </tbody>
           </table>
         </div>

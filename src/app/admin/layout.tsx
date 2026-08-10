@@ -4,6 +4,7 @@ import { adminNavigation } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { localizeRoleLabel } from "@/lib/i18n/navigation";
 import { filterNavigation } from "@/lib/rbac/navigation";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -11,9 +12,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     requireAdminSession("/admin"),
     getUiPreferences(),
   ]);
-  const role = session.user.isSuperAdmin
+  const roleName = session.user.isSuperAdmin
     ? "Super Admin"
     : session.user.roles.find((item) => item.isAdminRole)?.name ?? "Admin";
+  const role = localizeRoleLabel(preferences.locale, roleName);
   const navigation = session.user.isSuperAdmin
     ? adminNavigation
     : filterNavigation(adminNavigation, (key) => hasPermission(session.user, key));
@@ -22,10 +24,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <PanelShell
       locale={preferences.locale}
       navigation={navigation}
-      subtitle={preferences.locale === "bn" ? "Operations workspace" : "Operations workspace"}
+      subtitle={preferences.locale === "bn" ? "পরিচালনা কর্মক্ষেত্র" : "Operations workspace"}
       surface="admin"
       themePreference={preferences.themePreference}
-      title="Admin panel"
+      title={preferences.locale === "bn" ? "অ্যাডমিন প্যানেল" : "Admin panel"}
       userName={session.user.name}
       userRole={role}
     >

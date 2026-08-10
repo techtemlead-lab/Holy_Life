@@ -21,7 +21,7 @@ export default async function FinanceTransactionsPage({
 
   return (
     <div className="admin-page">
-      <PageHeader eyebrow="Finance ledger" title="Transaction history" description="Every Phase 9 payment, refund, verification, and rejection remains in the local ledger." />
+      <PageHeader eyebrow="Finance ledger" title="Transaction history" description="Every recorded payment, refund, verification, and rejection remains in the auditable finance ledger." />
       <SectionCard title="Date filter">
         <form className="finance-filter-form" method="get">
           <input defaultValue={query.from ?? ""} name="from" type="date" />

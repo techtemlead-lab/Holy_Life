@@ -52,7 +52,7 @@ export default async function AdminManagementPage({
           { label: "Admins" },
         ]}
         description="Create, invite, assign multiple roles, control data scope, suspend, archive, and revoke sessions. The primary owner is protected."
-        eyebrow="Phase 3 RBAC"
+        eyebrow="Admin access control"
         title="Admin management"
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}

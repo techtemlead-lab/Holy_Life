@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { isSavedItem } from "@/lib/dashboard/queries";
 import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
+import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -36,23 +37,31 @@ export default async function DoctorProfilePage({ params, searchParams }: { para
   });
   if (!doctor) notFound();
   const saved = session ? await isSavedItem(session.user.id, "DOCTOR", doctor.id) : false;
+  const doctorName = localizedText(locale, doctor.name, doctor.nameBn);
+  const departmentName = localizedText(locale, doctor.department.name, doctor.department.nameBn);
+  const designation = localizedText(locale, doctor.designation, doctor.designationBn);
+  const specialization = localizedText(locale, doctor.specialization, doctor.specializationBn);
+  const qualifications = localizedOptionalText(locale, doctor.qualifications, doctor.qualificationsBn);
+  const bio = localizedOptionalText(locale, doctor.bio, doctor.bioBn);
+  const location = localizedOptionalText(locale, doctor.location, doctor.locationBn);
+  const roomLabel = localizedOptionalText(locale, doctor.roomLabel, doctor.roomLabelBn);
 
   return (
     <PublicShell>
       <section className="public-section doctor-profile-page">
         <div className="public-container doctor-profile-grid">
           <aside className="doctor-profile-card">
-            <div className="doctor-profile-portrait"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} /></div>
-            <span className="content-kicker">{doctor.department.name}</span>
-            <h1>{doctor.name}</h1>
-            <p>{doctor.designation} · {doctor.specialization}</p>
+            <div className="doctor-profile-portrait"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctorName} /></div>
+            <span className="content-kicker">{departmentName}</span>
+            <h1>{doctorName}</h1>
+            <p>{designation} · {specialization}</p>
             {query.success ? <div className="form-alert success">{query.success}</div> : null}
             {query.error ? <div className="form-alert error">{query.error}</div> : null}
             <div className="doctor-profile-facts">
-              <span><Icon name="file" size={17} />{doctor.qualifications ?? uiText(locale, "doctor.clinicalConsultant")}</span>
+              <span><Icon name="file" size={17} />{qualifications ?? uiText(locale, "doctor.clinicalConsultant")}</span>
               <span><Icon name="activity" size={17} />{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "doctor.yearsExperience")}</span>
               <span><Icon name="appointment" size={17} />{uiText(locale, "doctor.consultation")} ৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
-              {doctor.location ? <span><Icon name="home" size={17} />{doctor.location}{doctor.roomLabel ? ` · ${doctor.roomLabel}` : ""}</span> : null}
+              {location ? <span><Icon name="home" size={17} />{location}{roomLabel ? ` · ${roomLabel}` : ""}</span> : null}
             </div>
             <div className="public-detail-actions">
               <Link className="public-primary-button" href={`/appointment?doctorId=${doctor.id}&date=${todayInDhaka()}#book`}>{uiText(locale, "doctor.checkAvailability")}</Link>
@@ -60,7 +69,7 @@ export default async function DoctorProfilePage({ params, searchParams }: { para
             </div>
           </aside>
           <div className="doctor-profile-content">
-            <div><span className="content-kicker">{uiText(locale, "doctor.about")}</span><h2>{uiText(locale, "doctor.clinicalProfile")}</h2><p>{doctor.bio ?? uiText(locale, "doctor.defaultBio")}</p></div>
+            <div><span className="content-kicker">{uiText(locale, "doctor.about")}</span><h2>{uiText(locale, "doctor.clinicalProfile")}</h2><p>{bio ?? uiText(locale, "doctor.defaultBio")}</p></div>
             <div className="doctor-schedule-public"><span className="content-kicker">{uiText(locale, "doctor.weeklySchedule")}</span><h2>{uiText(locale, "doctor.regularHours")}</h2><div className="doctor-schedule-list">{doctor.schedules.map((schedule) => <div key={schedule.id}><strong>{weekdayLabel(schedule.weekday, numberLocale)}</strong><span>{formatDisplayTime(schedule.startTime, numberLocale)} – {formatDisplayTime(schedule.endTime, numberLocale)}</span><small>{new Intl.NumberFormat(numberLocale).format(schedule.slotMinutes)}-{uiText(locale, "doctor.minuteSlots")}{schedule.breakStart && schedule.breakEnd ? ` · ${uiText(locale, "doctor.break")} ${formatDisplayTime(schedule.breakStart, numberLocale)}–${formatDisplayTime(schedule.breakEnd, numberLocale)}` : ""}</small></div>)}</div></div>
           </div>
         </div>

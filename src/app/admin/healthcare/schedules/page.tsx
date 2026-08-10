@@ -27,7 +27,7 @@ export default async function DoctorSchedulesPage({ searchParams }: { searchPara
 
   return (
     <>
-      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Schedules" }]} description="Configure recurring weekly windows, capacity, breaks, leave, blocked periods, and date-specific availability." eyebrow="Phase 5 · Availability engine" title="Doctor schedules" actions={selectedDoctor ? <ButtonLink href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`} icon="globe">View public slots</ButtonLink> : undefined} />
+      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Schedules" }]} description="Configure recurring weekly windows, capacity, breaks, leave, blocked periods, and date-specific availability." eyebrow="Availability management" title="Doctor schedules" actions={selectedDoctor ? <ButtonLink href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`} icon="globe">View public slots</ButtonLink> : undefined} />
       <AppointmentFlash error={params.error} success={params.success} />
       <SectionCard description="Select a doctor before editing weekly or date-specific availability." title="Doctor selector">
         <form className="schedule-doctor-selector" method="get">

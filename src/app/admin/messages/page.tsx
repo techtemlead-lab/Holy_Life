@@ -38,7 +38,7 @@ export default async function AdminMessagesPage({
     <div className="admin-page">
       <PageHeader
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Communications" }]}
-        eyebrow="Phase 10 · provider-neutral messaging"
+        eyebrow="Messaging operations"
         title="Communications center"
         description="Queue service or consented marketing messages, manage reusable templates, and track external email, SMS, and WhatsApp delivery without coupling Holy Life to one provider."
       />

@@ -7,8 +7,10 @@ export async function listPublishedCourses(input: { category?: string | null; q?
       category: { isActive: true, ...(input.category ? { slug: input.category } : {}) },
       ...(input.q ? { OR: [
         { title: { contains: input.q, mode: "insensitive" } },
+        { titleBn: { contains: input.q, mode: "insensitive" } },
         { shortDescription: { contains: input.q, mode: "insensitive" } },
-        { instructor: { name: { contains: input.q, mode: "insensitive" } } },
+        { shortDescriptionBn: { contains: input.q, mode: "insensitive" } },
+        { instructor: { OR: [{ name: { contains: input.q, mode: "insensitive" } }, { nameBn: { contains: input.q, mode: "insensitive" } }] } },
       ] } : {}),
     },
     include: {

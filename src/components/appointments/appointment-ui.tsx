@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/ui/panel-ui";
 import { appointmentStatusLabel, appointmentStatusTone, type AppointmentStatusValue } from "@/lib/appointments/status";
 import { formatDisplayTime } from "@/lib/appointments/time";
 import { uiText } from "@/lib/i18n/dictionary";
+import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { intlLocale, type Locale } from "@/lib/i18n/config";
 
 export function AppointmentStatusBadge({ status }: { status: AppointmentStatusValue }) {
@@ -40,41 +41,54 @@ export function DoctorCard({
     id: string;
     slug: string;
     name: string;
+    nameBn: string | null;
     designation: string;
+    designationBn: string | null;
     specialization: string;
+    specializationBn: string | null;
     qualifications: string | null;
+    qualificationsBn: string | null;
     experienceYears: number;
     consultationFee: { toString(): string } | number | string;
     imageUrl: string | null;
     location: string | null;
+    locationBn: string | null;
     roomLabel: string | null;
+    roomLabelBn: string | null;
     isFeatured: boolean;
-    department: { name: string };
+    department: { name: string; nameBn: string | null };
   };
   selectedDate: string;
   locale?: Locale;
 }) {
   const numberLocale = intlLocale(locale);
+  const name = localizedText(locale, doctor.name, doctor.nameBn);
+  const departmentName = localizedText(locale, doctor.department.name, doctor.department.nameBn);
+  const designation = localizedText(locale, doctor.designation, doctor.designationBn);
+  const specialization = localizedText(locale, doctor.specialization, doctor.specializationBn);
+  const qualifications = localizedOptionalText(locale, doctor.qualifications, doctor.qualificationsBn);
+  const location = localizedOptionalText(locale, doctor.location, doctor.locationBn);
+  const roomLabel = localizedOptionalText(locale, doctor.roomLabel, doctor.roomLabelBn);
   return (
     <article className="doctor-card">
       <div className="doctor-card-top">
-        <DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} />
+        <DoctorAvatar imageUrl={doctor.imageUrl} name={name} />
         <div className="doctor-card-copy">
           <div className="doctor-card-heading">
             <div>
-              <span className="content-kicker">{doctor.department.name}</span>
-              <h3>{doctor.name}</h3>
+              <span className="content-kicker">{departmentName}</span>
+              <h3>{name}</h3>
             </div>
             {doctor.isFeatured ? <span className="doctor-featured">{uiText(locale, "appointment.featured")}</span> : null}
           </div>
-          <p className="doctor-specialization">{doctor.designation} · {doctor.specialization}</p>
-          {doctor.qualifications ? <p className="doctor-qualification">{doctor.qualifications}</p> : null}
+          <p className="doctor-specialization">{designation} · {specialization}</p>
+          {qualifications ? <p className="doctor-qualification">{qualifications}</p> : null}
         </div>
       </div>
       <div className="doctor-facts">
         <span><Icon name="activity" size={16} />{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "appointment.yearsExperience")}</span>
         <span><Icon name="appointment" size={16} />৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
-        {doctor.location || doctor.roomLabel ? <span><Icon name="home" size={16} />{[doctor.location, doctor.roomLabel].filter(Boolean).join(" · ")}</span> : null}
+        {location || roomLabel ? <span><Icon name="home" size={16} />{[location, roomLabel].filter(Boolean).join(" · ")}</span> : null}
       </div>
       <div className="doctor-card-actions">
         <Link className="public-secondary-button" href={`/doctors/${doctor.slug}`}>{uiText(locale, "appointment.viewProfile")}</Link>

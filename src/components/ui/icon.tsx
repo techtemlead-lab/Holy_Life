@@ -11,6 +11,7 @@ export type IconName =
   | "cart"
   | "chevron-down"
   | "chevron-right"
+  | "check"
   | "clipboard"
   | "close"
   | "dashboard"
@@ -77,6 +78,7 @@ const paths: Record<IconName, ReactNode> = {
   ),
   "chevron-down": <path d="m6 9 6 6 6-6" />,
   "chevron-right": <path d="m9 18 6-6-6-6" />,
+  check: <path d="m5 12 4 4L19 6" />,
   clipboard: (
     <>
       <rect x="5" y="4" width="14" height="18" rx="2" />

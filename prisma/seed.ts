@@ -364,30 +364,46 @@ async function seedPhase5Healthcare(): Promise<void> {
       code: "LIFESTYLE_MEDICINE",
       slug: "lifestyle-medicine",
       name: "Lifestyle Medicine",
+      nameBn: "জীবনধারাভিত্তিক চিকিৎসা",
       description: "Doctor-led prevention, metabolic health, and sustainable lifestyle care.",
+      descriptionBn: "রোগ প্রতিরোধ, বিপাকীয় স্বাস্থ্য এবং টেকসই জীবনযাপনের অভ্যাস নিয়ে চিকিৎসকের পরামর্শ ও ফলো-আপ।",
       displayOrder: 10,
     },
     {
       code: "NUTRITION",
       slug: "nutrition",
       name: "Nutrition & Dietetics",
+      nameBn: "পুষ্টি ও খাদ্যবিদ্যা",
       description: "Evidence-based nutrition assessment and follow-up care.",
+      descriptionBn: "খাদ্যাভ্যাস, পুষ্টি মূল্যায়ন এবং বাস্তবসম্মত ফলো-আপ পরিকল্পনার জন্য পেশাদার সহায়তা।",
       displayOrder: 20,
     },
     {
       code: "FITNESS_REHAB",
       slug: "fitness-rehab",
       name: "Fitness & Rehabilitation",
+      nameBn: "ফিটনেস ও পুনর্বাসন",
       description: "Safe movement, fitness assessment, and rehabilitation support.",
+      descriptionBn: "নিরাপদ শারীরিক কার্যক্রম, ফিটনেস মূল্যায়ন এবং পুনর্বাসনভিত্তিক সহায়তা।",
       displayOrder: 30,
     },
   ];
 
   const departmentByCode = new Map<string, string>();
   for (const item of departments) {
+    const existing = await prisma.medicalDepartment.findUnique({ where: { code: item.code } });
+    const canRefreshSeedCopy = !existing || [item.name, "Lifestyle Medicine", "Nutrition & Dietetics", "Fitness & Rehabilitation"].includes(existing.name);
     const department = await prisma.medicalDepartment.upsert({
       where: { code: item.code },
-      update: { ...item, isActive: true },
+      update: {
+        slug: existing?.slug ?? item.slug,
+        name: canRefreshSeedCopy ? item.name : existing?.name,
+        nameBn: existing?.nameBn ?? item.nameBn,
+        description: canRefreshSeedCopy ? item.description : existing?.description,
+        descriptionBn: existing?.descriptionBn ?? item.descriptionBn,
+        displayOrder: existing?.displayOrder ?? item.displayOrder,
+        isActive: existing?.isActive ?? true,
+      },
       create: { ...item, isActive: true },
       select: { id: true },
     });
@@ -400,119 +416,83 @@ async function seedPhase5Healthcare(): Promise<void> {
     select: { id: true, email: true, phone: true },
   });
 
-  const doctorSeeds = [
-    {
+  const ownerDepartmentId = departmentByCode.get("LIFESTYLE_MEDICINE");
+  if (!ownerDepartmentId) throw new Error("Missing medical department: LIFESTYLE_MEDICINE");
+
+  const ownerExisting = await prisma.doctorProfile.findUnique({ where: { code: "DOC-0001" } });
+  const ownerDoctor = await prisma.doctorProfile.upsert({
+    where: { code: "DOC-0001" },
+    update: {
+      departmentId: ownerExisting?.departmentId ?? ownerDepartmentId,
+      userId: owner?.id ?? ownerExisting?.userId ?? null,
+      email: owner?.email ?? ownerExisting?.email ?? null,
+      phone: owner?.phone ?? ownerExisting?.phone ?? null,
+      nameBn: ownerExisting?.nameBn ?? "ডা. কাওসার আহমেদ",
+      designationBn: ownerExisting?.designationBn ?? "কনসালট্যান্ট ফিজিশিয়ান",
+      specializationBn: ownerExisting?.specializationBn ?? "লাইফস্টাইল মেডিসিন ও মেটাবলিক স্বাস্থ্য",
+      qualificationsBn: ownerExisting?.qualificationsBn ?? null,
+      bioBn: ownerExisting?.bioBn ?? "প্রতিরোধমূলক স্বাস্থ্য, দৈনন্দিন অভ্যাস এবং দীর্ঘমেয়াদি সুস্থতা নিয়ে চিকিৎসক-নির্দেশিত পরামর্শ ও ফলো-আপ।",
+      roomLabelBn: ownerExisting?.roomLabelBn ?? "কনসালটেশন রুম ১",
+      locationBn: ownerExisting?.locationBn ?? "Holy Life, রংপুর",
+      status: ownerExisting?.status ?? "ACTIVE",
+      isFeatured: ownerExisting?.isFeatured ?? true,
+    },
+    create: {
+      userId: owner?.id ?? null,
+      departmentId: ownerDepartmentId,
       code: "DOC-0001",
       slug: "dr-kawsar-ahmed",
       name: "Dr. Kawsar Ahmed",
+      nameBn: "ডা. কাওসার আহমেদ",
       email: owner?.email ?? null,
       phone: owner?.phone ?? null,
-      userId: owner?.id ?? null,
-      departmentCode: "LIFESTYLE_MEDICINE",
       designation: "Consultant Physician",
+      designationBn: "কনসালট্যান্ট ফিজিশিয়ান",
       specialization: "Lifestyle Medicine & Metabolic Health",
-      qualifications: "MBBS · Lifestyle Medicine Practitioner",
-      experienceYears: 12,
-      bio: "Doctor-led consultation focused on prevention, diabetes risk, weight management, sleep, and sustainable lifestyle change.",
+      specializationBn: "লাইফস্টাইল মেডিসিন ও মেটাবলিক স্বাস্থ্য",
+      qualifications: null,
+      qualificationsBn: null,
+      experienceYears: 0,
+      bio: "Doctor-led consultation focused on prevention, daily habits, and sustainable long-term wellbeing.",
+      bioBn: "প্রতিরোধমূলক স্বাস্থ্য, দৈনন্দিন অভ্যাস এবং দীর্ঘমেয়াদি সুস্থতা নিয়ে চিকিৎসক-নির্দেশিত পরামর্শ ও ফলো-আপ।",
       consultationFee: new Prisma.Decimal(1000),
       followUpFee: new Prisma.Decimal(700),
       roomLabel: "Consultation Room 1",
+      roomLabelBn: "কনসালটেশন রুম ১",
       location: "Holy Life, Rangpur",
+      locationBn: "Holy Life, রংপুর",
+      status: "ACTIVE",
       isFeatured: true,
       displayOrder: 10,
     },
-    {
-      code: "DOC-0002",
-      slug: "dr-nusrat-jahan",
-      name: "Dr. Nusrat Jahan",
-      email: null,
-      phone: null,
-      userId: null,
-      departmentCode: "NUTRITION",
-      designation: "Clinical Nutrition Consultant",
-      specialization: "Nutrition, PCOS & Weight Management",
-      qualifications: "MBBS · Certificate in Clinical Nutrition",
-      experienceYears: 8,
-      bio: "Personalized nutrition assessment and follow-up planning for metabolic health, PCOS, and practical weight management.",
-      consultationFee: new Prisma.Decimal(800),
-      followUpFee: new Prisma.Decimal(600),
-      roomLabel: "Consultation Room 2",
-      location: "Holy Life, Rangpur",
-      isFeatured: true,
-      displayOrder: 20,
-    },
-    {
-      code: "DOC-0003",
-      slug: "dr-farhan-kabir",
-      name: "Dr. Farhan Kabir",
-      email: null,
-      phone: null,
-      userId: null,
-      departmentCode: "FITNESS_REHAB",
-      designation: "Rehabilitation & Fitness Consultant",
-      specialization: "Movement, Fitness Assessment & Rehabilitation",
-      qualifications: "MBBS · Sports & Exercise Medicine Training",
-      experienceYears: 7,
-      bio: "Clinical fitness assessment, safe exercise planning, mobility support, and rehabilitation-oriented consultation.",
-      consultationFee: new Prisma.Decimal(800),
-      followUpFee: new Prisma.Decimal(600),
-      roomLabel: "Assessment Room",
-      location: "Holy Life, Rangpur",
-      isFeatured: false,
-      displayOrder: 30,
-    },
-  ];
+    select: { id: true },
+  });
 
-  for (const item of doctorSeeds) {
-    const departmentId = departmentByCode.get(item.departmentCode);
-    if (!departmentId) throw new Error(`Missing medical department: ${item.departmentCode}`);
-    const { departmentCode: _departmentCode, ...doctorData } = item;
-    void _departmentCode;
-    const doctor = await prisma.doctorProfile.upsert({
-      where: { code: item.code },
-      update: {
-        ...doctorData,
-        departmentId,
-        status: "ACTIVE",
-      },
-      create: {
-        ...doctorData,
-        departmentId,
-        status: "ACTIVE",
-      },
-      select: { id: true },
-    });
-
-    for (const weekday of [0, 1, 2, 3, 4, 6]) {
-      await prisma.doctorSchedule.upsert({
-        where: {
-          doctorId_weekday_startTime_endTime: {
-            doctorId: doctor.id,
-            weekday,
-            startTime: weekday === 5 ? "15:00" : "09:00",
-            endTime: weekday === 5 ? "19:00" : "14:00",
-          },
-        },
-        update: {
-          slotMinutes: 30,
-          maxPatients: 1,
-          breakStart: weekday === 5 ? null : "11:30",
-          breakEnd: weekday === 5 ? null : "12:00",
-          isActive: true,
-        },
-        create: {
-          doctorId: doctor.id,
-          weekday,
-          startTime: weekday === 5 ? "15:00" : "09:00",
-          endTime: weekday === 5 ? "19:00" : "14:00",
-          slotMinutes: 30,
-          maxPatients: 1,
-          breakStart: weekday === 5 ? null : "11:30",
-          breakEnd: weekday === 5 ? null : "12:00",
-          isActive: true,
-        },
-      });
+  // Keep only the confirmed owner profile public. Legacy demo clinicians are retained for
+  // relational/audit safety but hidden when they still match the original seed identities.
+  for (const legacy of [
+    { code: "DOC-0002", name: "Dr. Nusrat Jahan" },
+    { code: "DOC-0003", name: "Dr. Farhan Kabir" },
+  ]) {
+    const existing = await prisma.doctorProfile.findUnique({ where: { code: legacy.code }, select: { id: true, name: true, status: true } });
+    if (existing?.name === legacy.name && existing.status === "ACTIVE") {
+      await prisma.doctorProfile.update({ where: { id: existing.id }, data: { status: "INACTIVE", isFeatured: false } });
     }
+  }
+
+  for (const weekday of [0, 1, 2, 3, 4, 6]) {
+    await prisma.doctorSchedule.upsert({
+      where: {
+        doctorId_weekday_startTime_endTime: {
+          doctorId: ownerDoctor.id,
+          weekday,
+          startTime: "09:00",
+          endTime: "14:00",
+        },
+      },
+      update: { slotMinutes: 30, maxPatients: 1, breakStart: "11:30", breakEnd: "12:00", isActive: true },
+      create: { doctorId: ownerDoctor.id, weekday, startTime: "09:00", endTime: "14:00", slotMinutes: 30, maxPatients: 1, breakStart: "11:30", breakEnd: "12:00", isActive: true },
+    });
   }
 
   const initialMemberEmail = process.env.INITIAL_MEMBER_EMAIL
@@ -526,20 +506,8 @@ async function seedPhase5Healthcare(): Promise<void> {
     if (member?.phone) {
       await prisma.patientProfile.upsert({
         where: { userId: member.id },
-        update: {
-          name: member.name,
-          phone: member.phone,
-          email: member.email,
-          status: "ACTIVE",
-        },
-        create: {
-          userId: member.id,
-          patientCode: `HLP-${member.id.slice(-8).toUpperCase()}`,
-          name: member.name,
-          phone: member.phone,
-          email: member.email,
-          status: "ACTIVE",
-        },
+        update: { name: member.name, phone: member.phone, email: member.email, status: "ACTIVE" },
+        create: { userId: member.id, patientCode: `HLP-${member.id.slice(-8).toUpperCase()}`, name: member.name, phone: member.phone, email: member.email, status: "ACTIVE" },
       });
     }
   }
@@ -547,111 +515,204 @@ async function seedPhase5Healthcare(): Promise<void> {
   await prisma.systemSetting.upsert({
     where: { key: "phase5.appointments.settings" },
     update: {},
-    create: {
-      key: "phase5.appointments.settings",
-      value: {
-        bookingWindowDays: 90,
-        allowSameDayBooking: true,
-        defaultSlotMinutes: 30,
-        cancellationHours: 12,
-        timezone: "Asia/Dhaka",
-      },
-    },
+    create: { key: "phase5.appointments.settings", value: { bookingWindowDays: 90, allowSameDayBooking: true, defaultSlotMinutes: 30, cancellationHours: 12, timezone: "Asia/Dhaka" } },
   });
 
   await prisma.systemSetting.upsert({
     where: { key: "phase5.healthcare.seed-version" },
-    update: { value: { version: 1, checkedAt: new Date().toISOString() } },
-    create: { key: "phase5.healthcare.seed-version", value: { version: 1, appliedAt: new Date().toISOString() } },
+    update: { value: { version: 2, checkedAt: new Date().toISOString(), note: "Bilingual production-safe clinician catalog" } },
+    create: { key: "phase5.healthcare.seed-version", value: { version: 2, appliedAt: new Date().toISOString(), note: "Bilingual production-safe clinician catalog" } },
   });
 }
 
 
-
 async function seedPhase6Commerce(): Promise<void> {
   const categories = [
-    { name: "Nutrition & supplements", slug: "nutrition-supplements", description: "Nutrition and wellness support products.", displayOrder: 10 },
-    { name: "Healthy foods", slug: "healthy-foods", description: "Practical healthier food choices.", displayOrder: 20 },
-    { name: "Fitness & recovery", slug: "fitness-recovery", description: "Movement, recovery and fitness essentials.", displayOrder: 30 },
+    { name: "Nutrition & supplements", nameBn: "পুষ্টি ও সাপ্লিমেন্ট", slug: "nutrition-supplements", description: "Nutrition and wellness support products.", descriptionBn: "দৈনন্দিন সুস্থতা ও পুষ্টি সহায়তার জন্য নির্বাচিত পণ্য।", displayOrder: 10 },
+    { name: "Healthy foods", nameBn: "স্বাস্থ্যকর খাবার", slug: "healthy-foods", description: "Practical healthier food choices.", descriptionBn: "দৈনন্দিন খাবারের জন্য ব্যবহারিক ও তুলনামূলক স্বাস্থ্যসম্মত পছন্দ।", displayOrder: 20 },
+    { name: "Fitness & recovery", nameBn: "ফিটনেস ও রিকভারি", slug: "fitness-recovery", description: "Movement, recovery and fitness essentials.", descriptionBn: "ব্যায়াম, চলাফেরা ও রিকভারির জন্য প্রয়োজনীয় সরঞ্জাম।", displayOrder: 30 },
   ];
   const categoryIds = new Map<string, string>();
   for (const item of categories) {
+    const existing = await prisma.productCategory.findUnique({ where: { slug: item.slug } });
     const category = await prisma.productCategory.upsert({
       where: { slug: item.slug },
-      update: { name: item.name, description: item.description, displayOrder: item.displayOrder, isActive: true },
+      update: {
+        name: existing?.name ?? item.name,
+        nameBn: existing?.nameBn ?? item.nameBn,
+        description: existing?.description ?? item.description,
+        descriptionBn: existing?.descriptionBn ?? item.descriptionBn,
+        displayOrder: existing?.displayOrder ?? item.displayOrder,
+        isActive: existing?.isActive ?? true,
+      },
       create: { ...item, isActive: true },
       select: { id: true },
     });
     categoryIds.set(item.slug, category.id);
   }
 
+  const existingBrand = await prisma.productBrand.findUnique({ where: { slug: "holy-life" } });
   const brand = await prisma.productBrand.upsert({
     where: { slug: "holy-life" },
-    update: { name: "Holy Life", description: "Holy Life selected wellness products.", isActive: true },
-    create: { name: "Holy Life", slug: "holy-life", description: "Holy Life selected wellness products.", isActive: true },
+    update: {
+      name: existingBrand?.name ?? "Holy Life",
+      nameBn: existingBrand?.nameBn ?? "Holy Life",
+      description: existingBrand?.description ?? "Holy Life selected wellness products.",
+      descriptionBn: existingBrand?.descriptionBn ?? "Holy Life-এর নির্বাচিত সুস্থতা ও জীবনধারার পণ্য।",
+      isActive: existingBrand?.isActive ?? true,
+    },
+    create: { name: "Holy Life", nameBn: "Holy Life", slug: "holy-life", description: "Holy Life selected wellness products.", descriptionBn: "Holy Life-এর নির্বাচিত সুস্থতা ও জীবনধারার পণ্য।", isActive: true },
     select: { id: true },
   });
 
   const products = [
     {
-      slug: "daily-wellness-starter-pack", name: "Daily Wellness Starter Pack", category: "nutrition-supplements",
-      shortDescription: "A simple daily wellness bundle selected for consistent routines.",
-      description: "A practical Holy Life starter bundle for customers building a consistent daily wellness routine.",
-      sku: "HL-WELLNESS-001", variantName: "Standard pack", price: 1490, compareAtPrice: 1690, stock: 40,
-      imageUrl: "/commerce/wellness-pack.svg", featured: true, order: 10,
+      legacyName: "Daily Wellness Starter Pack",
+      slug: "daily-wellness-starter-pack",
+      name: "Vitamin D3 Softgel — 1000 IU",
+      nameBn: "ভিটামিন D3 সফটজেল — ১০০০ IU",
+      category: "nutrition-supplements",
+      shortDescription: "A standard-dose vitamin D3 softgel listing for routine wellness use.",
+      shortDescriptionBn: "দৈনন্দিন সুস্থতার রুটিনে ব্যবহারের জন্য ১০০০ IU ভিটামিন D3 সফটজেল।",
+      description: "Use according to the product label or advice from a qualified healthcare professional. Product information, stock and final packaging can be maintained from the Admin panel.",
+      descriptionBn: "পণ্যের লেবেলে দেওয়া নির্দেশনা অথবা যোগ্য স্বাস্থ্যপেশাজীবীর পরামর্শ অনুযায়ী ব্যবহার করুন। পণ্যের তথ্য, স্টক ও চূড়ান্ত প্যাকেজিং Admin panel থেকে নিয়ন্ত্রণ করা যাবে।",
+      sku: "HL-WELLNESS-001",
+      variantName: "Bottle",
+      variantNameBn: "বোতল",
+      price: 690,
+      compareAtPrice: 790,
+      stock: 40,
+      imageUrl: "https://images.unsplash.com/photo-1763668331599-487470fb85b2?auto=format&fit=crop&w=1600&q=80",
+      imageAlt: "Vitamin D capsules",
+      imageAltBn: "ভিটামিন D ক্যাপসুল",
+      featured: true,
+      order: 10,
     },
     {
-      slug: "healthy-breakfast-box", name: "Healthy Breakfast Box", category: "healthy-foods",
-      shortDescription: "Balanced pantry essentials for convenient healthier breakfasts.",
-      description: "A curated collection of breakfast staples designed for convenience and portion-aware meal planning.",
-      sku: "HL-FOOD-001", variantName: "7-day box", price: 1190, compareAtPrice: null, stock: 30,
-      imageUrl: "/commerce/breakfast-box.svg", featured: true, order: 20,
+      legacyName: "Healthy Breakfast Box",
+      slug: "healthy-breakfast-box",
+      name: "Whole Grain Breakfast Essentials",
+      nameBn: "হোল গ্রেইন ব্রেকফাস্ট এসেনশিয়ালস",
+      category: "healthy-foods",
+      shortDescription: "Whole-grain breakfast staples for a convenient, balanced morning meal.",
+      shortDescriptionBn: "সকালের সহজ ও ভারসাম্যপূর্ণ খাবারের জন্য হোল-গ্রেইন ব্রেকফাস্ট উপকরণ।",
+      description: "A pantry-focused breakfast selection intended for convenient meal planning. Ingredients and pack composition can be updated by authorized commerce staff.",
+      descriptionBn: "সহজ meal planning-এর জন্য pantry-focused breakfast selection। উপাদান ও pack composition অনুমোদিত Commerce staff Admin panel থেকে আপডেট করতে পারবেন।",
+      sku: "HL-FOOD-001",
+      variantName: "Standard pack",
+      variantNameBn: "স্ট্যান্ডার্ড প্যাক",
+      price: 1190,
+      compareAtPrice: null,
+      stock: 30,
+      imageUrl: "https://images.unsplash.com/photo-1539279006849-35e5504ce752?auto=format&fit=crop&w=1600&q=80",
+      imageAlt: "Healthy breakfast bowl",
+      imageAltBn: "স্বাস্থ্যকর ব্রেকফাস্ট বোল",
+      featured: true,
+      order: 20,
     },
     {
-      slug: "recovery-resistance-band", name: "Recovery Resistance Band", category: "fitness-recovery",
-      shortDescription: "Portable resistance support for guided movement and recovery routines.",
-      description: "A compact resistance band suitable for coach-guided mobility, fitness and rehabilitation routines.",
-      sku: "HL-FIT-001", variantName: "Medium resistance", price: 650, compareAtPrice: 750, stock: 55,
-      imageUrl: "/commerce/resistance-band.svg", featured: false, order: 30,
+      legacyName: "Recovery Resistance Band",
+      slug: "recovery-resistance-band",
+      name: "Resistance Training Band Set",
+      nameBn: "রেজিস্ট্যান্স ট্রেনিং ব্যান্ড সেট",
+      category: "fitness-recovery",
+      shortDescription: "Portable resistance bands for progressive home and studio exercise.",
+      shortDescriptionBn: "ঘর বা স্টুডিওতে ধাপে ধাপে ব্যায়ামের জন্য বহনযোগ্য রেজিস্ট্যান্স ব্যান্ড সেট।",
+      description: "A compact resistance-band set for general strength and mobility routines. Choose resistance and exercise progression appropriate to your ability.",
+      descriptionBn: "সাধারণ strength ও mobility routine-এর জন্য compact resistance-band set। নিজের সক্ষমতা অনুযায়ী resistance ও exercise progression বেছে নিন।",
+      sku: "HL-FIT-001",
+      variantName: "Multi-resistance set",
+      variantNameBn: "মাল্টি-রেজিস্ট্যান্স সেট",
+      price: 850,
+      compareAtPrice: 950,
+      stock: 55,
+      imageUrl: "https://images.unsplash.com/photo-1767404890803-228d5390fcd4?auto=format&fit=crop&w=1600&q=80",
+      imageAlt: "Resistance training bands",
+      imageAltBn: "রেজিস্ট্যান্স ট্রেনিং ব্যান্ড",
+      featured: true,
+      order: 30,
     },
   ];
 
   for (const item of products) {
     const categoryId = categoryIds.get(item.category);
     if (!categoryId) throw new Error(`Missing product category: ${item.category}`);
-    const existing = await prisma.product.findUnique({ where: { slug: item.slug }, select: { id: true } });
+    const existing = await prisma.product.findUnique({ where: { slug: item.slug } });
+    const seedManaged = !existing || existing.name === item.legacyName || existing.name === item.name;
     const product = existing
-      ? await prisma.product.update({ where: { id: existing.id }, data: { name: item.name, categoryId, brandId: brand.id, shortDescription: item.shortDescription, description: item.description, status: "ACTIVE", isFeatured: item.featured, displayOrder: item.order } })
-      : await prisma.product.create({ data: { name: item.name, slug: item.slug, categoryId, brandId: brand.id, shortDescription: item.shortDescription, description: item.description, status: "ACTIVE", isFeatured: item.featured, displayOrder: item.order } });
+      ? await prisma.product.update({
+          where: { id: existing.id },
+          data: {
+            categoryId,
+            brandId: brand.id,
+            name: seedManaged ? item.name : existing.name,
+            nameBn: existing.nameBn ?? item.nameBn,
+            shortDescription: seedManaged ? item.shortDescription : existing.shortDescription,
+            shortDescriptionBn: existing.shortDescriptionBn ?? item.shortDescriptionBn,
+            description: seedManaged ? item.description : existing.description,
+            descriptionBn: existing.descriptionBn ?? item.descriptionBn,
+            status: existing.status,
+            isFeatured: seedManaged ? item.featured : existing.isFeatured,
+            displayOrder: seedManaged ? item.order : existing.displayOrder,
+          },
+        })
+      : await prisma.product.create({
+          data: { name: item.name, nameBn: item.nameBn, slug: item.slug, categoryId, brandId: brand.id, shortDescription: item.shortDescription, shortDescriptionBn: item.shortDescriptionBn, description: item.description, descriptionBn: item.descriptionBn, status: "ACTIVE", isFeatured: item.featured, displayOrder: item.order },
+        });
 
-    const existingVariant = await prisma.productVariant.findUnique({ where: { sku: item.sku }, select: { id: true } });
-    const variant = existingVariant
-      ? await prisma.productVariant.update({ where: { id: existingVariant.id }, data: { productId: product.id, name: item.variantName, price: new Prisma.Decimal(item.price), compareAtPrice: item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null, isDefault: true, isActive: true } })
-      : await prisma.productVariant.create({ data: { productId: product.id, sku: item.sku, name: item.variantName, price: new Prisma.Decimal(item.price), compareAtPrice: item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null, stockOnHand: item.stock, lowStockAt: 5, isDefault: true, isActive: true } });
-    if (!existingVariant && item.stock > 0) {
-      await prisma.stockMovement.create({ data: { variantId: variant.id, type: "OPENING", quantity: item.stock, balanceAfter: item.stock, note: "Phase 6 demo opening stock" } });
+    const existingVariant = await prisma.productVariant.findUnique({ where: { sku: item.sku } });
+    if (existingVariant) {
+      const legacyVariantNames = ["Standard pack", "7-day box", "Medium resistance", item.variantName];
+      const canRefreshVariant = legacyVariantNames.includes(existingVariant.name);
+      await prisma.productVariant.update({
+        where: { id: existingVariant.id },
+        data: {
+          productId: product.id,
+          name: canRefreshVariant ? item.variantName : existingVariant.name,
+          nameBn: existingVariant.nameBn ?? item.variantNameBn,
+          price: canRefreshVariant ? new Prisma.Decimal(item.price) : existingVariant.price,
+          compareAtPrice: canRefreshVariant ? (item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null) : existingVariant.compareAtPrice,
+          isDefault: true,
+          isActive: existingVariant.isActive,
+        },
+      });
+    } else {
+      const variant = await prisma.productVariant.create({ data: { productId: product.id, sku: item.sku, name: item.variantName, nameBn: item.variantNameBn, price: new Prisma.Decimal(item.price), compareAtPrice: item.compareAtPrice ? new Prisma.Decimal(item.compareAtPrice) : null, stockOnHand: item.stock, lowStockAt: 5, isDefault: true, isActive: true } });
+      if (item.stock > 0) {
+        await prisma.stockMovement.create({ data: { variantId: variant.id, type: "OPENING", quantity: item.stock, balanceAfter: item.stock, note: "Opening stock for managed starter catalog" } });
+      }
     }
-    const existingImage = await prisma.productImage.findFirst({ where: { productId: product.id, isPrimary: true }, select: { id: true } });
-    if (existingImage) await prisma.productImage.update({ where: { id: existingImage.id }, data: { url: item.imageUrl, altText: item.name, position: 0 } });
-    else await prisma.productImage.create({ data: { productId: product.id, url: item.imageUrl, altText: item.name, isPrimary: true, position: 0 } });
+
+    const existingImage = await prisma.productImage.findFirst({ where: { productId: product.id, isPrimary: true } });
+    const legacyImage = !existingImage || existingImage.url.startsWith("/commerce/") || existingImage.url === item.imageUrl;
+    if (existingImage) {
+      await prisma.productImage.update({ where: { id: existingImage.id }, data: { url: legacyImage ? item.imageUrl : existingImage.url, altText: legacyImage ? item.imageAlt : existingImage.altText, altTextBn: existingImage.altTextBn ?? item.imageAltBn, position: 0 } });
+    } else {
+      await prisma.productImage.create({ data: { productId: product.id, url: item.imageUrl, altText: item.imageAlt, altTextBn: item.imageAltBn, isPrimary: true, position: 0 } });
+    }
   }
 
   const shippingMethods = [
-    { code: "DHAKA_STANDARD", name: "Dhaka standard delivery", fee: 80, freeAbove: 3000, estimatedDays: "1-2 business days", displayOrder: 10 },
-    { code: "BANGLADESH_STANDARD", name: "Outside Dhaka delivery", fee: 150, freeAbove: 5000, estimatedDays: "2-4 business days", displayOrder: 20 },
+    { code: "DHAKA_STANDARD", name: "Dhaka standard delivery", nameBn: "ঢাকার ভেতরে স্ট্যান্ডার্ড ডেলিভারি", fee: 80, freeAbove: 3000, estimatedDays: "1-2 business days", estimatedDaysBn: "১–২ কার্যদিবস", displayOrder: 10 },
+    { code: "BANGLADESH_STANDARD", name: "Outside Dhaka delivery", nameBn: "ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি", fee: 150, freeAbove: 5000, estimatedDays: "2-4 business days", estimatedDaysBn: "২–৪ কার্যদিবস", displayOrder: 20 },
   ];
   for (const item of shippingMethods) {
-    await prisma.shippingMethod.upsert({ where: { code: item.code }, update: { ...item, fee: new Prisma.Decimal(item.fee), freeAbove: new Prisma.Decimal(item.freeAbove), isActive: true }, create: { ...item, fee: new Prisma.Decimal(item.fee), freeAbove: new Prisma.Decimal(item.freeAbove), isActive: true } });
+    const existing = await prisma.shippingMethod.findUnique({ where: { code: item.code } });
+    await prisma.shippingMethod.upsert({
+      where: { code: item.code },
+      update: { nameBn: existing?.nameBn ?? item.nameBn, estimatedDaysBn: existing?.estimatedDaysBn ?? item.estimatedDaysBn },
+      create: { ...item, fee: new Prisma.Decimal(item.fee), freeAbove: new Prisma.Decimal(item.freeAbove), isActive: true },
+    });
   }
   await prisma.coupon.upsert({
     where: { code: "WELCOME10" },
-    update: { name: "Welcome 10%", type: "PERCENTAGE", value: new Prisma.Decimal(10), maximumDiscount: new Prisma.Decimal(500), minimumSubtotal: new Prisma.Decimal(1000), perUserLimit: 1, isActive: true },
+    update: {},
     create: { code: "WELCOME10", name: "Welcome 10%", type: "PERCENTAGE", value: new Prisma.Decimal(10), maximumDiscount: new Prisma.Decimal(500), minimumSubtotal: new Prisma.Decimal(1000), perUserLimit: 1, isActive: true },
   });
   await prisma.systemSetting.upsert({
     where: { key: "phase6.commerce.seed-version" },
-    update: { value: { version: 1, checkedAt: new Date().toISOString() } },
-    create: { key: "phase6.commerce.seed-version", value: { version: 1, appliedAt: new Date().toISOString(), currency: "BDT", paymentMethods: ["CASH_ON_DELIVERY", "MANUAL_PAYMENT"] } },
+    update: { value: { version: 2, checkedAt: new Date().toISOString(), catalog: "production-style managed starter data" } },
+    create: { key: "phase6.commerce.seed-version", value: { version: 2, appliedAt: new Date().toISOString(), currency: "BDT", paymentMethods: ["CASH_ON_DELIVERY", "MANUAL_PAYMENT"], catalog: "production-style managed starter data" } },
   });
 }
 
@@ -708,7 +769,7 @@ async function seedAuthUsers(): Promise<void> {
       ? await prisma.user.update({
           where: { id: existing.id },
           data: {
-            name: process.env.INITIAL_MEMBER_NAME ?? "Demo Member",
+            name: process.env.INITIAL_MEMBER_NAME ?? "Holy Life Member",
             status: "ACTIVE",
             emailVerifiedAt: now,
             phone: memberPhone,
@@ -717,7 +778,7 @@ async function seedAuthUsers(): Promise<void> {
         })
       : await prisma.user.create({
           data: {
-            name: process.env.INITIAL_MEMBER_NAME ?? "Demo Member",
+            name: process.env.INITIAL_MEMBER_NAME ?? "Holy Life Member",
             email: memberEmail,
             phone: memberPhone,
             passwordHash: await hashPassword(memberPassword),
@@ -738,76 +799,216 @@ async function seedAuthUsers(): Promise<void> {
 
 
 async function seedPhase7Learning(): Promise<void> {
+  const categoryExisting = await prisma.courseCategory.findUnique({ where: { slug: "healthy-living" } });
   const category = await prisma.courseCategory.upsert({
     where: { slug: "healthy-living" },
-    update: { name: "Healthy Living", description: "Practical wellness and lifestyle learning.", isActive: true },
-    create: { name: "Healthy Living", slug: "healthy-living", description: "Practical wellness and lifestyle learning.", displayOrder: 10 },
+    update: {
+      name: categoryExisting?.name ?? "Healthy Living",
+      nameBn: categoryExisting?.nameBn ?? "স্বাস্থ্যকর জীবনযাপন",
+      description: categoryExisting?.description ?? "Practical wellness and lifestyle learning.",
+      descriptionBn: categoryExisting?.descriptionBn ?? "দৈনন্দিন সুস্থতা, খাবার, ঘুম ও চলাফেরা নিয়ে ব্যবহারিক শেখার বিষয়বস্তু।",
+      isActive: categoryExisting?.isActive ?? true,
+    },
+    create: { name: "Healthy Living", nameBn: "স্বাস্থ্যকর জীবনযাপন", slug: "healthy-living", description: "Practical wellness and lifestyle learning.", descriptionBn: "দৈনন্দিন সুস্থতা, খাবার, ঘুম ও চলাফেরা নিয়ে ব্যবহারিক শেখার বিষয়বস্তু।", displayOrder: 10 },
   });
 
+  const instructorExisting = await prisma.instructorProfile.findUnique({ where: { slug: "holy-life-academy" } });
   const instructor = await prisma.instructorProfile.upsert({
     where: { slug: "holy-life-academy" },
-    update: { name: "Holy Life Academy", title: "Health education team", isActive: true },
-    create: { name: "Holy Life Academy", slug: "holy-life-academy", title: "Health education team", bio: "A multidisciplinary learning team focused on practical and accessible health education.", expertise: ["Wellness", "Nutrition", "Healthy habits"] },
-  });
-
-  const course = await prisma.course.upsert({
-    where: { slug: "healthy-habits-foundation" },
-    update: { categoryId: category.id, instructorId: instructor.id, status: "PUBLISHED", publishedAt: new Date() },
-    create: {
-      categoryId: category.id,
-      instructorId: instructor.id,
-      title: "Healthy Habits Foundation",
-      slug: "healthy-habits-foundation",
-      shortDescription: "Build a realistic daily routine for sleep, food, movement and stress management.",
-      description: "A beginner-friendly course with short lessons, practical actions and measurable progress.",
-      learningOutcomes: ["Create a sustainable daily health routine", "Understand the basics of balanced meals", "Improve sleep and recovery habits"],
-      requirements: ["No prior health education required", "A willingness to track simple daily habits"],
-      level: "BEGINNER",
-      status: "PUBLISHED",
-      language: "Bangla",
-      price: 0,
-      isFeatured: true,
-      certificateEnabled: true,
-      estimatedMinutes: 75,
-      publishedAt: new Date(),
-      displayOrder: 10,
+    update: {
+      name: instructorExisting?.name ?? "Holy Life Academy",
+      nameBn: instructorExisting?.nameBn ?? "Holy Life Academy",
+      title: instructorExisting?.title ?? "Health education team",
+      titleBn: instructorExisting?.titleBn ?? "স্বাস্থ্যশিক্ষা টিম",
+      bio: instructorExisting?.bio ?? "A multidisciplinary learning team focused on practical and accessible health education.",
+      bioBn: instructorExisting?.bioBn ?? "সহজ ভাষায় ব্যবহারিক ও সবার নাগালে স্বাস্থ্যশিক্ষা পৌঁছে দেওয়ার জন্য কাজ করা Holy Life learning team।",
+      expertise: instructorExisting?.expertise.length ? instructorExisting.expertise : ["Wellness", "Nutrition", "Healthy habits"],
+      expertiseBn: instructorExisting?.expertiseBn.length ? instructorExisting.expertiseBn : ["সুস্থতা", "পুষ্টি", "স্বাস্থ্যকর অভ্যাস"],
+      isActive: instructorExisting?.isActive ?? true,
     },
+    create: { name: "Holy Life Academy", nameBn: "Holy Life Academy", slug: "holy-life-academy", title: "Health education team", titleBn: "স্বাস্থ্যশিক্ষা টিম", bio: "A multidisciplinary learning team focused on practical and accessible health education.", bioBn: "সহজ ভাষায় ব্যবহারিক ও সবার নাগালে স্বাস্থ্যশিক্ষা পৌঁছে দেওয়ার জন্য কাজ করা Holy Life learning team।", expertise: ["Wellness", "Nutrition", "Healthy habits"], expertiseBn: ["সুস্থতা", "পুষ্টি", "স্বাস্থ্যকর অভ্যাস"] },
   });
 
-  const moduleOne = await prisma.courseModule.upsert({
-    where: { courseId_position: { courseId: course.id, position: 1 } },
-    update: { title: "Start with the basics", isPublished: true },
-    create: { courseId: course.id, title: "Start with the basics", description: "Understand the foundation before changing your routine.", position: 1 },
-  });
+  const courseSeeds = [
+    {
+      slug: "healthy-habits-foundation",
+      title: "Healthy Daily Habits",
+      titleBn: "স্বাস্থ্যকর দৈনন্দিন অভ্যাস",
+      shortDescription: "Build a realistic daily routine around sleep, food, movement, hydration and recovery.",
+      shortDescriptionBn: "ঘুম, খাবার, চলাফেরা, পানি পান ও বিশ্রাম—এই পাঁচটি বিষয়ে বাস্তবসম্মত দৈনন্দিন রুটিন গড়ে তুলুন।",
+      description: "A practical beginner course built around small actions, self-observation and sustainable routines rather than extreme plans.",
+      descriptionBn: "অতিরিক্ত কঠিন পরিকল্পনার বদলে ছোট ছোট কাজ, নিজের অভ্যাস পর্যবেক্ষণ এবং দীর্ঘমেয়াদি রুটিন তৈরির ওপর ভিত্তি করে সাজানো প্রাথমিক কোর্স।",
+      outcomes: ["Create a sustainable daily health routine", "Recognize the connection between sleep, meals, movement and recovery", "Build a simple weekly habit plan"],
+      outcomesBn: ["টেকসই দৈনন্দিন স্বাস্থ্যরুটিন তৈরি করা", "ঘুম, খাবার, চলাফেরা ও বিশ্রামের পারস্পরিক সম্পর্ক বোঝা", "সহজ সাপ্তাহিক habit plan তৈরি করা"],
+      requirements: ["No prior health education required", "A notebook or simple habit tracker is helpful"],
+      requirementsBn: ["আগে থেকে স্বাস্থ্যবিষয়ক পড়াশোনা প্রয়োজন নেই", "একটি নোটবুক বা সহজ habit tracker থাকলে সুবিধা হবে"],
+      thumbnailUrl: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1600&q=80",
+      estimatedMinutes: 75,
+      displayOrder: 10,
+      modules: [
+        {
+          title: "Start with your current routine",
+          titleBn: "বর্তমান রুটিন থেকে শুরু করুন",
+          description: "Observe first, then choose small improvements.",
+          descriptionBn: "আগে নিজের অভ্যাস দেখুন, তারপর ছোট পরিবর্তন বেছে নিন।",
+          lessons: [
+            { slug: "your-health-baseline", title: "Your health baseline", titleBn: "আপনার বর্তমান স্বাস্থ্যরুটিন", type: "ARTICLE", summary: "Create a simple snapshot of your current habits.", summaryBn: "ঘুম, খাবার, পানি ও চলাফেরার বর্তমান চিত্র লিখে রাখুন।", content: "Observe your routine for three days without trying to be perfect. Record sleep, water, meals, movement and recovery, then choose one improvement that feels realistic.", contentBn: "তিন দিন কোনো কিছু নিখুঁত করার চেষ্টা না করে আপনার রুটিন লক্ষ্য করুন। ঘুম, পানি, খাবার, চলাফেরা ও বিশ্রাম লিখে রাখুন। এরপর এমন একটি ছোট পরিবর্তন বেছে নিন যা নিয়মিত করা সম্ভব।", durationMinutes: 15, isPreview: true },
+            { slug: "four-daily-pillars", title: "Four daily foundations", titleBn: "দৈনন্দিন সুস্থতার চার ভিত্তি", type: "VIDEO", summary: "Sleep, food, movement and recovery work together.", summaryBn: "ঘুম, খাবার, চলাফেরা ও বিশ্রাম একসঙ্গে কাজ করে।", content: "Consistency matters more than a perfect day. Build routines that can survive a busy schedule and review them each week.", contentBn: "একটি নিখুঁত দিনের চেয়ে নিয়মিততা বেশি গুরুত্বপূর্ণ। ব্যস্ত দিনেও করা যায় এমন রুটিন তৈরি করুন এবং প্রতি সপ্তাহে তা পর্যালোচনা করুন।", durationMinutes: 20, isPreview: false },
+          ],
+        },
+        {
+          title: "Build a simple weekly plan",
+          titleBn: "সহজ সাপ্তাহিক পরিকল্পনা তৈরি করুন",
+          description: "Turn your observations into repeatable actions.",
+          descriptionBn: "নিজের পর্যবেক্ষণকে নিয়মিত করা যায় এমন ছোট কাজে রূপ দিন।",
+          lessons: [
+            { slug: "seven-day-plan", title: "Design a seven-day plan", titleBn: "সাত দিনের পরিকল্পনা করুন", type: "ARTICLE", summary: "Choose actions that fit your actual schedule.", summaryBn: "নিজের বাস্তব সময়সূচির সঙ্গে মানানসই কাজ বেছে নিন।", content: "Choose one action for sleep, one for meals and one for movement. Keep each action small enough to complete on a busy day.", contentBn: "ঘুম, খাবার এবং চলাফেরার জন্য একটি করে কাজ বেছে নিন। প্রতিটি কাজ এত ছোট রাখুন যেন ব্যস্ত দিনেও শেষ করা যায়।", durationMinutes: 20, isPreview: false },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "balanced-meal-basics",
+      title: "Balanced Meal Basics",
+      titleBn: "সুষম খাবারের ভিত্তি",
+      shortDescription: "Learn a simple plate-building method for everyday meals without complicated rules.",
+      shortDescriptionBn: "জটিল নিয়ম ছাড়াই প্রতিদিনের খাবার সাজানোর সহজ plate method শিখুন।",
+      description: "An introductory nutrition course covering meal structure, portions, hydration and practical grocery decisions for everyday life.",
+      descriptionBn: "দৈনন্দিন জীবনের জন্য meal structure, portion, পানি পান এবং বাস্তবসম্মত বাজার পরিকল্পনা নিয়ে পরিচিতিমূলক nutrition course।",
+      outcomes: ["Build a balanced everyday plate", "Plan practical meals for a busy week", "Read basic food information more confidently"],
+      outcomesBn: ["প্রতিদিনের জন্য সুষম plate সাজানো", "ব্যস্ত সপ্তাহের জন্য ব্যবহারিক meal plan করা", "খাবারের মৌলিক তথ্য আরও আত্মবিশ্বাসের সঙ্গে বোঝা"],
+      requirements: ["No nutrition background required"],
+      requirementsBn: ["পুষ্টিবিদ্যা সম্পর্কে আগে থেকে ধারণা থাকা প্রয়োজন নেই"],
+      thumbnailUrl: "https://images.unsplash.com/photo-1539279006849-35e5504ce752?auto=format&fit=crop&w=1600&q=80",
+      estimatedMinutes: 55,
+      displayOrder: 20,
+      modules: [
+        {
+          title: "Build the plate",
+          titleBn: "প্লেট সাজানোর ভিত্তি",
+          description: "Use a simple visual method for everyday meals.",
+          descriptionBn: "প্রতিদিনের খাবারের জন্য সহজ visual method ব্যবহার করুন।",
+          lessons: [
+            { slug: "balanced-plate-method", title: "The balanced plate method", titleBn: "সুষম প্লেট পদ্ধতি", type: "ARTICLE", summary: "Use food groups to create a practical meal.", summaryBn: "বিভিন্ন food group মিলিয়ে ব্যবহারিক meal তৈরি করুন।", content: "Start with vegetables or fruit, add a protein source, include a suitable whole-grain or other carbohydrate source, and adjust portions to your needs and guidance.", contentBn: "সবজি বা ফল দিয়ে শুরু করুন, একটি protein source যোগ করুন, উপযুক্ত whole-grain বা অন্য carbohydrate source রাখুন এবং নিজের প্রয়োজন ও পেশাদার পরামর্শ অনুযায়ী portion ঠিক করুন।", durationMinutes: 18, isPreview: true },
+            { slug: "meal-planning-shopping", title: "Meal planning and shopping", titleBn: "Meal planning ও বাজার", type: "ARTICLE", summary: "Reduce last-minute food decisions with a short weekly plan.", summaryBn: "ছোট সাপ্তাহিক পরিকল্পনা দিয়ে শেষ মুহূর্তের খাবারের সিদ্ধান্ত কমান।", content: "Choose a few repeatable breakfasts, lunches and dinners, then build a grocery list around those meals before shopping.", contentBn: "কয়েকটি সহজ breakfast, lunch ও dinner বেছে নিন। এরপর বাজারে যাওয়ার আগে সেই meal-গুলোর ভিত্তিতে grocery list তৈরি করুন।", durationMinutes: 17, isPreview: false },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "safe-home-movement",
+      title: "Safe Home Movement",
+      titleBn: "নিরাপদ ঘরোয়া ব্যায়ামের ভিত্তি",
+      shortDescription: "Understand warm-up, progression and recovery principles for a safer home movement routine.",
+      shortDescriptionBn: "ঘরে ব্যায়ামের আগে warm-up, ধীরে ধীরে progression এবং recovery-এর মৌলিক নিয়ম বুঝুন।",
+      description: "A general education course for building a sensible home movement routine. It does not replace individualized medical or rehabilitation advice.",
+      descriptionBn: "বাড়িতে নিরাপদ ও বাস্তবসম্মত movement routine তৈরির সাধারণ শিক্ষা। ব্যক্তিগত চিকিৎসা বা rehabilitation advice-এর বিকল্প নয়।",
+      outcomes: ["Prepare for exercise with a simple warm-up", "Progress volume gradually", "Recognize when to stop and seek professional guidance"],
+      outcomesBn: ["সহজ warm-up দিয়ে ব্যায়ামের প্রস্তুতি নেওয়া", "ধীরে ধীরে exercise volume বাড়ানো", "কখন থামতে হবে এবং পেশাদার পরামর্শ নিতে হবে তা বোঝা"],
+      requirements: ["A clear, safe exercise space", "Follow clinician guidance if you have a medical condition or injury"],
+      requirementsBn: ["নিরাপদ ও খালি exercise space", "কোনো শারীরিক সমস্যা বা injury থাকলে চিকিৎসকের নির্দেশনা অনুসরণ করুন"],
+      thumbnailUrl: "https://images.unsplash.com/photo-1767404890803-228d5390fcd4?auto=format&fit=crop&w=1600&q=80",
+      estimatedMinutes: 60,
+      displayOrder: 30,
+      modules: [
+        {
+          title: "Move with control",
+          titleBn: "নিয়ন্ত্রিতভাবে নড়াচড়া করুন",
+          description: "Start easy and build gradually.",
+          descriptionBn: "সহজভাবে শুরু করুন এবং ধীরে ধীরে বাড়ান।",
+          lessons: [
+            { slug: "warm-up-basics", title: "Warm-up basics", titleBn: "Warm-up-এর ভিত্তি", type: "VIDEO", summary: "Prepare joints, breathing and movement before harder effort.", summaryBn: "কঠিন ব্যায়ামের আগে joints, breathing ও movement প্রস্তুত করুন।", content: "Begin with comfortable movement and gradually increase range and pace. Stop if you experience concerning pain, dizziness or other unusual symptoms.", contentBn: "আরামদায়ক নড়াচড়া দিয়ে শুরু করে ধীরে ধীরে range ও pace বাড়ান। উদ্বেগজনক ব্যথা, মাথা ঘোরা বা অস্বাভাবিক উপসর্গ হলে থামুন।", durationMinutes: 15, isPreview: true },
+            { slug: "progress-and-recovery", title: "Progress and recovery", titleBn: "Progression ও recovery", type: "ARTICLE", summary: "More is not always better; recovery supports consistency.", summaryBn: "সবসময় বেশি করাই ভালো নয়; recovery নিয়মিততা বজায় রাখতে সাহায্য করে।", content: "Increase one variable at a time, keep easy days in the week, and prioritize sleep, hydration and appropriate recovery between harder sessions.", contentBn: "একবারে একটি বিষয় বাড়ান, সপ্তাহে easy day রাখুন এবং কঠিন session-এর মাঝে ঘুম, পানি ও প্রয়োজনীয় recovery-কে গুরুত্ব দিন।", durationMinutes: 18, isPreview: false },
+          ],
+        },
+      ],
+    },
+  ];
 
-  await prisma.courseLesson.upsert({
-    where: { moduleId_slug: { moduleId: moduleOne.id, slug: "your-health-baseline" } },
-    update: { title: "Your health baseline", isPublished: true },
-    create: { moduleId: moduleOne.id, title: "Your health baseline", slug: "your-health-baseline", type: "ARTICLE", summary: "Create a simple snapshot of your current habits.", content: "Before changing your routine, observe it for three days. Record sleep, water, meals, movement and stress without judging yourself.\nUse the notes to choose one small improvement for the next week.", durationMinutes: 15, position: 1, isPreview: true },
-  });
+  for (const item of courseSeeds) {
+    const existing = await prisma.course.findUnique({ where: { slug: item.slug } });
+    const course = existing
+      ? await prisma.course.update({
+          where: { id: existing.id },
+          data: {
+            categoryId: category.id,
+            instructorId: instructor.id,
+            titleBn: existing.titleBn ?? item.titleBn,
+            shortDescriptionBn: existing.shortDescriptionBn ?? item.shortDescriptionBn,
+            descriptionBn: existing.descriptionBn ?? item.descriptionBn,
+            learningOutcomesBn: existing.learningOutcomesBn.length ? existing.learningOutcomesBn : item.outcomesBn,
+            requirementsBn: existing.requirementsBn.length ? existing.requirementsBn : item.requirementsBn,
+            thumbnailUrl: existing.thumbnailUrl ?? item.thumbnailUrl,
+            status: existing.status === "DRAFT" ? "PUBLISHED" : existing.status,
+            publishedAt: existing.publishedAt ?? new Date(),
+          },
+        })
+      : await prisma.course.create({
+          data: {
+            categoryId: category.id,
+            instructorId: instructor.id,
+            title: item.title,
+            titleBn: item.titleBn,
+            slug: item.slug,
+            shortDescription: item.shortDescription,
+            shortDescriptionBn: item.shortDescriptionBn,
+            description: item.description,
+            descriptionBn: item.descriptionBn,
+            learningOutcomes: item.outcomes,
+            learningOutcomesBn: item.outcomesBn,
+            requirements: item.requirements,
+            requirementsBn: item.requirementsBn,
+            level: "BEGINNER",
+            status: "PUBLISHED",
+            language: "Bangla",
+            thumbnailUrl: item.thumbnailUrl,
+            price: 0,
+            isFeatured: item.displayOrder === 10,
+            certificateEnabled: true,
+            estimatedMinutes: item.estimatedMinutes,
+            publishedAt: new Date(),
+            displayOrder: item.displayOrder,
+          },
+        });
 
-  await prisma.courseLesson.upsert({
-    where: { moduleId_slug: { moduleId: moduleOne.id, slug: "the-four-daily-pillars" } },
-    update: { title: "The four daily pillars", isPublished: true },
-    create: { moduleId: moduleOne.id, title: "The four daily pillars", slug: "the-four-daily-pillars", type: "VIDEO", summary: "Sleep, food, movement and recovery work together.", content: "Focus on consistency instead of perfection. A realistic routine repeated most days is more useful than an extreme plan followed briefly.", durationMinutes: 20, position: 2 },
-  });
+    for (const [moduleIndex, moduleSeed] of item.modules.entries()) {
+      const position = moduleIndex + 1;
+      const module = await prisma.courseModule.upsert({
+        where: { courseId_position: { courseId: course.id, position } },
+        update: { isPublished: true },
+        create: { courseId: course.id, title: moduleSeed.title, titleBn: moduleSeed.titleBn, description: moduleSeed.description, descriptionBn: moduleSeed.descriptionBn, position, isPublished: true },
+      });
+      const existingModule = await prisma.courseModule.findUnique({ where: { id: module.id } });
+      if (existingModule && (!existingModule.titleBn || !existingModule.descriptionBn)) {
+        await prisma.courseModule.update({ where: { id: module.id }, data: { titleBn: existingModule.titleBn ?? moduleSeed.titleBn, descriptionBn: existingModule.descriptionBn ?? moduleSeed.descriptionBn, isPublished: true } });
+      }
 
-  const moduleTwo = await prisma.courseModule.upsert({
-    where: { courseId_position: { courseId: course.id, position: 2 } },
-    update: { title: "Build your weekly plan", isPublished: true },
-    create: { courseId: course.id, title: "Build your weekly plan", description: "Turn the foundation into a repeatable plan.", position: 2 },
-  });
-
-  await prisma.courseLesson.upsert({
-    where: { moduleId_slug: { moduleId: moduleTwo.id, slug: "design-a-seven-day-plan" } },
-    update: { title: "Design a seven-day plan", isPublished: true },
-    create: { moduleId: moduleTwo.id, title: "Design a seven-day plan", slug: "design-a-seven-day-plan", type: "ARTICLE", summary: "Choose simple actions that fit your schedule.", content: "Select one action for sleep, one for meals and one for movement. Make each action small enough to complete on a busy day.", durationMinutes: 20, position: 1 },
-  });
+      for (const [lessonIndex, lessonSeed] of moduleSeed.lessons.entries()) {
+        const lessonPosition = lessonIndex + 1;
+        const existingLesson = await prisma.courseLesson.findUnique({ where: { moduleId_slug: { moduleId: module.id, slug: lessonSeed.slug } } });
+        if (existingLesson) {
+          await prisma.courseLesson.update({
+            where: { id: existingLesson.id },
+            data: {
+              titleBn: existingLesson.titleBn ?? lessonSeed.titleBn,
+              summaryBn: existingLesson.summaryBn ?? lessonSeed.summaryBn,
+              contentBn: existingLesson.contentBn ?? lessonSeed.contentBn,
+              isPublished: true,
+            },
+          });
+        } else {
+          await prisma.courseLesson.create({
+            data: { moduleId: module.id, title: lessonSeed.title, titleBn: lessonSeed.titleBn, slug: lessonSeed.slug, type: lessonSeed.type as "ARTICLE" | "VIDEO", summary: lessonSeed.summary, summaryBn: lessonSeed.summaryBn, content: lessonSeed.content, contentBn: lessonSeed.contentBn, durationMinutes: lessonSeed.durationMinutes, position: lessonPosition, isPreview: lessonSeed.isPreview, isPublished: true },
+          });
+        }
+      }
+    }
+  }
 
   await prisma.systemSetting.upsert({
     where: { key: "phase7.learning.seed-version" },
-    update: { value: { version: 1, appliedAt: new Date().toISOString() } },
-    create: { key: "phase7.learning.seed-version", value: { version: 1, appliedAt: new Date().toISOString() } },
+    update: { value: { version: 2, checkedAt: new Date().toISOString(), courses: 3 } },
+    create: { key: "phase7.learning.seed-version", value: { version: 2, appliedAt: new Date().toISOString(), courses: 3 } },
   });
 }
 

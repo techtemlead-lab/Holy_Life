@@ -9,7 +9,9 @@ export async function listStoreProducts(input: { category?: string | null; q?: s
     ...(input.q
       ? { OR: [
           { name: { contains: input.q, mode: "insensitive" } },
+          { nameBn: { contains: input.q, mode: "insensitive" } },
           { shortDescription: { contains: input.q, mode: "insensitive" } },
+          { shortDescriptionBn: { contains: input.q, mode: "insensitive" } },
           { variants: { some: { sku: { contains: input.q, mode: "insensitive" }, isActive: true } } },
         ] }
       : {}),

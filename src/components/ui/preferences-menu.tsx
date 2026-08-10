@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -23,6 +23,12 @@ function resolveTheme(preference: ThemePreference): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+function themeIcon(preference: ThemePreference): "sun" | "moon" | "monitor" {
+  if (preference === "light") return "sun";
+  if (preference === "dark") return "moon";
+  return "monitor";
+}
+
 export function PreferencesMenu({
   locale: initialLocale,
   themePreference: initialThemePreference,
@@ -33,8 +39,10 @@ export function PreferencesMenu({
   placement?: "default" | "mobile" | "auth";
 }) {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [themePreference, setThemePreference] = useState<ThemePreference>(initialThemePreference);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   useEffect(() => {
     const applyResolvedTheme = () => {
@@ -51,6 +59,24 @@ export function PreferencesMenu({
     return () => media.removeEventListener("change", onChange);
   }, [themePreference]);
 
+  useEffect(() => {
+    if (!themeOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setThemeOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setThemeOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [themeOpen]);
+
   const changeLocale = (nextLocale: Locale) => {
     if (nextLocale === locale) return;
     setLocale(nextLocale);
@@ -63,53 +89,71 @@ export function PreferencesMenu({
 
   const changeTheme = (nextTheme: ThemePreference) => {
     setThemePreference(nextTheme);
+    setThemeOpen(false);
     window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     writePreferenceCookie(THEME_COOKIE, nextTheme);
     document.documentElement.dataset.themePreference = nextTheme;
     document.documentElement.dataset.theme = resolveTheme(nextTheme);
   };
 
+  const themeLabel = uiText(
+    locale,
+    `common.${themePreference}` as "common.light" | "common.dark" | "common.system",
+  );
+
   return (
-    <details className={`preferences-menu preferences-menu-${placement}`}>
-      <summary aria-label={`${uiText(locale, "common.language")} · ${uiText(locale, "common.appearance")}`}>
-        <Icon name="globe" size={18} />
-        <span className="preferences-summary-copy">
-          <strong>{locale === "bn" ? "বাংলা" : "EN"}</strong>
-          <small>{uiText(locale, `common.${themePreference}` as "common.light" | "common.dark" | "common.system")}</small>
-        </span>
-        <Icon name="chevron-down" size={15} />
-      </summary>
-
-      <div className="preferences-popover">
-        <section aria-labelledby="preferences-language-title">
-          <div className="preferences-group-title" id="preferences-language-title">
-            <Icon name="globe" size={16} />
-            <span>{uiText(locale, "common.language")}</span>
-          </div>
-          <div className="preferences-segmented" role="group" aria-label={uiText(locale, "common.language")}>
-            <button aria-pressed={locale === "bn"} className={locale === "bn" ? "is-active" : ""} onClick={() => changeLocale("bn")} type="button">বাংলা</button>
-            <button aria-pressed={locale === "en"} className={locale === "en" ? "is-active" : ""} onClick={() => changeLocale("en")} type="button">EN</button>
-          </div>
-        </section>
-
-        <section aria-labelledby="preferences-theme-title">
-          <div className="preferences-group-title" id="preferences-theme-title">
-            <Icon name="settings" size={16} />
-            <span>{uiText(locale, "common.appearance")}</span>
-          </div>
-          <div className="preferences-theme-grid" role="group" aria-label={uiText(locale, "common.appearance")}>
-            <button aria-pressed={themePreference === "light"} className={themePreference === "light" ? "is-active" : ""} onClick={() => changeTheme("light")} type="button">
-              <Icon name="sun" size={17} /><span>{uiText(locale, "common.light")}</span>
-            </button>
-            <button aria-pressed={themePreference === "dark"} className={themePreference === "dark" ? "is-active" : ""} onClick={() => changeTheme("dark")} type="button">
-              <Icon name="moon" size={17} /><span>{uiText(locale, "common.dark")}</span>
-            </button>
-            <button aria-pressed={themePreference === "system"} className={themePreference === "system" ? "is-active" : ""} onClick={() => changeTheme("system")} type="button">
-              <Icon name="monitor" size={17} /><span>{uiText(locale, "common.system")}</span>
-            </button>
-          </div>
-        </section>
+    <div className={`preferences-controls preferences-controls-${placement}`} ref={rootRef}>
+      <div className="locale-switcher" aria-label={uiText(locale, "common.language")} role="group">
+        <button
+          aria-pressed={locale === "bn"}
+          className={locale === "bn" ? "is-active" : ""}
+          onClick={() => changeLocale("bn")}
+          type="button"
+        >
+          BN
+        </button>
+        <button
+          aria-pressed={locale === "en"}
+          className={locale === "en" ? "is-active" : ""}
+          onClick={() => changeLocale("en")}
+          type="button"
+        >
+          EN
+        </button>
       </div>
-    </details>
+
+      <div className={`theme-selector ${themeOpen ? "is-open" : ""}`}>
+        <button
+          aria-expanded={themeOpen}
+          aria-haspopup="menu"
+          className="theme-selector-trigger"
+          onClick={() => setThemeOpen((current) => !current)}
+          type="button"
+        >
+          <Icon name={themeIcon(themePreference)} size={16} />
+          <span>{themeLabel}</span>
+          <Icon name="chevron-down" size={14} />
+        </button>
+
+        {themeOpen ? (
+          <div className="theme-selector-menu" role="menu" aria-label={uiText(locale, "common.appearance")}>
+            {(["light", "dark", "system"] as const).map((option) => (
+              <button
+                aria-checked={themePreference === option}
+                className={themePreference === option ? "is-active" : ""}
+                key={option}
+                onClick={() => changeTheme(option)}
+                role="menuitemradio"
+                type="button"
+              >
+                <Icon name={themeIcon(option)} size={17} />
+                <span>{uiText(locale, `common.${option}` as "common.light" | "common.dark" | "common.system")}</span>
+                {themePreference === option ? <Icon name="check" size={15} /> : <span className="theme-selector-check-placeholder" />}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 }

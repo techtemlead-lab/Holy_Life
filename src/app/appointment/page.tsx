@@ -9,6 +9,7 @@ import { addDaysToDateInput, compareDateInputs, formatDisplayDate, isDateInput, 
 import { db } from "@/lib/db";
 import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
+import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -80,13 +81,13 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                   <span>{uiText(locale, "appointment.department")}</span>
                   <select defaultValue={params.department ?? ""} name="department">
                     <option value="">{uiText(locale, "appointment.allDepartments")}</option>
-                    {departments.map((department) => <option key={department.id} value={department.slug}>{department.name}</option>)}
+                    {departments.map((department) => <option key={department.id} value={department.slug}>{localizedText(locale, department.name, department.nameBn)}</option>)}
                   </select>
                 </label>
                 <label className="form-field">
                   <span>{uiText(locale, "appointment.doctor")}</span>
                   <select defaultValue={selectedDoctorId} name="doctorId" required>
-                    {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name} — {doctor.specialization}</option>)}
+                    {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{localizedText(locale, doctor.name, doctor.nameBn)} — {localizedText(locale, doctor.specialization, doctor.specializationBn)}</option>)}
                   </select>
                 </label>
                 <label className="form-field">
@@ -110,11 +111,12 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
               {selectedDoctor ? (
                 <>
                   <div className="appointment-selected-doctor">
-                    <DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={selectedDoctor.name} />
+                    <DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={localizedText(locale, selectedDoctor.name, selectedDoctor.nameBn)} />
                     <div>
-                      <span className="content-kicker">{selectedDoctor.department.name}</span>
-                      <h3>{selectedDoctor.name}</h3>
-                      <p>{selectedDoctor.designation} · {selectedDoctor.specialization}</p>
+                      <span className="content-kicker">{localizedText(locale, selectedDoctor.department.name, selectedDoctor.department.nameBn)}</span>
+                      <h3>{localizedText(locale, selectedDoctor.name, selectedDoctor.nameBn)}</h3>
+                      <p>{localizedText(locale, selectedDoctor.designation, selectedDoctor.designationBn)} · {localizedText(locale, selectedDoctor.specialization, selectedDoctor.specializationBn)}</p>
+                      {localizedOptionalText(locale, selectedDoctor.qualifications, selectedDoctor.qualificationsBn) ? <small>{localizedOptionalText(locale, selectedDoctor.qualifications, selectedDoctor.qualificationsBn)}</small> : null}
                       <span>{formatDisplayDate(selectedDate, numberLocale)} · {uiText(locale, "appointment.consultationFee")} ৳{Number(selectedDoctor.consultationFee).toLocaleString(numberLocale)}</span>
                     </div>
                   </div>

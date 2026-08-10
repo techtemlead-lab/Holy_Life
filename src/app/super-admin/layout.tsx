@@ -25,12 +25,12 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
     <PanelShell
       locale={preferences.locale}
       navigation={superAdminNavigation}
-      subtitle={preferences.locale === "bn" ? "Owner control center" : "Owner control center"}
+      subtitle={preferences.locale === "bn" ? "মালিকের নিয়ন্ত্রণ কেন্দ্র" : "Owner control center"}
       surface="super-admin"
       themePreference={preferences.themePreference}
-      title="Super Admin"
+      title={preferences.locale === "bn" ? "সুপার অ্যাডমিন" : "Super Admin"}
       userName={session.user.name}
-      userRole="Super Admin"
+      userRole={preferences.locale === "bn" ? "সুপার অ্যাডমিন" : "Super Admin"}
     >
       {children}
     </PanelShell>

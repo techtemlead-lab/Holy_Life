@@ -29,7 +29,7 @@ test("bilingual UI is centralized and default CMS content is translated safely",
   assert.match(dictionary, /const en = \{/);
   assert.match(dictionary, /const bn: Record<keyof typeof en, string> = \{/);
   assert.match(dictionary, /"home\.quickTitle": "আজ আপনি কী করতে চান\?"/);
-  assert.match(defaults, /Custom editor-entered CMS copy/);
+  assert.match(defaults, /authorized editor enters in the CMS is preserved verbatim/);
   assert.match(publicRenderer, /localizeDefaultCmsText/);
 });
 

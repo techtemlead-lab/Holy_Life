@@ -16,7 +16,7 @@ export default async function WebsiteCmsPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader
-        eyebrow="Phase 4 public website CMS"
+        eyebrow="Public website CMS"
         title="Website content management"
         description="Create pages, edit structured sections, manage public navigation, preview drafts, publish safely, and restore previous revisions."
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Website" }]}
@@ -45,7 +45,7 @@ export default async function WebsiteCmsPage({ searchParams }: { searchParams: P
                   <td><ButtonLink href={`/admin/website/pages/${page.id}`} variant="secondary">Edit page</ButtonLink></td>
                 </tr>
               ))}
-              {pages.length === 0 ? <tr><td colSpan={6}>No CMS pages have been seeded yet. Run the Phase 4 migration/seed deployment.</td></tr> : null}
+              {pages.length === 0 ? <tr><td colSpan={6}>No CMS pages are available yet. Create or publish the required public pages before launch.</td></tr> : null}
             </tbody>
           </table>
         </div>

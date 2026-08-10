@@ -28,7 +28,7 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Doctors" }]} description="Manage public doctor profiles, fees, status, and linked weekly schedules." eyebrow="Phase 5 · Healthcare" title="Doctor management" actions={<ButtonLink href="/admin/healthcare/doctors/create" icon="doctor">Add doctor</ButtonLink>} />
+      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Doctors" }]} description="Manage public doctor profiles, fees, status, and linked weekly schedules." eyebrow="Healthcare team" title="Doctor management" actions={<ButtonLink href="/admin/healthcare/doctors/create" icon="doctor">Add doctor</ButtonLink>} />
       <AppointmentFlash error={params.error} success={params.success} />
       <section className="metric-grid metric-grid-four">
         <MetricCard helper="Available publicly" icon="doctor" label="Active doctors" tone="health" value={String(countFor("ACTIVE"))} />

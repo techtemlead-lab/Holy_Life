@@ -5,13 +5,16 @@ import { Icon } from "@/components/ui/icon";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
+import { localizedText } from "@/lib/i18n/content";
+import { uiText } from "@/lib/i18n/dictionary";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Appointment requested | Holy Life", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AppointmentSuccessPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const session = await requireAuthenticatedSession("/appointment/success");
-  const { code = "" } = await searchParams;
+  const [{ code = "" }, { locale }] = await Promise.all([searchParams, getUiPreferences()]);
   const appointment = code
     ? await db.appointment.findFirst({ where: { code, userId: session.user.id }, include: { doctor: true, department: true } })
     : null;
@@ -22,18 +25,21 @@ export default async function AppointmentSuccessPage({ searchParams }: { searchP
         <div className="public-container">
           <div className="appointment-success-card">
             <span className="appointment-success-icon"><Icon name="appointment" size={31} /></span>
-            <span className="content-kicker">Request received</span>
-            <h1>{appointment ? "Your appointment request is saved." : "Appointment request submitted."}</h1>
-            <p>Holy Life staff will review the request. Track confirmation and changes from your dashboard.</p>
+            <span className="content-kicker">{uiText(locale, "appointmentSuccess.kicker")}</span>
+            <h1>{uiText(locale, appointment ? "appointmentSuccess.saved" : "appointmentSuccess.submitted")}</h1>
+            <p>{uiText(locale, "appointmentSuccess.description")}</p>
             {appointment ? (
               <div className="appointment-confirmation-summary">
-                <div><span>Appointment code</span><strong>{appointment.code}</strong></div>
-                <div><span>Doctor</span><strong>{appointment.doctor.name}</strong></div>
-                <div><span>Date</span><strong>{formatDisplayDate(appointment.appointmentDate)}</strong></div>
-                <div><span>Time</span><strong>{formatDisplayTime(appointment.startTime)}</strong></div>
+                <div><span>{uiText(locale, "appointmentSuccess.code")}</span><strong>{appointment.code}</strong></div>
+                <div><span>{uiText(locale, "appointmentSuccess.doctor")}</span><strong>{localizedText(locale, appointment.doctor.name, appointment.doctor.nameBn)}</strong></div>
+                <div><span>{uiText(locale, "appointmentSuccess.date")}</span><strong>{formatDisplayDate(appointment.appointmentDate, locale)}</strong></div>
+                <div><span>{uiText(locale, "appointmentSuccess.time")}</span><strong>{formatDisplayTime(appointment.startTime, locale)}</strong></div>
               </div>
             ) : null}
-            <div className="appointment-success-actions"><Link className="public-primary-button" href="/dashboard/healthcare/appointments">Open my appointments</Link><Link className="public-secondary-button" href="/appointment">Book another</Link></div>
+            <div className="appointment-success-actions">
+              <Link className="public-primary-button" href="/dashboard/healthcare/appointments">{uiText(locale, "appointmentSuccess.openAppointments")}</Link>
+              <Link className="public-secondary-button" href="/appointment">{uiText(locale, "appointmentSuccess.bookAnother")}</Link>
+            </div>
           </div>
         </div>
       </section>

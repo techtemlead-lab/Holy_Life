@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (name.length < 2 || code.length < 2 || slug.length < 2) return appointmentRedirect(request, path, "error", "Name, code, and a valid slug are required.");
     const duplicate = await db.medicalDepartment.findFirst({ where: { id: { not: departmentId }, OR: [{ code }, { slug }] }, select: { id: true } });
     if (duplicate) return appointmentRedirect(request, path, "error", "Department code or slug already exists.");
-    const department = await db.medicalDepartment.update({ where: { id: departmentId }, data: { name, code, slug, description: formLongText(form, "description", 500) || null, displayOrder: formInteger(form, "displayOrder", 100, 0, 10000), isActive: true } });
+    const department = await db.medicalDepartment.update({ where: { id: departmentId }, data: { name, nameBn: formText(form, "nameBn", 100) || null, code, slug, description: formLongText(form, "description", 500) || null, descriptionBn: formLongText(form, "descriptionBn", 500) || null, displayOrder: formInteger(form, "displayOrder", 100, 0, 10000), isActive: true } });
     await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "HEALTHCARE", targetType: "MedicalDepartment", targetId: department.id, metadata: { code, slug, name }, ipAddress: clientIp(request), userAgent: userAgent(request) });
     return appointmentRedirect(request, path, "success", "Medical department updated.");
   } catch (error) {

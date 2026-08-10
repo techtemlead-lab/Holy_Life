@@ -41,7 +41,7 @@ export default async function DashboardModulePage({
       baseHref={`/dashboard/${department}`}
       breadcrumbs={breadcrumbsFromSegments("Dashboard", "/dashboard", segments)}
       description={`Manage your ${title.toLowerCase()} from the unified Holy Life account.`}
-      emptyDescription="This Phase 1 delivery completes the responsive dashboard shell and navigation pattern. Live data and user workflows will be connected in the related business phase."
+      emptyDescription="No records are available in this section yet. When activity is added, it will appear here automatically according to your account access."
       emptyTitle={`No ${title.toLowerCase()} to show yet`}
       tabs={tabs}
       title={title}

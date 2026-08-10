@@ -36,7 +36,7 @@ export default async function LaunchReadinessPage({
   return (
     <div className="admin-page">
       <PageHeader
-        eyebrow="Phase 14"
+        eyebrow="Launch assurance"
         title="Production launch readiness"
         description="A fail-closed launch gate. Holy Life is launch-ready only when automated blockers are cleared and every manual acceptance gate is signed off."
       />
@@ -212,7 +212,7 @@ export default async function LaunchReadinessPage({
           <div>
             <span>
               <strong>No automatic completion tags</strong>
-              <small>Phase 11–13 acceptance remains visible until the owner records the required evidence.</small>
+              <small>Required acceptance evidence remains visible until the owner records the final decision.</small>
             </span>
           </div>
           <div>
