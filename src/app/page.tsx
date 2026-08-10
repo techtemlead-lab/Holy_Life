@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicPageRenderer } from "@/components/cms/public-page-renderer";
+import { HomeExperience } from "@/components/home/home-experience";
 import { PublicShell } from "@/components/layout/public-shell";
 import { getPublishedWebsitePage } from "@/lib/cms/queries";
 
@@ -12,5 +13,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const page = await getPublishedWebsitePage("home");
-  return <PublicShell>{page ? <PublicPageRenderer page={page} /> : null}</PublicShell>;
+  return <PublicShell>{page ? <PublicPageRenderer insertBeforeFinalCta={<HomeExperience />} page={page} /> : <HomeExperience />}</PublicShell>;
 }

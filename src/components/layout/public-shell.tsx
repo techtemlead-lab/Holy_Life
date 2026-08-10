@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PublicMobileMenu } from "@/components/layout/public-mobile-menu";
 import { Icon } from "@/components/ui/icon";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getWebsiteBranding, getWebsiteNavigation } from "@/lib/cms/queries";
@@ -43,6 +44,12 @@ export async function PublicHeader() {
             </>
           )}
         </div>
+        <PublicMobileMenu
+          accountHref={accountHref}
+          navigation={navigation.header}
+          signedIn={Boolean(session)}
+          userName={session?.user.name}
+        />
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { readItems, readString } from "@/lib/cms/content";
 import type { CmsSectionContent, PublicWebsitePage, PublicWebsiteSection } from "@/lib/cms/types";
@@ -181,6 +182,27 @@ function renderSection(section: PublicWebsiteSection) {
   }
 }
 
-export function PublicPageRenderer({ page }: { page: PublicWebsitePage }) {
-  return <>{page.sections.filter((section) => section.isEnabled).sort((a, b) => a.position - b.position).map(renderSection)}</>;
+export function PublicPageRenderer({
+  page,
+  insertBeforeFinalCta,
+}: {
+  page: PublicWebsitePage;
+  insertBeforeFinalCta?: ReactNode;
+}) {
+  const sections = page.sections
+    .filter((section) => section.isEnabled)
+    .sort((a, b) => a.position - b.position);
+  const finalCtaIndex = sections.map((section) => section.type).lastIndexOf("CTA");
+
+  return (
+    <>
+      {sections.map((section, index) => (
+        <Fragment key={section.id}>
+          {insertBeforeFinalCta && index === finalCtaIndex ? insertBeforeFinalCta : null}
+          {renderSection(section)}
+        </Fragment>
+      ))}
+      {insertBeforeFinalCta && finalCtaIndex === -1 ? insertBeforeFinalCta : null}
+    </>
+  );
 }
