@@ -77,12 +77,13 @@ test("dark mode uses semantic layered surfaces across public, auth, panels, tabl
   assert.match(css, /html\[data-theme="dark"\] :is\(input,select,textarea\)/);
 });
 
-test("Bangla typography and target viewport strategy are explicit", () => {
+test("Bangla and English share identical typography sizing and spacing rules", () => {
   const css = read("src/app/globals.css");
 
-  assert.match(css, /html\[lang\^="bn"\] body/);
-  assert.match(css, /"Noto Sans Bengali", "Hind Siliguri"/);
-  assert.match(css, /line-height: 1\.68/);
+  assert.match(css, /font-family: Inter, "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI"/);
+  assert.match(css, /body,\s*\nbutton,\s*\ninput,\s*\nselect,\s*\ntextarea \{\s*\n  font: inherit;/);
+  assert.doesNotMatch(css, /html\[lang\^="bn"\]/);
+  assert.doesNotMatch(css, /line-height: 1\.68/);
   assert.match(css, /@media \(max-width: 480px\)/);
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /@media \(max-width: 900px\)/);
