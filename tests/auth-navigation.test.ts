@@ -17,7 +17,10 @@ test("primary auth forms use browser-native POST redirects", () => {
 test("Super Admin has a dedicated /super-admin login backed by server env credentials", () => {
   const page = read("src/app/super-admin/page.tsx");
   const route = read("src/app/api/super-admin/login/route.ts");
-  assert.match(page, /Super Admin sign in/);
+  const dictionary = read("src/lib/i18n/dictionary.ts");
+
+  assert.match(page, /uiText\(locale, "auth\.superAdminSignIn"\)/);
+  assert.match(dictionary, /"auth\.superAdminSignIn": "Super Admin sign in"/);
   assert.match(page, /action="\/api\/super-admin\/login"/);
   assert.match(route, /INITIAL_SUPER_ADMIN_EMAIL/);
   assert.match(route, /INITIAL_SUPER_ADMIN_PASSWORD/);
@@ -44,9 +47,12 @@ test("public password recovery does not manage Super Admin env credentials", () 
   assert.match(reset, /Super Admin credentials are managed from the server environment/);
 });
 
-test("public header keeps a role-aware account destination", () => {
+test("public header keeps a localized role-aware account destination", () => {
   const source = read("src/components/layout/public-shell.tsx");
-  assert.match(source, /My account/);
+  const dictionary = read("src/lib/i18n/dictionary.ts");
+
+  assert.match(source, /uiText\(locale, "public\.myAccount"\)/);
+  assert.match(dictionary, /"public\.myAccount": "My account"/);
   assert.match(source, /\/super-admin/);
   assert.match(source, /\/admin/);
   assert.match(source, /\/dashboard/);
