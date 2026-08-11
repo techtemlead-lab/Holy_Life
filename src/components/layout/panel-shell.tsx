@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
-import { TabBar } from "@/components/ui/panel-ui";
 import type { NavigationItem } from "@/config/navigation";
 import { localizeNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -54,24 +53,31 @@ function activeMainSectionId(navigation: readonly NavigationItem[], pathname: st
   return navigation.find((item) => itemContainsPath(item, pathname))?.id ?? null;
 }
 
+type ContextualTabGroup = {
+  label: string;
+  items: NavigationItem[];
+};
+
 function contextualTabGroups(
   navigation: readonly NavigationItem[],
   pathname: string,
-): NavigationItem[][] {
+): ContextualTabGroup[] {
   const mainSection = navigation.find((item) => itemContainsPath(item, pathname));
   if (!mainSection?.children?.length) return [];
 
   const selectedSubsection = mainSection.children.find((item) => itemContainsPath(item, pathname));
   if (!selectedSubsection?.children?.length) return [];
 
-  const groups: NavigationItem[][] = [selectedSubsection.children];
+  const groups: ContextualTabGroup[] = [
+    { label: selectedSubsection.label, items: selectedSubsection.children },
+  ];
   const selectedChild = selectedSubsection.children.find((item) => itemContainsPath(item, pathname));
 
   // Super Admin can expose Master Admin modules one level deeper. Keep that
-  // extra hierarchy in the workspace as a second tab row instead of returning
+  // extra hierarchy in the workspace as a second tab group instead of returning
   // it to the sidebar.
   if (selectedChild?.children?.length) {
-    groups.push(selectedChild.children);
+    groups.push({ label: selectedChild.label, items: selectedChild.children });
   }
 
   return groups;
@@ -216,35 +222,64 @@ function WorkspaceContextTabs({
   pathname: string;
   locale: Locale;
 }) {
-  const groups = contextualTabGroups(navigation, pathname);
+  const groups = contextualTabGroups(navigation, pathname)
+    .map((group) => {
+      const tabs = group.items.flatMap((item) => {
+        const href = primaryDestination(item);
+        if (!href) return [];
+        return [{
+          href,
+          label: localizeNavigationLabel(locale, item.label),
+          active: itemContainsPath(item, pathname),
+          icon: item.icon,
+        }];
+      });
+
+      return {
+        label: localizeNavigationLabel(locale, group.label),
+        tabs,
+      };
+    })
+    .filter((group) => group.tabs.length > 1);
+
   if (!groups.length) return null;
 
   return (
     <div className="panel-context-tabs" aria-label="Workspace section tabs">
-      {groups.map((items, groupIndex) => {
-        const tabs = items
-          .map((item) => {
-            const href = primaryDestination(item);
-            if (!href) return null;
-            return {
-              href,
-              label: localizeNavigationLabel(locale, item.label),
-              active: itemContainsPath(item, pathname),
-            };
-          })
-          .filter((item): item is { href: string; label: string; active: boolean } => Boolean(item));
-
-        if (tabs.length <= 1) return null;
-
-        return (
-          <div className={`panel-context-tab-row panel-context-tab-row-${groupIndex + 1}`} key={groupIndex}>
-            <TabBar
-              ariaLabel={groupIndex === 0 ? "Section pages" : "Page views"}
-              items={tabs}
-            />
+      {groups.map((group, groupIndex) => (
+        <section
+          className={`panel-context-tab-group panel-context-tab-group-${groupIndex + 1}`}
+          key={`${group.label}-${groupIndex}`}
+        >
+          <div className="panel-context-tab-heading">
+            <span className="panel-context-tab-kicker">{group.label}</span>
+            <span className="panel-context-tab-count">
+              {locale === "bn"
+                ? `${group.tabs.length}টি সেকশন`
+                : `${group.tabs.length} ${group.tabs.length === 1 ? "section" : "sections"}`}
+            </span>
           </div>
-        );
-      })}
+
+          <nav
+            className="panel-context-tab-list"
+            aria-label={groupIndex === 0 ? "Section pages" : "Page views"}
+          >
+            {group.tabs.map((tab) => (
+              <Link
+                aria-current={tab.active ? "page" : undefined}
+                className={`panel-context-tab-pill ${tab.active ? "is-active" : ""}`}
+                href={tab.href}
+                key={tab.href}
+              >
+                <span className="panel-context-tab-leading" aria-hidden="true">
+                  {tab.icon ? <Icon name={tab.icon} size={14} /> : <span className="panel-context-tab-dot" />}
+                </span>
+                <span>{tab.label}</span>
+              </Link>
+            ))}
+          </nav>
+        </section>
+      ))}
     </div>
   );
 }

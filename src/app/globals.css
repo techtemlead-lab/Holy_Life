@@ -8634,48 +8634,162 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
 }
 
 .panel-context-tabs {
-  margin: -2px 0 18px;
-  padding: 5px 14px 0;
+  margin: -2px 0 20px;
+  padding: 11px 14px 13px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 8px 22px rgb(18 39 46 / 4%);
+  box-shadow: 0 7px 20px rgb(18 39 46 / 4%);
 }
 
-.panel-context-tab-row + .panel-context-tab-row {
-  margin-top: -5px;
-  padding-top: 2px;
+.panel-context-tab-group + .panel-context-tab-group {
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-soft, var(--border));
 }
 
-.panel-context-tabs .tab-bar {
-  margin-bottom: 0;
-  border-bottom: 0;
+.panel-context-tab-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+  margin-bottom: 7px;
 }
 
-.panel-context-tabs .tab-link {
-  min-height: 43px;
-  padding-inline: 13px;
-  font-size: 12.5px;
+.panel-context-tab-kicker {
+  min-width: 0;
+  overflow: hidden;
+  color: #7c91ad;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.panel-context-tabs .tab-link.is-active {
-  font-weight: 750;
+.panel-context-tab-count {
+  flex: 0 0 auto;
+  color: #8799b1;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.panel-context-tab-row-2 .tab-link {
-  min-height: 38px;
-  font-size: 11.75px;
+.panel-context-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.panel-context-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #dbe3eb;
+  border-radius: 999px;
+  color: #30445d;
+  background: #f9fbfd;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.panel-context-tab-pill:hover {
+  border-color: #b9d9d2;
+  color: var(--primary-strong);
+  background: #f2faf8;
+}
+
+.panel-context-tab-pill:focus-visible {
+  outline: 3px solid rgb(22 112 93 / 18%);
+  outline-offset: 2px;
+}
+
+.panel-context-tab-pill.is-active {
+  border-color: #7fd9c8;
+  color: #0d735f;
+  background: #eafaf6;
+  box-shadow: 0 2px 7px rgb(18 112 92 / 8%);
+}
+
+.panel-context-tab-leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: #5f7690;
+}
+
+.panel-context-tab-pill.is-active .panel-context-tab-leading {
+  color: #0d8b72;
+}
+
+.panel-context-tab-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.66;
+}
+
+html[data-theme="dark"] .panel-context-tab-kicker,
+html[data-theme="dark"] .panel-context-tab-count {
+  color: #8ca2b6;
+}
+
+html[data-theme="dark"] .panel-context-tab-pill {
+  border-color: #2a3e45;
+  color: var(--hl-text-secondary);
+  background: #122126;
+}
+
+html[data-theme="dark"] .panel-context-tab-pill:hover {
+  border-color: #356c61;
+  color: #bce9df;
+  background: #132a29;
+}
+
+html[data-theme="dark"] .panel-context-tab-pill.is-active {
+  border-color: #2f8c79;
+  color: #baf0e4;
+  background: #123630;
 }
 
 @media (max-width: 760px) {
   .panel-context-tabs {
-    margin-bottom: 14px;
-    padding-inline: 8px;
+    margin: -4px 0 14px;
+    padding: 10px 10px 12px;
+    border-radius: 12px;
   }
 
-  .panel-context-tabs .tab-link {
-    min-height: 44px;
+  .panel-context-tab-heading {
+    margin-bottom: 8px;
+  }
+
+  .panel-context-tab-list {
+    flex-wrap: nowrap;
+    margin-inline: -2px;
+    padding: 2px 2px 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .panel-context-tab-pill {
+    flex: 0 0 auto;
+    min-height: 36px;
     padding-inline: 11px;
   }
 }
