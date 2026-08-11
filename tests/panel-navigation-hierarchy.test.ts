@@ -14,8 +14,9 @@ test("panel sidebar renders only main sections and their direct subsections", ()
 });
 
 test("main sidebar sections behave as a single-open accordion", () => {
-  assert.match(shell, /const \[openMainId, setOpenMainId\]/);
-  assert.match(shell, /setOpenMainId\(\(current\) => \(current === id \? null : id\)\)/);
+  assert.match(shell, /const \[openMainOverride, setOpenMainOverride\]/);
+  assert.match(shell, /current\?\.pathname === pathname \? current\.id : activeMainId/);
+  assert.match(shell, /currentOpenId === id \? null : id/);
   assert.match(shell, /isOpen=\{openMainId === item\.id\}/);
 });
 
@@ -28,7 +29,8 @@ test("subsections with children open their primary child and expose the rest as 
   assert.match(css, /\.panel-context-tabs/);
 });
 
-test("active route automatically keeps the owning main section expanded", () => {
+test("active route automatically keeps the owning main section expanded without effect-driven state sync", () => {
   assert.match(shell, /activeMainSectionId\(navigation, pathname\)/);
-  assert.match(shell, /if \(activeMainId\) setOpenMainId\(activeMainId\)/);
+  assert.match(shell, /openMainOverride\?\.pathname === pathname \? openMainOverride\.id : activeMainId/);
+  assert.doesNotMatch(shell, /if \(activeMainId\) setOpenMainId\(activeMainId\)/);
 });

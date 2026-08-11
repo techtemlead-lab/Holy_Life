@@ -265,15 +265,13 @@ export function PanelShell({
     () => activeMainSectionId(navigation, pathname),
     [navigation, pathname],
   );
-  const [openMainId, setOpenMainId] = useState<string | null>(() => activeMainId);
+  const [openMainOverride, setOpenMainOverride] = useState<{ pathname: string; id: string | null } | null>(null);
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
   const mobileOpen = mobileOpenPath === pathname;
+  const openMainId =
+    openMainOverride?.pathname === pathname ? openMainOverride.id : activeMainId;
   const closeMobileNavigation = () => setMobileOpenPath(null);
-
-  useEffect(() => {
-    if (activeMainId) setOpenMainId(activeMainId);
-  }, [activeMainId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -290,7 +288,11 @@ export function PanelShell({
   }, [mobileOpen]);
 
   const toggleMainSection = (id: string) => {
-    setOpenMainId((current) => (current === id ? null : id));
+    setOpenMainOverride((current) => {
+      const currentOpenId =
+        current?.pathname === pathname ? current.id : activeMainId;
+      return { pathname, id: currentOpenId === id ? null : id };
+    });
   };
 
   return (
