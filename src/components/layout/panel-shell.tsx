@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import { TabBar } from "@/components/ui/panel-ui";
 import type { NavigationItem } from "@/config/navigation";
 import { localizeNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -39,31 +40,108 @@ function itemContainsPath(item: NavigationItem, pathname: string): boolean {
   );
 }
 
-function SidebarItem({
+function primaryDestination(item: NavigationItem): string | undefined {
+  if (item.children?.length) {
+    for (const child of item.children) {
+      const childDestination = primaryDestination(child);
+      if (childDestination) return childDestination;
+    }
+  }
+  return item.href;
+}
+
+function activeMainSectionId(navigation: readonly NavigationItem[], pathname: string): string | null {
+  return navigation.find((item) => itemContainsPath(item, pathname))?.id ?? null;
+}
+
+function contextualTabGroups(
+  navigation: readonly NavigationItem[],
+  pathname: string,
+): NavigationItem[][] {
+  const mainSection = navigation.find((item) => itemContainsPath(item, pathname));
+  if (!mainSection?.children?.length) return [];
+
+  const selectedSubsection = mainSection.children.find((item) => itemContainsPath(item, pathname));
+  if (!selectedSubsection?.children?.length) return [];
+
+  const groups: NavigationItem[][] = [selectedSubsection.children];
+  const selectedChild = selectedSubsection.children.find((item) => itemContainsPath(item, pathname));
+
+  // Super Admin can expose Master Admin modules one level deeper. Keep that
+  // extra hierarchy in the workspace as a second tab row instead of returning
+  // it to the sidebar.
+  if (selectedChild?.children?.length) {
+    groups.push(selectedChild.children);
+  }
+
+  return groups;
+}
+
+function SidebarSubsection({
   item,
-  depth,
   pathname,
-  openIds,
+  onNavigate,
+  locale,
+}: {
+  item: NavigationItem;
+  pathname: string;
+  onNavigate: () => void;
+  locale: Locale;
+}) {
+  const href = primaryDestination(item);
+  const isBranchActive = itemContainsPath(item, pathname);
+  const label = localizeNavigationLabel(locale, item.label);
+  const className = [
+    "sidebar-link",
+    "sidebar-link-depth-1",
+    isBranchActive ? "is-active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (!href) {
+    return null;
+  }
+
+  return (
+    <li className="sidebar-item sidebar-subsection-item">
+      <Link
+        aria-current={isBranchActive ? "page" : undefined}
+        className={className}
+        href={href}
+        onClick={onNavigate}
+      >
+        <span className="sidebar-link-marker" aria-hidden="true" />
+        <span className="sidebar-link-label">{label}</span>
+        {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+      </Link>
+    </li>
+  );
+}
+
+function SidebarMainSection({
+  item,
+  pathname,
+  isOpen,
   onToggle,
   onNavigate,
   locale,
 }: {
   item: NavigationItem;
-  depth: number;
   pathname: string;
-  openIds: Set<string>;
+  isOpen: boolean;
   onToggle: (id: string) => void;
   onNavigate: () => void;
   locale: Locale;
 }) {
   const hasChildren = Boolean(item.children?.length);
   const isBranchActive = itemContainsPath(item, pathname);
-  const isExactActive = Boolean(item.href && pathname === item.href);
-  const isOpen = openIds.has(item.id) || isBranchActive;
+  const isExactActive = Boolean(item.href && pathname === item.href && !hasChildren);
   const label = localizeNavigationLabel(locale, item.label);
   const className = [
     "sidebar-link",
-    `sidebar-link-depth-${depth}`,
+    "sidebar-link-depth-0",
+    hasChildren ? "sidebar-main-trigger" : "",
     isExactActive ? "is-active" : "",
     isBranchActive && !isExactActive ? "is-branch-active" : "",
   ]
@@ -72,7 +150,7 @@ function SidebarItem({
 
   const content = (
     <>
-      {depth === 0 && item.icon ? (
+      {item.icon ? (
         <span className="sidebar-link-icon">
           <Icon name={item.icon} size={19} />
         </span>
@@ -90,53 +168,84 @@ function SidebarItem({
   );
 
   return (
-    <li className="sidebar-item">
+    <li className={`sidebar-item sidebar-main-item ${isOpen ? "is-open" : ""}`}>
       <div className="sidebar-link-row">
-        {item.href ? (
+        {hasChildren ? (
+          <button
+            aria-expanded={isOpen}
+            className={className}
+            onClick={() => onToggle(item.id)}
+            type="button"
+          >
+            {content}
+          </button>
+        ) : item.href ? (
           <Link className={className} href={item.href} onClick={onNavigate}>
             {content}
           </Link>
         ) : (
-          <button
-            className={className}
-            type="button"
-            aria-expanded={isOpen}
-            onClick={() => onToggle(item.id)}
-          >
+          <button className={className} type="button">
             {content}
           </button>
         )}
-
-        {item.href && hasChildren ? (
-          <button
-            className={`sidebar-expand-button ${isOpen ? "is-open" : ""}`}
-            type="button"
-            aria-label={`${isOpen ? uiText(locale, "common.collapse") : uiText(locale, "common.expand")} ${label}`}
-            aria-expanded={isOpen}
-            onClick={() => onToggle(item.id)}
-          >
-            <Icon name="chevron-right" size={16} />
-          </button>
-        ) : null}
       </div>
 
       {hasChildren && isOpen ? (
-        <ul className={`sidebar-submenu sidebar-submenu-depth-${depth + 1}`}>
+        <ul className="sidebar-submenu sidebar-submenu-depth-1">
           {item.children?.map((child) => (
-            <SidebarItem
-              depth={depth + 1}
+            <SidebarSubsection
               item={child}
               key={child.id}
               locale={locale}
               onNavigate={onNavigate}
-              onToggle={onToggle}
-              openIds={openIds}
               pathname={pathname}
             />
           ))}
         </ul>
       ) : null}
     </li>
+  );
+}
+
+function WorkspaceContextTabs({
+  navigation,
+  pathname,
+  locale,
+}: {
+  navigation: readonly NavigationItem[];
+  pathname: string;
+  locale: Locale;
+}) {
+  const groups = contextualTabGroups(navigation, pathname);
+  if (!groups.length) return null;
+
+  return (
+    <div className="panel-context-tabs" aria-label="Workspace section tabs">
+      {groups.map((items, groupIndex) => {
+        const tabs = items
+          .map((item) => {
+            const href = primaryDestination(item);
+            if (!href) return null;
+            return {
+              href,
+              label: localizeNavigationLabel(locale, item.label),
+              active: itemContainsPath(item, pathname),
+            };
+          })
+          .filter((item): item is { href: string; label: string; active: boolean } => Boolean(item));
+
+        if (tabs.length <= 1) return null;
+
+        return (
+          <div className={`panel-context-tab-row panel-context-tab-row-${groupIndex + 1}`} key={groupIndex}>
+            <TabBar
+              ariaLabel={groupIndex === 0 ? "Section pages" : "Page views"}
+              items={tabs}
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -152,11 +261,19 @@ export function PanelShell({
   themePreference,
 }: PanelShellProps) {
   const pathname = usePathname();
-  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const activeMainId = useMemo(
+    () => activeMainSectionId(navigation, pathname),
+    [navigation, pathname],
+  );
+  const [openMainId, setOpenMainId] = useState<string | null>(() => activeMainId);
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
   const mobileOpen = mobileOpenPath === pathname;
   const closeMobileNavigation = () => setMobileOpenPath(null);
+
+  useEffect(() => {
+    if (activeMainId) setOpenMainId(activeMainId);
+  }, [activeMainId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -172,13 +289,8 @@ export function PanelShell({
     };
   }, [mobileOpen]);
 
-  const toggleGroup = (id: string) => {
-    setOpenIds((current: Set<string>) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const toggleMainSection = (id: string) => {
+    setOpenMainId((current) => (current === id ? null : id));
   };
 
   return (
@@ -220,14 +332,13 @@ export function PanelShell({
         <nav className="sidebar-navigation" aria-label={`${title} navigation`}>
           <ul className="sidebar-menu">
             {navigation.map((item) => (
-              <SidebarItem
-                depth={0}
+              <SidebarMainSection
+                isOpen={openMainId === item.id}
                 item={item}
                 key={item.id}
                 locale={locale}
                 onNavigate={closeMobileNavigation}
-                onToggle={toggleGroup}
-                openIds={openIds}
+                onToggle={toggleMainSection}
                 pathname={pathname}
               />
             ))}
@@ -296,7 +407,10 @@ export function PanelShell({
           </div>
         </header>
 
-        <main className="panel-content">{children}</main>
+        <main className="panel-content">
+          <WorkspaceContextTabs locale={locale} navigation={navigation} pathname={pathname} />
+          {children}
+        </main>
       </div>
     </div>
   );

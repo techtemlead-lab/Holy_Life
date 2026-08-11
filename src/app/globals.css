@@ -8546,3 +8546,136 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
     grid-template-columns: 1fr;
   }
 }
+
+/* ========================================================================== */
+/* School-style panel navigation hierarchy                                    */
+/* Main section -> sidebar subsection -> contextual child tabs                */
+/* ========================================================================== */
+
+.sidebar-main-item {
+  margin-block: 4px;
+}
+
+.sidebar-main-trigger {
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--sidebar-muted);
+  font-weight: 650;
+}
+
+.sidebar-main-trigger:hover,
+.sidebar-main-trigger.is-branch-active,
+.sidebar-main-item.is-open > .sidebar-link-row .sidebar-main-trigger {
+  color: var(--sidebar-text);
+  border-color: rgb(255 255 255 / 7%);
+  background: rgb(255 255 255 / 5.5%);
+}
+
+.sidebar-main-item.is-open > .sidebar-link-row .sidebar-main-trigger {
+  box-shadow: inset 3px 0 0 rgb(82 185 159 / 78%);
+}
+
+.sidebar-main-trigger .sidebar-chevron {
+  margin-left: auto;
+}
+
+.sidebar-submenu-depth-1 {
+  margin: 5px 0 9px;
+  padding: 2px 0 2px 11px;
+}
+
+.sidebar-submenu-depth-1::before {
+  inset: 2px auto 3px 16px;
+  background: rgb(255 255 255 / 9%);
+}
+
+.sidebar-subsection-item + .sidebar-subsection-item {
+  margin-top: 1px;
+}
+
+.sidebar-subsection-item .sidebar-link-depth-1 {
+  min-height: 40px;
+  margin-left: 10px;
+  padding: 7px 10px 7px 18px;
+  border-radius: 8px;
+  color: var(--sidebar-muted);
+  font-size: 13.25px;
+}
+
+.sidebar-subsection-item .sidebar-link-depth-1:hover,
+.sidebar-subsection-item .sidebar-link-depth-1.is-active {
+  color: var(--sidebar-text);
+  background: rgb(255 255 255 / 5.5%);
+}
+
+.sidebar-subsection-item .sidebar-link-depth-1.is-active {
+  color: #ffffff;
+  background: rgb(43 158 132 / 20%);
+}
+
+.sidebar-subsection-item .sidebar-link-depth-1.is-active::before {
+  display: none;
+}
+
+.sidebar-subsection-item .sidebar-link-marker {
+  width: 5px;
+  height: 5px;
+  border: 0;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+/* Grandchildren are intentionally workspace tabs, never nested sidebar rows. */
+.sidebar-submenu-depth-2,
+.sidebar-link-depth-2 {
+  display: none !important;
+}
+
+.panel-context-tabs {
+  margin: -2px 0 18px;
+  padding: 5px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 22px rgb(18 39 46 / 4%);
+}
+
+.panel-context-tab-row + .panel-context-tab-row {
+  margin-top: -5px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border-soft, var(--border));
+}
+
+.panel-context-tabs .tab-bar {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.panel-context-tabs .tab-link {
+  min-height: 43px;
+  padding-inline: 13px;
+  font-size: 12.5px;
+}
+
+.panel-context-tabs .tab-link.is-active {
+  font-weight: 750;
+}
+
+.panel-context-tab-row-2 .tab-link {
+  min-height: 38px;
+  font-size: 11.75px;
+}
+
+@media (max-width: 760px) {
+  .panel-context-tabs {
+    margin-bottom: 14px;
+    padding-inline: 8px;
+  }
+
+  .panel-context-tabs .tab-link {
+    min-height: 44px;
+    padding-inline: 11px;
+  }
+}
