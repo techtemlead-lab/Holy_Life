@@ -269,6 +269,34 @@ enum DashboardNotificationKind {
   ACTION
 }
 
+enum WellnessProgramStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum WellnessEnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_USER
+  RESOLVED
+  CLOSED
+}
+
+enum SupportTicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
 
 enum MessagingChannel {
   EMAIL
@@ -456,6 +484,13 @@ model User {
   messagingCampaignsCreated MessagingCampaign[] @relation("MessagingCampaignCreatedBy")
   messagingDeliveries   MessagingDelivery[]
   savedItems             SavedItem[]
+  wellnessProgramsCoached WellnessProgram[] @relation("WellnessProgramCoach")
+  wellnessProgramsCreated WellnessProgram[] @relation("WellnessProgramCreatedBy")
+  wellnessProgramsUpdated WellnessProgram[] @relation("WellnessProgramUpdatedBy")
+  wellnessEnrollments     WellnessEnrollment[]
+  wellnessAssignments     WellnessEnrollment[] @relation("WellnessEnrollmentAssignedBy")
+  supportTickets          SupportTicket[]
+  supportMessages         SupportMessage[]
   paymentAccounts        PaymentAccount[]
   paymentTransactionsSubmitted PaymentTransaction[] @relation("PaymentTransactionSubmittedBy")
   paymentTransactionsVerified  PaymentTransaction[] @relation("PaymentTransactionVerifiedBy")
@@ -1931,6 +1966,92 @@ model MessagingDelivery {
   @@index([campaignId, status])
   @@index([userId, createdAt])
   @@index([providerMessageId])
+}
+
+model WellnessProgram {
+  id                  String                @id @default(cuid())
+  slug                String                @unique
+  name                String
+  nameBn              String?
+  summary             String?
+  summaryBn           String?
+  description         String?
+  descriptionBn       String?
+  coachUserId         String?
+  durationDays        Int                   @default(30)
+  allowSelfEnrollment Boolean               @default(false)
+  status              WellnessProgramStatus @default(DRAFT)
+  displayOrder        Int                   @default(0)
+  createdById         String?
+  updatedById         String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  coach               User?                 @relation("WellnessProgramCoach", fields: [coachUserId], references: [id], onDelete: SetNull)
+  createdBy           User?                 @relation("WellnessProgramCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy           User?                 @relation("WellnessProgramUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  enrollments         WellnessEnrollment[]
+
+  @@index([status, displayOrder])
+  @@index([coachUserId, status])
+}
+
+model WellnessEnrollment {
+  id              String                   @id @default(cuid())
+  programId       String
+  userId          String
+  status          WellnessEnrollmentStatus @default(ACTIVE)
+  progressPercent Int                      @default(0)
+  goal            String?
+  notes           String?
+  assignedById    String?
+  enrolledAt      DateTime                 @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  updatedAt       DateTime                 @updatedAt
+
+  program         WellnessProgram          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy      User?                    @relation("WellnessEnrollmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([programId, userId])
+  @@index([userId, status, updatedAt])
+  @@index([programId, status, updatedAt])
+}
+
+model SupportTicket {
+  id            String                @id @default(cuid())
+  code          String                @unique
+  userId        String
+  subject       String
+  category      String                @default("GENERAL")
+  priority      SupportTicketPriority @default(NORMAL)
+  status        SupportTicketStatus   @default(OPEN)
+  lastMessageAt DateTime              @default(now())
+  resolvedAt    DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages      SupportMessage[]
+
+  @@index([userId, status, updatedAt])
+  @@index([status, priority, lastMessageAt])
+}
+
+model SupportMessage {
+  id           String        @id @default(cuid())
+  ticketId     String
+  authorUserId String
+  body         String
+  isStaff      Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author       User          @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@index([authorUserId, createdAt])
 }
 
 model SavedItem {

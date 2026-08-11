@@ -1,0 +1,70 @@
+import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { requireSuperAdminSession } from "@/lib/auth/authorization";
+import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function SuperAdminLearningDepartmentPage() {
+  await requireSuperAdminSession("/super-admin/departments/learning");
+
+  const [publishedCourses, activeEnrollments, publishedQuizzes, issuedCertificates, recentCourses] = await Promise.all([
+    db.course.count({ where: { status: "PUBLISHED" } }),
+    db.courseEnrollment.count({ where: { status: "ACTIVE" } }),
+    db.quiz.count({ where: { status: "PUBLISHED" } }),
+    db.courseCertificate.count({ where: { status: "ISSUED" } }),
+    db.course.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 8,
+      select: { id: true, title: true, titleBn: true, status: true, level: true, _count: { select: { enrollments: true, modules: true, quizzes: true } } },
+    }),
+  ]);
+
+  return (
+    <div className="admin-page">
+      <PageHeader
+        breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Department control", href: "/super-admin/control/departments" }, { label: "Course & learning" }]}
+        eyebrow="Owner department overview"
+        title="Course & learning control"
+        description="Owner-level visibility into courses, enrollments, assessments, progress, reviews, and certificates."
+        actions={<ButtonLink href="/admin/learning/courses" icon="learning">Open learning operations</ButtonLink>}
+      />
+
+      <div className="metric-grid metric-grid-four">
+        <MetricCard icon="learning" label="Published courses" value={String(publishedCourses)} helper="Visible catalog" tone="learning" />
+        <MetricCard icon="users" label="Active enrollments" value={String(activeEnrollments)} helper="Current learners" tone="learning" />
+        <MetricCard icon="clipboard" label="Published quizzes" value={String(publishedQuizzes)} helper="Available assessments" tone="learning" />
+        <MetricCard icon="file" label="Certificates issued" value={String(issuedCertificates)} helper="Active certificates" tone="success" />
+      </div>
+
+      <SectionCard title="Operational access" description="Super Admin can use all Master Admin learning operations while owner-only controls remain separate.">
+        <div className="platform-control-grid">
+          <ButtonLink href="/admin/learning/courses" variant="secondary">Courses</ButtonLink>
+          <ButtonLink href="/admin/learning/enrollments" variant="secondary">Enrollments</ButtonLink>
+          <ButtonLink href="/admin/learning/assessments" variant="secondary">Assessments</ButtonLink>
+          <ButtonLink href="/admin/learning/certificates" variant="secondary">Certificates</ButtonLink>
+          <ButtonLink href="/admin/learning/reviews" variant="secondary">Reviews</ButtonLink>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Recently updated courses" description="Latest course content state." action={<ButtonLink href="/admin/learning/courses" variant="quiet">Manage courses</ButtonLink>}>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Course</th><th>Level</th><th>Content</th><th>Enrollments</th><th>Status</th></tr></thead>
+            <tbody>
+              {recentCourses.map((course) => (
+                <tr key={course.id}>
+                  <td><strong>{course.title}</strong>{course.titleBn ? <span>{course.titleBn}</span> : null}</td>
+                  <td>{course.level}</td>
+                  <td>{course._count.modules} modules · {course._count.quizzes} quizzes</td>
+                  <td>{course._count.enrollments}</td>
+                  <td><StatusBadge tone={course.status === "PUBLISHED" ? "success" : course.status === "ARCHIVED" ? "neutral" : "warning"}>{course.status}</StatusBadge></td>
+                </tr>
+              ))}
+              {!recentCourses.length ? <tr><td colSpan={5}>No courses have been created yet.</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}

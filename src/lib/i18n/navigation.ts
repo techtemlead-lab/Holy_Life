@@ -73,6 +73,8 @@ const bnNavigation: Record<string, string> = {
   "Assessments": "মূল্যায়ন",
   "Website management": "ওয়েবসাইট ব্যবস্থাপনা",
   "Communications": "যোগাযোগ ব্যবস্থাপনা",
+  "Messaging": "মেসেজিং",
+  "Support tickets": "সাপোর্ট টিকিট",
   "Finance & reports": "ফাইন্যান্স ও রিপোর্ট",
   "Online gateway": "অনলাইন গেটওয়ে",
   "Manual payments": "ম্যানুয়াল পেমেন্ট",

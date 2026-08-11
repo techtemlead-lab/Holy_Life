@@ -6,6 +6,7 @@ import { hasPermission } from "@/lib/auth/session";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
 import { filterNavigation } from "@/lib/rbac/navigation";
+import { configuredNavigation } from "@/lib/navigation/runtime";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const [session, preferences] = await Promise.all([
@@ -16,9 +17,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ? "Super Admin"
     : session.user.roles.find((item) => item.isAdminRole)?.name ?? "Admin";
   const role = localizeRoleLabel(preferences.locale, roleName);
+  const configured = await configuredNavigation("ADMIN_PANEL", adminNavigation);
   const navigation = session.user.isSuperAdmin
-    ? adminNavigation
-    : filterNavigation(adminNavigation, (key) => hasPermission(session.user, key));
+    ? configured
+    : filterNavigation(configured, (key) => hasPermission(session.user, key));
 
   return (
     <PanelShell

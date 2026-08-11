@@ -392,6 +392,10 @@ export const adminNavigation: NavigationItem[] = [
     label: "Communications",
     href: "/admin/messages",
     icon: "message",
+    children: [
+      { id: "admin-messaging-campaigns", label: "Messaging", href: "/admin/messages" },
+      { id: "admin-support-tickets", label: "Support tickets", href: "/admin/messages/support" },
+    ],
   },
   {
     id: "admin-finance",

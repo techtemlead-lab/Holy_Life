@@ -10,6 +10,7 @@ import { localizePublicNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import type { Locale, ThemePreference } from "@/lib/i18n/config";
+import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
 
 function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession>>): string {
   if (!session) return "/login";
@@ -19,13 +20,14 @@ function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession
 }
 
 async function PublicHeader({ locale, themePreference }: { locale: Locale; themePreference: ThemePreference }) {
-  const [navigation, branding, session] = await Promise.all([
+  const [navigation, branding, session, hidden] = await Promise.all([
     getWebsiteNavigation(),
     getWebsiteBranding(),
     getCurrentSession(),
+    hiddenNavigationHrefs("PUBLIC_SITE"),
   ]);
   const accountHref = accountDestination(session);
-  const localizedNavigation = navigation.header.map((item) => ({
+  const localizedNavigation = navigation.header.filter((item) => !hidden.has(item.href)).map((item) => ({
     ...item,
     label: localizePublicNavigationLabel(locale, item.label),
   }));
@@ -77,8 +79,8 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
 }
 
 async function PublicFooter({ locale }: { locale: Locale }) {
-  const [navigation, branding] = await Promise.all([getWebsiteNavigation(), getWebsiteBranding()]);
-  const localizedFooter = navigation.footer.map((item) => ({
+  const [navigation, branding, hidden] = await Promise.all([getWebsiteNavigation(), getWebsiteBranding(), hiddenNavigationHrefs("PUBLIC_SITE")]);
+  const localizedFooter = navigation.footer.filter((item) => !hidden.has(item.href)).map((item) => ({
     ...item,
     label: localizePublicNavigationLabel(locale, item.label),
   }));

@@ -7,6 +7,8 @@ import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
+import { operationsSnapshot } from "@/lib/operations/queries";
 
 
 export default async function SuperAdminPage({
@@ -70,7 +72,7 @@ export default async function SuperAdminPage({
     );
   }
 
-  const [admins, activeAdminCount, adminRoleCount, permissionCount, securityEvents] = await Promise.all([
+  const [admins, activeAdminCount, adminRoleCount, permissionCount, securityEvents, publicHidden, dashboardHidden, adminHidden, operations] = await Promise.all([
     db.user.findMany({
       where: {
         isSuperAdmin: false,
@@ -97,7 +99,19 @@ export default async function SuperAdminPage({
     db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
     db.permission.count(),
     db.auditLog.count(),
+    hiddenNavigationHrefs("PUBLIC_SITE"),
+    hiddenNavigationHrefs("USER_DASHBOARD"),
+    hiddenNavigationHrefs("ADMIN_PANEL"),
+    operationsSnapshot(),
   ]);
+
+  const departmentVisible = (prefixes: string[]) => {
+    const hidden = [...publicHidden, ...dashboardHidden, ...adminHidden];
+    return !prefixes.some((prefix) => hidden.some((href) => href === prefix || href.startsWith(`${prefix}/`)));
+  };
+  const healthcareVisible = departmentVisible(["/appointment", "/doctors", "/programs", "/dashboard/healthcare", "/admin/healthcare"]);
+  const commerceVisible = departmentVisible(["/shop", "/dashboard/shopping", "/admin/commerce"]);
+  const learningVisible = departmentVisible(["/courses", "/dashboard/learning", "/admin/learning"]);
 
   return (
     <>
@@ -153,17 +167,17 @@ export default async function SuperAdminPage({
               <article>
                 <div className="surface-control-icon"><span>PU</span></div>
                 <div><strong>Public website</strong><p>Home, appointment, courses, shop, and public content.</p></div>
-                <StatusBadge tone="success">Published</StatusBadge>
+                <StatusBadge tone={publicHidden.size ? "warning" : "success"}>{publicHidden.size ? `${publicHidden.size} hidden` : "Published"}</StatusBadge>
               </article>
               <article>
                 <div className="surface-control-icon"><span>UD</span></div>
                 <div><strong>User dashboard</strong><p>Healthcare, learning, shopping, profile, and support.</p></div>
-                <StatusBadge tone="success">Enabled</StatusBadge>
+                <StatusBadge tone={dashboardHidden.size ? "warning" : "success"}>{dashboardHidden.size ? `${dashboardHidden.size} hidden` : "Enabled"}</StatusBadge>
               </article>
               <article>
                 <div className="surface-control-icon"><span>AP</span></div>
                 <div><strong>Admin panel</strong><p>Permission-aware operational workspace.</p></div>
-                <StatusBadge tone="success">Enabled</StatusBadge>
+                <StatusBadge tone={adminHidden.size ? "warning" : "success"}>{adminHidden.size ? `${adminHidden.size} hidden` : "Enabled"}</StatusBadge>
               </article>
             </div>
           </SectionCard>
@@ -173,13 +187,13 @@ export default async function SuperAdminPage({
           <SectionCard title="Department controls" description="The three primary Holy Life business areas.">
             <div className="department-control-grid">
               <article className="department-control-card department-health">
-                <span>Healthcare</span><strong>Enabled</strong><small>24 permissions</small>
+                <span>Healthcare</span><strong>{healthcareVisible ? "Enabled" : "Partially hidden"}</strong><small><Link href="/super-admin/departments/healthcare">Open controls</Link></small>
               </article>
               <article className="department-control-card department-commerce">
-                <span>E-commerce</span><strong>Enabled</strong><small>31 permissions</small>
+                <span>E-commerce</span><strong>{commerceVisible ? "Enabled" : "Partially hidden"}</strong><small><Link href="/super-admin/departments/commerce">Open controls</Link></small>
               </article>
               <article className="department-control-card department-learning">
-                <span>Course & learning</span><strong>Enabled</strong><small>29 permissions</small>
+                <span>Course & learning</span><strong>{learningVisible ? "Enabled" : "Partially hidden"}</strong><small><Link href="/super-admin/departments/learning">Open controls</Link></small>
               </article>
             </div>
           </SectionCard>
@@ -188,8 +202,8 @@ export default async function SuperAdminPage({
             <div className="status-list">
               <div><span>Failed-login protection</span><StatusBadge tone="success">Configured</StatusBadge></div>
               <div><span>Audit logging foundation</span><StatusBadge tone="success">Enabled</StatusBadge></div>
-              <div><span>Backup mode</span><StatusBadge tone="warning">Local-only UAT</StatusBadge></div>
-              <div><span>Last restore test</span><StatusBadge tone="neutral">Not run</StatusBadge></div>
+              <div><span>Latest backup evidence</span><StatusBadge tone={operations.latestBackup ? "success" : "warning"}>{operations.latestBackup ? "Reported" : "Not reported"}</StatusBadge></div>
+              <div><span>Restore verification</span><StatusBadge tone={operations.latestRestoreTest ? "success" : "neutral"}>{operations.latestRestoreTest ? "Reported" : "Not reported"}</StatusBadge></div>
             </div>
           </SectionCard>
 

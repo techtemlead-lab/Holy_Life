@@ -1,9 +1,8 @@
-import { ModulePage } from "@/components/ui/module-page";
-import { requirePermission, requireAdminSession } from "@/lib/auth/authorization";
-import { breadcrumbsFromSegments, pageTitleFromSegments } from "@/lib/panel-page";
+import { notFound } from "next/navigation";
+import { requireAdminSession, requirePermission } from "@/lib/auth/authorization";
 import { permissionForAdminPath } from "@/lib/rbac/navigation";
 
-export default async function AdminModulePage({
+export default async function AdminUnknownRoutePage({
   params,
 }: {
   params: Promise<{ segments: string[] }>;
@@ -11,19 +10,9 @@ export default async function AdminModulePage({
   const { segments } = await params;
   const activePath = `/admin/${segments.join("/")}`;
   const permission = permissionForAdminPath(activePath);
+
   if (permission) await requirePermission(permission, activePath);
   else await requireAdminSession(activePath);
 
-  const section = segments[0] ?? "operations";
-  const title = pageTitleFromSegments(segments);
-  return (
-    <ModulePage
-      activePath={activePath}
-      baseHref={`/admin/${section}`}
-      breadcrumbs={breadcrumbsFromSegments("Admin", "/admin", segments)}
-      description={`Permission-protected ${title.toLowerCase()} workspace. Live business CRUD will be connected in its dedicated implementation phase.`}
-      tabs={[{ label: title, href: activePath }]}
-      title={title}
-    />
-  );
+  notFound();
 }

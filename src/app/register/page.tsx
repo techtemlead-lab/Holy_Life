@@ -7,17 +7,31 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/auth/request";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
-  const [params, preferences] = await Promise.all([searchParams, getUiPreferences()]);
+  const [params, preferences, runtimeSettings] = await Promise.all([searchParams, getUiPreferences(), applicationRuntimeSettings()]);
   const returnTo = safeReturnTo(params.returnTo ?? null);
   const session = await getCurrentSession();
   const { locale } = preferences;
   if (session) redirect("/dashboard");
+
+  if (!runtimeSettings.memberRegistrationEnabled) {
+    return (
+      <AuthShell
+        eyebrow={uiText(locale, "auth.createAccountEyebrow")}
+        title={uiText(locale, "auth.joinHolyLife")}
+        description={locale === "bn" ? "নতুন সদস্য নিবন্ধন বর্তমানে বন্ধ আছে। বিদ্যমান অ্যাকাউন্ট দিয়ে সাইন ইন করুন।" : "New member registration is currently disabled. Sign in with an existing account."}
+        footer={<p><Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.signIn")}</Link></p>}
+      >
+        <AuthAlert type="error">{locale === "bn" ? "নতুন অ্যাকাউন্ট তৈরি সাময়িকভাবে বন্ধ।" : "New account creation is temporarily unavailable."}</AuthAlert>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell

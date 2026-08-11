@@ -324,7 +324,13 @@ export const ROLE_PRESETS = [
     isSystem: true,
     isAdminRole: true,
     isMasterAdmin: false,
-    patterns: ["healthcare.appointments.appointment.view", "commerce.orders.order.view", "learning.enrollments.enrollment.view"],
+    patterns: [
+      "healthcare.appointments.appointment.view",
+      "commerce.orders.order.view",
+      "learning.enrollments.enrollment.view",
+      "system.messaging.campaign.view",
+      "system.messaging.campaign.send",
+    ],
   },
   {
     code: "CUSTOM_ADMIN",

@@ -8,6 +8,7 @@ import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { createVerificationChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
+import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 function redirectWithError(request: NextRequest, message: string): NextResponse {
   const url = appUrl("/register");
@@ -18,6 +19,8 @@ function redirectWithError(request: NextRequest, message: string): NextResponse 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
+    const runtimeSettings = await applicationRuntimeSettings();
+    if (!runtimeSettings.memberRegistrationEnabled) return redirectWithError(request, "New member registration is currently disabled.");
     const form = await readForm(request);
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
     const emailRaw = String(form.get("email") ?? "").trim();

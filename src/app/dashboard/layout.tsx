@@ -5,6 +5,7 @@ import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { dashboardNavigationWithUnread, dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
+import { configuredNavigation } from "@/lib/navigation/runtime";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const roleName = session.user.roles.find((item) => item.code === "MEMBER")?.name ?? "Member";
   const role = localizeRoleLabel(preferences.locale, roleName);
   const unread = await dashboardUnreadCount(session.user.id);
-  const navigation = dashboardNavigationWithUnread(dashboardNavigation, unread);
+  const configured = await configuredNavigation("USER_DASHBOARD", dashboardNavigation);
+  const navigation = dashboardNavigationWithUnread(configured, unread);
 
   return (
     <PanelShell

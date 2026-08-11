@@ -8299,3 +8299,250 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
     gap: 4px;
   }
 }
+
+/* Final application completion: shared operational layouts for Admin, Super Admin, wellness and support. */
+.platform-control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.platform-control-grid .ui-button {
+  justify-content: flex-start;
+  min-width: 0;
+  width: 100%;
+}
+
+.navigation-control-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.navigation-control-table th,
+.navigation-control-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.navigation-control-table th {
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 850;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+}
+
+.navigation-control-table td:first-child {
+  width: 100%;
+}
+
+.navigation-control-table form {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.settings-toggle-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-toggle-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-toggle-row > span {
+  display: grid;
+  gap: 4px;
+}
+
+.settings-toggle-row small,
+.muted-copy {
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.support-thread {
+  display: grid;
+  gap: 12px;
+}
+
+.support-thread > article {
+  max-width: min(88%, 760px);
+  display: grid;
+  gap: 6px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+.support-thread > article.is-staff {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 34%, var(--surface));
+}
+
+.support-thread > article > header,
+.support-thread > article > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.support-thread > article p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.support-thread > article small,
+.support-thread > article > div:first-child span {
+  color: var(--text-muted);
+}
+
+.admin-two-column,
+.admin-two-column-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.admin-two-column-wide {
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, .55fr);
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form) {
+  display: grid;
+  gap: 16px;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) :is(label, .form-field) {
+  min-width: 0;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) label:not(.form-checkbox),
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) .form-field {
+  display: grid;
+  gap: 7px;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) label:not(.form-checkbox) > span,
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) .form-field > span {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  outline: 0;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.panel-app :is(.admin-form-stack, .rbac-form, .panel-form) :is(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .62;
+  background: var(--surface-soft);
+}
+
+.panel-app .form-checkbox {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.panel-app .form-checkbox input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+
+.panel-app .table-inline-form {
+  min-width: 320px;
+}
+
+.panel-app .table-inline-form :is(input, select) {
+  min-height: 36px;
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+@media (max-width: 1080px) {
+  .platform-control-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .support-layout,
+  .admin-two-column,
+  .admin-two-column-wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .platform-control-grid {
+    grid-template-columns: 1fr;
+  }
+  .settings-toggle-row {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .support-thread > article,
+  .support-thread > article.is-staff {
+    max-width: 100%;
+    margin-left: 0;
+  }
+  .navigation-control-table {
+    min-width: 620px;
+  }
+  .panel-app .table-inline-form {
+    min-width: 0;
+    grid-template-columns: 1fr;
+  }
+}

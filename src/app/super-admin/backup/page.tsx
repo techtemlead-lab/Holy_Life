@@ -1,0 +1,72 @@
+import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { requireSuperAdminSession } from "@/lib/auth/authorization";
+import { operationsSnapshot } from "@/lib/operations/queries";
+
+export const dynamic = "force-dynamic";
+
+function ageLabel(date: Date | null | undefined): string {
+  if (!date) return "Never reported";
+  const hours = Math.max(0, Math.floor((Date.now() - date.getTime()) / 3_600_000));
+  if (hours < 1) return "Less than 1 hour ago";
+  if (hours < 48) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function runTone(status: string): "success" | "danger" | "warning" | "neutral" {
+  if (status === "SUCCEEDED") return "success";
+  if (status === "FAILED") return "danger";
+  if (status === "RUNNING") return "warning";
+  return "neutral";
+}
+
+export default async function SuperAdminBackupPage() {
+  await requireSuperAdminSession("/super-admin/backup");
+  const data = await operationsSnapshot();
+
+  return (
+    <div className="admin-page">
+      <PageHeader
+        breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Backup" }]}
+        eyebrow="Owner recovery assurance"
+        title="Backup & recovery evidence"
+        description="Read-only owner visibility into backup, restore-test, and repository-integrity telemetry. Destructive restore actions remain outside the browser by design."
+        actions={<ButtonLink href="/admin/operations/backups" icon="file" variant="secondary">Open operational view</ButtonLink>}
+      />
+
+      <div className="metric-grid metric-grid-four">
+        <MetricCard icon="file" label="Latest backup" value={ageLabel(data.latestBackup?.finishedAt)} helper={data.latestBackup?.snapshotId ? `Snapshot ${data.latestBackup.snapshotId.slice(0, 12)}` : "No telemetry yet"} tone={data.latestBackup ? "success" : "warning"} />
+        <MetricCard icon="activity" label="Restore verification" value={ageLabel(data.latestRestoreTest?.finishedAt)} helper="Isolated verification" tone={data.latestRestoreTest ? "success" : "warning"} />
+        <MetricCard icon="shield" label="Repository check" value={ageLabel(data.latestRepositoryCheck?.finishedAt)} helper="Integrity evidence" tone={data.latestRepositoryCheck ? "success" : "warning"} />
+        <MetricCard icon="reports" label="30-day failures" value={String(data.recentFailures)} helper="Operational jobs" tone={data.recentFailures ? "warning" : "success"} />
+      </div>
+
+      <SectionCard title="Safety boundary" description="Recovery is deliberately not exposed as a one-click web action.">
+        <div className="settings-list">
+          <div><span><strong>Telemetry only</strong><small>The panel stores bounded status, release, snapshot, and timing evidence—not backup data or encryption keys.</small></span><StatusBadge tone="success">Safe</StatusBadge></div>
+          <div><span><strong>Restore execution</strong><small>Requires explicit terminal-side destructive confirmation and isolated verification.</small></span><StatusBadge tone="warning">Restricted</StatusBadge></div>
+          <div><span><strong>Owner visibility</strong><small>Super Admin can review all recovery evidence without weakening the operational boundary.</small></span><StatusBadge tone="info">Read only</StatusBadge></div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Recent operational runs">
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Started</th><th>Kind</th><th>Status</th><th>Host / release</th><th>Summary</th></tr></thead>
+            <tbody>
+              {data.recentRuns.map((run) => (
+                <tr key={run.id}>
+                  <td><strong>{run.startedAt.toLocaleDateString("en-BD")}</strong><span>{run.startedAt.toLocaleTimeString("en-BD")}</span></td>
+                  <td>{run.kind}</td>
+                  <td><StatusBadge tone={runTone(run.status)}>{run.status}</StatusBadge></td>
+                  <td><strong>{run.host ?? "—"}</strong><span>{run.release?.slice(0, 12) ?? ""}</span></td>
+                  <td><strong>{run.summary ?? "—"}</strong><span>{run.snapshotId ? `Snapshot ${run.snapshotId.slice(0, 16)}` : ""}</span></td>
+                </tr>
+              ))}
+              {!data.recentRuns.length ? <tr><td colSpan={5}>No backup telemetry has been reported yet.</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
