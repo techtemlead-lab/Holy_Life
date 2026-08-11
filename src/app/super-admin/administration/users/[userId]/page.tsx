@@ -60,20 +60,28 @@ export default async function UserControlPage({
 
       <div className="two-column-grid user-control-layout">
         <SectionCard title="Account identity" description="Core identity and connected profile types.">
-          <div className="user-control-detail-list">
-            <div><span>Name</span><strong>{user.name}</strong></div>
-            <div><span>Email</span><strong>{user.email ?? "—"}</strong></div>
-            <div><span>Phone</span><strong>{user.phone ?? "—"}</strong></div>
-            <div><span>Created</span><strong>{formatter.format(user.createdAt)}</strong></div>
-            <div><span>Last login</span><strong>{user.lastLoginAt ? formatter.format(user.lastLoginAt) : "Never"}</strong></div>
-            <div><span>Profiles</span><strong>{[user.patientProfile ? "Patient" : null, user.doctorProfile ? "Doctor" : null, user.instructorProfile ? "Instructor" : null].filter(Boolean).join(", ") || "Member"}</strong></div>
-          </div>
+          <dl className="user-control-detail-list">
+            <div><dt>Name</dt><dd>{user.name}</dd></div>
+            <div><dt>Email</dt><dd>{user.email ?? "—"}</dd></div>
+            <div><dt>Phone</dt><dd>{user.phone ?? "—"}</dd></div>
+            <div><dt>Created</dt><dd>{formatter.format(user.createdAt)}</dd></div>
+            <div><dt>Last login</dt><dd>{user.lastLoginAt ? formatter.format(user.lastLoginAt) : "Never"}</dd></div>
+            <div><dt>Profiles</dt><dd>{[user.patientProfile ? "Patient" : null, user.doctorProfile ? "Doctor" : null, user.instructorProfile ? "Instructor" : null].filter(Boolean).join(", ") || "Member"}</dd></div>
+          </dl>
         </SectionCard>
 
         <SectionCard title="Roles & scope" description="Admin permissions remain role-based and auditable.">
-          <div className="table-status-stack user-control-role-stack">
-            {user.roles.map(({ role, dataScope }) => <StatusBadge key={role.id} tone={role.isAdminRole ? "info" : "neutral"}>{role.name} · {dataScope}</StatusBadge>)}
-            {user.roles.length === 0 ? <span>No explicit role assignment.</span> : null}
+          <div className="user-control-role-list">
+            {user.roles.map(({ role, dataScope }) => (
+              <article key={role.id}>
+                <div>
+                  <strong>{role.name}</strong>
+                  <span>{role.isAdminRole ? "Administrative role" : "Member role"}</span>
+                </div>
+                <StatusBadge tone={role.isAdminRole ? "info" : "neutral"}>{dataScope}</StatusBadge>
+              </article>
+            ))}
+            {user.roles.length === 0 ? <p className="panel-empty-state">No explicit role assignment.</p> : null}
           </div>
         </SectionCard>
       </div>
@@ -98,9 +106,9 @@ export default async function UserControlPage({
       </SectionCard>
 
       <SectionCard title="Active sessions" description="Recent active browser/device sessions for this account.">
-        <div className="activity-list">
+        <div className="activity-list user-control-session-list">
           {user.sessions.map((session) => <article key={session.id}><div><strong>{session.deviceLabel ?? "Unknown device"}</strong><span>{session.ipAddress ?? "Unknown IP"} · last seen {formatter.format(session.lastSeenAt)}</span></div><StatusBadge tone="success">Active</StatusBadge></article>)}
-          {user.sessions.length === 0 ? <p>No active sessions.</p> : null}
+          {user.sessions.length === 0 ? <p className="panel-empty-state">No active sessions.</p> : null}
         </div>
       </SectionCard>
     </>

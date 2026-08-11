@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import { WorkspaceSearch } from "@/components/layout/workspace-search";
 import type { NavigationItem } from "@/config/navigation";
 import { localizeNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -421,11 +422,7 @@ export function PanelShell({
             >
               <Icon name="menu" size={21} />
             </button>
-            <div className="topbar-search">
-              <Icon name="search" size={18} />
-              <input aria-label={uiText(locale, "common.search")} placeholder={uiText(locale, "common.searchWorkspace")} />
-              <kbd>⌘ K</kbd>
-            </div>
+            <WorkspaceSearch locale={locale} navigation={navigation} />
           </div>
 
           <div className="topbar-actions">

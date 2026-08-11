@@ -1,5 +1,6 @@
 import type { Prisma, UserStatus } from "@/generated/prisma/client";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { UserControlFilters } from "@/components/super-admin/user-control-filters";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -37,8 +38,10 @@ export default async function UserManagementPage({
   await requireSuperAdminSession("/super-admin/administration/users");
   const params = await searchParams;
   const q = (params.q ?? "").trim();
-  const status = params.status ?? "ALL";
-  const type = params.type ?? "ALL";
+  const requestedStatus = params.status ?? "ALL";
+  const requestedType = params.type ?? "ALL";
+  const status = ["ALL", "INVITED", "ACTIVE", "SUSPENDED", "ARCHIVED"].includes(requestedStatus) ? requestedStatus : "ALL";
+  const type = ["ALL", "MEMBER", "PATIENT", "DOCTOR", "INSTRUCTOR", "ADMIN"].includes(requestedType) ? requestedType : "ALL";
 
   const where: Prisma.UserWhereInput = { isSuperAdmin: false };
   const and: Prisma.UserWhereInput[] = [];
@@ -110,13 +113,16 @@ export default async function UserManagementPage({
         <article className="rbac-summary-card"><span>Filtered result</span><strong>{users.length}</strong></article>
       </div>
 
-      <SectionCard title="Find users" description="Filters are server-side so the list stays safe and scalable as the database grows.">
-        <form className="user-control-filter" method="get">
-          <label><span>Search</span><input defaultValue={q} name="q" placeholder="Name, email or phone" type="search" /></label>
-          <label><span>Status</span><select defaultValue={status} name="status"><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="SUSPENDED">Suspended</option><option value="INVITED">Invited</option><option value="ARCHIVED">Archived</option></select></label>
-          <label><span>Account type</span><select defaultValue={type} name="type"><option value="ALL">All account types</option><option value="MEMBER">Member</option><option value="PATIENT">Patient</option><option value="DOCTOR">Doctor</option><option value="INSTRUCTOR">Instructor</option><option value="ADMIN">Admin</option></select></label>
-          <div className="user-control-filter-actions"><button className="ui-button ui-button-primary" type="submit">Apply filters</button><ButtonLink href="/super-admin/administration/users" variant="quiet">Reset</ButtonLink></div>
-        </form>
+      <SectionCard
+        title="Find users"
+        description="Search updates automatically while status and account-type filters apply as soon as you select them."
+      >
+        <UserControlFilters
+          initialQuery={q}
+          initialStatus={status}
+          initialType={type}
+          key={`${q}|${status}|${type}`}
+        />
       </SectionCard>
 
       <SectionCard title="User accounts" description="Showing up to 100 matching accounts. Owner account is intentionally excluded.">

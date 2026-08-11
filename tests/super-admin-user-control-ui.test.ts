@@ -13,10 +13,12 @@ test("Super Admin navigation includes user control and every Master Admin operat
 
 test("user control has server-side filters and owner-only lifecycle actions", () => {
   const list = read("src/app/super-admin/administration/users/page.tsx");
+  const filters = read("src/components/super-admin/user-control-filters.tsx");
   const detail = read("src/app/super-admin/administration/users/[userId]/page.tsx");
   const archive = read("src/app/api/super-admin/users/[userId]/archive/route.ts");
   assert.match(list, /Prisma\.UserWhereInput/);
-  assert.match(list, /Account type/);
+  assert.match(filters, /Account type/);
+  assert.match(filters, /router\.replace/);
   assert.match(detail, /Suspend account/);
   assert.match(detail, /Revoke \{user\.sessions\.length\} active session/);
   assert.match(archive, /sessionVersion: \{ increment: 1 \}/);
