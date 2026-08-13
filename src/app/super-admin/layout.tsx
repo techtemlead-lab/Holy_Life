@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
-import { superAdminNavigation } from "@/config/navigation";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { configuredSuperAdminNavigation } from "@/lib/navigation/super-admin-runtime";
 
 export default async function SuperAdminLayout({ children }: { children: ReactNode }) {
   const [session, preferences] = await Promise.all([
@@ -21,10 +21,12 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
     );
   }
 
+  const navigation = await configuredSuperAdminNavigation();
+
   return (
     <PanelShell
       locale={preferences.locale}
-      navigation={superAdminNavigation}
+      navigation={navigation}
       subtitle={preferences.locale === "bn" ? "মালিকের নিয়ন্ত্রণ কেন্দ্র" : "Owner control center"}
       surface="super-admin"
       themePreference={preferences.themePreference}
