@@ -16,6 +16,18 @@ test("Users & Access filters update automatically without an Apply button", () =
   assert.match(filters, /Clear filters/);
 });
 
+
+test("Users & Access search keeps its client component mounted while URL filters refresh", () => {
+  const page = read("src/app/super-admin/administration/users/page.tsx");
+  const filters = read("src/components/super-admin/user-control-filters.tsx");
+  assert.doesNotMatch(page, /key=\{`\$\{q\}\|\$\{status\}\|\$\{type\}`\}/);
+  assert.doesNotMatch(page, /Search updates automatically/);
+  assert.doesNotMatch(filters, /Filters update automatically/);
+  assert.match(filters, /has-active-filters/);
+  assert.match(filters, /Clear filters/);
+  assert.match(filters, /className="sr-only" aria-live="polite"/);
+});
+
 test("global panel workspace search is functional and keyboard accessible", () => {
   const shell = read("src/components/layout/panel-shell.tsx");
   const search = read("src/components/layout/workspace-search.tsx");

@@ -8934,10 +8934,14 @@ html[data-theme="dark"] .panel-context-tab-pill.is-active {
 
 /* User control: automatic filtering and aligned information architecture. */
 .user-control-filter {
-  grid-template-columns: minmax(260px, 1.5fr) minmax(170px, .72fr) minmax(190px, .82fr) minmax(170px, auto);
+  grid-template-columns: minmax(260px, 1.5fr) minmax(170px, .72fr) minmax(190px, .82fr);
   gap: 14px;
   align-items: end;
   padding: 18px 20px 20px;
+}
+
+.user-control-filter.has-active-filters {
+  grid-template-columns: minmax(260px, 1.5fr) minmax(170px, .72fr) minmax(190px, .82fr) auto;
 }
 
 .user-control-search-input {
@@ -8980,17 +8984,6 @@ html[data-theme="dark"] .panel-context-tab-pill.is-active {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.user-control-filter-state {
-  color: var(--text-muted);
-  font-size: 11.5px;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.user-control-filter-state.is-loading {
-  color: var(--primary-strong);
 }
 
 .user-control-clear-filter {
@@ -9221,7 +9214,8 @@ html[data-theme="dark"] .workspace-search-popover {
     grid-template-columns: 1fr;
   }
 
-  .user-control-filter {
+  .user-control-filter,
+  .user-control-filter.has-active-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -9235,6 +9229,7 @@ html[data-theme="dark"] .workspace-search-popover {
   .admin-form-grid-two,
   .panel-form .form-grid.two,
   .user-control-filter,
+  .user-control-filter.has-active-filters,
   .inline-form {
     grid-template-columns: 1fr;
   }

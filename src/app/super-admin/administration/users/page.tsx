@@ -115,13 +115,12 @@ export default async function UserManagementPage({
 
       <SectionCard
         title="Find users"
-        description="Search updates automatically while status and account-type filters apply as soon as you select them."
+        description="Search by name, email or phone, then narrow the list by status or account type."
       >
         <UserControlFilters
           initialQuery={q}
           initialStatus={status}
           initialType={type}
-          key={`${q}|${status}|${type}`}
         />
       </SectionCard>
 

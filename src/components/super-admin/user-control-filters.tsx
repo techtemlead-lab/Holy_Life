@@ -48,7 +48,7 @@ export function UserControlFilters({ initialQuery, initialStatus, initialType }:
   );
 
   return (
-    <div className="user-control-filter" aria-busy={isPending}>
+    <div className={`user-control-filter ${hasFilters ? "has-active-filters" : ""}`} aria-busy={isPending}>
       <label className="user-control-search-field">
         <span>Search</span>
         <span className="user-control-search-input">
@@ -103,11 +103,11 @@ export function UserControlFilters({ initialQuery, initialStatus, initialType }:
         </select>
       </label>
 
-      <div className="user-control-filter-meta" aria-live="polite">
-        <span className={`user-control-filter-state ${isPending ? "is-loading" : ""}`}>
-          {isPending ? "Updating…" : "Filters update automatically"}
-        </span>
-        {hasFilters ? (
+      <span className="sr-only" aria-live="polite">
+        {isPending ? "Updating user results" : ""}
+      </span>
+      {hasFilters ? (
+        <div className="user-control-filter-meta">
           <button
             className="ui-button ui-button-quiet user-control-clear-filter"
             onClick={() => {
@@ -120,8 +120,8 @@ export function UserControlFilters({ initialQuery, initialStatus, initialType }:
           >
             Clear filters
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }
