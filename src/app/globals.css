@@ -8627,10 +8627,88 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
   opacity: 0.72;
 }
 
-/* Grandchildren are intentionally workspace tabs, never nested sidebar rows. */
+/* Grandchildren remain workspace tabs by default. Only the Super Admin owner shell
+   exposes one extra sidebar level inside Master Admin operations. */
 .sidebar-submenu-depth-2,
 .sidebar-link-depth-2 {
   display: none !important;
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-subsection-trigger {
+  width: 100%;
+  cursor: pointer;
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-subsection-trigger
+  .sidebar-chevron {
+  margin-left: auto;
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-subsection-item.is-open
+  > .sidebar-subsection-trigger
+  .sidebar-chevron {
+  transform: rotate(90deg);
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-submenu-depth-2 {
+  display: block !important;
+  margin: 2px 0 6px 19px;
+  padding: 2px 0 2px 10px;
+  border-left: 1px solid rgb(255 255 255 / 8%);
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2 {
+  display: flex !important;
+  min-height: 36px;
+  margin-left: 0;
+  padding: 6px 9px 6px 16px;
+  border-radius: 7px;
+  color: var(--sidebar-muted);
+  font-size: 12.5px;
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2:hover,
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2.is-active {
+  color: var(--sidebar-text);
+  background: rgb(255 255 255 / 5.5%);
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2.is-active {
+  color: #ffffff;
+  background: rgb(43 158 132 / 18%);
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2.is-active::before {
+  display: none;
+}
+
+.panel-surface-super-admin
+  .sidebar-master-operations
+  .sidebar-link-depth-2
+  .sidebar-link-marker {
+  width: 4px;
+  height: 4px;
+  border: 0;
+  background: currentColor;
+  opacity: 0.62;
 }
 
 .panel-context-tabs {
