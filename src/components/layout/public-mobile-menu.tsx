@@ -70,9 +70,11 @@ export function PublicMobileMenu({
 
       <aside
         aria-hidden={!open}
+        aria-modal="true"
         className={`public-mobile-drawer ${open ? "is-open" : ""}`}
         id="public-mobile-drawer"
         inert={!open ? true : undefined}
+        role="dialog"
       >
         <div className="public-mobile-drawer-head">
           <div>
@@ -85,12 +87,21 @@ export function PublicMobileMenu({
         </div>
 
         <nav className="public-mobile-links" aria-label="Mobile public navigation">
-          {navigation.map((item) => (
-            <Link href={item.href} key={item.href} onClick={close}>
-              <span>{item.label}</span>
-              <Icon name="chevron-right" size={17} />
-            </Link>
-          ))}
+          {navigation.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                aria-current={active ? "page" : undefined}
+                className={active ? "is-active" : undefined}
+                href={item.href}
+                key={item.href}
+                onClick={close}
+              >
+                <span>{item.label}</span>
+                <Icon name="chevron-right" size={17} />
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="public-mobile-preferences">

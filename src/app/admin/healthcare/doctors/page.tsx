@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appointment-ui";
+import { DoctorDirectoryFilters } from "@/components/appointments/doctor-directory-filters";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
@@ -36,16 +37,51 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
         <MetricCard helper="History preserved" icon="file" label="Archived" value={String(countFor("ARCHIVED"))} />
         <MetricCard helper="Current result" icon="search" label="Listed" value={String(doctors.length)} />
       </section>
-      <section className="filter-panel">
-        <form className="filter-inline-form" method="get">
-          <div className="filter-search-field"><span>⌕</span><input defaultValue={q} name="q" placeholder="Search name, code, specialization" /></div>
-          <select defaultValue={status ?? ""} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="ARCHIVED">Archived</option></select>
-          <button className="ui-button ui-button-secondary" type="submit">Apply filters</button>
-          <Link className="ui-button ui-button-quiet" href="/admin/healthcare/doctors">Reset</Link>
-        </form>
+      <section className="filter-panel healthcare-filter-panel">
+        <DoctorDirectoryFilters initialQuery={q} initialStatus={status} />
       </section>
       <SectionCard description="Every profile is connected to department, public visibility, schedule, and appointment history." title="Doctor directory">
-        <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Doctor</th><th>Department</th><th>Fee</th><th>Schedule</th><th>Appointments</th><th>Status</th><th /></tr></thead><tbody>{doctors.map((doctor) => <tr key={doctor.id}><td><div className="table-person"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} size="small" /><div><strong>{doctor.name}</strong><span>{doctor.code} · {doctor.specialization}</span></div></div></td><td>{doctor.department.name}</td><td>৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</td><td>{doctor._count.schedules} window{doctor._count.schedules === 1 ? "" : "s"}</td><td>{doctor._count.appointments}</td><td><StatusBadge tone={doctor.status === "ACTIVE" ? "success" : doctor.status === "INACTIVE" ? "warning" : "neutral"}>{doctor.status}</StatusBadge></td><td><Link className="table-action-link" href={`/admin/healthcare/doctors/${doctor.id}`}>Manage</Link></td></tr>)}</tbody></table>{doctors.length === 0 ? <div className="table-empty">No doctor profile matches the current filters.</div> : null}</div>
+        <div className="data-table-wrap healthcare-desktop-table doctor-admin-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Doctor</th><th>Department</th><th>Fee</th><th>Schedule</th><th>Appointments</th><th>Status</th><th /></tr></thead>
+            <tbody>
+              {doctors.map((doctor) => (
+                <tr key={doctor.id}>
+                  <td><div className="table-person"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} size="small" /><div><strong>{doctor.name}</strong><span>{doctor.code} · {doctor.specialization}</span></div></div></td>
+                  <td>{doctor.department.name}</td>
+                  <td>৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</td>
+                  <td>{doctor._count.schedules} window{doctor._count.schedules === 1 ? "" : "s"}</td>
+                  <td>{doctor._count.appointments}</td>
+                  <td><StatusBadge tone={doctor.status === "ACTIVE" ? "success" : doctor.status === "INACTIVE" ? "warning" : "neutral"}>{doctor.status}</StatusBadge></td>
+                  <td><Link className="table-action-link" href={`/admin/healthcare/doctors/${doctor.id}`}>Manage</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {doctors.length === 0 ? <div className="table-empty">No doctor profile matches the current filters.</div> : null}
+        </div>
+
+        <div className="healthcare-mobile-directory doctor-admin-mobile-directory">
+          {doctors.map((doctor) => (
+            <article className="healthcare-mobile-record" key={doctor.id}>
+              <div className="healthcare-mobile-record-head">
+                <div className="table-person">
+                  <DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} size="small" />
+                  <div><strong>{doctor.name}</strong><span>{doctor.code} · {doctor.specialization}</span></div>
+                </div>
+                <StatusBadge tone={doctor.status === "ACTIVE" ? "success" : doctor.status === "INACTIVE" ? "warning" : "neutral"}>{doctor.status}</StatusBadge>
+              </div>
+              <dl className="healthcare-mobile-record-grid">
+                <div><dt>Department</dt><dd>{doctor.department.name}</dd></div>
+                <div><dt>Consultation fee</dt><dd>৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</dd></div>
+                <div><dt>Schedule</dt><dd>{doctor._count.schedules} window{doctor._count.schedules === 1 ? "" : "s"}</dd></div>
+                <div><dt>Appointments</dt><dd>{doctor._count.appointments}</dd></div>
+              </dl>
+              <Link className="ui-button ui-button-secondary healthcare-mobile-record-action" href={`/admin/healthcare/doctors/${doctor.id}`}>Manage doctor</Link>
+            </article>
+          ))}
+          {doctors.length === 0 ? <div className="table-empty">No doctor profile matches the current filters.</div> : null}
+        </div>
       </SectionCard>
     </>
   );

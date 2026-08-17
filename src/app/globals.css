@@ -9713,3 +9713,337 @@ html[data-theme="dark"] .department-edit-dialog-actions {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================\n   Fresh UAT — Doctor & Appointment responsive/design polish\n   ========================================================================== */
+
+/* Compact, predictable checkbox controls. Global input sizing must never turn
+   boolean controls into large empty squares on mobile. */
+.panel-app .form-check > input[type="checkbox"],
+.panel-app .doctor-image-remove input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+.form-check {
+  min-width: 0;
+  align-items: flex-start;
+}
+.form-check > span { min-width: 0; }
+
+/* Doctor/appointment filter surfaces now update automatically. */
+.healthcare-filter-panel { padding: 12px; }
+.healthcare-auto-filter {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(170px, .34fr) auto auto;
+  gap: 10px;
+  align-items: center;
+}
+.healthcare-auto-filter-appointments {
+  grid-template-columns: minmax(240px, 1fr) minmax(160px, .36fr) minmax(180px, .46fr) minmax(150px, .36fr) auto auto;
+}
+.healthcare-auto-filter .filter-search-field { min-width: 0; width: 100%; }
+.healthcare-auto-filter select,
+.healthcare-auto-filter input[type="date"] { width: 100%; min-width: 0; }
+.healthcare-clear-filter { white-space: nowrap; }
+.healthcare-filter-state {
+  min-width: 58px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Desktop tables remain dense and useful; tablet/mobile gets purpose-built
+   records instead of forcing horizontal table scrolling. */
+.healthcare-mobile-directory { display: none; }
+.healthcare-mobile-record {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.healthcare-mobile-record-head {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.healthcare-mobile-record-head > div:first-child:not(.table-person) {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.healthcare-mobile-record-head strong { color: var(--text); font-size: 14px; }
+.healthcare-mobile-record-head span { color: var(--text-muted); font-size: 11.5px; line-height: 1.45; }
+.healthcare-mobile-record .table-person { min-width: 0; flex: 1; }
+.healthcare-mobile-record .table-person > div { min-width: 0; }
+.healthcare-mobile-record .table-person span { white-space: normal; overflow-wrap: anywhere; }
+.healthcare-mobile-record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.healthcare-mobile-record-grid > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.healthcare-mobile-record-grid > div:nth-child(2n) { border-right: 0; }
+.healthcare-mobile-record-grid > div:nth-last-child(-n + 2) { border-bottom: 0; }
+.healthcare-mobile-record-grid dt {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.healthcare-mobile-record-grid dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.healthcare-mobile-record-grid dd small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.healthcare-mobile-record-action { width: 100%; justify-content: center; }
+
+/* Let the department directory breathe at standard laptop/desktop widths.
+   Side-by-side create form only returns on very wide screens. */
+@media (max-width: 1600px) {
+  .medical-department-layout { grid-template-columns: minmax(0, 1fr); }
+  .medical-department-layout > .section-card:last-child { width: min(920px, 100%); max-width: 920px; }
+}
+
+/* Schedule cards/actions and image field use the same visual rhythm as other
+   healthcare forms. */
+.schedule-window-item,
+.schedule-override-list article { box-shadow: 0 3px 12px rgb(22 63 54 / 3%); }
+.schedule-window-item > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+.schedule-doctor-heading { gap: 12px; }
+.doctor-image-upload-copy .doctor-image-choose { width: fit-content; }
+
+/* Public mobile navigation: full-height off-canvas drawer, never a floating
+   preference popover masquerading as the primary navigation. */
+.public-mobile-drawer {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: min(360px, calc(100vw - 20px)) !important;
+  max-width: 360px !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+.public-mobile-drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 74px;
+  padding: 14px 16px;
+  background: inherit;
+}
+.public-mobile-links {
+  flex: 0 0 auto;
+  display: grid !important;
+  gap: 5px;
+  padding: 12px 12px 10px;
+  overflow: visible !important;
+}
+.public-mobile-links a {
+  min-height: 48px;
+  border: 1px solid transparent;
+}
+.public-mobile-links a.is-active,
+.public-mobile-links a[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+}
+.public-mobile-preferences { padding: 4px 12px 14px; }
+.public-mobile-account {
+  margin-top: auto;
+  padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+}
+.public-mobile-backdrop { backdrop-filter: blur(2px); }
+
+/* Public doctor + appointment mobile composition. */
+@media (max-width: 1024px) {
+  .healthcare-desktop-table { display: none; }
+  .healthcare-mobile-directory { display: grid; gap: 11px; padding: 12px; }
+  .doctor-admin-mobile-directory,
+  .appointment-admin-mobile-directory { min-width: 0; }
+
+  .healthcare-auto-filter,
+  .healthcare-auto-filter-appointments {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, .4fr) auto;
+  }
+  .healthcare-auto-filter-appointments .filter-search-field { grid-column: 1 / -1; }
+  .healthcare-auto-filter-appointments input[type="date"] { min-width: 0; }
+
+  .content-grid.content-grid-main { gap: 16px; }
+  .schedule-create-form .admin-form-grid-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  /* Workspace navigation becomes a compact two-column selector rather than a
+     clipped horizontal strip. */
+  .panel-context-tabs { overflow: hidden; }
+  .panel-context-tab-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .panel-context-tab-pill {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.25;
+  }
+  .panel-context-tab-count { display: none; }
+
+  .healthcare-filter-panel { padding: 10px; }
+  .healthcare-auto-filter,
+  .healthcare-auto-filter-appointments { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .healthcare-auto-filter > *,
+  .healthcare-auto-filter-appointments > * { width: 100%; }
+  .healthcare-clear-filter { justify-content: center; }
+  .healthcare-filter-state { min-width: 0; min-height: 0; text-align: left; }
+
+  .healthcare-mobile-directory { padding: 10px; }
+  .healthcare-mobile-record { padding: 13px; border-radius: 12px; }
+  .healthcare-mobile-record-grid { grid-template-columns: minmax(0, 1fr); }
+  .healthcare-mobile-record-grid > div,
+  .healthcare-mobile-record-grid > div:nth-child(2n),
+  .healthcare-mobile-record-grid > div:nth-last-child(-n + 2) {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .healthcare-mobile-record-grid > div:last-child { border-bottom: 0; }
+
+  .admin-form-stack { gap: 14px; }
+  .admin-form-section { padding: 13px; }
+  .admin-form-section-heading { margin-bottom: 13px; }
+  .admin-form-grid,
+  .admin-form-grid-three { gap: 12px; }
+  .form-check { gap: 10px; padding: 12px; }
+  .admin-form-actions { display: grid; grid-template-columns: 1fr; }
+  .admin-form-actions .ui-button { width: 100%; }
+
+  .doctor-image-upload { gap: 11px; min-height: 0; padding: 10px; }
+  .doctor-image-preview { width: 58px; height: 58px; flex-basis: 58px; }
+  .doctor-image-upload-copy { gap: 6px; }
+  .doctor-image-upload-copy small { font-size: 11px; line-height: 1.45; }
+  .doctor-image-upload-copy .doctor-image-choose { min-height: 40px; width: auto; }
+
+  .schedule-doctor-selector { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .schedule-doctor-selector .ui-button { width: 100%; }
+  .schedule-create-form .admin-form-grid-three { grid-template-columns: minmax(0, 1fr); }
+  .schedule-doctor-heading { align-items: center; }
+  .schedule-window-item,
+  .schedule-override-list article { gap: 10px; padding: 12px; }
+  .schedule-window-item > div:last-child { width: 100%; justify-content: space-between; }
+
+  .appointment-hero { padding: 42px 0 36px; }
+  .appointment-hero-grid { gap: 22px; }
+  .appointment-hero h1 { max-width: 13ch; font-size: clamp(34px, 10.5vw, 46px); line-height: 1.04; }
+  .appointment-hero p { font-size: 14.5px; line-height: 1.7; }
+  .appointment-trust-card { width: 100%; max-width: none; border-radius: 16px; }
+  .appointment-trust-card > div { min-height: 66px; padding: 13px 15px; }
+  .appointment-section-heading { gap: 16px; align-items: flex-start; flex-direction: column; }
+  .appointment-section-heading h1,
+  .appointment-section-heading h2 { font-size: clamp(28px, 8.8vw, 38px); line-height: 1.08; }
+  .appointment-booking-layout { gap: 16px; }
+  .appointment-selector-card,
+  .appointment-booking-card { padding: 15px; border-radius: 15px; }
+  .appointment-selector-card form { gap: 12px; }
+  .appointment-date-shortcuts { gap: 6px; }
+  .appointment-date-shortcuts a { min-height: 50px; padding: 7px 4px; }
+  .appointment-selected-doctor { gap: 11px; align-items: flex-start; }
+  .appointment-selected-doctor h3 { font-size: 20px; }
+  .appointment-selected-doctor p { font-size: 12px; line-height: 1.5; }
+  .appointment-booking-form { gap: 15px; margin-top: 16px; }
+  .slot-grid { gap: 7px; }
+  .slot-option > span { min-height: 58px; padding-inline: 5px; }
+  .doctor-card { gap: 14px; padding: 16px; }
+  .doctor-card h3 { font-size: 18px; }
+  .doctor-facts { padding: 11px 0; }
+  .doctor-card-actions { gap: 7px; }
+  .doctor-card-actions > a { min-height: 42px; }
+  .doctors-directory-hero .appointment-section-heading > .public-primary-button { width: 100%; justify-content: center; }
+
+  .public-footer { padding-top: 34px; }
+  .public-footer-grid { gap: 24px; }
+  .public-footer-bottom { gap: 12px; align-items: flex-start; }
+}
+
+@media (max-width: 520px) {
+  .public-mobile-drawer {
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+  .public-mobile-drawer-head { padding-inline: 14px; }
+  .public-mobile-links,
+  .public-mobile-preferences { padding-inline: 10px; }
+  .public-mobile-account { padding-inline: 10px; }
+
+  .panel-context-tab-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .panel-context-tab-pill { font-size: 11.5px; }
+
+  .healthcare-mobile-record-head { align-items: flex-start; }
+  .healthcare-mobile-record-head > .status-badge { flex: 0 0 auto; }
+  .doctor-admin-mobile-directory .table-person { align-items: flex-start; }
+
+  .appointment-date-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doctor-card-actions { grid-template-columns: minmax(0, 1fr); }
+  .doctor-profile-grid { gap: 16px; }
+  .doctor-profile-card,
+  .doctor-profile-content > div { padding: 18px; border-radius: 15px; }
+  .doctor-profile-content h2 { font-size: 24px; }
+  .doctor-schedule-list > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .doctor-schedule-list strong { grid-row: auto; }
+}
+
+html[data-theme="dark"] .healthcare-mobile-record {
+  border-color: var(--hl-border);
+  background: var(--hl-surface);
+}
+html[data-theme="dark"] .healthcare-mobile-record-grid { border-color: var(--hl-border); }
+html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var(--hl-border); }

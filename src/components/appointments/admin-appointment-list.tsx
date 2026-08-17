@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
+import { AppointmentDirectoryFilters } from "@/components/appointments/appointment-directory-filters";
 import { AppointmentFlash, AppointmentStatusBadge } from "@/components/appointments/appointment-ui";
 import { ButtonLink, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { appointmentAccessWhere, doctorAccessWhere } from "@/lib/appointments/access";
@@ -54,14 +55,45 @@ export async function AdminAppointmentList({
   ]);
   const count = (value: string) => todayCounts.find((item) => item.status === value)?._count._all ?? 0;
   const activeQueue = count("PENDING") + count("CONFIRMED") + count("CHECKED_IN") + count("IN_CONSULTATION");
+
   return (
     <>
       <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Appointments" }]} description="Manage live appointment requests, confirmation, check-in, consultation flow, completion, cancellation, and rescheduling." eyebrow="Appointment operations" title="Appointment management" actions={<ButtonLink href="/admin/healthcare/appointments/create" icon="appointment">New appointment</ButtonLink>} />
       <AppointmentFlash error={params.error} success={params.success} />
       <section className="metric-grid metric-grid-four"><MetricCard helper={`${count("PENDING")} pending`} icon="appointment" label="Today's queue" tone="health" value={String(activeQueue)} /><MetricCard helper="Ready for reception" icon="calendar" label="Confirmed" tone="success" value={String(count("CONFIRMED"))} /><MetricCard helper="Patient arrived" icon="users" label="Checked in" tone="warning" value={String(count("CHECKED_IN"))} /><MetricCard helper="Finished today" icon="activity" label="Completed" value={String(count("COMPLETED"))} /></section>
-      <section className="filter-panel"><form className="filter-inline-form" method="get"><div className="filter-search-field"><span>⌕</span><input defaultValue={q} name="q" placeholder="Code, patient, phone" /></div><select defaultValue={status ?? ""} name="status"><option value="">All statuses</option>{statusValues.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select><select defaultValue={params.doctorId ?? ""} name="doctorId"><option value="">All doctors</option>{doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}</select><input defaultValue={selectedDate} name="date" type="date" /><button className="ui-button ui-button-secondary" type="submit">Apply</button><Link className="ui-button ui-button-quiet" href="/admin/healthcare/appointments">Reset</Link></form></section>
+      <section className="filter-panel healthcare-filter-panel">
+        <AppointmentDirectoryFilters
+          doctors={doctors}
+          initialDate={params.date ?? ""}
+          initialDoctorId={params.doctorId ?? ""}
+          initialQuery={q}
+          initialStatus={params.status ?? ""}
+        />
+      </section>
       <SectionCard description={`${appointments.length} appointment${appointments.length === 1 ? "" : "s"} in the current result.`} title="Appointment queue">
-        <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Appointment</th><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Serial</th><th>Status</th><th /></tr></thead><tbody>{appointments.map((appointment) => <tr key={appointment.id}><td><strong>{appointment.code}</strong><span>{appointment.serviceType} · {appointment.source}</span></td><td><strong>{appointment.patientName}</strong><span>{appointment.patientPhone}</span></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.department.name}</span></td><td><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</span></td><td>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</td><td><AppointmentStatusBadge status={appointment.status} /></td><td><Link className="table-action-link" href={`/admin/healthcare/appointments/${appointment.id}`}>Open</Link></td></tr>)}</tbody></table>{appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}</div>
+        <div className="data-table-wrap healthcare-desktop-table appointment-admin-table-wrap">
+          <table className="data-table"><thead><tr><th>Appointment</th><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Serial</th><th>Status</th><th /></tr></thead><tbody>{appointments.map((appointment) => <tr key={appointment.id}><td><strong>{appointment.code}</strong><span>{appointment.serviceType} · {appointment.source}</span></td><td><strong>{appointment.patientName}</strong><span>{appointment.patientPhone}</span></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.department.name}</span></td><td><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</span></td><td>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</td><td><AppointmentStatusBadge status={appointment.status} /></td><td><Link className="table-action-link" href={`/admin/healthcare/appointments/${appointment.id}`}>Open</Link></td></tr>)}</tbody></table>
+          {appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}
+        </div>
+
+        <div className="healthcare-mobile-directory appointment-admin-mobile-directory">
+          {appointments.map((appointment) => (
+            <article className="healthcare-mobile-record" key={appointment.id}>
+              <div className="healthcare-mobile-record-head">
+                <div><strong>{appointment.code}</strong><span>{appointment.serviceType} · {appointment.source}</span></div>
+                <AppointmentStatusBadge status={appointment.status} />
+              </div>
+              <dl className="healthcare-mobile-record-grid">
+                <div><dt>Patient</dt><dd>{appointment.patientName}<small>{appointment.patientPhone}</small></dd></div>
+                <div><dt>Doctor</dt><dd>{appointment.doctor.name}<small>{appointment.department.name}</small></dd></div>
+                <div><dt>Date & time</dt><dd>{formatDisplayDate(appointment.appointmentDate)}<small>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</small></dd></div>
+                <div><dt>Serial</dt><dd>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</dd></div>
+              </dl>
+              <Link className="ui-button ui-button-secondary healthcare-mobile-record-action" href={`/admin/healthcare/appointments/${appointment.id}`}>Open appointment</Link>
+            </article>
+          ))}
+          {appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}
+        </div>
       </SectionCard>
     </>
   );
