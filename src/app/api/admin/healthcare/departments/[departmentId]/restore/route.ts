@@ -45,11 +45,11 @@ export async function POST(
 
     await writeAuditLog({
       actorId: session.user.id,
-      action: "RESTORE",
+      action: "STATUS_CHANGE",
       department: "HEALTHCARE",
       targetType: "MedicalDepartment",
       targetId: department.id,
-      metadata: { code: department.code },
+      metadata: { code: department.code, from: "ARCHIVED", to: "ACTIVE" },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

@@ -12,7 +12,9 @@ test("archived medical departments expose an explicit restore action", () => {
   assert.match(page, /departments\/\$\{department\.id\}\/restore/);
   assert.match(page, />\s*Restore\s*</);
   assert.match(restore, /data: \{ isActive: true \}/);
-  assert.match(restore, /action: "RESTORE"/);
+  assert.match(restore, /action: "STATUS_CHANGE"/);
+  assert.match(restore, /from: "ARCHIVED"/);
+  assert.match(restore, /to: "ACTIVE"/);
   assert.match(restore, /healthcare\.doctors\.department\.archive/);
 });
 
