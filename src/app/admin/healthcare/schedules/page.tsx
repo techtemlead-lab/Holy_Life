@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appointment-ui";
+import { DoctorScheduleSelector } from "@/components/appointments/doctor-schedule-selector";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
@@ -29,12 +30,16 @@ export default async function DoctorSchedulesPage({ searchParams }: { searchPara
     <>
       <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Schedules" }]} description="Configure recurring weekly windows, capacity, breaks, leave, blocked periods, and date-specific availability." eyebrow="Availability management" title="Doctor schedules" actions={selectedDoctor ? <ButtonLink href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`} icon="globe">View public slots</ButtonLink> : undefined} />
       <AppointmentFlash error={params.error} success={params.success} />
-      <SectionCard description="Select a doctor before editing weekly or date-specific availability." title="Doctor selector">
-        <form className="schedule-doctor-selector" method="get">
-          <label className="form-field"><span>Doctor</span><select defaultValue={selectedDoctorId} name="doctorId" required>{doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name} — {doctor.department.name}</option>)}</select></label>
-          <button className="ui-button ui-button-primary" type="submit">Open schedule</button>
-        </form>
-      </SectionCard>
+      <section aria-label="Doctor selector" className="schedule-selector-card">
+        <div className="schedule-selector-heading">
+          <strong>Doctor</strong>
+          <span>Select a doctor to load the schedule automatically.</span>
+        </div>
+        <DoctorScheduleSelector
+          doctors={doctors.map((doctor) => ({ id: doctor.id, label: `${doctor.name} — ${doctor.department.name}` }))}
+          selectedDoctorId={selectedDoctorId}
+        />
+      </section>
 
       {selectedDoctor ? (
         <div className="content-grid content-grid-main">

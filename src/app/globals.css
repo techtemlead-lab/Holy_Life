@@ -10047,3 +10047,128 @@ html[data-theme="dark"] .healthcare-mobile-record {
 }
 html[data-theme="dark"] .healthcare-mobile-record-grid { border-color: var(--hl-border); }
 html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var(--hl-border); }
+
+/* Fresh UAT hotfix — keep mixed-height doctor fields compact and make schedule
+   doctor switching immediate without a redundant submit action. */
+.panel-app .admin-form-grid > .form-field,
+.panel-app .admin-form-grid > .doctor-image-field {
+  align-self: start;
+  align-content: start;
+  height: fit-content;
+}
+
+.panel-app .doctor-image-field {
+  align-self: start;
+}
+
+.panel-app .doctor-image-upload {
+  align-self: start;
+  height: auto;
+}
+
+.panel-app .doctor-admin-summary > div {
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.panel-app .doctor-admin-summary > div span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.panel-app .doctor-admin-summary > div span:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-app .doctor-admin-summary > div span strong {
+  max-width: 180px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.schedule-selector-card {
+  display: grid;
+  grid-template-columns: minmax(230px, .42fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.schedule-selector-heading {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.schedule-selector-heading strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.schedule-selector-heading span,
+.schedule-doctor-select-state {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.schedule-doctor-select-control {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.schedule-doctor-select-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 38px 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.schedule-doctor-select-state {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .panel-app .doctor-admin-summary > div span {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 9px 10px;
+  }
+
+  .panel-app .doctor-admin-summary > div span strong {
+    max-width: 145px;
+  }
+
+  .schedule-selector-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .schedule-doctor-select-control {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .schedule-doctor-select-state {
+    white-space: normal;
+  }
+}
