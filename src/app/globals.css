@@ -9647,3 +9647,69 @@ html[data-theme="dark"] .department-edit-dialog-actions {
     gap: 8px 14px;
   }
 }
+
+
+/* Doctor profile photos are uploaded to PostgreSQL and rendered through the internal image endpoint. */
+.doctor-image-field {
+  align-self: stretch;
+}
+.doctor-image-upload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--panel-border, #d7e3e1);
+  border-radius: 14px;
+  background: var(--panel-surface, rgba(255, 255, 255, 0.68));
+}
+.doctor-image-preview {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--panel-soft, #e9f5f2);
+  font-weight: 800;
+}
+.doctor-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.doctor-image-upload-copy {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+.doctor-image-upload-copy > input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.doctor-image-upload-copy small {
+  overflow-wrap: anywhere;
+}
+.doctor-image-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 0.86rem;
+}
+.doctor-image-remove input {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 760px) {
+  .doctor-image-upload {
+    align-items: flex-start;
+  }
+}

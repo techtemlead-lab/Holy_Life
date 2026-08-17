@@ -872,9 +872,23 @@ model DoctorProfile {
   appointments      Appointment[]
   clinicalEncounters ClinicalEncounter[]
   prescriptions      Prescription[]
+  profileImage       DoctorProfileImage?
 
   @@index([departmentId, status, displayOrder])
   @@index([status, isFeatured, displayOrder])
+}
+
+model DoctorProfileImage {
+  id        String        @id @default(cuid())
+  doctorId  String        @unique
+  data      Bytes         @db.ByteA
+  mimeType  String
+  fileName  String
+  fileSize  Int
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 }
 
 model DoctorSchedule {

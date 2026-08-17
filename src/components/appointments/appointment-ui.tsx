@@ -24,9 +24,10 @@ export function AppointmentFlash({ success, error }: { success?: string | null; 
 
 export function DoctorAvatar({ name, imageUrl, size = "large" }: { name: string; imageUrl?: string | null; size?: "small" | "large" }) {
   const initials = name.replace(/^Dr\.?\s+/i, "").split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
-  return imageUrl ? (
+  const databaseImageUrl = imageUrl?.startsWith("/api/doctors/") ? imageUrl : null;
+  return databaseImageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={name} className={`doctor-avatar doctor-avatar-${size}`} src={imageUrl} />
+    <img alt={name} className={`doctor-avatar doctor-avatar-${size}`} src={databaseImageUrl} />
   ) : (
     <span aria-label={name} className={`doctor-avatar doctor-avatar-${size} doctor-avatar-fallback`}>{initials || "DR"}</span>
   );

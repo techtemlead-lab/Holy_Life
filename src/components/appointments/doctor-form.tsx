@@ -1,3 +1,4 @@
+import { DoctorImageField } from "@/components/appointments/doctor-image-field";
 import type { DoctorProfile, MedicalDepartment } from "@/generated/prisma/client";
 
 export function DoctorForm({
@@ -12,7 +13,7 @@ export function DoctorForm({
   submitLabel: string;
 }) {
   return (
-    <form action={action} className="admin-form-stack" method="post">
+    <form action={action} className="admin-form-stack" encType="multipart/form-data" method="post">
       <div className="admin-form-section">
         <div className="admin-form-section-heading"><strong>Identity & public profile</strong><span>English and Bangla values are stored independently and shown according to the member language.</span></div>
         <div className="admin-form-grid admin-form-grid-three">
@@ -27,7 +28,7 @@ export function DoctorForm({
           <label className="form-field"><span>Experience (years)</span><input defaultValue={doctor?.experienceYears ?? 0} max={80} min={0} name="experienceYears" type="number" /></label>
           <label className="form-field"><span>Specialization (English)</span><input defaultValue={doctor?.specialization ?? ""} maxLength={160} name="specialization" required /></label>
           <label className="form-field"><span>বিশেষায়ন (বাংলা)</span><input defaultValue={doctor?.specializationBn ?? ""} maxLength={160} name="specializationBn" /></label>
-          <label className="form-field"><span>Profile image URL</span><input defaultValue={doctor?.imageUrl ?? ""} maxLength={1000} name="imageUrl" type="url" placeholder="https://..." /></label>
+          <DoctorImageField currentImageUrl={doctor?.imageUrl ?? null} doctorName={doctor?.name ?? "Doctor"} />
           <label className="form-field"><span>Qualifications (English)</span><input defaultValue={doctor?.qualifications ?? ""} maxLength={300} name="qualifications" /></label>
           <label className="form-field"><span>যোগ্যতা (বাংলা)</span><input defaultValue={doctor?.qualificationsBn ?? ""} maxLength={300} name="qualificationsBn" /></label>
           <label className="form-field"><span>Status</span>{doctor ? <select defaultValue={doctor.status} name="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="ARCHIVED">Archived</option></select> : <input disabled value="Active after creation" />}</label>
