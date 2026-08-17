@@ -10310,3 +10310,80 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     font-size: 15px;
   }
 }
+
+
+/* Doctor profile mobile containment: keep summary and secondary cards inside the viewport. */
+.doctor-profile-detail-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.doctor-profile-detail-page .content-grid.content-grid-main,
+.doctor-profile-detail-page .content-grid.content-grid-main > .content-stack,
+.doctor-profile-detail-page .section-card,
+.doctor-profile-detail-page .section-card-body,
+.doctor-profile-detail-page .doctor-admin-summary,
+.doctor-profile-detail-page .doctor-admin-summary > div,
+.doctor-profile-detail-page .doctor-admin-summary > div > span {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.doctor-profile-detail-page .doctor-admin-summary :is(h3, p, a, strong, span) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .doctor-profile-detail-page .content-grid.content-grid-main {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .doctor-profile-detail-page .doctor-admin-summary {
+    justify-items: stretch;
+    overflow: visible;
+  }
+
+  .doctor-profile-detail-page .doctor-admin-summary > :is(h3, p) {
+    width: 100%;
+    text-align: center;
+  }
+
+  .doctor-profile-detail-page .doctor-admin-summary > div {
+    display: grid;
+    gap: 8px;
+  }
+
+  .doctor-profile-detail-page .doctor-admin-summary > div > span {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .doctor-profile-detail-page .doctor-admin-summary > div > span > strong {
+    width: auto;
+    max-width: min(46vw, 180px);
+    justify-self: end;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 420px) {
+  .doctor-profile-detail-page .doctor-admin-summary > div > span {
+    padding-inline: 10px;
+  }
+
+  .doctor-profile-detail-page .doctor-admin-summary > div > span > strong {
+    max-width: 42vw;
+  }
+}
