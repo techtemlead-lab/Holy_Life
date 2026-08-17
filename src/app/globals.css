@@ -9575,3 +9575,75 @@ html[data-theme="dark"] .department-edit-dialog-actions {
     flex: 1 1 0;
   }
 }
+
+
+/* Fresh UAT: archived departments restore explicitly; narrow screens use readable cards. */
+@media (max-width: 760px) {
+  .medical-department-table-wrap {
+    overflow: visible;
+  }
+
+  .medical-department-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .medical-department-table thead {
+    display: none;
+  }
+
+  .medical-department-table tbody {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .medical-department-table tr {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .medical-department-table td,
+  .medical-department-table td:first-child,
+  .medical-department-table td:nth-child(2) {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(88px, 0.38fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: normal;
+  }
+
+  .medical-department-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .medical-department-table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+
+  .medical-department-table td:first-child span,
+  .medical-department-table td:nth-child(2) span {
+    max-width: none;
+  }
+
+  .medical-department-table td > :is(strong, span, .status-badge, .department-row-actions) {
+    min-width: 0;
+  }
+
+  .department-row-actions {
+    min-width: 0;
+    gap: 8px 14px;
+  }
+}

@@ -88,25 +88,25 @@ export default async function MedicalDepartmentsPage({
               <tbody>
                 {departments.map((department) => (
                   <tr key={department.id}>
-                    <td>
+                    <td data-label="Department">
                       <strong>{department.name}</strong>
                       <span>{department.nameBn ?? "বাংলা নাম যোগ করা হয়নি"}</span>
                       <span>{department.description ?? "No English description"}</span>
                       <span>{department.descriptionBn ?? "বাংলা বিবরণ যোগ করা হয়নি"}</span>
                     </td>
-                    <td>
+                    <td data-label="Code">
                       <strong>{department.code}</strong>
                       <span>/{department.slug}</span>
                     </td>
-                    <td>{department.displayOrder}</td>
-                    <td>{department._count.doctors}</td>
-                    <td>{department._count.appointments}</td>
-                    <td>
+                    <td data-label="Order">{department.displayOrder}</td>
+                    <td data-label="Doctors">{department._count.doctors}</td>
+                    <td data-label="Appointments">{department._count.appointments}</td>
+                    <td data-label="Status">
                       <StatusBadge tone={department.isActive ? "success" : "neutral"}>
                         {department.isActive ? "Active" : "Archived"}
                       </StatusBadge>
                     </td>
-                    <td>
+                    <td data-label="Action">
                       <div className="department-row-actions">
                         <DepartmentEditDialog
                           department={{
@@ -131,7 +131,14 @@ export default async function MedicalDepartmentsPage({
                             </button>
                           </form>
                         ) : (
-                          <span className="department-action-muted">Archived</span>
+                          <form
+                            action={`/api/admin/healthcare/departments/${department.id}/restore`}
+                            method="post"
+                          >
+                            <button className="table-action-button" type="submit">
+                              Restore
+                            </button>
+                          </form>
                         )}
                       </div>
                     </td>
