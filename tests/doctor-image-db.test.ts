@@ -35,6 +35,8 @@ test("image validation checks size, MIME type, and file signatures", () => {
   assert.match(helper, /0xff/);
   assert.match(helper, /RIFF/);
   assert.match(helper, /WEBP/);
+  assert.match(helper, /data:\s*Uint8Array<ArrayBuffer>/);
+  assert.match(helper, /const arrayBuffer:\s*ArrayBuffer/);
 });
 
 test("create and update routes persist database images without accepting imageUrl form data", () => {
@@ -66,6 +68,7 @@ test("doctor avatars render only database-backed internal image URLs", () => {
 });
 
 test("doctor image validator accepts a real PNG signature and rejects disguised content", async () => {
+  // @ts-ignore -- Node --experimental-strip-types executes this TypeScript source directly in the regression test.
   const { readDoctorProfileImage } = await import("../src/lib/appointments/doctor-image.ts");
 
   const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);

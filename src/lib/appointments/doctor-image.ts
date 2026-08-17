@@ -3,7 +3,7 @@ export const DOCTOR_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export type DoctorImagePayload = {
-  data: Uint8Array;
+  data: Uint8Array<ArrayBuffer>;
   mimeType: "image/jpeg" | "image/png" | "image/webp";
   fileName: string;
   fileSize: number;
@@ -35,7 +35,8 @@ export async function readDoctorProfileImage(form: FormData): Promise<{ image: D
   if (entry.size > DOCTOR_IMAGE_MAX_BYTES) return { image: null, error: "Profile photo must be 2 MB or smaller." };
   if (!ALLOWED_MIME_TYPES.has(entry.type)) return { image: null, error: "Profile photo must be a JPG, PNG, or WEBP image." };
 
-  const data = new Uint8Array(await entry.arrayBuffer());
+  const arrayBuffer: ArrayBuffer = await entry.arrayBuffer();
+  const data: Uint8Array<ArrayBuffer> = new Uint8Array(arrayBuffer);
   const detected = detectedMimeType(data);
   if (!detected || detected !== entry.type) return { image: null, error: "Profile photo file content does not match its image type." };
 
