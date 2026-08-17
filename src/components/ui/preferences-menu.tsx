@@ -127,6 +127,7 @@ export function PreferencesMenu({
         <button
           aria-expanded={themeOpen}
           aria-haspopup="menu"
+          aria-label={themeLabel}
           className="theme-selector-trigger"
           onClick={() => setThemeOpen((current) => !current)}
           type="button"
