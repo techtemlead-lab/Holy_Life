@@ -9577,8 +9577,8 @@ html[data-theme="dark"] .department-edit-dialog-actions {
 }
 
 
-/* Fresh UAT: archived departments restore explicitly; narrow screens use readable cards. */
-@media (max-width: 760px) {
+/* Fresh UAT: archived departments restore explicitly; tablet and narrow screens use readable cards. */
+@media (max-width: 1024px) {
   .medical-department-table-wrap {
     overflow: visible;
   }

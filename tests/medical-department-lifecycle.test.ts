@@ -23,7 +23,7 @@ test("editing an archived department no longer silently restores it", () => {
   assert.doesNotMatch(update, /isActive:\s*true/);
 });
 
-test("medical department directory becomes labeled cards on narrow screens", () => {
+test("medical department directory becomes labeled cards on tablet and narrow screens", () => {
   const page = read("src/app/admin/healthcare/departments/page.tsx");
   const css = read("src/app/globals.css");
 
@@ -31,7 +31,8 @@ test("medical department directory becomes labeled cards on narrow screens", () 
     assert.ok(page.includes(`data-label="${label}"`), `missing mobile label ${label}`);
   }
 
-  assert.match(css, /\.medical-department-table thead \{[\s\S]*display: none;/);
+  assert.match(css, /Fresh UAT: archived departments restore explicitly; tablet and narrow screens use readable cards/);
+  assert.match(css, /@media \(max-width: 1024px\) \{[\s\S]*\.medical-department-table thead \{[\s\S]*display: none;/);
   assert.match(css, /\.medical-department-table td::before \{[\s\S]*content: attr\(data-label\);/);
   assert.match(css, /\.medical-department-table-wrap \{[\s\S]*overflow: visible;/);
 });
