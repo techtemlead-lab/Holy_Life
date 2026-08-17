@@ -46,7 +46,16 @@ export default async function DoctorSchedulesPage({ searchParams }: { searchPara
         <div className="content-grid content-grid-main">
           <div className="content-stack">
             <SectionCard description="Add one or more consultation windows for each weekday." title="Weekly schedule">
-              <div className="schedule-doctor-heading"><DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={selectedDoctor.name} size="small" /><div><strong>{selectedDoctor.name}</strong><span>{selectedDoctor.specialization}</span></div><StatusBadge tone={selectedDoctor.status === "ACTIVE" ? "success" : "warning"}>{selectedDoctor.status}</StatusBadge></div>
+              <div className="schedule-doctor-heading">
+                <DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={selectedDoctor.name} size="small" />
+                <div className="schedule-doctor-meta">
+                  <div className="schedule-doctor-title-row">
+                    <strong>{selectedDoctor.name}</strong>
+                    <StatusBadge tone={selectedDoctor.status === "ACTIVE" ? "success" : "warning"}>{selectedDoctor.status}</StatusBadge>
+                  </div>
+                  <span>{selectedDoctor.specialization}</span>
+                </div>
+              </div>
               <form action="/api/admin/healthcare/schedules" className="admin-form-stack schedule-create-form" method="post">
                 <input name="doctorId" type="hidden" value={selectedDoctor.id} />
                 <div className="admin-form-grid admin-form-grid-three">

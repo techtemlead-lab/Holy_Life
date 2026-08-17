@@ -28,7 +28,6 @@ export function DoctorForm({
           <label className="form-field"><span>Experience (years)</span><input defaultValue={doctor?.experienceYears ?? 0} max={80} min={0} name="experienceYears" type="number" /></label>
           <label className="form-field"><span>Specialization (English)</span><input defaultValue={doctor?.specialization ?? ""} maxLength={160} name="specialization" required /></label>
           <label className="form-field"><span>বিশেষায়ন (বাংলা)</span><input defaultValue={doctor?.specializationBn ?? ""} maxLength={160} name="specializationBn" /></label>
-          <DoctorImageField currentImageUrl={doctor?.imageUrl ?? null} doctorName={doctor?.name ?? "Doctor"} />
           <label className="form-field"><span>Qualifications (English)</span><input defaultValue={doctor?.qualifications ?? ""} maxLength={300} name="qualifications" /></label>
           <label className="form-field"><span>যোগ্যতা (বাংলা)</span><input defaultValue={doctor?.qualificationsBn ?? ""} maxLength={300} name="qualificationsBn" /></label>
           <label className="form-field"><span>Status</span>{doctor ? <select defaultValue={doctor.status} name="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="ARCHIVED">Archived</option></select> : <input disabled value="Active after creation" />}</label>
@@ -52,6 +51,9 @@ export function DoctorForm({
       <div className="admin-form-grid admin-form-grid-two">
         <label className="form-field"><span>Professional bio (English)</span><textarea defaultValue={doctor?.bio ?? ""} maxLength={3000} name="bio" rows={7} /></label>
         <label className="form-field"><span>পেশাগত পরিচিতি (বাংলা)</span><textarea defaultValue={doctor?.bioBn ?? ""} maxLength={3000} name="bioBn" rows={7} /></label>
+      </div>
+      <div className="doctor-profile-photo-row">
+        <DoctorImageField currentImageUrl={doctor?.imageUrl ?? null} doctorName={doctor?.name ?? "Doctor"} />
       </div>
       <label className="form-check"><input defaultChecked={doctor?.isFeatured ?? false} name="isFeatured" type="checkbox" /><span><strong>Featured doctor</strong><small>Show this doctor earlier on public doctor and appointment listings.</small></span></label>
       <div className="admin-form-actions"><button className="ui-button ui-button-primary" type="submit">{submitLabel}</button></div>

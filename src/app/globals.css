@@ -10172,3 +10172,141 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     white-space: normal;
   }
 }
+
+/* Fresh UAT layout refinement — keep doctor image controls outside the identity
+   grid, contain narrow profile summaries, and compact the selected-doctor
+   schedule banner. */
+.doctor-profile-photo-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 560px);
+  justify-content: start;
+}
+
+.doctor-profile-photo-row .doctor-image-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.doctor-profile-photo-row .doctor-image-upload {
+  width: 100%;
+  min-height: 0;
+  padding: 12px 14px;
+  align-items: center;
+}
+
+.panel-app .schedule-doctor-heading {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.panel-app .schedule-doctor-heading .schedule-doctor-meta {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.panel-app .schedule-doctor-heading .schedule-doctor-title-row {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 10px;
+}
+
+.panel-app .schedule-doctor-heading .schedule-doctor-title-row > strong {
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.panel-app .schedule-doctor-heading .schedule-doctor-title-row > .status-badge {
+  flex: 0 0 auto;
+}
+
+.panel-app .schedule-doctor-heading .schedule-doctor-meta > span {
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .panel-app .content-grid.content-grid-main,
+  .panel-app .content-grid.content-grid-main > *,
+  .panel-app .content-stack,
+  .panel-app .section-card,
+  .panel-app .section-card-body,
+  .panel-app .doctor-admin-summary {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .panel-app .doctor-admin-summary > div,
+  .panel-app .doctor-admin-summary > div span {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .doctor-profile-photo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doctor-profile-photo-row .doctor-image-upload {
+    align-items: center;
+  }
+
+  .panel-app .doctor-admin-summary {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .panel-app .doctor-admin-summary > div span {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    align-items: start;
+  }
+
+  .panel-app .doctor-admin-summary > div span strong {
+    width: 100%;
+    max-width: none;
+    text-align: left;
+  }
+
+  .panel-app .schedule-doctor-heading {
+    margin-bottom: 14px;
+    padding: 11px 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .doctor-profile-photo-row .doctor-image-upload {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .doctor-profile-photo-row .doctor-image-preview {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+
+  .panel-app .schedule-doctor-heading .schedule-doctor-title-row > strong {
+    font-size: 15px;
+  }
+}
