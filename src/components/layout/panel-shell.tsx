@@ -464,8 +464,17 @@ export function PanelShell({
     });
   };
 
+  const lockHorizontalPan =
+    pathname.startsWith("/admin/healthcare/doctors") ||
+    pathname.startsWith("/admin/healthcare/schedules") ||
+    pathname.startsWith("/admin/healthcare/appointments");
+
   return (
-    <div className={`panel-app panel-surface-${surface} ${compact ? "is-compact" : ""}`}>
+    <div
+      className={`panel-app panel-surface-${surface} ${compact ? "is-compact" : ""} ${
+        lockHorizontalPan ? "panel-lock-horizontal-pan" : ""
+      }`}
+    >
       <button
         aria-label={`${uiText(locale, "common.close")} navigation`}
         className={`sidebar-backdrop ${mobileOpen ? "is-visible" : ""}`}

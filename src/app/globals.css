@@ -10479,3 +10479,43 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     width: min(178px, calc(100vw - 16px));
   }
 }
+
+/* Fresh UAT V5 — on Doctor / Appointment healthcare workspaces the remaining
+   phone issue is touch panning, not the summary card width. Keep these mobile
+   workspaces vertical-only while preserving the off-canvas menu button flow. */
+@media (max-width: 760px) {
+  .panel-app.panel-lock-horizontal-pan {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+  }
+
+  .panel-app.panel-lock-horizontal-pan .panel-main,
+  .panel-app.panel-lock-horizontal-pan .panel-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none;
+  }
+
+  .panel-app.panel-lock-horizontal-pan :is(
+    .panel-context-tabs,
+    .doctor-profile-detail-page,
+    .content-grid,
+    .content-stack,
+    .section-card,
+    .section-card-body,
+    .admin-form-stack,
+    .admin-form-section,
+    .admin-form-grid,
+    .doctor-profile-photo-row,
+    .doctor-admin-summary
+  ) {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
