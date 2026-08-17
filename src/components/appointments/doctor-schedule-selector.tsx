@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 type DoctorOption = {
@@ -16,15 +16,9 @@ export function DoctorScheduleSelector({
   selectedDoctorId: string;
 }) {
   const router = useRouter();
-  const [value, setValue] = useState(selectedDoctorId);
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    setValue(selectedDoctorId);
-  }, [selectedDoctorId]);
-
   function changeDoctor(nextDoctorId: string) {
-    setValue(nextDoctorId);
     if (!nextDoctorId || nextDoctorId === selectedDoctorId) return;
 
     startTransition(() => {
@@ -38,9 +32,9 @@ export function DoctorScheduleSelector({
     <div className="schedule-doctor-select-control">
       <select
         aria-label="Doctor"
+        defaultValue={selectedDoctorId}
         disabled={isPending || doctors.length === 0}
         onChange={(event) => changeDoctor(event.currentTarget.value)}
-        value={value}
       >
         {doctors.map((doctor) => (
           <option key={doctor.id} value={doctor.id}>

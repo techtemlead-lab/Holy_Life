@@ -8,9 +8,12 @@ const css = readFileSync("src/app/globals.css", "utf8");
 
 test("schedule doctor selection auto-opens without redundant submit button", () => {
   assert.match(schedulePage, /DoctorScheduleSelector/);
+  assert.match(schedulePage, /key=\{selectedDoctorId \|\| "none"\}/);
   assert.doesNotMatch(schedulePage, />Open schedule</);
   assert.match(selector, /router\.replace\(`/);
   assert.match(selector, /onChange=\{\(event\) => changeDoctor/);
+  assert.match(selector, /defaultValue=\{selectedDoctorId\}/);
+  assert.doesNotMatch(selector, /useEffect|useState|setValue/);
 });
 
 test("doctor form fields do not stretch to the photo row height", () => {

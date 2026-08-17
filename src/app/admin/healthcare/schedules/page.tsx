@@ -36,6 +36,7 @@ export default async function DoctorSchedulesPage({ searchParams }: { searchPara
           <span>Select a doctor to load the schedule automatically.</span>
         </div>
         <DoctorScheduleSelector
+          key={selectedDoctorId || "none"}
           doctors={doctors.map((doctor) => ({ id: doctor.id, label: `${doctor.name} — ${doctor.department.name}` }))}
           selectedDoctorId={selectedDoctorId}
         />
