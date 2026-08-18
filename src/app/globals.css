@@ -10519,3 +10519,282 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     min-width: 0;
   }
 }
+
+
+/* Holy Life UAT V6 â€” dense, balanced schedule workspace with editable records. */
+.schedule-management-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.schedule-management-grid > .content-stack,
+.schedule-management-grid .section-card {
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+}
+
+.schedule-management-grid .section-card-body {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.schedule-management-grid .schedule-create-form,
+.schedule-management-grid .schedule-override-form {
+  margin-top: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.schedule-record-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.schedule-record-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  box-shadow: 0 3px 12px rgb(22 63 54 / 3%);
+}
+
+.schedule-record-card-weekly {
+  border-left: 3px solid var(--health, #17806d);
+}
+
+.schedule-record-card-available {
+  border-left: 3px solid #1d8a70;
+}
+
+.schedule-record-card-blocked {
+  border-left: 3px solid #b97a2c;
+}
+
+.schedule-record-card-leave {
+  border-left: 3px solid #7f8d89;
+}
+
+.schedule-record-main {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.schedule-record-heading {
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.schedule-record-heading > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.schedule-record-heading strong {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.schedule-record-heading span {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.schedule-record-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.schedule-record-chips > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.schedule-record-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.schedule-record-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.schedule-record-actions form {
+  margin: 0;
+}
+
+.schedule-record-actions .table-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.schedule-record-actions .schedule-edit-action {
+  color: #176d5c;
+}
+
+.schedule-record-actions .schedule-remove-action {
+  color: #a65353;
+}
+
+.schedule-edit-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 12px;
+  border: 1px solid #acd7cc;
+  border-radius: 11px;
+  background: #edf9f5;
+}
+
+.schedule-edit-banner > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.schedule-edit-banner strong {
+  color: #165e51;
+  font-size: 12px;
+}
+
+.schedule-edit-banner span {
+  color: #54726b;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.schedule-edit-banner a {
+  flex: 0 0 auto;
+  color: #176d5c;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.schedule-empty-state {
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.schedule-public-availability-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.schedule-public-availability-action .ui-button {
+  min-width: min(260px, 100%);
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  .schedule-management-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schedule-public-availability-action .ui-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .schedule-management-grid {
+    gap: 14px;
+  }
+
+  .schedule-record-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .schedule-record-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .schedule-record-actions > a,
+  .schedule-record-actions > form {
+    flex: 1 1 0;
+  }
+
+  .schedule-record-actions form .table-action-button,
+  .schedule-record-actions > a {
+    width: 100%;
+  }
+
+  .schedule-edit-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Override legacy schedule selectors with higher specificity so the redesigned
+   override records keep the same card system as weekly records. */
+.schedule-management-grid .schedule-override-list .schedule-record-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  justify-content: stretch;
+  padding: 14px;
+}
+
+.schedule-management-grid .schedule-override-list .schedule-record-main {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+
+@media (max-width: 760px) {
+  .schedule-management-grid .schedule-override-list .schedule-record-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    align-items: stretch;
+    padding: 12px;
+  }
+}
