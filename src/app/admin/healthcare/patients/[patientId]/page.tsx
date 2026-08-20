@@ -9,6 +9,7 @@ import { hasPermission } from "@/lib/auth/session";
 import { formatDisplayDate } from "@/lib/appointments/time";
 import { getAdminPatientClinicalRecord } from "@/lib/clinical/queries";
 import { prescriptionStatusLabel, prescriptionStatusTone } from "@/lib/clinical/status";
+import { isClinicalVisitStatus } from "@/lib/clinical/visits";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function PatientClinicalPage({ params, searchParams }: { pa
   if (!patient) notFound();
   const canEdit = hasPermission(session.user, "healthcare.patients.clinical-record.edit");
   const canCreatePrescription = hasPermission(session.user, "healthcare.prescriptions.prescription.create");
+  const eligibleVitalAppointments = patient.appointments.filter((appointment) => isClinicalVisitStatus(appointment.status));
   await writeAuditLog({ actorId: session.user.id, action: "VIEW_SENSITIVE_DATA", department: "HEALTHCARE", targetType: "PatientClinicalRecord", targetId: patient.id, metadata: { patientCode: patient.patientCode } });
 
   return (
@@ -68,7 +70,7 @@ export default async function PatientClinicalPage({ params, searchParams }: { pa
             {canEdit ? (
               <form action={`/api/admin/healthcare/patients/${patient.id}/vitals`} className="admin-form-stack" method="post">
                 <div className="admin-form-grid admin-form-grid-three">
-                  <label className="form-field"><span>Appointment</span><select defaultValue="" name="appointmentId"><option value="">Not linked</option>{patient.appointments.slice(0, 20).map((appointment) => <option key={appointment.id} value={appointment.id}>{appointment.code} · {formatDisplayDate(appointment.appointmentDate)}</option>)}</select></label>
+                  <label className="form-field"><span>Appointment</span><select defaultValue="" name="appointmentId"><option value="">Unlinked measurement (general record)</option>{eligibleVitalAppointments.length === 0 ? <option disabled value="__none">No attended appointment available</option> : null}{eligibleVitalAppointments.slice(0, 20).map((appointment) => <option key={appointment.id} value={appointment.id}>{appointment.code} · {formatDisplayDate(appointment.appointmentDate)} · {appointment.status.replaceAll("_", " ")}</option>)}</select></label>
                   <label className="form-field"><span>Height (cm)</span><input inputMode="decimal" max="300" min="20" name="heightCm" step="0.01" type="number" /></label>
                   <label className="form-field"><span>Weight (kg)</span><input inputMode="decimal" max="500" min="0.5" name="weightKg" step="0.01" type="number" /></label>
                   <label className="form-field"><span>Temperature (°C)</span><input inputMode="decimal" max="50" min="25" name="temperatureC" step="0.1" type="number" /></label>
@@ -85,8 +87,8 @@ export default async function PatientClinicalPage({ params, searchParams }: { pa
             <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Recorded</th><th>Appointment</th><th>Measurements</th><th>Recorder</th></tr></thead><tbody>{patient.vitals.map((vital) => <tr key={vital.id}><td><strong>{vital.recordedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}</strong><span>{vital.notes ?? ""}</span></td><td>{vital.appointment?.code ?? "—"}</td><td><span>{vital.heightCm ? `${Number(vital.heightCm)} cm` : ""} {vital.weightKg ? `· ${Number(vital.weightKg)} kg` : ""}</span><span>{vital.temperatureC ? `${Number(vital.temperatureC)} °C` : ""} {vital.pulseBpm ? `· Pulse ${vital.pulseBpm}` : ""}</span><span>{vital.systolicMmHg && vital.diastolicMmHg ? `BP ${vital.systolicMmHg}/${vital.diastolicMmHg}` : ""} {vital.oxygenSaturation !== null ? `· SpO₂ ${vital.oxygenSaturation}%` : ""}</span></td><td>{vital.recordedBy?.name ?? "System"}</td></tr>)}</tbody></table>{patient.vitals.length === 0 ? <div className="table-empty">No vitals recorded yet.</div> : null}</div>
           </SectionCard>
 
-          <SectionCard title="Visit timeline" description="Appointments, encounter notes, and linked prescription versions.">
-            <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Visit</th><th>Doctor</th><th>Status</th><th>Clinical summary</th><th>Prescription</th></tr></thead><tbody>{patient.appointments.map((appointment) => <tr key={appointment.id}><td><Link href={`/admin/healthcare/appointments/${appointment.id}`}><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{appointment.code}</span></Link></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.doctor.specialization}</span></td><td><AppointmentStatusBadge status={appointment.status} /></td><td><strong>{appointment.clinicalEncounter?.diagnosis ?? "No diagnosis recorded"}</strong><span>{appointment.clinicalEncounter?.followUpDate ? `Follow-up ${formatDisplayDate(appointment.clinicalEncounter.followUpDate)}` : ""}</span></td><td>{appointment.prescriptions.length ? appointment.prescriptions.map((prescription) => <Link href={`/admin/healthcare/prescriptions/${prescription.id}`} key={prescription.id}><span>{prescription.code} v{prescription.version}</span></Link>) : "—"}</td></tr>)}</tbody></table>{patient.appointments.length === 0 ? <div className="table-empty">No appointment history.</div> : null}</div>
+          <SectionCard title="Appointment & clinical timeline" description="All appointment outcomes are preserved here; attended visits may also include encounter notes and linked prescription versions.">
+            <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Appointment</th><th>Doctor</th><th>Status</th><th>Clinical summary</th><th>Prescription</th></tr></thead><tbody>{patient.appointments.map((appointment) => <tr key={appointment.id}><td><Link href={`/admin/healthcare/appointments/${appointment.id}`}><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{appointment.code}</span></Link></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.doctor.specialization}</span></td><td><AppointmentStatusBadge status={appointment.status} /></td><td><strong>{appointment.clinicalEncounter?.diagnosis ?? (isClinicalVisitStatus(appointment.status) ? "Clinical encounter not recorded" : "Not an attended clinical visit")}</strong><span>{appointment.clinicalEncounter?.followUpDate ? `Follow-up ${formatDisplayDate(appointment.clinicalEncounter.followUpDate)}` : ""}</span></td><td>{appointment.prescriptions.length ? appointment.prescriptions.map((prescription) => <Link href={`/admin/healthcare/prescriptions/${prescription.id}`} key={prescription.id}><span>{prescription.code} v{prescription.version}</span></Link>) : "—"}</td></tr>)}</tbody></table>{patient.appointments.length === 0 ? <div className="table-empty">No appointment history.</div> : null}</div>
           </SectionCard>
         </div>
 

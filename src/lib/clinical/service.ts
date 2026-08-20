@@ -3,6 +3,7 @@ import type { AuthenticatedUser } from "@/lib/auth/session";
 import { dateInputToUtc } from "@/lib/appointments/time";
 import { clinicalAppointmentAccessWhere, clinicalPatientAccessWhere, prescriptionAccessWhere } from "@/lib/clinical/access";
 import { generatePrescriptionCode } from "@/lib/clinical/code";
+import { CLINICAL_VISIT_STATUSES } from "@/lib/clinical/visits";
 import type { ClinicalProfileInput, EncounterInput, PrescriptionInput, VitalInput } from "@/lib/clinical/validation";
 import { db } from "@/lib/db";
 
@@ -13,7 +14,6 @@ export class ClinicalError extends Error {
   }
 }
 
-const CLINICAL_APPOINTMENT_STATUSES = ["CHECKED_IN", "IN_CONSULTATION", "COMPLETED"] as const;
 
 async function withSerializableRetry<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -59,7 +59,7 @@ export async function saveClinicalEncounter(
     select: { id: true, patientId: true, doctorId: true, status: true },
   });
   if (!appointment) throw new ClinicalError("Appointment is not available in your clinical data scope.");
-  if (!CLINICAL_APPOINTMENT_STATUSES.includes(appointment.status as (typeof CLINICAL_APPOINTMENT_STATUSES)[number])) {
+  if (!CLINICAL_VISIT_STATUSES.includes(appointment.status as (typeof CLINICAL_VISIT_STATUSES)[number])) {
     throw new ClinicalError("Clinical encounter notes can be recorded only after patient check-in.");
   }
   return db.clinicalEncounter.upsert({
@@ -102,9 +102,14 @@ export async function recordPatientVital(user: AuthenticatedUser, patientId: str
           clinicalAppointmentAccessWhere(user, "healthcare.patients.clinical-record.edit"),
         ],
       },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!appointment) throw new ClinicalError("Selected appointment does not belong to this accessible patient.");
+    if (!CLINICAL_VISIT_STATUSES.includes(appointment.status as (typeof CLINICAL_VISIT_STATUSES)[number])) {
+      throw new ClinicalError(
+        "Vitals can be linked only after patient check-in. Use an unlinked measurement for a general observation.",
+      );
+    }
   }
 
   return db.patientVital.create({
@@ -156,7 +161,7 @@ export async function createPrescriptionDraft(user: AuthenticatedUser, input: Pr
       include: { clinicalEncounter: true },
     });
     if (!appointment) throw new ClinicalError("Appointment is not available for prescription creation.");
-    if (!CLINICAL_APPOINTMENT_STATUSES.includes(appointment.status as (typeof CLINICAL_APPOINTMENT_STATUSES)[number])) {
+    if (!CLINICAL_VISIT_STATUSES.includes(appointment.status as (typeof CLINICAL_VISIT_STATUSES)[number])) {
       throw new ClinicalError("A prescription can be created only after patient check-in.");
     }
     const existing = await tx.prescription.findFirst({
