@@ -72,7 +72,7 @@ export async function AdminAppointmentList({
       </section>
       <SectionCard description={`${appointments.length} appointment${appointments.length === 1 ? "" : "s"} in the current result.`} title="Appointment queue">
         <div className="data-table-wrap healthcare-desktop-table appointment-admin-table-wrap">
-          <table className="data-table"><thead><tr><th>Appointment</th><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Serial</th><th>Status</th><th /></tr></thead><tbody>{appointments.map((appointment) => <tr key={appointment.id}><td><strong>{appointment.code}</strong><span>{appointment.serviceType} · {appointment.source}</span></td><td><strong>{appointment.patientName}</strong><span>{appointment.patientPhone}</span></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.department.name}</span></td><td><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</span></td><td>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</td><td><AppointmentStatusBadge status={appointment.status} /></td><td><Link className="table-action-link" href={`/admin/healthcare/appointments/${appointment.id}`}>Open</Link></td></tr>)}</tbody></table>
+          <table className="data-table"><thead><tr><th>Appointment</th><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Queue serial</th><th>Status</th><th /></tr></thead><tbody>{appointments.map((appointment) => <tr key={appointment.id}><td><strong>{appointment.code}</strong><span>{appointment.serviceType} · {appointment.source}</span></td><td><strong>{appointment.patientName}</strong><span>{appointment.patientPhone}</span></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.department.name}</span></td><td><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</span></td><td>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</td><td><AppointmentStatusBadge status={appointment.status} /></td><td><Link className="table-action-link" href={`/admin/healthcare/appointments/${appointment.id}`}>Open</Link></td></tr>)}</tbody></table>
           {appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}
         </div>
 
@@ -87,7 +87,7 @@ export async function AdminAppointmentList({
                 <div><dt>Patient</dt><dd>{appointment.patientName}<small>{appointment.patientPhone}</small></dd></div>
                 <div><dt>Doctor</dt><dd>{appointment.doctor.name}<small>{appointment.department.name}</small></dd></div>
                 <div><dt>Date & time</dt><dd>{formatDisplayDate(appointment.appointmentDate)}<small>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</small></dd></div>
-                <div><dt>Serial</dt><dd>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</dd></div>
+                <div><dt>Queue serial</dt><dd>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</dd></div>
               </dl>
               <Link className="ui-button ui-button-secondary healthcare-mobile-record-action" href={`/admin/healthcare/appointments/${appointment.id}`}>Open appointment</Link>
             </article>

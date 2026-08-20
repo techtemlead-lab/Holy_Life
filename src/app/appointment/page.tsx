@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar, DoctorCard, SlotPicker } from "@/components/appointments/appointment-ui";
+import { PublicAvailabilityWorkspace } from "@/components/appointments/public-availability-workspace";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Icon } from "@/components/ui/icon";
 import { getCurrentSession } from "@/lib/auth/session";
@@ -74,7 +75,10 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
             <div><span className="content-kicker">{uiText(locale, "appointment.availability")}</span><h2>{uiText(locale, "appointment.chooseDoctorDateTime")}</h2><p>{uiText(locale, "appointment.slotDescription")}</p></div>
           </div>
 
-          <div className="appointment-booking-layout">
+          <PublicAvailabilityWorkspace
+            dirtyDescription={uiText(locale, "appointment.slotDescription")}
+            dirtyTitle={uiText(locale, "appointment.checkLive")}
+          >
             <aside className="appointment-selector-card">
               <form action="/appointment" method="get">
                 <label className="form-field">
@@ -149,7 +153,7 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                 <div className="appointment-empty-inline"><Icon name="doctor" size={24} /><div><strong>{uiText(locale, "appointment.noDoctor")}</strong><span>{uiText(locale, "appointment.noDoctorHelp")}</span></div></div>
               )}
             </div>
-          </div>
+          </PublicAvailabilityWorkspace>
         </div>
       </section>
 

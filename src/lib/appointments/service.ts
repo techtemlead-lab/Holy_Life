@@ -7,6 +7,7 @@ import {
   nextNonCapacitySlotNumber,
 } from "@/lib/appointments/availability";
 import { generateAppointmentCode, generatePatientCode } from "@/lib/appointments/code";
+import { nextAppointmentSerialNumber } from "@/lib/appointments/serial";
 import { dateInputToUtc } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
 
@@ -101,13 +102,7 @@ async function createWithinTransaction(tx: Prisma.TransactionClient, input: Crea
     });
   }
 
-  const serialNumber = await tx.appointment.count({
-    where: {
-      doctorId: doctor.id,
-      appointmentDate,
-      status: { notIn: ["CANCELLED", "NO_SHOW"] },
-    },
-  });
+  const serialNumber = await nextAppointmentSerialNumber(tx, doctor.id, appointmentDate);
 
   return tx.appointment.create({
     data: {
@@ -120,7 +115,7 @@ async function createWithinTransaction(tx: Prisma.TransactionClient, input: Crea
       startTime: slot.startTime,
       endTime: slot.endTime,
       slotNumber,
-      serialNumber: serialNumber + 1,
+      serialNumber,
       serviceType: input.serviceType,
       reason: input.reason,
       notes: input.notes ?? null,

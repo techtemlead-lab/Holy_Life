@@ -1001,6 +1001,7 @@ model Appointment {
   prescriptions      Prescription[]
 
   @@unique([doctorId, appointmentDate, startTime, slotNumber])
+  @@unique([doctorId, appointmentDate, serialNumber])
   @@index([appointmentDate, status])
   @@index([doctorId, appointmentDate, status])
   @@index([patientId, appointmentDate])

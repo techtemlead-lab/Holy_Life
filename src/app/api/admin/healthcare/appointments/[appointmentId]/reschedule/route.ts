@@ -11,6 +11,7 @@ import {
   nextCapacitySlotNumber,
   nextNonCapacitySlotNumber,
 } from "@/lib/appointments/availability";
+import { nextAppointmentSerialNumber } from "@/lib/appointments/serial";
 import { dateInputToUtc, isDateInput, isTimeValue, todayInDhaka } from "@/lib/appointments/time";
 import { formText } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
@@ -59,7 +60,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             ? nextCapacitySlotNumber(appointmentsAtTime, slot.capacity)
             : nextNonCapacitySlotNumber(appointmentsAtTime);
           if (slotNumber === null) throw new AppointmentRescheduleError("SLOT_UNAVAILABLE", "The selected slot is no longer available.");
-          const serialNumber = await tx.appointment.count({ where: { doctorId: current.doctorId, appointmentDate, id: { not: current.id }, status: { notIn: ["CANCELLED", "NO_SHOW"] } } });
+          const sameQueueDate = current.appointmentDate.getTime() === appointmentDate.getTime();
+          const serialNumber =
+            sameQueueDate && current.serialNumber
+              ? current.serialNumber
+              : await nextAppointmentSerialNumber(tx, current.doctorId, appointmentDate, current.id);
           return tx.appointment.update({
             where: { id: current.id },
             data: {
@@ -67,7 +72,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
               startTime: slot.startTime,
               endTime: slot.endTime,
               slotNumber,
-              serialNumber: serialNumber + 1,
+              serialNumber,
               status: current.status,
               updatedById: session.user.id,
               checkedInAt: null,
