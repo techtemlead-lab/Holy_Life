@@ -10798,3 +10798,191 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     padding: 12px;
   }
 }
+
+
+/* Holy Life UAT V7 â€” balanced schedule workspace without dead desktop space. */
+.schedule-management-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 14px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 4px 18px rgb(22 63 54 / 4%);
+}
+
+.schedule-management-summary {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.schedule-management-summary > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.schedule-management-summary strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.schedule-public-availability-button {
+  flex: 0 0 auto;
+  min-width: 220px;
+  justify-content: center;
+}
+
+.schedule-management-grid {
+  gap: 16px;
+  align-items: start;
+}
+
+.schedule-management-grid .section-card-body {
+  gap: 13px;
+}
+
+/* Record-heavy doctors no longer make one side of the workspace extremely tall.
+   The list stays content-driven for small datasets and becomes locally scrollable
+   only when it exceeds a compact desktop viewport. */
+.schedule-management-grid .schedule-window-list,
+.schedule-management-grid .schedule-override-list {
+  max-height: clamp(220px, 25vh, 280px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  align-content: start;
+  padding-right: 4px;
+}
+
+.schedule-management-grid .schedule-record-card,
+.schedule-management-grid .schedule-override-list .schedule-record-card {
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+}
+
+.schedule-management-grid .schedule-record-main,
+.schedule-management-grid .schedule-override-list .schedule-record-main {
+  gap: 7px;
+}
+
+.schedule-management-grid .schedule-record-heading {
+  gap: 8px;
+}
+
+.schedule-management-grid .schedule-record-chips {
+  gap: 5px;
+}
+
+.schedule-management-grid .schedule-record-chips > span {
+  min-height: 25px;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.schedule-management-grid .schedule-create-form,
+.schedule-management-grid .schedule-override-form {
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.schedule-management-grid .schedule-create-form .admin-form-grid,
+.schedule-management-grid .schedule-override-form .admin-form-grid {
+  gap: 11px;
+}
+
+/* Use the available desktop width instead of stacking form controls vertically. */
+.schedule-management-grid .schedule-weekly-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.schedule-management-grid .schedule-override-primary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.schedule-management-grid .schedule-override-details-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.schedule-management-grid .schedule-record-actions {
+  gap: 6px;
+}
+
+.schedule-management-grid .schedule-record-actions .table-action-button {
+  min-height: 32px;
+  padding: 5px 9px;
+}
+
+@media (max-width: 1320px) {
+  .schedule-management-grid .schedule-weekly-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .schedule-management-grid .schedule-override-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .schedule-management-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .schedule-public-availability-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .schedule-management-grid .schedule-window-list,
+  .schedule-management-grid .schedule-override-list {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .schedule-management-grid .schedule-weekly-fields,
+  .schedule-management-grid .schedule-override-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .schedule-management-toolbar {
+    margin: 12px 0 14px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .schedule-management-summary {
+    width: 100%;
+  }
+
+  .schedule-management-summary > span {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .schedule-management-grid .schedule-weekly-fields,
+  .schedule-management-grid .schedule-override-primary-grid,
+  .schedule-management-grid .schedule-override-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

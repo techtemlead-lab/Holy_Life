@@ -89,6 +89,19 @@ export default async function DoctorSchedulesPage({
 
       {selectedDoctor ? (
         <>
+          <div className="schedule-management-toolbar">
+            <div className="schedule-management-summary" aria-label="Schedule summary">
+              <span><strong>{selectedDoctor.schedules.length}</strong> weekly windows</span>
+              <span><strong>{selectedDoctor.availability.length}</strong> upcoming overrides</span>
+            </div>
+            <Link
+              className="ui-button ui-button-primary schedule-public-availability-button"
+              href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`}
+            >
+              Open public availability
+            </Link>
+          </div>
+
           <div className="content-grid schedule-management-grid">
             <div className="content-stack">
               <SectionCard description="Add one or more consultation windows for each weekday." title="Weekly schedule">
@@ -158,7 +171,7 @@ export default async function DoctorSchedulesPage({
                       <Link href={`${basePath}#weekly-form`}>Cancel edit</Link>
                     </div>
                   ) : null}
-                  <div className="admin-form-grid admin-form-grid-three">
+                  <div className="admin-form-grid admin-form-grid-three schedule-weekly-fields">
                     <label className="form-field">
                       <span>Weekday</span>
                       <select defaultValue={String(editingSchedule?.weekday ?? 0)} name="weekday">
@@ -264,19 +277,21 @@ export default async function DoctorSchedulesPage({
                       <Link href={`${basePath}#override-form`}>Cancel edit</Link>
                     </div>
                   ) : null}
-                  <label className="form-field">
-                    <span>Date</span>
-                    <input defaultValue={editingOverride ? utcDateToInput(editingOverride.date) : ""} min={todayInDhaka()} name="date" required type="date" />
-                  </label>
-                  <label className="form-field">
-                    <span>Override type</span>
-                    <select defaultValue={editingOverride?.kind ?? "LEAVE"} name="kind">
-                      <option value="LEAVE">Full-day leave</option>
-                      <option value="BLOCKED">Block full day or time range</option>
-                      <option value="AVAILABLE">Special available window</option>
-                    </select>
-                  </label>
-                  <div className="admin-form-grid">
+                  <div className="admin-form-grid schedule-override-primary-grid">
+                    <label className="form-field">
+                      <span>Date</span>
+                      <input defaultValue={editingOverride ? utcDateToInput(editingOverride.date) : ""} min={todayInDhaka()} name="date" required type="date" />
+                    </label>
+                    <label className="form-field">
+                      <span>Override type</span>
+                      <select defaultValue={editingOverride?.kind ?? "LEAVE"} name="kind">
+                        <option value="LEAVE">Full-day leave</option>
+                        <option value="BLOCKED">Block full day or time range</option>
+                        <option value="AVAILABLE">Special available window</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div className="admin-form-grid schedule-override-details-grid">
                     <label className="form-field">
                       <span>Start time (optional)</span>
                       <input defaultValue={editingOverride?.startTime ?? ""} name="startTime" type="time" />
@@ -306,11 +321,6 @@ export default async function DoctorSchedulesPage({
             </div>
           </div>
 
-          <div className="schedule-public-availability-action">
-            <Link className="ui-button ui-button-primary" href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`}>
-              Open public availability
-            </Link>
-          </div>
         </>
       ) : (
         <SectionCard title="No doctors available"><div className="table-empty">Create a doctor profile before adding schedules.</div></SectionCard>
