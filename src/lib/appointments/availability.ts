@@ -20,9 +20,18 @@ export type AvailabilityOverride = {
   maxPatients?: number | null;
 };
 
+export type AppointmentCapacityStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "CHECKED_IN"
+  | "IN_CONSULTATION"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "NO_SHOW";
+
 export type ExistingBooking = {
   startTime: string;
-  status: "PENDING" | "CONFIRMED" | "CHECKED_IN" | "IN_CONSULTATION" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+  status: AppointmentCapacityStatus;
 };
 
 export type AppointmentSlot = {
@@ -33,13 +42,40 @@ export type AppointmentSlot = {
   available: number;
 };
 
-const OCCUPYING_STATUSES = new Set<ExistingBooking["status"]>([
-  "PENDING",
+const OCCUPYING_STATUSES = new Set<AppointmentCapacityStatus>([
   "CONFIRMED",
   "CHECKED_IN",
   "IN_CONSULTATION",
   "COMPLETED",
 ]);
+
+export function appointmentConsumesCapacity(status: AppointmentCapacityStatus): boolean {
+  return OCCUPYING_STATUSES.has(status);
+}
+
+export function nextCapacitySlotNumber(
+  appointments: Array<{ slotNumber: number; status: AppointmentCapacityStatus }>,
+  capacity: number,
+): number | null {
+  const normalizedCapacity = normalizeCapacity(capacity);
+  const occupied = new Set(
+    appointments
+      .filter((appointment) => appointmentConsumesCapacity(appointment.status))
+      .map((appointment) => appointment.slotNumber)
+      .filter((slotNumber) => slotNumber > 0 && slotNumber <= normalizedCapacity),
+  );
+  for (let slotNumber = 1; slotNumber <= normalizedCapacity; slotNumber += 1) {
+    if (!occupied.has(slotNumber)) return slotNumber;
+  }
+  return null;
+}
+
+export function nextNonCapacitySlotNumber(appointments: Array<{ slotNumber: number }>): number {
+  const used = new Set(appointments.map((appointment) => appointment.slotNumber));
+  let slotNumber = -1;
+  while (used.has(slotNumber)) slotNumber -= 1;
+  return slotNumber;
+}
 
 function overlapsBreak(start: number, end: number, breakStart?: string | null, breakEnd?: string | null): boolean {
   if (!breakStart || !breakEnd) return false;
@@ -92,7 +128,7 @@ export function buildAppointmentSlots(input: {
 
   const bookingCounts = new Map<string, number>();
   for (const booking of input.bookings ?? []) {
-    if (!OCCUPYING_STATUSES.has(booking.status)) continue;
+    if (!appointmentConsumesCapacity(booking.status)) continue;
     bookingCounts.set(booking.startTime, (bookingCounts.get(booking.startTime) ?? 0) + 1);
   }
 

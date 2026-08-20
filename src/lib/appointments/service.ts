@@ -1,5 +1,11 @@
 import { Prisma } from "@/generated/prisma/client";
-import { buildAppointmentSlots, findSlot } from "@/lib/appointments/availability";
+import {
+  appointmentConsumesCapacity,
+  buildAppointmentSlots,
+  findSlot,
+  nextCapacitySlotNumber,
+  nextNonCapacitySlotNumber,
+} from "@/lib/appointments/availability";
 import { generateAppointmentCode, generatePatientCode } from "@/lib/appointments/code";
 import { dateInputToUtc } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
@@ -52,14 +58,18 @@ async function createWithinTransaction(tx: Prisma.TransactionClient, input: Crea
   const slot = findSlot(slots, input.startTime);
   if (!slot || slot.available <= 0) throw new AppointmentBookingError("That appointment slot is no longer available.");
 
-  const occupiedNumbers = new Set(
-    doctor.appointments
-      .filter((appointment) => appointment.startTime === input.startTime && appointment.status !== "CANCELLED" && appointment.status !== "NO_SHOW")
-      .map((appointment) => appointment.slotNumber),
-  );
-  let slotNumber = 1;
-  while (slotNumber <= slot.capacity && occupiedNumbers.has(slotNumber)) slotNumber += 1;
-  if (slotNumber > slot.capacity) throw new AppointmentBookingError("That appointment slot is already full.");
+  const appointmentsAtTime = doctor.appointments.filter((appointment) => appointment.startTime === input.startTime);
+  // Positive slot numbers are confirmed capacity seats. Pending/history records use negative markers so they never reserve a seat.
+  const slotNumber =
+    input.initialStatus === "CONFIRMED"
+      ? nextCapacitySlotNumber(appointmentsAtTime, slot.capacity)
+      : nextNonCapacitySlotNumber(appointmentsAtTime);
+  if (slotNumber === null) throw new AppointmentBookingError("That appointment slot is already full.");
+
+  if (input.initialStatus === "CONFIRMED") {
+    const confirmedCount = appointmentsAtTime.filter((appointment) => appointmentConsumesCapacity(appointment.status)).length;
+    if (confirmedCount >= slot.capacity) throw new AppointmentBookingError("That appointment slot is already full.");
+  }
 
   let patient = input.userId
     ? await tx.patientProfile.findUnique({ where: { userId: input.userId } })
@@ -139,10 +149,10 @@ export async function createAppointment(input: CreateAppointmentInput) {
         continue;
       }
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new AppointmentBookingError("That appointment slot was just booked. Select another time.");
+        throw new AppointmentBookingError("Appointment availability changed while saving. Please try again.");
       }
       throw error;
     }
   }
-  throw new AppointmentBookingError("The appointment could not be reserved. Please try again.");
+  throw new AppointmentBookingError("The appointment could not be saved. Please try again.");
 }

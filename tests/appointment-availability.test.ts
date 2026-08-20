@@ -68,3 +68,31 @@ test("a partial blocked override removes overlapping slots only", () => {
   });
   assert.deepEqual(slots.map((slot) => slot.startTime), ["09:00", "10:30"]);
 });
+
+test("pending requests do not consume public slot capacity", () => {
+  const slots = buildAppointmentSlots({
+    date: "2026-08-03",
+    schedules: [{ ...mondaySchedule, maxPatients: 2 }],
+    bookings: [
+      { startTime: "09:00", status: "PENDING" },
+      { startTime: "09:00", status: "PENDING" },
+      { startTime: "09:00", status: "PENDING" },
+    ],
+  });
+  assert.equal(slots.find((slot) => slot.startTime === "09:00")?.available, 2);
+});
+
+test("confirmed workflow states consume capacity while cancelled and no-show release it", () => {
+  const slots = buildAppointmentSlots({
+    date: "2026-08-03",
+    schedules: [{ ...mondaySchedule, maxPatients: 4 }],
+    bookings: [
+      { startTime: "09:00", status: "CONFIRMED" },
+      { startTime: "09:00", status: "CHECKED_IN" },
+      { startTime: "09:00", status: "IN_CONSULTATION" },
+      { startTime: "09:00", status: "CANCELLED" },
+      { startTime: "09:00", status: "NO_SHOW" },
+    ],
+  });
+  assert.equal(slots.find((slot) => slot.startTime === "09:00")?.available, 1);
+});
