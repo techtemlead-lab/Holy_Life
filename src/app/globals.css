@@ -10986,3 +10986,499 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Holy Life UAT V11 — clinical workflow layout + prescription medicine editor polish. */
+.clinical-workflow-page {
+  min-width: 0;
+}
+
+.clinical-workflow-page .content-stack {
+  gap: 16px;
+}
+
+.clinical-workflow-page .section-card-header {
+  min-height: 64px;
+  padding: 14px 18px;
+}
+
+.clinical-workflow-page .section-card-header h2 {
+  font-size: 16px;
+}
+
+.clinical-workflow-page .section-card-header p {
+  font-size: 12.5px;
+}
+
+.clinical-appointment-grid,
+.clinical-patient-grid,
+.prescription-detail-grid {
+  grid-template-columns: minmax(0, 1.72fr) minmax(300px, 0.72fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.clinical-appointment-doctor {
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.clinical-appointment-doctor h3 {
+  font-size: 20px;
+}
+
+.clinical-appointment-copy,
+.clinical-readonly-summary,
+.prescription-summary-grid {
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.clinical-appointment-copy > div,
+.clinical-readonly-summary > div,
+.prescription-summary-grid > div {
+  padding: 12px 13px;
+  border-radius: 10px;
+}
+
+.clinical-workflow-status-form,
+.clinical-encounter-form,
+.clinical-profile-form,
+.clinical-vitals-form,
+.prescription-draft-form {
+  gap: 14px;
+}
+
+.clinical-workflow-status-grid {
+  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.clinical-workflow-status-grid textarea {
+  min-height: 46px;
+}
+
+.clinical-reschedule-workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.clinical-reschedule-date {
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.clinical-reschedule-form {
+  gap: 12px;
+}
+
+.clinical-encounter-grid,
+.clinical-profile-grid,
+.prescription-clinical-grid {
+  gap: 12px;
+}
+
+.clinical-encounter-grid textarea,
+.clinical-profile-grid textarea,
+.prescription-clinical-grid textarea {
+  min-height: 82px;
+}
+
+.clinical-follow-up-field,
+.prescription-follow-up-field {
+  align-self: start;
+}
+
+.clinical-workflow-notice {
+  margin-bottom: 14px;
+  padding: 13px 14px;
+}
+
+.clinical-workflow-notice p {
+  margin: 4px 0 0;
+}
+
+.clinical-workflow-notice.is-completed {
+  border-style: solid;
+}
+
+.clinical-appointment-aside,
+.clinical-patient-aside,
+.prescription-record-aside {
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .clinical-appointment-aside,
+  .clinical-patient-aside,
+  .prescription-record-aside {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.clinical-patient-summary {
+  padding-block: 18px;
+}
+
+.clinical-patient-summary > div span,
+.clinical-operational-list > div,
+.clinical-identity-list > div,
+.prescription-visit-list > div,
+.prescription-audit-list > div {
+  min-height: 44px;
+}
+
+.clinical-finance-link {
+  padding-top: 12px !important;
+}
+
+.clinical-profile-form > .form-field textarea {
+  min-height: 82px;
+}
+
+.clinical-vitals-context {
+  max-width: 720px;
+}
+
+.form-helper {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.clinical-vitals-grid {
+  gap: 12px;
+}
+
+.clinical-bp-inputs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.clinical-vitals-history,
+.clinical-timeline-table {
+  margin-top: 4px;
+}
+
+.clinical-timeline-table td:nth-child(4) {
+  min-width: 220px;
+}
+
+.clinical-prescription-list {
+  gap: 10px;
+}
+
+.clinical-prescription-card {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+}
+
+.clinical-prescription-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.clinical-prescription-card-head > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.clinical-prescription-card-head span,
+.clinical-prescription-card-head strong {
+  overflow-wrap: anywhere;
+}
+
+.clinical-prescription-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Dynamic prescription editor: one row by default, add/remove as needed. */
+.prescription-medicine-editor {
+  display: grid;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.prescription-medicine-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.prescription-medicine-toolbar > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.prescription-medicine-toolbar strong {
+  font-size: 15px;
+}
+
+.prescription-medicine-toolbar small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.prescription-medicine-list {
+  display: grid;
+  gap: 10px;
+}
+
+.prescription-medicine-row {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(20 67 57 / 3%);
+}
+
+.prescription-medicine-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prescription-medicine-row-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.prescription-medicine-row-head span {
+  font-weight: 800;
+}
+
+.prescription-medicine-row-head small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.prescription-remove-medicine {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+
+.prescription-medicine-main-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.35fr) minmax(135px, 1fr) minmax(100px, 0.7fr) minmax(115px, 0.78fr) minmax(135px, 0.95fr) minmax(110px, 0.75fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.prescription-medicine-secondary-grid {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.55fr) minmax(110px, 0.55fr) minmax(260px, 1.9fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.prescription-field-instructions textarea {
+  min-height: 64px;
+}
+
+.prescription-editor-note {
+  margin: 0;
+}
+
+.prescription-primary-actions {
+  justify-content: flex-end;
+}
+
+.prescription-summary-grid {
+  margin-top: 0;
+}
+
+.prescription-signed-items {
+  margin-top: 14px;
+}
+
+.prescription-signed-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.prescription-signed-table th:nth-child(1) { width: 24%; }
+.prescription-signed-table th:nth-child(2) { width: 15%; }
+.prescription-signed-table th:nth-child(3) { width: 17%; }
+.prescription-signed-table th:nth-child(4) { width: 17%; }
+.prescription-signed-table th:nth-child(5) { width: 27%; }
+
+.prescription-signed-table td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.prescription-instructions-cell {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.prescription-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.prescription-control-panel {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.prescription-control-panel h3 {
+  margin: 3px 0 5px;
+  font-size: 16px;
+}
+
+.prescription-control-panel p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.prescription-control-danger {
+  border-style: dashed;
+}
+
+.prescription-version-history {
+  gap: 9px;
+}
+
+@media (max-width: 1280px) {
+  .prescription-medicine-main-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prescription-field-medicine {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .clinical-appointment-grid,
+  .clinical-patient-grid,
+  .prescription-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-appointment-aside,
+  .clinical-patient-aside,
+  .prescription-record-aside {
+    position: static;
+  }
+
+  .prescription-medicine-main-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prescription-field-medicine {
+    grid-column: span 2;
+  }
+
+  .prescription-medicine-secondary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prescription-field-instructions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .clinical-workflow-page .section-card-header {
+    padding: 13px 14px;
+  }
+
+  .clinical-workflow-status-grid,
+  .clinical-encounter-grid,
+  .clinical-profile-grid,
+  .prescription-clinical-grid,
+  .prescription-control-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-reschedule-date {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-reschedule-date .ui-button {
+    width: 100%;
+  }
+
+  .clinical-vitals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prescription-medicine-toolbar,
+  .prescription-medicine-row-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .prescription-medicine-toolbar .ui-button,
+  .prescription-remove-medicine {
+    width: 100%;
+  }
+
+  .prescription-medicine-main-grid,
+  .prescription-medicine-secondary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prescription-field-medicine,
+  .prescription-field-instructions {
+    grid-column: auto;
+  }
+
+  .prescription-signed-table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 520px) {
+  .clinical-vitals-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-bp-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-appointment-copy,
+  .clinical-readonly-summary,
+  .prescription-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prescription-medicine-row {
+    padding: 12px;
+  }
+}
