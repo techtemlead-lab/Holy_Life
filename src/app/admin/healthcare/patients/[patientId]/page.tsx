@@ -98,7 +98,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.chronicConditions ?? ""}
                       maxLength={5000}
                       name="chronicConditions"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                   <label className="form-field">
@@ -107,7 +107,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.currentMedications ?? ""}
                       maxLength={5000}
                       name="currentMedications"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                   <label className="form-field">
@@ -116,7 +116,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.pastMedicalHistory ?? ""}
                       maxLength={8000}
                       name="pastMedicalHistory"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                   <label className="form-field">
@@ -125,7 +125,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.surgicalHistory ?? ""}
                       maxLength={5000}
                       name="surgicalHistory"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                   <label className="form-field">
@@ -134,7 +134,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.familyHistory ?? ""}
                       maxLength={5000}
                       name="familyHistory"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                   <label className="form-field">
@@ -143,7 +143,7 @@ export default async function PatientClinicalPage({
                       defaultValue={patient.clinicalProfile?.socialHistory ?? ""}
                       maxLength={5000}
                       name="socialHistory"
-                      rows={3}
+                      rows={2}
                     />
                   </label>
                 </div>
@@ -153,10 +153,10 @@ export default async function PatientClinicalPage({
                     defaultValue={patient.clinicalProfile?.clinicalNotes ?? ""}
                     maxLength={8000}
                     name="clinicalNotes"
-                    rows={3}
+                    rows={2}
                   />
                 </label>
-                <div className="admin-form-actions">
+                <div className="admin-form-actions clinical-profile-actions">
                   <button className="ui-button ui-button-primary" type="submit">
                     Save clinical profile
                   </button>
@@ -272,7 +272,7 @@ export default async function PatientClinicalPage({
                   <span>Measurement note</span>
                   <textarea maxLength={3000} name="notes" rows={2} />
                 </label>
-                <div className="admin-form-actions">
+                <div className="admin-form-actions clinical-vitals-actions">
                   <button className="ui-button ui-button-secondary" type="submit">
                     Record vitals
                   </button>

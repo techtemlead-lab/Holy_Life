@@ -41,7 +41,7 @@ test("patient detail gives clear vitals linkage guidance and compact clinical fo
   assert.match(source, /No eligible attended appointment yet/);
   assert.match(source, /clinical-profile-form/);
   assert.match(source, /clinical-vitals-form/);
-  assert.match(source, /rows=\{3\}/);
+  assert.match(source, /rows=\{2\}/);
   assert.match(source, /Appointment & clinical timeline/);
 });
 

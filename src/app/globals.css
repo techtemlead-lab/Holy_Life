@@ -11482,3 +11482,186 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     padding: 12px;
   }
 }
+
+
+/* Holy Life UAT V11.2 — final clinical UI density + prescription auto-filter cleanup. */
+.clinical-patient-summary {
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  justify-items: stretch;
+  column-gap: 10px;
+  row-gap: 1px;
+  padding: 2px 0 0;
+  text-align: left;
+}
+
+.clinical-patient-summary > .list-avatar {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.clinical-patient-summary h3 {
+  align-self: end;
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.clinical-patient-summary > p {
+  align-self: start;
+  margin: 1px 0 0;
+  min-width: 0;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.clinical-patient-summary > div {
+  grid-column: 1 / -1;
+  gap: 0;
+  margin-top: 8px;
+}
+
+.clinical-patient-summary > div span {
+  min-height: 0;
+  padding: 8px 0;
+  align-items: flex-start;
+}
+
+.clinical-patient-summary > div span:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.clinical-patient-summary > div strong {
+  max-width: 68%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.clinical-operational-list > div {
+  min-height: 36px;
+  padding-block: 8px;
+}
+
+.clinical-finance-link {
+  gap: 8px !important;
+  padding-top: 9px !important;
+}
+
+.clinical-finance-link .muted-copy {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.clinical-profile-form {
+  gap: 10px;
+}
+
+.clinical-profile-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.clinical-profile-grid textarea,
+.clinical-profile-form > .form-field textarea {
+  min-height: 64px;
+  padding-block: 8px;
+}
+
+.clinical-profile-actions,
+.clinical-vitals-actions {
+  padding-top: 2px;
+}
+
+.clinical-profile-actions .ui-button,
+.clinical-vitals-actions .ui-button {
+  min-width: 168px;
+}
+
+.clinical-vitals-form {
+  gap: 10px;
+}
+
+.clinical-vitals-context {
+  max-width: none;
+}
+
+.clinical-vitals-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.clinical-vitals-form .form-field {
+  gap: 6px;
+}
+
+.clinical-vitals-form .form-field input,
+.clinical-vitals-form .form-field select {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.clinical-vitals-form > .form-field textarea {
+  min-height: 60px;
+  padding-block: 8px;
+}
+
+.clinical-vitals-form .form-helper {
+  margin-top: 4px;
+}
+
+.prescription-auto-filter {
+  grid-template-columns: minmax(260px, 1fr) minmax(170px, 0.34fr) auto auto;
+}
+
+@media (max-width: 1024px) {
+  .clinical-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .clinical-vitals-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .clinical-profile-grid,
+  .prescription-auto-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-vitals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .clinical-profile-actions .ui-button,
+  .clinical-vitals-actions .ui-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .clinical-patient-summary > div strong {
+    max-width: 62%;
+  }
+}
+
+@media (max-width: 520px) {
+  .clinical-vitals-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clinical-patient-summary {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .clinical-patient-summary > div span {
+    gap: 8px;
+  }
+
+  .clinical-patient-summary > div strong {
+    max-width: 58%;
+  }
+}
