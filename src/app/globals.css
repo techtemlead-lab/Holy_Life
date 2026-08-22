@@ -11665,3 +11665,97 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     max-width: 58%;
   }
 }
+
+/* Holy Life UAT V11.3 — appointment detail final visual polish. */
+.clinical-appointment-detail-page .clinical-patient-summary {
+  grid-template-columns: 46px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 11px 13px 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--health-soft), transparent 72%);
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary > .list-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  align-self: center;
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary h3 {
+  font-size: 15.5px;
+  line-height: 1.2;
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary > p {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary > div {
+  margin-top: 9px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary > div span {
+  min-height: 0;
+  padding: 7px 0;
+  align-items: center;
+  line-height: 1.35;
+}
+
+.clinical-appointment-detail-page .clinical-patient-summary > div strong {
+  max-width: 66%;
+  line-height: 1.35;
+}
+
+.clinical-appointment-detail-page .clinical-operational-list > div {
+  min-height: 34px;
+  padding-block: 7px;
+}
+
+.clinical-appointment-detail-page .clinical-finance-link {
+  padding-top: 8px !important;
+}
+
+.clinical-appointment-detail-page .clinical-workflow-notice.is-completed {
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--health) 22%, var(--border));
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--health-soft), transparent 92%);
+  box-shadow: none;
+}
+
+.clinical-appointment-detail-page .clinical-workflow-notice.is-completed strong {
+  margin-bottom: 0;
+  color: var(--health);
+  font-size: 12px;
+}
+
+.clinical-appointment-detail-page .clinical-workflow-notice.is-completed p {
+  margin-top: 3px;
+  margin-bottom: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (max-width: 520px) {
+  .clinical-appointment-detail-page .clinical-patient-summary {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 10px 11px 8px;
+  }
+
+  .clinical-appointment-detail-page .clinical-patient-summary > .list-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .clinical-appointment-detail-page .clinical-patient-summary > div strong {
+    max-width: 58%;
+  }
+}
