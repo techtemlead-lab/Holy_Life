@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { Prisma, WellnessProgramStatus } from "@/generated/prisma/client";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WellnessProgramFilters } from "@/components/wellness/wellness-program-filters";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -93,19 +93,11 @@ export default async function WellnessProgramsPage({
         <MetricCard helper={locale === "bn" ? "বর্তমান ফিল্টার" : "Current filter"} icon="search" label={locale === "bn" ? "দেখানো হচ্ছে" : "Listed"} value={String(programs.length)} />
       </section>
 
-      <section className="filter-panel">
-        <form className="filter-inline-form" method="get">
-          <div className="filter-search-field"><span>⌕</span><input defaultValue={q} name="q" placeholder={locale === "bn" ? "নাম, স্লাগ বা কোচ" : "Name, slug or coach"} /></div>
-          <select defaultValue={status ?? ""} name="status">
-            <option value="">{locale === "bn" ? "সব স্ট্যাটাস" : "All statuses"}</option>
-            {STATUSES.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-          <button className="ui-button ui-button-secondary" type="submit">{locale === "bn" ? "ফিল্টার" : "Filter"}</button>
-          <Link className="ui-button ui-button-quiet" href="/admin/healthcare/programs">{locale === "bn" ? "রিসেট" : "Reset"}</Link>
-        </form>
+      <section className="filter-panel healthcare-filter-panel wellness-filter-panel">
+        <WellnessProgramFilters initialQuery={q} initialStatus={status ?? ""} locale={locale} />
       </section>
 
-      <div className={canManage ? "admin-two-column admin-two-column-wide" : undefined}>
+      <div className={canManage ? "wellness-directory-layout" : undefined}>
         <SectionCard title={locale === "bn" ? "প্রোগ্রাম তালিকা" : "Program directory"} description={locale === "bn" ? "প্রতিটি প্রোগ্রাম খুলে সদস্য, কোচ ও অগ্রগতি পরিচালনা করুন।" : "Open a program to manage participants, coach and progress."}>
           <div className="data-table-wrap">
             <table className="data-table">
@@ -129,18 +121,20 @@ export default async function WellnessProgramsPage({
 
         {canManage ? (
           <SectionCard title={locale === "bn" ? "নতুন প্রোগ্রাম" : "Create program"} description={locale === "bn" ? "প্রথমে Draft হিসেবে তৈরি করে পরে Active করুন।" : "Create as a draft first, then activate when content is ready."}>
-            <form action="/api/admin/healthcare/programs" className="panel-form" method="post">
-              <div className="form-grid">
+            <form action="/api/admin/healthcare/programs" className="panel-form wellness-create-form" method="post">
+              <div className="form-grid wellness-create-grid">
                 <label><span>Name (English)</span><input maxLength={140} name="name" required /></label>
                 <label><span>নাম (বাংলা)</span><input maxLength={140} name="nameBn" /></label>
                 <label><span>Slug</span><input maxLength={100} name="slug" placeholder="healthy-weight" /></label>
                 <label><span>{locale === "bn" ? "সময়কাল (দিন)" : "Duration (days)"}</span><input defaultValue={30} max={3650} min={1} name="durationDays" type="number" /></label>
-                <label className="span-2"><span>{locale === "bn" ? "কোচ" : "Coach"}</span><select defaultValue="" name="coachUserId"><option value="">{locale === "bn" ? "পরে নির্বাচন করুন" : "Assign later"}</option>{coaches.map((coach) => <option key={coach.id} value={coach.id}>{coach.name}{coach.email ? ` · ${coach.email}` : ""}</option>)}</select></label>
-                <label className="span-2"><span>Summary (English)</span><textarea maxLength={500} name="summary" rows={3} /></label>
-                <label className="span-2"><span>সারাংশ (বাংলা)</span><textarea maxLength={500} name="summaryBn" rows={3} /></label>
+                <label className="wellness-create-coach"><span>{locale === "bn" ? "কোচ" : "Coach"}</span><select defaultValue="" name="coachUserId"><option value="">{locale === "bn" ? "পরে নির্বাচন করুন" : "Assign later"}</option>{coaches.map((coach) => <option key={coach.id} value={coach.id}>{coach.name}{coach.email ? ` · ${coach.email}` : ""}</option>)}</select></label>
+                <label className="wellness-create-summary"><span>Summary (English)</span><textarea maxLength={500} name="summary" rows={3} /></label>
+                <label className="wellness-create-summary"><span>সারাংশ (বাংলা)</span><textarea maxLength={500} name="summaryBn" rows={3} /></label>
               </div>
-              <label className="form-checkbox"><input name="allowSelfEnrollment" type="checkbox" value="true" /><span>{locale === "bn" ? "সদস্য নিজে থেকে যোগ দিতে পারবে" : "Allow member self-enrollment"}</span></label>
-              <button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "প্রোগ্রাম তৈরি" : "Create program"}</button>
+              <div className="wellness-create-actions">
+                <label className="form-checkbox"><input name="allowSelfEnrollment" type="checkbox" value="true" /><span>{locale === "bn" ? "সদস্য নিজে থেকে যোগ দিতে পারবে" : "Allow member self-enrollment"}</span></label>
+                <button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "প্রোগ্রাম তৈরি" : "Create program"}</button>
+              </div>
             </form>
           </SectionCard>
         ) : null}

@@ -11759,3 +11759,103 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     max-width: 58%;
   }
 }
+/* ==========================================================================
+   V11.5 — Wellness admin directory polish
+   ========================================================================== */
+
+.wellness-filter-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wellness-filter-panel > * {
+  min-width: 0;
+  width: 100%;
+}
+
+.wellness-auto-filter {
+  grid-template-columns: minmax(280px, 1fr) minmax(180px, .34fr) auto auto;
+}
+
+.wellness-directory-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.wellness-create-form {
+  gap: 16px;
+}
+
+.panel-form .wellness-create-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wellness-create-grid .wellness-create-coach,
+.wellness-create-grid .wellness-create-summary {
+  grid-column: span 2;
+}
+
+.panel-app .wellness-create-form .wellness-create-summary textarea {
+  min-height: 88px;
+}
+
+.wellness-create-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wellness-create-actions .form-checkbox {
+  margin: 0;
+}
+
+.wellness-create-actions .ui-button {
+  min-width: 180px;
+  justify-content: center;
+}
+
+@media (max-width: 1180px) {
+  .panel-form .wellness-create-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wellness-create-grid .wellness-create-coach,
+  .wellness-create-grid .wellness-create-summary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .wellness-auto-filter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .wellness-auto-filter > * {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .panel-form .wellness-create-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-create-grid .wellness-create-coach,
+  .wellness-create-grid .wellness-create-summary {
+    grid-column: auto;
+  }
+
+  .wellness-create-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wellness-create-actions .ui-button {
+    width: 100%;
+    min-width: 0;
+  }
+}
