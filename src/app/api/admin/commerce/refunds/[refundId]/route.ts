@@ -38,6 +38,8 @@ export async function POST(
           userId: existing.userId,
           code: existing.order.code,
           financeTransactionId: null,
+          financeRefundRecorded: 0,
+          financeRefundAlreadyRecorded: 0,
           changed: false,
         };
       }
@@ -45,17 +47,18 @@ export async function POST(
       if (Number(existing.amount) > Number(existing.order.grandTotal)) {
         throw new Error("Refund exceeds the paid order total.");
       }
+      let financeTransactionId: string | null = null;
+      let financeRefundRecorded = 0;
+      let financeRefundAlreadyRecorded = 0;
       if (next === "COMPLETED") {
-        if (existing.order.status !== "DELIVERED" || existing.order.paymentStatus !== "PAID") {
-          throw new Error("Only a fully paid delivered order can be refunded.");
+        if (existing.order.status !== "DELIVERED") {
+          throw new Error("Only a delivered order can be completed as refunded.");
         }
         const completedCount = await tx.refundRequest.count({
           where: { orderId: existing.orderId, status: "COMPLETED", id: { not: existing.id } },
         });
         if (completedCount > 0) throw new Error("This order has already been refunded.");
-      }
-      let financeTransactionId: string | null = null;
-      if (next === "COMPLETED") {
+
         const paymentAccount = await tx.paymentAccount.findUnique({
           where: {
             domain_referenceType_referenceId: {
@@ -64,22 +67,45 @@ export async function POST(
               referenceId: existing.orderId,
             },
           },
-          select: { id: true },
+          select: { id: true, paidAmount: true, refundedAmount: true },
         });
         if (!paymentAccount) {
           throw new Error("The unified finance account for this order is missing.");
         }
 
-        const financeResult = await recordVerifiedTransactionInTransaction(tx, {
-          accountId: paymentAccount.id,
-          actorId: session.user.id,
-          code: `RFD-REQUEST-${existing.id}`,
-          type: "REFUND",
-          amount: Number(existing.amount),
-          transactionReference: `REFUND:${existing.id}`,
-          note: resolutionNote || "Commerce refund request completed.",
-        });
-        financeTransactionId = financeResult.transaction.id;
+        const orderTotal = Number(existing.order.grandTotal);
+        const requestAmount = Number(existing.amount);
+        const paidAmount = Number(paymentAccount.paidAmount);
+        const refundedAmount = Number(paymentAccount.refundedAmount);
+        const tolerance = 0.001;
+
+        if (paidAmount + tolerance < orderTotal) {
+          throw new Error("Only a fully paid delivered order can be refunded.");
+        }
+        if (refundedAmount > requestAmount + tolerance) {
+          throw new Error("Verified refunds already exceed this refund request amount.");
+        }
+
+        financeRefundAlreadyRecorded = Math.min(refundedAmount, requestAmount);
+        const remainingRefundAmount = Math.max(0, requestAmount - refundedAmount);
+        const verifiedNetPaid = Math.max(0, paidAmount - refundedAmount);
+        if (remainingRefundAmount > verifiedNetPaid + tolerance) {
+          throw new Error("Refund exceeds the verified net paid amount.");
+        }
+
+        if (remainingRefundAmount > tolerance) {
+          const financeResult = await recordVerifiedTransactionInTransaction(tx, {
+            accountId: paymentAccount.id,
+            actorId: session.user.id,
+            code: `RFD-REQUEST-${existing.id}`,
+            type: "REFUND",
+            amount: remainingRefundAmount,
+            transactionReference: `REFUND:${existing.id}`,
+            note: resolutionNote || "Commerce refund request completed.",
+          });
+          financeTransactionId = financeResult.transaction.id;
+          financeRefundRecorded = remainingRefundAmount;
+        }
       }
 
       const refund = await tx.refundRequest.update({
@@ -112,6 +138,8 @@ export async function POST(
         userId: existing.userId,
         code: existing.order.code,
         financeTransactionId,
+        financeRefundRecorded,
+        financeRefundAlreadyRecorded,
         changed: true,
       };
     }, {
@@ -119,7 +147,7 @@ export async function POST(
       timeout: 20_000,
     });
 
-    if (result.financeTransactionId) {
+    if (result.changed && result.refund.status === "COMPLETED") {
       await createDashboardNotification({
         userId: result.userId,
         dedupeKey: `commerce-refund:${result.refund.id}:completed`,
@@ -137,7 +165,15 @@ export async function POST(
       department: "COMMERCE",
       targetType: "RefundRequest",
       targetId: result.refund.id,
-      metadata: { status, orderId: result.orderId, amount: result.refund.amount.toString(), financeTransactionId: result.financeTransactionId, changed: result.changed },
+      metadata: {
+        status,
+        orderId: result.orderId,
+        amount: result.refund.amount.toString(),
+        financeTransactionId: result.financeTransactionId,
+        financeRefundRecorded: result.financeRefundRecorded,
+        financeRefundAlreadyRecorded: result.financeRefundAlreadyRecorded,
+        changed: result.changed,
+      },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
