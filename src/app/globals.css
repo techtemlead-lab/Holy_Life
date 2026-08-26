@@ -12933,3 +12933,85 @@ html[data-theme="dark"] .commerce-order-item-total {
     min-width: 760px;
   }
 }
+
+/* Holy Life V11.12 - final prescription density and control-panel polish */
+
+/*
+ * Keep all six primary medicine fields on one balanced desktop row.
+ * V11.11 widened the editor; V11.12 uses that room without leaving Duration
+ * orphaned on a second row.
+ */
+@media (min-width: 1181px) {
+  .prescription-medicine-main-grid {
+    grid-template-columns:
+      minmax(220px, 1.8fr)
+      minmax(120px, 1fr)
+      minmax(100px, 0.85fr)
+      minmax(110px, 0.9fr)
+      minmax(120px, 1fr)
+      minmax(110px, 0.9fr);
+    gap: 10px;
+  }
+
+  .prescription-field-medicine {
+    grid-column: auto;
+  }
+}
+
+/* Preserve the already-safe tablet layout. */
+@media (max-width: 1180px) and (min-width: 961px) {
+  .prescription-medicine-main-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prescription-field-medicine {
+    grid-column: span 2;
+  }
+}
+
+/*
+ * Signed prescription controls should size to their content.
+ * Grid stretch previously made the correction/void panels much taller than
+ * their actual content and created a large empty block.
+ */
+.prescription-control-grid {
+  align-items: start;
+}
+
+.prescription-control-panel {
+  align-self: start;
+  min-height: 0;
+}
+
+.prescription-control-panel > form {
+  align-self: start;
+}
+
+.prescription-control-panel .admin-form-actions {
+  margin-top: 0;
+}
+
+/* Keep the signed record compact without weakening the destructive-action hierarchy. */
+.prescription-control-panel {
+  gap: 12px;
+  padding: 13px;
+}
+
+.prescription-control-panel p {
+  line-height: 1.5;
+}
+
+.prescription-control-danger textarea {
+  min-height: 72px;
+}
+
+/* Mobile remains single-column and touch-friendly. */
+@media (max-width: 760px) {
+  .prescription-control-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prescription-control-panel {
+    width: 100%;
+  }
+}
