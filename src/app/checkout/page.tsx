@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckoutPaymentFields } from "@/components/commerce/checkout-payment-fields";
 import { PublicShell } from "@/components/layout/public-shell";
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { EmptyState, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { hasVerifiedContact } from "@/lib/auth/session";
 import { generateCheckoutKey } from "@/lib/commerce/code";
@@ -43,6 +43,33 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const items = cart?.items ?? [];
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + lineTotal(item.variant.price.toString(), item.quantity), 0);
+
+  if (items.length === 0) {
+    return (
+      <PublicShell>
+        <div className="public-container commerce-public-account-page commerce-checkout-page">
+          <div className="dashboard-page commerce-dashboard-page">
+            <PageHeader
+              eyebrow={uiText(locale, "checkout.eyebrow")}
+              title={uiText(locale, "checkout.title")}
+              description={uiText(locale, "checkout.description")}
+              actions={<Link className="ui-button ui-button-secondary" href="/cart">{uiText(locale, "checkout.backToCart")}</Link>}
+            />
+            {query.error ? <div className="form-alert error commerce-checkout-alert">{query.error}</div> : null}
+            <SectionCard className="commerce-checkout-card" title={uiText(locale, "cart.section")}>
+              <EmptyState
+                icon="cart"
+                title={uiText(locale, "cart.emptyTitle")}
+                description={uiText(locale, "cart.emptyDescription")}
+                action={<Link className="ui-button ui-button-primary" href="/shop">{uiText(locale, "cart.browseProducts")}</Link>}
+              />
+            </SectionCard>
+          </div>
+        </div>
+      </PublicShell>
+    );
+  }
+
   const canUseOnlineGateway = paymentGatewayAvailable() && Boolean(session.user.email && session.user.emailVerifiedAt && session.user.phone && session.user.phoneVerifiedAt);
 
   return (
