@@ -76,7 +76,7 @@ jobs:
   publish-app:
     needs: [quality, terraform-check]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v5
