@@ -62,8 +62,8 @@ function heroVariant(section: PublicWebsiteSection): HeroVisualVariant {
 
 function HeroVisual({ variant, locale }: { variant: HeroVisualVariant; locale: Locale }) {
   const pictureByVariant: Partial<Record<HeroVisualVariant, string>> = {
-    health: "/hero/holy-life-home-care.svg",
-    about: "/hero/holy-life-about-team.svg",
+    health: "https://images.pexels.com/photos/3992806/pexels-photo-3992806.jpeg?auto=compress&cs=tinysrgb&w=1400",
+    about: "https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&cs=tinysrgb&w=1400",
   };
   const picture = pictureByVariant[variant];
 
@@ -149,13 +149,26 @@ function HeroSection({ section, locale }: { section: PublicWebsiteSection; local
   const primaryLabel = localizedString(locale, content, "primaryLabel");
   const secondaryLabel = localizedString(locale, content, "secondaryLabel");
   const variant = heroVariant(section);
+  const localizedTitle = localizedString(locale, content, "title", section.title);
+  const localizedDescription = localizedString(locale, content, "description");
+  const title = locale === "bn" && variant === "health"
+    ? "চিকিৎসা, শেখা ও সুস্থতা—এক জায়গায়।"
+    : locale === "bn" && variant === "about"
+      ? "ডাক্তারের নির্দেশনায় সহজ স্বাস্থ্যসেবা।"
+      : localizedTitle;
+  const description = locale === "bn" && variant === "health"
+    ? "অ্যাপয়েন্টমেন্ট, স্বাস্থ্যশিক্ষা ও কেনাকাটা—এক অ্যাকাউন্টে।"
+    : locale === "bn" && variant === "about"
+      ? "চিকিৎসা, স্বাস্থ্যশিক্ষা ও নির্বাচিত পণ্য—এক নিরাপদ অ্যাকাউন্টে।"
+      : localizedDescription;
+
   return (
     <section className={`cms-hero cms-hero-${tone} cms-hero-context-${variant}`}>
       <div className="public-container cms-hero-grid">
         <div className="cms-hero-copy">
           {readString(content, "eyebrow") ? <span className="public-eyebrow">{localizedString(locale, content, "eyebrow")}</span> : null}
-          <h1>{localizedString(locale, content, "title", section.title)}</h1>
-          {readString(content, "description") ? <p>{localizedString(locale, content, "description")}</p> : null}
+          <h1>{title}</h1>
+          {description ? <p>{description}</p> : null}
           {primaryLabel || secondaryLabel ? (
             <div className="public-hero-actions">
               {primaryLabel ? <Link className="public-primary-button public-primary-button-large" href={safeHref(content.primaryHref, "/register")}>{primaryLabel}<Icon name="arrow-right" size={18} /></Link> : null}

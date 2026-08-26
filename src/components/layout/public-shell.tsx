@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PublicDesktopNav } from "@/components/layout/public-desktop-nav";
 import { PublicMobileMenu } from "@/components/layout/public-mobile-menu";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
@@ -36,28 +37,28 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
 
   return (
     <header className="public-header">
-      <div className="public-container public-nav-row">
-        <Link className="public-brand" href="/">
-          <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
-          <span><strong>{branding.name}</strong></span>
-        </Link>
-        <nav className="public-nav-links" aria-label="Public navigation">
-          {localizedNavigation.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
-        </nav>
-        <div className="public-nav-right">
-          <Link
-            aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
-            className="public-cart-shortcut"
-            href="/cart"
-          >
-            <Icon name="cart" size={18} />
-            <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
-            {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+      <div className="public-header-utility">
+        <div className="public-container public-utility-row">
+          <Link className="public-brand" href="/">
+            <span className="public-brand-mark"><Icon name="heart" size={20} /></span>
+            <span><strong>{branding.name}</strong></span>
           </Link>
-          <div className="public-nav-actions">
+
+          <div className="public-utility-actions">
+            <Link
+              aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
+              className="public-cart-shortcut"
+              href="/cart"
+            >
+              <Icon name="cart" size={17} />
+              <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
+              {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+            </Link>
+
             <div className="public-desktop-preferences">
               <PreferencesMenu locale={locale} themePreference={themePreference} />
             </div>
+
             {session ? (
               <Link className="public-account-button" href={accountHref}>
                 <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
@@ -65,24 +66,31 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
                   <small>{uiText(locale, "public.signedIn")}</small>
                   <strong>{uiText(locale, "public.myAccount")}</strong>
                 </span>
-                <Icon name="chevron-right" size={16} />
+                <Icon name="chevron-right" size={15} />
               </Link>
             ) : (
-              <>
+              <div className="public-auth-actions">
                 <Link className="public-login-link" href="/login">{uiText(locale, "public.signIn")}</Link>
                 <Link className="public-primary-button" href="/register">{uiText(locale, "public.createAccount")}</Link>
-              </>
+              </div>
             )}
+
+            <PublicMobileMenu
+              accountHref={accountHref}
+              locale={locale}
+              navigation={localizedNavigation}
+              signedIn={Boolean(session)}
+              themePreference={themePreference}
+              userName={session?.user.name}
+            />
           </div>
         </div>
-        <PublicMobileMenu
-          accountHref={accountHref}
-          locale={locale}
-          navigation={localizedNavigation}
-          signedIn={Boolean(session)}
-          themePreference={themePreference}
-          userName={session?.user.name}
-        />
+      </div>
+
+      <div className="public-header-navigation">
+        <div className="public-container public-navigation-row">
+          <PublicDesktopNav navigation={localizedNavigation} />
+        </div>
       </div>
     </header>
   );
