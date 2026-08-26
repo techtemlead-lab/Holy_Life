@@ -44,34 +44,36 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
         <nav className="public-nav-links" aria-label="Public navigation">
           {localizedNavigation.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
         </nav>
-        <Link
-          aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
-          className="public-cart-shortcut"
-          href="/cart"
-        >
-          <Icon name="cart" size={18} />
-          <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
-          {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
-        </Link>
-        <div className="public-nav-actions">
-          <div className="public-desktop-preferences">
-            <PreferencesMenu locale={locale} themePreference={themePreference} />
+        <div className="public-nav-right">
+          <Link
+            aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
+            className="public-cart-shortcut"
+            href="/cart"
+          >
+            <Icon name="cart" size={18} />
+            <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
+            {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+          </Link>
+          <div className="public-nav-actions">
+            <div className="public-desktop-preferences">
+              <PreferencesMenu locale={locale} themePreference={themePreference} />
+            </div>
+            {session ? (
+              <Link className="public-account-button" href={accountHref}>
+                <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
+                <span className="public-account-copy">
+                  <small>{uiText(locale, "public.signedIn")}</small>
+                  <strong>{uiText(locale, "public.myAccount")}</strong>
+                </span>
+                <Icon name="chevron-right" size={16} />
+              </Link>
+            ) : (
+              <>
+                <Link className="public-login-link" href="/login">{uiText(locale, "public.signIn")}</Link>
+                <Link className="public-primary-button" href="/register">{uiText(locale, "public.createAccount")}</Link>
+              </>
+            )}
           </div>
-          {session ? (
-            <Link className="public-account-button" href={accountHref}>
-              <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
-              <span className="public-account-copy">
-                <small>{uiText(locale, "public.signedIn")}</small>
-                <strong>{uiText(locale, "public.myAccount")}</strong>
-              </span>
-              <Icon name="chevron-right" size={16} />
-            </Link>
-          ) : (
-            <>
-              <Link className="public-login-link" href="/login">{uiText(locale, "public.signIn")}</Link>
-              <Link className="public-primary-button" href="/register">{uiText(locale, "public.createAccount")}</Link>
-            </>
-          )}
         </div>
         <PublicMobileMenu
           accountHref={accountHref}

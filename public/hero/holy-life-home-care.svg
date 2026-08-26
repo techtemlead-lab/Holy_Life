@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" role="img" aria-labelledby="title desc">
+<title id="title">Holy Life healthcare and wellness illustration</title>
+<desc id="desc">A doctor-led healthcare scene with a member, healthy lifestyle elements, and connected services.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e8f8f3"/>
+    <stop offset=".55" stop-color="#eef7ff"/>
+    <stop offset="1" stop-color="#fff3e8"/>
+  </linearGradient>
+  <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="1" stop-color="#eef5f6"/>
+  </linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
+    <stop offset="1" stop-color="#f7fbfc" stop-opacity=".92"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#244c55" flood-opacity=".14"/>
+  </filter>
+</defs>
+<rect width="760" height="520" rx="34" fill="url(#bg)"/>
+<circle cx="88" cy="92" r="54" fill="#ffffff" opacity=".55"/>
+<circle cx="684" cy="430" r="116" fill="#ffffff" opacity=".34"/>
+<path d="M612 65c42 10 75 43 87 84" fill="none" stroke="#6a78d1" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+<path d="M626 78c29 11 51 34 61 64" fill="none" stroke="#23a28c" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+
+<!-- care dashboard card -->
+<g filter="url(#shadow)">
+  <rect x="386" y="70" width="300" height="176" rx="24" fill="url(#panel)" stroke="#cfe3e3"/>
+  <circle cx="432" cy="116" r="22" fill="#e2f6f0"/>
+  <path d="M422 114h20M432 104v20" stroke="#13836f" stroke-width="5" stroke-linecap="round"/>
+  <rect x="470" y="99" width="142" height="12" rx="6" fill="#193238" opacity=".82"/>
+  <rect x="470" y="124" width="112" height="9" rx="4.5" fill="#667b80" opacity=".42"/>
+  <rect x="414" y="162" width="76" height="46" rx="12" fill="#edf8f5"/>
+  <rect x="502" y="162" width="76" height="46" rx="12" fill="#eef4ff"/>
+  <rect x="590" y="162" width="68" height="46" rx="12" fill="#fff1e4"/>
+  <path d="M432 186c5-12 13-12 18 0 5-12 13-12 18 0" fill="none" stroke="#13836f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M523 184h34" stroke="#5073ba" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="624" cy="185" r="10" fill="none" stroke="#bd6d2d" stroke-width="3"/>
+</g>
+
+<!-- doctor -->
+<g filter="url(#shadow)">
+  <ellipse cx="250" cy="441" rx="150" ry="28" fill="#31606a" opacity=".12"/>
+  <circle cx="242" cy="178" r="57" fill="#d7a07f"/>
+  <path d="M191 168c7-54 96-72 111-8-20-9-38-26-44-43-15 25-39 40-67 51z" fill="#26343b"/>
+  <path d="M195 155c-9 5-13 16-9 28 3 10 11 17 19 18" fill="#d7a07f"/>
+  <path d="M289 156c9 4 14 15 10 27-3 10-10 17-18 19" fill="#d7a07f"/>
+  <path d="M229 196c8 7 20 7 28 0" fill="none" stroke="#925c47" stroke-width="3" stroke-linecap="round"/>
+  <path d="M177 412c10-91 25-147 63-166 42 12 70 58 78 166z" fill="url(#coat)" stroke="#cddfe2"/>
+  <path d="M239 246l-23 62 26 30 28-30-30-62" fill="#e7f5f1"/>
+  <path d="M220 258l22 80M268 258l-26 80" stroke="#8faeb3" stroke-width="3"/>
+  <path d="M204 300c-26 5-48 20-66 45" fill="none" stroke="#d8e7e8" stroke-width="28" stroke-linecap="round"/>
+  <path d="M282 300c24 3 44 16 62 38" fill="none" stroke="#d8e7e8" stroke-width="28" stroke-linecap="round"/>
+  <path d="M233 282c-1 29 7 44 25 46 18-2 26-17 25-46" fill="none" stroke="#15917c" stroke-width="5"/>
+  <circle cx="258" cy="331" r="10" fill="#ffffff" stroke="#15917c" stroke-width="4"/>
+</g>
+
+<!-- member -->
+<g>
+  <ellipse cx="518" cy="446" rx="112" ry="23" fill="#385c69" opacity=".1"/>
+  <circle cx="513" cy="301" r="43" fill="#bd7d5f"/>
+  <path d="M472 296c5-38 64-53 82-12-15-5-30-15-38-30-9 20-23 34-44 42z" fill="#4e342e"/>
+  <path d="M467 443c8-73 18-110 46-127 32 11 54 49 61 127z" fill="#2e7f93"/>
+  <path d="M485 349c-24 8-43 25-56 49" fill="none" stroke="#2e7f93" stroke-width="22" stroke-linecap="round"/>
+  <path d="M543 348c22 6 38 19 54 41" fill="none" stroke="#2e7f93" stroke-width="22" stroke-linecap="round"/>
+</g>
+
+<!-- wellness objects -->
+<g>
+  <rect x="596" y="282" width="94" height="94" rx="22" fill="#ffffff" opacity=".88" stroke="#d6e8e8"/>
+  <path d="M623 339c24-31 43-31 55 0-15-3-26 3-32 18-6-15-13-21-23-18z" fill="#56a86f"/>
+  <path d="M646 311v44" stroke="#2a7c63" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="633" cy="326" r="9" fill="#f0a24d"/>
+  <circle cx="663" cy="324" r="8" fill="#d8705a"/>
+</g>
+<g>
+  <rect x="390" y="286" width="84" height="84" rx="20" fill="#ffffff" opacity=".9" stroke="#d6e8e8"/>
+  <path d="M432 351c-27-19-31-38-17-50 10-9 21-5 27 5 7-10 18-14 28-5 14 12 10 31-18 50l-10 7z" fill="#e26d7a"/>
+</g>
+</svg>

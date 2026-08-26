@@ -61,6 +61,20 @@ function heroVariant(section: PublicWebsiteSection): HeroVisualVariant {
 }
 
 function HeroVisual({ variant, locale }: { variant: HeroVisualVariant; locale: Locale }) {
+  const pictureByVariant: Partial<Record<HeroVisualVariant, string>> = {
+    health: "/hero/holy-life-home-care.svg",
+    about: "/hero/holy-life-about-team.svg",
+  };
+  const picture = pictureByVariant[variant];
+
+  if (picture) {
+    return (
+      <div className={`cms-hero-visual cms-hero-visual-${variant} cms-hero-visual-picture`} aria-hidden="true">
+        <img alt="" className="cms-hero-picture" src={picture} />
+      </div>
+    );
+  }
+
   const variants: Record<HeroVisualVariant, { icon: IconName; titleKey: Parameters<typeof uiText>[1]; descriptionKey: Parameters<typeof uiText>[1]; points: Array<{ icon: IconName; en: string; bn: string }> }> = {
     health: {
       icon: "heart", titleKey: "hero.healthTitle", descriptionKey: "hero.healthDescription",
