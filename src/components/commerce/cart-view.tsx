@@ -14,6 +14,9 @@ export async function CartView({ userId, error, success }: { userId: string; err
   const items = cart?.items ?? [];
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + lineTotal(item.variant.price.toString(), item.quantity), 0);
+  const totalUnitsLabel = locale === "bn"
+    ? `${new Intl.NumberFormat(numberLocale).format(totalUnits)} ${uiText(locale, "cart.totalItems")}`
+    : `${new Intl.NumberFormat(numberLocale).format(totalUnits)} ${totalUnits === 1 ? "item" : uiText(locale, "cart.totalItems")}`;
 
   return (
     <div className="dashboard-page commerce-dashboard-page">
@@ -37,8 +40,9 @@ export async function CartView({ userId, error, success }: { userId: string; err
       ) : (
         <div className="commerce-cart-layout commerce-cart-layout-polished">
           <SectionCard
+            className="commerce-cart-card"
             title={uiText(locale, "cart.items")}
-            description={`${new Intl.NumberFormat(numberLocale).format(totalUnits)} ${uiText(locale, "cart.totalItems")}`}
+            description={totalUnitsLabel}
           >
             <div className="commerce-cart-items">
               {items.map((item) => {
@@ -64,7 +68,7 @@ export async function CartView({ userId, error, success }: { userId: string; err
                       <strong>{formatMoney(itemTotal, "BDT", numberLocale)}</strong>
                     </div>
                     <div className="commerce-cart-controls">
-                      <form action="/api/commerce/cart/update" method="post" className="commerce-quantity-form">
+                      <form action="/api/commerce/cart/update" method="post" className="commerce-quantity-form commerce-quantity-form-polished">
                         <input name="itemId" type="hidden" value={item.id} />
                         <label>
                           {uiText(locale, "cart.quantity")}
