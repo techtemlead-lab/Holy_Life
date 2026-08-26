@@ -49,21 +49,13 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
 
   return (
     <PublicShell>
-      <section className="appointment-hero">
-        <div className="public-container appointment-hero-grid">
-          <div>
-            <span className="public-eyebrow">{uiText(locale, "appointment.heroEyebrow")}</span>
-            <h1>{uiText(locale, "appointment.heroTitle")}</h1>
-            <p>{uiText(locale, "appointment.heroDescription")}</p>
-            <div className="appointment-hero-actions">
-              <Link className="public-primary-button" href="#book">{uiText(locale, "appointment.book")}</Link>
-              <Link className="public-secondary-button" href="#doctors">{uiText(locale, "appointment.meetDoctors")}</Link>
-            </div>
-          </div>
-          <div className="appointment-trust-card">
-            <div><Icon name="doctor" size={21} /><span><strong>{new Intl.NumberFormat(numberLocale).format(doctors.length)}</strong> {uiText(locale, "appointment.activeDoctors")}</span></div>
-            <div><Icon name="calendar" size={21} /><span><strong>{uiText(locale, "appointment.live")}</strong> {uiText(locale, "appointment.scheduleCapacity")}</span></div>
-            <div><Icon name="shield" size={21} /><span><strong>{uiText(locale, "appointment.secure")}</strong> {uiText(locale, "appointment.patientHistory")}</span></div>
+      <section className="appointment-hero appointment-hero-compact">
+        <div className="public-container information-first-hero">
+          <h1>{uiText(locale, "appointment.book")}</h1>
+          <div className="information-first-actions">
+            <span className="information-first-stat"><Icon name="doctor" size={18} /><strong>{new Intl.NumberFormat(numberLocale).format(doctors.length)}</strong> {uiText(locale, "appointment.activeDoctors")}</span>
+            <Link className="public-primary-button" href="#book">{uiText(locale, "appointment.book")}</Link>
+            <Link className="public-secondary-button" href="#doctors">{uiText(locale, "appointment.meetDoctors")}</Link>
           </div>
         </div>
       </section>
@@ -72,11 +64,11 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
         <div className="public-container">
           <AppointmentFlash error={params.error} success={params.success} />
           <div className="appointment-section-heading">
-            <div><span className="content-kicker">{uiText(locale, "appointment.availability")}</span><h2>{uiText(locale, "appointment.chooseDoctorDateTime")}</h2><p>{uiText(locale, "appointment.slotDescription")}</p></div>
+            <div><span className="content-kicker">{uiText(locale, "appointment.availability")}</span><h2>{uiText(locale, "appointment.chooseDoctorDateTime")}</h2></div>
           </div>
 
           <PublicAvailabilityWorkspace
-            dirtyDescription={uiText(locale, "appointment.slotDescription")}
+            dirtyDescription=""
             dirtyTitle={uiText(locale, "appointment.checkLive")}
           >
             <aside className="appointment-selector-card">
@@ -138,13 +130,13 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                       </div>
                       <label className="form-field"><span>{uiText(locale, "appointment.reason")}</span><textarea maxLength={1000} name="reason" placeholder={uiText(locale, "appointment.reasonPlaceholder")} rows={4} /></label>
                       <button className="public-primary-button public-button-full" disabled={!availability?.slots.some((slot) => slot.available > 0)} type="submit">{uiText(locale, "appointment.request")}</button>
-                      <p className="appointment-form-note">{uiText(locale, "appointment.pendingNote")}</p>
+                      <p className="sr-only">{uiText(locale, "appointment.pendingNote")}</p>
                     </form>
                   ) : (
                     <div className="appointment-signin-prompt">
                       <Icon name="lock" size={23} />
                       <h3>{uiText(locale, "appointment.signInBefore")}</h3>
-                      <p>{uiText(locale, "appointment.signInDescription")}</p>
+                      <p className="sr-only">{uiText(locale, "appointment.signInDescription")}</p>
                       <div><Link className="public-primary-button" href={`/login?returnTo=${encodeURIComponent(`/appointment?doctorId=${selectedDoctor.id}&date=${selectedDate}`)}`}>{uiText(locale, "appointment.signIn")}</Link><Link className="public-secondary-button" href="/register">{uiText(locale, "appointment.createAccount")}</Link></div>
                     </div>
                   )}
@@ -159,7 +151,7 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
 
       <section className="public-section public-section-muted" id="doctors">
         <div className="public-container">
-          <div className="appointment-section-heading"><div><span className="content-kicker">{uiText(locale, "appointment.clinicalTeam")}</span><h2>{uiText(locale, "appointment.meetHolyDoctors")}</h2><p>{uiText(locale, "appointment.clinicalTeamDescription")}</p></div></div>
+          <div className="appointment-section-heading"><div><h2>{uiText(locale, "appointment.meetHolyDoctors")}</h2></div></div>
           <div className="doctor-card-grid">{doctors.map((doctor) => <DoctorCard doctor={doctor} key={doctor.id} locale={locale} selectedDate={selectedDate} />)}</div>
         </div>
       </section>

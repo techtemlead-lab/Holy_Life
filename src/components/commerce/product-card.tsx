@@ -22,7 +22,6 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
   const average = product.reviews.length ? product.reviews.reduce((sum, item) => sum + item.rating, 0) / product.reviews.length : 0;
   const stock = availableStock(variant.stockOnHand, variant.reservedStock);
   const name = localizedText(locale, product.name, product.nameBn);
-  const description = localizedOptionalText(locale, product.shortDescription, product.shortDescriptionBn) ?? uiText(locale, "commerce.defaultDescription");
   const categoryName = localizedText(locale, product.category.name, product.category.nameBn);
   const brandName = product.brand ? localizedText(locale, product.brand.name, product.brand.nameBn) : null;
   const imageAlt = image ? localizedOptionalText(locale, image.altText, image.altTextBn) ?? name : name;
@@ -35,7 +34,6 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
       <div className="commerce-product-copy">
         <span className="commerce-kicker">{categoryName}{brandName ? ` · ${brandName}` : ""}</span>
         <h2><Link href={`/shop/${product.slug}`}>{name}</Link></h2>
-        <p>{description}</p>
         <div className="commerce-rating" aria-label={`${average.toFixed(1)} out of 5`}>{average ? `★ ${average.toFixed(1)} (${new Intl.NumberFormat(numberLocale).format(product.reviews.length)})` : uiText(locale, "commerce.newProduct")}</div>
         <div className="commerce-price-row">
           <strong>{formatMoney(variant.price.toString(), "BDT", numberLocale)}</strong>

@@ -14417,3 +14417,170 @@ html[data-theme="dark"] .commerce-manual-payment-fields {
   color: var(--hl-text-secondary);
   background: rgb(67 188 168 / 7%);
 }
+
+
+/* V11.17 — Information-first UX
+   Reduce decorative/explanatory copy and bring actions/data closer to the top. */
+.information-first-surface {
+  padding-block: 30px !important;
+  background: var(--surface, #fff);
+  border-bottom: 1px solid var(--border, #dfe5e1);
+}
+
+.information-first-hero {
+  min-height: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.information-first-hero h1 {
+  max-width: none !important;
+  margin: 0 !important;
+  font-size: clamp(28px, 3.2vw, 42px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.information-first-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.information-first-stat {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid var(--border, #dfe5e1);
+  border-radius: 9px;
+  color: var(--text-muted, #66736c);
+  background: var(--surface, #fff);
+  font-size: 13px;
+}
+
+.information-first-stat strong {
+  color: var(--text, #17212b);
+}
+
+.appointment-hero.appointment-hero-compact {
+  padding: 30px 0;
+  background: var(--surface, #fff);
+}
+
+.appointment-hero.appointment-hero-compact + .public-section {
+  padding-top: 38px;
+}
+
+.doctors-directory-hero.information-first-surface {
+  padding: 30px 0 !important;
+}
+
+.doctors-directory-section {
+  padding-top: 28px;
+}
+
+.commerce-store-section,
+.learning-catalog {
+  padding-top: 28px;
+}
+
+.commerce-product-copy,
+.learning-course-body {
+  gap: 9px;
+}
+
+.home-quick-section {
+  padding-block: 48px;
+}
+
+.home-section-heading {
+  margin-bottom: 20px;
+}
+
+.home-quick-card {
+  min-height: 148px;
+  gap: 12px;
+  padding: 18px;
+}
+
+.home-quick-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.home-quick-copy {
+  gap: 4px;
+}
+
+.home-quick-arrow {
+  margin-top: 4px;
+}
+
+.auth-grid {
+  min-height: 0;
+}
+
+.auth-brand-panel {
+  justify-content: center;
+  gap: 32px;
+}
+
+.auth-brand-copy {
+  margin-block: 0;
+  padding-block: 24px;
+}
+
+.auth-brand-copy h1 {
+  margin-bottom: 0;
+  font-size: clamp(30px, 3.2vw, 44px);
+}
+
+.public-footer-grid {
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .information-first-surface,
+  .appointment-hero.appointment-hero-compact,
+  .doctors-directory-hero.information-first-surface {
+    padding-block: 22px !important;
+  }
+
+  .information-first-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .information-first-actions {
+    justify-content: flex-start;
+  }
+
+  .information-first-actions .public-primary-button,
+  .information-first-actions .public-secondary-button {
+    flex: 1 1 auto;
+  }
+
+  .information-first-stat {
+    width: 100%;
+  }
+
+  .commerce-store-section,
+  .learning-catalog,
+  .doctors-directory-section {
+    padding-top: 22px;
+  }
+
+  .home-quick-section {
+    padding-block: 34px;
+  }
+
+  .home-quick-card {
+    min-height: 0;
+  }
+}

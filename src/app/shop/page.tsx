@@ -22,15 +22,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   ]);
   return (
     <PublicShell>
-      <section className="commerce-hero commerce-hero-rich">
-        <div className="public-container commerce-hero-layout">
-          <div>
-            <span className="commerce-eyebrow">{uiText(locale, "commerce.shopEyebrow")}</span>
-            <h1>{uiText(locale, "commerce.shopTitle")}</h1>
-            <p>{uiText(locale, "commerce.shopDescription")}</p>
-            <div className="commerce-hero-actions"><Link className="public-primary-button" href="/cart">{uiText(locale, "commerce.viewCart")}</Link><Link className="public-login-link" href="/dashboard/shopping/orders">{uiText(locale, "commerce.myOrders")}</Link></div>
+      <section className="commerce-hero information-first-surface">
+        <div className="public-container information-first-hero">
+          <h1>{uiText(locale, "commerce.shopEyebrow")}</h1>
+          <div className="information-first-actions">
+            <Link className="public-primary-button" href="/cart">{uiText(locale, "commerce.viewCart")}</Link>
+            <Link className="public-secondary-button" href="/dashboard/shopping/orders">{uiText(locale, "commerce.myOrders")}</Link>
           </div>
-          <div className="commerce-hero-showcase" aria-hidden="true"><span>HL</span><div><strong>{locale === "bn" ? "নির্বাচিত সুস্থতা পণ্য" : "Wellness picks"}</strong><small>{locale === "bn" ? "স্বচ্ছ মূল্য · সহজ অর্ডার ব্যবস্থাপনা" : "Clear pricing · connected orders"}</small></div></div>
         </div>
       </section>
       <section className="public-container commerce-store-section">

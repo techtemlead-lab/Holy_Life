@@ -29,18 +29,11 @@ export async function AuthShell({
         <section className="auth-brand-panel">
           <Link className="public-brand auth-brand" href="/">
             <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
-            <span><strong>Holy Life</strong><small>Live Healthy, Stay Fit</small></span>
+            <span><strong>Holy Life</strong></span>
           </Link>
           <div className="auth-brand-copy">
             <span className="auth-eyebrow">{uiText(locale, "auth.oneSecureAccount")}</span>
             <h1>{uiText(locale, "auth.brandTitle")}</h1>
-            <p>{uiText(locale, "auth.brandDescription")}</p>
-          </div>
-          <div className="auth-feature-list">
-            <div><Icon name="shield" size={18} /><span>{uiText(locale, "auth.featureSecure")}</span></div>
-            <div><Icon name="appointment" size={18} /><span>{uiText(locale, "auth.featureAppointments")}</span></div>
-            <div><Icon name="learning" size={18} /><span>{uiText(locale, "auth.featureLearning")}</span></div>
-            <div><Icon name="package" size={18} /><span>{uiText(locale, "auth.featureOrders")}</span></div>
           </div>
         </section>
 
@@ -49,7 +42,7 @@ export async function AuthShell({
             <div className="auth-card-heading">
               <span>{eyebrow}</span>
               <h2>{title}</h2>
-              <p>{description}</p>
+              <p className="sr-only">{description}</p>
             </div>
             {children}
             {footer ? <div className="auth-card-footer">{footer}</div> : null}

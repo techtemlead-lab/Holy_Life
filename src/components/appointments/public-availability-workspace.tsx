@@ -10,7 +10,7 @@ export function PublicAvailabilityWorkspace({
 }: {
   children: ReactNode;
   dirtyTitle: string;
-  dirtyDescription: string;
+  dirtyDescription?: string;
 }) {
   const [selectionDirty, setSelectionDirty] = useState(false);
   const items = Children.toArray(children);
@@ -34,7 +34,7 @@ export function PublicAvailabilityWorkspace({
             <Icon name="calendar" size={21} />
             <div>
               <strong>{dirtyTitle}</strong>
-              <span>{dirtyDescription}</span>
+              {dirtyDescription ? <span>{dirtyDescription}</span> : null}
             </div>
           </div>
         </div>

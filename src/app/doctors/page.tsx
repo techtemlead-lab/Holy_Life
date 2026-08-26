@@ -4,6 +4,7 @@ import { DoctorCard } from "@/components/appointments/appointment-ui";
 import { PublicShell } from "@/components/layout/public-shell";
 import { listActiveDoctors } from "@/lib/appointments/queries";
 import { todayInDhaka } from "@/lib/appointments/time";
+import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 
@@ -24,17 +25,12 @@ export default async function DoctorsPage() {
 
   return (
     <PublicShell>
-      <section className="public-section public-section-muted doctors-directory-hero">
-        <div className="public-container">
-          <div className="appointment-section-heading">
-            <div>
-              <span className="content-kicker">{uiText(locale, "doctors.eyebrow")}</span>
-              <h1>{uiText(locale, "doctors.title")}</h1>
-              <p>{uiText(locale, "doctors.description")}</p>
-            </div>
-            <Link className="public-primary-button" href="/appointment">
-              {uiText(locale, "appointment.book")}
-            </Link>
+      <section className="public-section public-section-muted doctors-directory-hero information-first-surface">
+        <div className="public-container information-first-hero">
+          <h1>{uiText(locale, "doctors.title")}</h1>
+          <div className="information-first-actions">
+            <span className="information-first-stat"><strong>{new Intl.NumberFormat(intlLocale(locale)).format(doctors.length)}</strong> {uiText(locale, "appointment.activeDoctors")}</span>
+            <Link className="public-primary-button" href="/appointment">{uiText(locale, "appointment.book")}</Link>
           </div>
         </div>
       </section>

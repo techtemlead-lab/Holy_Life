@@ -504,10 +504,7 @@ export function PanelShell({
           </button>
         </div>
 
-        <div className="sidebar-context">
-          <span className="sidebar-context-label">{uiText(locale, "common.workspace")}</span>
-          <strong>{subtitle}</strong>
-        </div>
+        <span className="sr-only">{subtitle}</span>
 
         <nav className="sidebar-navigation" aria-label={`${title} navigation`}>
           <ul className="sidebar-menu">

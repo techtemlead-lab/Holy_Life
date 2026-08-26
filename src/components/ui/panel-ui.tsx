@@ -29,9 +29,9 @@ export function PageHeader({
       ) : null}
       <div className="page-header-row">
         <div className="page-header-copy">
-          {eyebrow ? <span className="page-eyebrow">{eyebrow}</span> : null}
+          {eyebrow ? <span className="sr-only">{eyebrow}</span> : null}
           <h1>{title}</h1>
-          {description ? <p>{description}</p> : null}
+          {description ? <p className="sr-only">{description}</p> : null}
         </div>
         {actions ? <div className="page-header-actions">{actions}</div> : null}
       </div>

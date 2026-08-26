@@ -39,10 +39,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
       <div className="public-container public-nav-row">
         <Link className="public-brand" href="/">
           <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
-          <span>
-            <strong>{branding.name}</strong>
-            <small>{localizeDefaultCmsText(locale, branding.tagline)}</small>
-          </span>
+          <span><strong>{branding.name}</strong></span>
         </Link>
         <nav className="public-nav-links" aria-label="Public navigation">
           {localizedNavigation.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
@@ -103,9 +100,8 @@ async function PublicFooter({ locale }: { locale: Locale }) {
         <div className="public-footer-brand">
           <Link className="public-brand" href="/">
             <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
-            <span><strong>{branding.name}</strong><small>{localizeDefaultCmsText(locale, branding.tagline)}</small></span>
+            <span><strong>{branding.name}</strong></span>
           </Link>
-          <p>{uiText(locale, "public.footerDescription")}</p>
         </div>
         {columns.map((column, index) => (
           <div key={`footer-column-${index}`}>

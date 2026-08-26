@@ -77,10 +77,7 @@ export function PublicMobileMenu({
         role="dialog"
       >
         <div className="public-mobile-drawer-head">
-          <div>
-            <span>Holy Life</span>
-            <strong>{uiText(locale, "public.explorePlatform")}</strong>
-          </div>
+          <strong>Holy Life</strong>
           <button aria-label={`${uiText(locale, "common.close")} navigation`} className="icon-button" onClick={close} type="button">
             <Icon name="close" size={21} />
           </button>
@@ -115,7 +112,6 @@ export function PublicMobileMenu({
                 {(userName ?? "H").trim().charAt(0).toUpperCase()}
               </span>
               <span>
-                <small>{uiText(locale, "public.signedInAs")}</small>
                 <strong>{userName ?? "Holy Life member"}</strong>
               </span>
               <Icon name="chevron-right" size={18} />
