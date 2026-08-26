@@ -15,6 +15,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!session || !hasPermission(session.user, "commerce.catalog.product.edit")) return commerceRedirect(request, path, "error", "Product edit permission is required.");
     const form = await readForm(request);
     const stock = nonNegativeInteger(form, "stockOnHand", 0);
+    const lowStockAt = nonNegativeInteger(form, "lowStockAt", 5);
     const variant = await db.$transaction(async (tx) => {
       const created = await tx.productVariant.create({
         data: {
@@ -25,13 +26,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           price: nonNegativeMoney(form, "price"),
           compareAtPrice: optionalText(form, "compareAtPrice", 50) ? nonNegativeMoney(form, "compareAtPrice") : null,
           stockOnHand: stock,
-          lowStockAt: nonNegativeInteger(form, "lowStockAt", 5),
+          lowStockAt,
         },
       });
+      if (created.lowStockAt !== lowStockAt) throw new Error("Low-stock threshold was not persisted with the variant.");
       if (stock > 0) await tx.stockMovement.create({ data: { variantId: created.id, type: "OPENING", quantity: stock, balanceAfter: stock, note: "Opening stock", createdById: session.user.id } });
       return created;
     });
-    await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "COMMERCE", targetType: "ProductVariant", targetId: variant.id, metadata: { productId, sku: variant.sku }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "COMMERCE", targetType: "ProductVariant", targetId: variant.id, metadata: { productId, sku: variant.sku, lowStockAt }, ipAddress: clientIp(request), userAgent: userAgent(request) });
     return commerceRedirect(request, path, "success", "Variant added.");
   } catch (error) {
     console.error("Variant creation failed", error);

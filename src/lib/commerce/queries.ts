@@ -42,6 +42,14 @@ export async function getStoreProduct(slug: string) {
   });
 }
 
+export async function getCartQuantity(userId: string): Promise<number> {
+  const cart = await db.commerceCart.findUnique({
+    where: { userId },
+    select: { items: { select: { quantity: true } } },
+  });
+  return cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+}
+
 export async function getCart(userId: string) {
   return db.commerceCart.findUnique({
     where: { userId },
@@ -69,13 +77,14 @@ export async function getCustomerOrder(userId: string, code: string) {
 }
 
 export async function commerceSummary() {
-  const [products, activeProducts, lowStock, pendingOrders, totalOrders, revenue] = await Promise.all([
+  const [products, activeProducts, stockLevels, pendingOrders, totalOrders, revenue] = await Promise.all([
     db.product.count({ where: { status: { not: "ARCHIVED" } } }),
     db.product.count({ where: { status: "ACTIVE" } }),
-    db.productVariant.count({ where: { isActive: true, stockOnHand: { lte: 5 } } }),
+    db.productVariant.findMany({ where: { isActive: true }, select: { stockOnHand: true, lowStockAt: true } }),
     db.commerceOrder.count({ where: { status: { in: ["PENDING", "CONFIRMED", "PROCESSING"] } } }),
     db.commerceOrder.count(),
     db.commerceOrder.aggregate({ where: { status: { in: ["DELIVERED", "SHIPPED", "PROCESSING", "CONFIRMED"] } }, _sum: { grandTotal: true } }),
   ]);
+  const lowStock = stockLevels.filter((variant) => variant.stockOnHand <= variant.lowStockAt).length;
   return { products, activeProducts, lowStock, pendingOrders, totalOrders, revenue: Number(revenue._sum.grandTotal ?? 0) };
 }

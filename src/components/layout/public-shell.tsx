@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getWebsiteBranding, getWebsiteNavigation } from "@/lib/cms/queries";
+import { getCartQuantity } from "@/lib/commerce/queries";
 import { localizeDefaultCmsText } from "@/lib/i18n/default-cms";
 import { localizePublicNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -27,6 +28,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
     hiddenNavigationHrefs("PUBLIC_SITE"),
   ]);
   const accountHref = accountDestination(session);
+  const cartQuantity = session ? await getCartQuantity(session.user.id) : 0;
   const localizedNavigation = navigation.header.filter((item) => !hidden.has(item.href)).map((item) => ({
     ...item,
     label: localizePublicNavigationLabel(locale, item.label),
@@ -45,6 +47,15 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
         <nav className="public-nav-links" aria-label="Public navigation">
           {localizedNavigation.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
         </nav>
+        <Link
+          aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
+          className="public-cart-shortcut"
+          href="/cart"
+        >
+          <Icon name="cart" size={18} />
+          <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
+          {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+        </Link>
         <div className="public-nav-actions">
           <div className="public-desktop-preferences">
             <PreferencesMenu locale={locale} themePreference={themePreference} />

@@ -21,6 +21,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const categoryId = requiredText(form, "categoryId", 100);
     const sku = requiredText(form, "sku", 80).toUpperCase();
     const stock = nonNegativeInteger(form, "stockOnHand", 0);
+    const lowStockAt = nonNegativeInteger(form, "lowStockAt", 5);
     const imageUrl = optionalText(form, "imageUrl", 1000);
 
     const product = await db.$transaction(async (tx) => {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               price: nonNegativeMoney(form, "price"),
               compareAtPrice: optionalText(form, "compareAtPrice", 50) ? nonNegativeMoney(form, "compareAtPrice") : null,
               stockOnHand: stock,
-              lowStockAt: nonNegativeInteger(form, "lowStockAt", 5),
+              lowStockAt,
               isDefault: true,
             },
           },
@@ -62,6 +63,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         },
         include: { variants: true },
       });
+      if (created.variants[0]?.lowStockAt !== lowStockAt) {
+        throw new Error("Low-stock threshold was not persisted with the default variant.");
+      }
       if (stock > 0) {
         await tx.stockMovement.create({
           data: { variantId: created.variants[0]!.id, type: "OPENING", quantity: stock, balanceAfter: stock, note: "Opening stock", createdById: session.user.id },
@@ -70,7 +74,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return created;
     });
 
-    await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "COMMERCE", targetType: "Product", targetId: product.id, metadata: { name, slug, sku }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "COMMERCE", targetType: "Product", targetId: product.id, metadata: { name, slug, sku, lowStockAt }, ipAddress: clientIp(request), userAgent: userAgent(request) });
     return commerceRedirect(request, `/admin/commerce/products/${product.id}`, "success", "Product created.");
   } catch (error) {
     console.error("Product creation failed", error);

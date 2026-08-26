@@ -39,7 +39,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           <h1>{productName}</h1>
           <p>{productDescription}</p>
           {query.error ? <div className="form-alert error">{query.error}</div> : null}
-          {query.success ? <div className="form-alert success">{query.success}</div> : null}
+          {query.success ? (
+            <div className="commerce-product-feedback">
+              <div className="form-alert success">{query.success}</div>
+              <Link className="public-secondary-button" href="/cart">{uiText(locale, "commerce.viewCart")}</Link>
+            </div>
+          ) : null}
           <form action="/api/commerce/cart/add" className="commerce-add-form" method="post">
             <input name="returnSlug" type="hidden" value={product.slug} />
             <label>{uiText(locale, "commerce.productOption")}<select name="variantId" required>{product.variants.map((variant) => <option disabled={availableStock(variant.stockOnHand, variant.reservedStock) <= 0} key={variant.id} value={variant.id}>{localizedText(locale, variant.name, variant.nameBn)} · {formatMoney(variant.price.toString(), "BDT", numberLocale)} · {new Intl.NumberFormat(numberLocale).format(availableStock(variant.stockOnHand, variant.reservedStock))} {uiText(locale, "commerce.available")}</option>)}</select></label>

@@ -14,6 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "commerce.catalog.product.edit")) return commerceRedirect(request, path, "error", "Product edit permission is required.");
     const form = await readForm(request);
+    const lowStockAt = nonNegativeInteger(form, "lowStockAt", 5);
     const exists = await db.productVariant.findFirst({ where: { id: variantId, productId }, select: { id: true } });
     if (!exists) return commerceRedirect(request, path, "error", "Variant not found.");
     const variant = await db.productVariant.update({
@@ -23,11 +24,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         nameBn: optionalText(form, "nameBn", 100),
         price: nonNegativeMoney(form, "price"),
         compareAtPrice: optionalText(form, "compareAtPrice", 50) ? nonNegativeMoney(form, "compareAtPrice") : null,
-        lowStockAt: nonNegativeInteger(form, "lowStockAt", 5),
+        lowStockAt,
         isActive: String(form.get("isActive")) === "true",
       },
     });
-    await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "COMMERCE", targetType: "ProductVariant", targetId: variant.id, metadata: { productId, isActive: variant.isActive }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    if (variant.lowStockAt !== lowStockAt) throw new Error("Low-stock threshold was not persisted while updating the variant.");
+    await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "COMMERCE", targetType: "ProductVariant", targetId: variant.id, metadata: { productId, isActive: variant.isActive, lowStockAt }, ipAddress: clientIp(request), userAgent: userAgent(request) });
     return commerceRedirect(request, path, "success", "Variant updated.");
   } catch (error) {
     console.error("Variant update failed", error);

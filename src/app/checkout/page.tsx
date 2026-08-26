@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PublicShell } from "@/components/layout/public-shell";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { hasVerifiedContact } from "@/lib/auth/session";
@@ -21,12 +22,16 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
 
   if (!hasVerifiedContact(session.user)) {
     return (
-      <div className="dashboard-page">
-        <PageHeader title={uiText(locale, "checkout.verifyTitle")} description={uiText(locale, "checkout.verifyDescription")} />
-        <SectionCard title={uiText(locale, "checkout.verificationRequired")}>
-          <Link className="ui-button ui-button-primary" href="/verify?returnTo=/checkout">{uiText(locale, "checkout.verifyContact")}</Link>
-        </SectionCard>
-      </div>
+      <PublicShell>
+        <div className="public-container commerce-public-account-page">
+          <div className="dashboard-page commerce-dashboard-page">
+            <PageHeader title={uiText(locale, "checkout.verifyTitle")} description={uiText(locale, "checkout.verifyDescription")} />
+            <SectionCard title={uiText(locale, "checkout.verificationRequired")}>
+              <Link className="ui-button ui-button-primary" href="/verify?returnTo=/checkout">{uiText(locale, "checkout.verifyContact")}</Link>
+            </SectionCard>
+          </div>
+        </div>
+      </PublicShell>
     );
   }
 
@@ -39,8 +44,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const canUseOnlineGateway = paymentGatewayAvailable() && Boolean(session.user.email && session.user.emailVerifiedAt && session.user.phone && session.user.phoneVerifiedAt);
 
   return (
-    <div className="dashboard-page">
-      <PageHeader
+    <PublicShell>
+      <div className="public-container commerce-public-account-page">
+        <div className="dashboard-page commerce-dashboard-page">
+          <PageHeader
         eyebrow={uiText(locale, "checkout.eyebrow")}
         title={uiText(locale, "checkout.title")}
         description={uiText(locale, "checkout.description")}
@@ -102,7 +109,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <div><span>{uiText(locale, "cart.subtotal")}</span><strong>{formatMoney(subtotal, "BDT", numberLocale)}</strong></div>
           <p>{uiText(locale, "checkout.finalNote")}</p>
         </aside>
+          </div>
+        </div>
       </div>
-    </div>
+    </PublicShell>
   );
 }
