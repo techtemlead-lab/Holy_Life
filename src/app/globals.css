@@ -12714,3 +12714,222 @@ html[data-theme="dark"] .commerce-order-item-total {
     padding-right: 16px;
   }
 }
+
+/* Holy Life V11.11 - prescription editor layout and density polish */
+
+/* Give the editable prescription enough horizontal room while keeping the record rail compact. */
+.prescription-detail-grid {
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 0.62fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.prescription-detail-main,
+.prescription-record-aside {
+  min-width: 0;
+}
+
+.prescription-record-aside {
+  gap: 12px;
+}
+
+.prescription-record-aside .section-card-header {
+  min-height: 54px;
+  padding: 12px 14px;
+}
+
+.prescription-visit-list > div,
+.prescription-audit-list > div {
+  min-height: 38px;
+  padding-block: 8px;
+}
+
+.prescription-version-history {
+  gap: 7px;
+}
+
+.prescription-version-history .notice-box {
+  padding: 10px 11px;
+}
+
+/* Keep the dynamic medicine editor content-driven instead of visually oversized. */
+.prescription-medicine-editor {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.prescription-medicine-toolbar {
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.prescription-medicine-toolbar strong {
+  font-size: 14px;
+}
+
+.prescription-medicine-row {
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgb(20 67 57 / 3%);
+}
+
+.prescription-medicine-row-head {
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.prescription-remove-medicine {
+  min-height: 34px;
+  padding-inline: 10px;
+}
+
+/*
+ * Wide labels/values must be able to breathe. auto-fit wraps the medicine
+ * details naturally instead of forcing six narrow fields into one desktop row.
+ */
+.prescription-medicine-main-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.prescription-field-medicine {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+.prescription-medicine-secondary-grid {
+  grid-template-columns: minmax(125px, 0.55fr) minmax(125px, 0.55fr) minmax(300px, 1.8fr);
+  gap: 10px 12px;
+  align-items: start;
+}
+
+.prescription-medicine-main-grid .form-field,
+.prescription-medicine-secondary-grid .form-field {
+  min-width: 0;
+}
+
+.prescription-medicine-main-grid :is(input, select, textarea),
+.prescription-medicine-secondary-grid :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+
+.prescription-field-instructions {
+  min-width: 0;
+}
+
+.prescription-field-instructions textarea {
+  min-height: 58px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.prescription-editor-note {
+  margin-top: -1px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.prescription-primary-actions {
+  padding-top: 2px;
+}
+
+/* Signed/read-only prescriptions keep medicine and instruction columns readable. */
+.prescription-signed-items {
+  overflow-x: auto;
+}
+
+.prescription-signed-table {
+  min-width: 840px;
+  table-layout: fixed;
+}
+
+.prescription-signed-table th:nth-child(1) { width: 30%; }
+.prescription-signed-table th:nth-child(2) { width: 14%; }
+.prescription-signed-table th:nth-child(3) { width: 13%; }
+.prescription-signed-table th:nth-child(4) { width: 15%; }
+.prescription-signed-table th:nth-child(5) { width: 28%; }
+
+.prescription-signed-table td {
+  line-height: 1.45;
+}
+
+.prescription-signed-table td strong,
+.prescription-signed-table td span,
+.prescription-instructions-cell {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@media (max-width: 1180px) {
+  .prescription-detail-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .prescription-medicine-main-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prescription-field-medicine {
+    grid-column: span 2;
+  }
+
+  .prescription-medicine-secondary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prescription-field-instructions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 960px) {
+  .prescription-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prescription-record-aside {
+    position: static;
+  }
+
+  .prescription-medicine-main-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prescription-field-medicine {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .prescription-medicine-toolbar,
+  .prescription-medicine-row-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .prescription-medicine-toolbar .ui-button,
+  .prescription-remove-medicine {
+    width: 100%;
+  }
+
+  .prescription-medicine-main-grid,
+  .prescription-medicine-secondary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prescription-field-medicine,
+  .prescription-field-instructions {
+    grid-column: auto;
+  }
+
+  .prescription-medicine-row {
+    padding: 11px;
+  }
+
+  .prescription-signed-table {
+    min-width: 760px;
+  }
+}
