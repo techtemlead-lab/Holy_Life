@@ -12437,3 +12437,217 @@ html[data-theme="dark"] .commerce-order-finance {
     grid-template-columns: 1fr;
   }
 }
+
+/* Holy Life V11.9 - order detail density and alignment refinement */
+
+/* Keep item pricing visually grouped instead of leaving the amount isolated at the far edge. */
+.commerce-order-items-polished > article {
+  grid-template-columns: minmax(240px, 1fr) 150px 150px;
+  gap: 14px;
+  align-items: center;
+}
+
+.commerce-order-item-primary {
+  padding-right: 8px;
+}
+
+.commerce-order-item-quantity,
+.commerce-order-item-total {
+  justify-self: stretch;
+  padding-left: 14px;
+  border-left: 1px solid var(--line, #dfe5e1);
+}
+
+.commerce-order-item-quantity span,
+.commerce-order-item-total span {
+  white-space: nowrap;
+}
+
+.commerce-order-item-quantity strong,
+.commerce-order-item-total strong {
+  white-space: nowrap;
+}
+
+/* Give the timeline state/time block enough room and keep dates from clipping/wrapping. */
+.commerce-order-timeline-list li {
+  grid-template-columns: 16px minmax(205px, 225px) minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 0;
+  align-items: start;
+}
+
+.commerce-order-timeline-heading {
+  gap: 2px;
+  min-width: 0;
+}
+
+.commerce-order-timeline-heading span {
+  white-space: nowrap;
+  font-size: .73rem;
+}
+
+.commerce-order-timeline-list p {
+  padding-top: 1px;
+}
+
+/* Terminal refunds should read as one compact record, not three distant columns. */
+.commerce-refund-row.is-terminal {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: start;
+}
+
+.commerce-refund-row.is-terminal .commerce-refund-primary {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.commerce-refund-row.is-terminal > .status-badge,
+.commerce-refund-row.is-terminal > [class*="status"] {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.commerce-refund-row.is-terminal .commerce-refund-terminal-meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 0;
+  padding: 9px 11px;
+}
+
+.commerce-refund-primary {
+  gap: 3px;
+}
+
+.commerce-refund-primary > strong {
+  font-size: .96rem;
+}
+
+.commerce-refund-primary p {
+  margin-top: 1px;
+}
+
+.commerce-refund-terminal-meta {
+  gap: 2px;
+}
+
+/* Tighten the delivery card while preserving readable label/value alignment. */
+.commerce-delivery-card {
+  gap: 10px;
+}
+
+.commerce-delivery-recipient {
+  gap: 2px;
+  padding-bottom: 9px;
+}
+
+.commerce-delivery-grid > div {
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.commerce-delivery-grid dt {
+  font-size: .69rem;
+}
+
+.commerce-delivery-grid dd {
+  font-size: .78rem;
+  line-height: 1.35;
+}
+
+.commerce-delivery-note {
+  gap: 3px;
+  padding: 9px 10px;
+}
+
+.commerce-delivery-note p {
+  font-size: .76rem;
+  line-height: 1.4;
+}
+
+/* Improve the finance metric fit in the narrow side rail. */
+.commerce-order-finance .commerce-finance-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px !important;
+}
+
+.commerce-order-finance .commerce-finance-summary > div {
+  padding: 7px 7px 8px;
+}
+
+.commerce-order-finance .commerce-finance-summary span {
+  white-space: nowrap;
+  font-size: .64rem;
+}
+
+.commerce-order-finance .commerce-finance-summary strong {
+  white-space: nowrap;
+  font-size: .76rem;
+}
+
+/* Dark mode parity for new separators. */
+html[data-theme="dark"] .commerce-order-item-quantity,
+html[data-theme="dark"] .commerce-order-item-total {
+  border-color: var(--hl-border);
+}
+
+@media (max-width: 1180px) {
+  .commerce-order-items-polished > article {
+    grid-template-columns: minmax(220px, 1fr) 135px 135px;
+  }
+
+  .commerce-order-timeline-list li {
+    grid-template-columns: 16px minmax(185px, 205px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .commerce-order-items-polished > article {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .commerce-order-item-primary {
+    padding-right: 0;
+  }
+
+  .commerce-order-item-quantity,
+  .commerce-order-item-total {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 7px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line, #dfe5e1);
+    text-align: left;
+  }
+
+  .commerce-order-timeline-list li {
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 9px;
+    padding: 9px 0;
+  }
+
+  .commerce-order-timeline-heading span {
+    white-space: normal;
+  }
+
+  .commerce-refund-row.is-terminal {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .commerce-delivery-grid > div {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .commerce-order-finance .commerce-finance-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .commerce-order-finance .commerce-finance-summary span,
+  .commerce-order-finance .commerce-finance-summary strong {
+    white-space: normal;
+  }
+}
