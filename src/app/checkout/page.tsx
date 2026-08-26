@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckoutPaymentFields } from "@/components/commerce/checkout-payment-fields";
 import { PublicShell } from "@/components/layout/public-shell";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
@@ -40,75 +41,156 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     db.shippingMethod.findMany({ where: { isActive: true }, orderBy: [{ displayOrder: "asc" }, { fee: "asc" }] }),
   ]);
   const items = cart?.items ?? [];
+  const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + lineTotal(item.variant.price.toString(), item.quantity), 0);
   const canUseOnlineGateway = paymentGatewayAvailable() && Boolean(session.user.email && session.user.emailVerifiedAt && session.user.phone && session.user.phoneVerifiedAt);
 
   return (
     <PublicShell>
-      <div className="public-container commerce-public-account-page">
+      <div className="public-container commerce-public-account-page commerce-checkout-page">
         <div className="dashboard-page commerce-dashboard-page">
           <PageHeader
-        eyebrow={uiText(locale, "checkout.eyebrow")}
-        title={uiText(locale, "checkout.title")}
-        description={uiText(locale, "checkout.description")}
-        actions={<Link className="ui-button ui-button-secondary" href="/cart">{uiText(locale, "checkout.backToCart")}</Link>}
-      />
-      {query.error ? <div className="form-alert error">{query.error}</div> : null}
-      <div className="commerce-checkout-layout">
-        <SectionCard title={uiText(locale, "checkout.details")}>
-          <form action="/api/commerce/checkout" className="panel-form" method="post">
-            <input name="checkoutKey" type="hidden" value={generateCheckoutKey(session.user.id)} />
-            <div className="form-grid two">
-              <label>{uiText(locale, "checkout.recipient")}<input name="customerName" required defaultValue={session.user.name} /></label>
-              <label>{uiText(locale, "checkout.phone")}<input name="customerPhone" required defaultValue={session.user.phone ?? ""} /></label>
-              <label>{uiText(locale, "checkout.email")}<input name="customerEmail" type="email" defaultValue={session.user.email ?? ""} /></label>
-              <label>{uiText(locale, "checkout.city")}<input name="city" required defaultValue="Dhaka" /></label>
-              <label className="span-2">{uiText(locale, "checkout.address")}<input name="addressLine1" required placeholder={uiText(locale, "checkout.addressPlaceholder")} /></label>
-              <label>{uiText(locale, "checkout.area")}<input name="area" /></label>
-              <label>{uiText(locale, "checkout.district")}<input name="district" /></label>
-              <label>{uiText(locale, "checkout.postalCode")}<input name="postalCode" /></label>
-              <label>
-                {uiText(locale, "checkout.shipping")}
-                <select name="shippingMethodId" required>
-                  {shipping.map((method) => (
-                    <option key={method.id} value={method.id}>
-                      {localizedText(locale, method.name, method.nameBn)} · {formatMoney(method.fee.toString(), "BDT", numberLocale)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>{uiText(locale, "checkout.coupon")}<input name="couponCode" placeholder={uiText(locale, "checkout.optional")} /></label>
-              <label>
-                {uiText(locale, "checkout.paymentOption")}
-                <select name="paymentMethod">
-                  <option value="CASH_ON_DELIVERY">{uiText(locale, "checkout.cod")}</option>
-                  <option value="MANUAL_PAYMENT">{uiText(locale, "checkout.manualPayment")}</option>
-                  {canUseOnlineGateway ? <option value="ONLINE_GATEWAY">{uiText(locale, "checkout.onlinePayment")}</option> : null}
-                </select>
-              </label>
-              <label>
-                {uiText(locale, "checkout.manualChannel")}
-                <select defaultValue="BKASH" name="manualPaymentMethod">
-                  <option value="BKASH">bKash</option>
-                  <option value="NAGAD">Nagad</option>
-                  <option value="ROCKET">Rocket</option>
-                  <option value="BANK_TRANSFER">{uiText(locale, "checkout.bankTransfer")}</option>
-                  <option value="OTHER">{uiText(locale, "checkout.other")}</option>
-                </select>
-              </label>
-              <label>{uiText(locale, "checkout.paymentReference")}<input name="manualPaymentReference" placeholder={uiText(locale, "checkout.paymentReferencePlaceholder")} /></label>
-              <label className="span-2">{uiText(locale, "checkout.orderNote")}<textarea name="customerNote" rows={3} /></label>
-            </div>
-            {!canUseOnlineGateway ? <p className="muted-copy">{uiText(locale, "checkout.gatewayNote")}</p> : null}
-            <button className="ui-button ui-button-primary" disabled={!items.length || !shipping.length} type="submit">{uiText(locale, "checkout.placeOrder")}</button>
-          </form>
-        </SectionCard>
-        <aside className="commerce-order-summary">
-          <h2>{uiText(locale, "checkout.summary")}</h2>
-          <div><span>{uiText(locale, "checkout.items")}</span><strong>{new Intl.NumberFormat(numberLocale).format(items.length)}</strong></div>
-          <div><span>{uiText(locale, "cart.subtotal")}</span><strong>{formatMoney(subtotal, "BDT", numberLocale)}</strong></div>
-          <p>{uiText(locale, "checkout.finalNote")}</p>
-        </aside>
+            eyebrow={uiText(locale, "checkout.eyebrow")}
+            title={uiText(locale, "checkout.title")}
+            description={uiText(locale, "checkout.description")}
+            actions={<Link className="ui-button ui-button-secondary" href="/cart">{uiText(locale, "checkout.backToCart")}</Link>}
+          />
+          {query.error ? <div className="form-alert error commerce-checkout-alert">{query.error}</div> : null}
+
+          <div className="commerce-checkout-layout commerce-checkout-layout-polished">
+            <SectionCard
+              className="commerce-checkout-card"
+              title={uiText(locale, "checkout.details")}
+              description={uiText(locale, "checkout.detailsDescription")}
+            >
+              <form action="/api/commerce/checkout" className="panel-form commerce-checkout-form" method="post">
+                <input name="checkoutKey" type="hidden" value={generateCheckoutKey(session.user.id)} />
+
+                <section className="commerce-checkout-section">
+                  <div className="commerce-checkout-section-heading">
+                    <span aria-hidden="true">01</span>
+                    <div>
+                      <h3>{uiText(locale, "checkout.contactTitle")}</h3>
+                      <p>{uiText(locale, "checkout.contactDescription")}</p>
+                    </div>
+                  </div>
+                  <div className="form-grid two commerce-checkout-fields">
+                    <label>{uiText(locale, "checkout.recipient")}<input autoComplete="name" name="customerName" required defaultValue={session.user.name} /></label>
+                    <label>{uiText(locale, "checkout.phone")}<input autoComplete="tel" name="customerPhone" required defaultValue={session.user.phone ?? ""} /></label>
+                    <label>{uiText(locale, "checkout.email")}<input autoComplete="email" name="customerEmail" type="email" defaultValue={session.user.email ?? ""} /></label>
+                    <label>{uiText(locale, "checkout.city")}<input autoComplete="address-level2" name="city" required defaultValue="Dhaka" /></label>
+                    <label className="span-2">{uiText(locale, "checkout.address")}<input autoComplete="street-address" name="addressLine1" required placeholder={uiText(locale, "checkout.addressPlaceholder")} /></label>
+                    <label>{uiText(locale, "checkout.area")}<input name="area" /></label>
+                    <label>{uiText(locale, "checkout.district")}<input autoComplete="address-level1" name="district" /></label>
+                    <label>{uiText(locale, "checkout.postalCode")}<input autoComplete="postal-code" name="postalCode" /></label>
+                  </div>
+                </section>
+
+                <section className="commerce-checkout-section">
+                  <div className="commerce-checkout-section-heading">
+                    <span aria-hidden="true">02</span>
+                    <div>
+                      <h3>{uiText(locale, "checkout.deliveryTitle")}</h3>
+                      <p>{uiText(locale, "checkout.deliveryDescription")}</p>
+                    </div>
+                  </div>
+                  <div className="form-grid two commerce-checkout-fields commerce-checkout-delivery-fields">
+                    <label>
+                      {uiText(locale, "checkout.shipping")}
+                      <select name="shippingMethodId" required>
+                        {shipping.map((method) => (
+                          <option key={method.id} value={method.id}>
+                            {localizedText(locale, method.name, method.nameBn)} · {formatMoney(method.fee.toString(), "BDT", numberLocale)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>{uiText(locale, "checkout.coupon")}<input name="couponCode" placeholder={uiText(locale, "checkout.optional")} /></label>
+                  </div>
+                </section>
+
+                <section className="commerce-checkout-section">
+                  <div className="commerce-checkout-section-heading">
+                    <span aria-hidden="true">03</span>
+                    <div>
+                      <h3>{uiText(locale, "checkout.paymentTitle")}</h3>
+                      <p>{uiText(locale, "checkout.paymentDescription")}</p>
+                    </div>
+                  </div>
+                  <CheckoutPaymentFields
+                    canUseOnlineGateway={canUseOnlineGateway}
+                    labels={{
+                      paymentOption: uiText(locale, "checkout.paymentOption"),
+                      cod: uiText(locale, "checkout.cod"),
+                      manualPayment: uiText(locale, "checkout.manualPayment"),
+                      onlinePayment: uiText(locale, "checkout.onlinePayment"),
+                      manualChannel: uiText(locale, "checkout.manualChannel"),
+                      bankTransfer: uiText(locale, "checkout.bankTransfer"),
+                      other: uiText(locale, "checkout.other"),
+                      paymentReference: uiText(locale, "checkout.paymentReference"),
+                      paymentReferencePlaceholder: uiText(locale, "checkout.paymentReferencePlaceholder"),
+                      codHint: uiText(locale, "checkout.codHint"),
+                      manualHint: uiText(locale, "checkout.manualHint"),
+                      onlineHint: uiText(locale, "checkout.onlineHint"),
+                    }}
+                  />
+                </section>
+
+                <section className="commerce-checkout-section commerce-checkout-note-section">
+                  <label className="commerce-checkout-note-label">
+                    {uiText(locale, "checkout.orderNote")}
+                    <textarea name="customerNote" rows={3} placeholder={uiText(locale, "checkout.orderNotePlaceholder")} />
+                  </label>
+                </section>
+
+                <div className="commerce-checkout-submit-row">
+                  <div className="commerce-checkout-submit-copy">
+                    {!canUseOnlineGateway ? <p>{uiText(locale, "checkout.gatewayNote")}</p> : null}
+                    <span>{uiText(locale, "checkout.submitProtection")}</span>
+                  </div>
+                  <button className="ui-button ui-button-primary commerce-checkout-submit" disabled={!items.length || !shipping.length} type="submit">
+                    {uiText(locale, "checkout.placeOrder")}
+                  </button>
+                </div>
+              </form>
+            </SectionCard>
+
+            <aside className="commerce-order-summary commerce-checkout-summary">
+              <div className="commerce-checkout-summary-heading">
+                <span>{uiText(locale, "checkout.eyebrow")}</span>
+                <h2>{uiText(locale, "checkout.summary")}</h2>
+              </div>
+
+              <div className="commerce-checkout-summary-products">
+                {items.map((item) => {
+                  const productName = localizedText(locale, item.variant.product.name, item.variant.product.nameBn);
+                  const variantName = localizedText(locale, item.variant.name, item.variant.nameBn);
+                  return (
+                    <div className="commerce-checkout-summary-product" key={item.id}>
+                      <div>
+                        <strong>{productName}</strong>
+                        <span>{variantName} · ×{new Intl.NumberFormat(numberLocale).format(item.quantity)}</span>
+                      </div>
+                      <strong>{formatMoney(lineTotal(item.variant.price.toString(), item.quantity), "BDT", numberLocale)}</strong>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="commerce-checkout-summary-metric">
+                <span>{uiText(locale, "checkout.units")}</span>
+                <strong>{new Intl.NumberFormat(numberLocale).format(totalUnits)}</strong>
+              </div>
+              <div className="commerce-checkout-summary-metric">
+                <span>{uiText(locale, "checkout.productLines")}</span>
+                <strong>{new Intl.NumberFormat(numberLocale).format(items.length)}</strong>
+              </div>
+              <div className="commerce-checkout-summary-total">
+                <span>{uiText(locale, "cart.subtotal")}</span>
+                <strong>{formatMoney(subtotal, "BDT", numberLocale)}</strong>
+              </div>
+              <p>{uiText(locale, "checkout.finalNote")}</p>
+            </aside>
           </div>
         </div>
       </div>
