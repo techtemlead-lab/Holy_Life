@@ -11955,3 +11955,485 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
   .commerce-refund-action-fields,
   .commerce-refund-terminal-meta { grid-column: 1; }
 }
+
+/* Holy Life V11.8 - order detail full UI polish */
+.commerce-order-detail-page {
+  --commerce-detail-gap: 18px;
+}
+
+.commerce-order-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+  gap: var(--commerce-detail-gap);
+  align-items: start;
+}
+
+.commerce-order-main-stack,
+.commerce-order-side-stack {
+  display: grid;
+  gap: var(--commerce-detail-gap);
+  min-width: 0;
+  align-content: start;
+}
+
+.commerce-order-operations-card {
+  position: static;
+  top: auto;
+  gap: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgb(20 47 36 / 5%);
+}
+
+.commerce-order-summary > .commerce-order-card-heading,
+.commerce-order-summary > .commerce-order-overview,
+.commerce-order-summary > .commerce-terminal-state,
+.commerce-order-summary > .commerce-order-finance {
+  display: grid;
+}
+
+.commerce-order-card-heading {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.commerce-order-card-heading h2 {
+  margin: 2px 0 0;
+  font-size: 1.2rem;
+}
+
+.commerce-order-card-kicker,
+.commerce-refund-label {
+  color: var(--muted, #66736c);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.commerce-order-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.commerce-order-overview > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 10px;
+  background: var(--surface-soft, #f7faf9);
+}
+
+.commerce-order-overview span {
+  color: var(--muted, #66736c);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.commerce-order-overview strong {
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+}
+
+.commerce-order-items-polished > article {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, auto) minmax(135px, auto);
+  gap: 18px;
+  padding: 14px 0;
+}
+
+.commerce-order-items-polished > article:first-child {
+  padding-top: 2px;
+}
+
+.commerce-order-items-polished > article:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.commerce-order-item-primary,
+.commerce-order-item-quantity,
+.commerce-order-item-total {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.commerce-order-item-primary span,
+.commerce-order-item-quantity span,
+.commerce-order-item-total span {
+  color: var(--muted, #66736c);
+  font-size: .72rem;
+}
+
+.commerce-order-item-quantity,
+.commerce-order-item-total {
+  text-align: right;
+}
+
+.commerce-order-item-quantity strong {
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.commerce-order-item-total strong {
+  font-size: .9rem;
+}
+
+.commerce-order-timeline-list {
+  gap: 0;
+}
+
+.commerce-order-timeline-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(150px, 190px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-left: 0;
+  border-bottom: 1px solid var(--line, #dfe5e1);
+}
+
+.commerce-order-timeline-list li:last-child {
+  border-bottom: 0;
+}
+
+.commerce-order-timeline-list li::before {
+  display: none;
+}
+
+.commerce-order-timeline-marker {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: var(--hl-primary, #3c8264);
+}
+
+.commerce-order-timeline-marker::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 2px;
+  height: calc(100% + 15px);
+  background: var(--line, #dfe5e1);
+}
+
+.commerce-order-timeline-list li:last-child .commerce-order-timeline-marker::after {
+  display: none;
+}
+
+.commerce-order-timeline-heading {
+  display: grid;
+  gap: 3px;
+}
+
+.commerce-order-timeline-heading strong {
+  font-size: .86rem;
+}
+
+.commerce-order-timeline-heading span,
+.commerce-order-timeline-list p {
+  color: var(--muted, #66736c);
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.commerce-order-timeline-list p {
+  margin: 0;
+  padding-right: 4px;
+}
+
+.commerce-delivery-card {
+  gap: 14px;
+}
+
+.commerce-delivery-recipient {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line, #dfe5e1);
+}
+
+.commerce-delivery-recipient strong {
+  font-size: .92rem;
+}
+
+.commerce-delivery-recipient span {
+  color: var(--muted, #66736c);
+  font-size: .78rem;
+}
+
+.commerce-delivery-grid {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.commerce-delivery-grid > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line, #dfe5e1);
+}
+
+.commerce-delivery-grid > div:last-child {
+  border-bottom: 0;
+}
+
+.commerce-delivery-grid dt {
+  color: var(--muted, #66736c);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.commerce-delivery-grid dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.commerce-delivery-note {
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 10px;
+  background: var(--surface-soft, #f7faf9);
+}
+
+.commerce-delivery-note span {
+  color: var(--muted, #66736c);
+  font-size: .68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.commerce-delivery-note p {
+  margin: 0;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.commerce-order-finance {
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, #dfe5e1);
+}
+
+.commerce-order-finance-heading {
+  display: grid;
+  gap: 3px;
+}
+
+.commerce-order-finance-heading strong {
+  font-size: .82rem;
+}
+
+.commerce-order-finance-heading span {
+  color: var(--muted, #66736c);
+  font-size: .72rem;
+  line-height: 1.4;
+}
+
+.commerce-order-finance .commerce-finance-summary {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px !important;
+}
+
+.commerce-order-finance .commerce-finance-summary > div {
+  padding: 8px;
+}
+
+.commerce-order-finance .ui-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.commerce-terminal-state {
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.commerce-refund-list {
+  display: grid;
+}
+
+.commerce-refund-row {
+  grid-template-columns: minmax(0, 1fr) auto minmax(250px, .7fr) auto;
+  gap: 14px;
+  padding: 16px 0;
+}
+
+.commerce-refund-row:first-child {
+  padding-top: 2px;
+}
+
+.commerce-refund-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.commerce-refund-row.is-terminal {
+  grid-template-columns: minmax(0, 1fr) auto minmax(280px, .8fr);
+}
+
+.commerce-refund-primary {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.commerce-refund-primary > strong {
+  font-size: 1rem;
+}
+
+.commerce-refund-primary p {
+  margin: 2px 0 0;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.commerce-refund-terminal-meta {
+  padding: 10px 12px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 10px;
+  background: var(--surface-soft, #f7faf9);
+}
+
+.commerce-refund-terminal-meta strong {
+  font-size: .78rem;
+}
+
+.commerce-refund-terminal-meta span {
+  font-size: .72rem;
+}
+
+html[data-theme="dark"] .commerce-order-overview > div,
+html[data-theme="dark"] .commerce-delivery-note,
+html[data-theme="dark"] .commerce-refund-terminal-meta {
+  border-color: var(--hl-border);
+  background: var(--hl-surface-raised);
+}
+
+html[data-theme="dark"] .commerce-order-timeline-list li,
+html[data-theme="dark"] .commerce-delivery-recipient,
+html[data-theme="dark"] .commerce-delivery-grid > div,
+html[data-theme="dark"] .commerce-order-finance {
+  border-color: var(--hl-border);
+}
+
+@media (max-width: 1120px) {
+  .commerce-order-workspace {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .commerce-order-items-polished > article {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .commerce-order-item-total {
+    grid-column: 2;
+  }
+
+  .commerce-refund-row,
+  .commerce-refund-row.is-terminal {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .commerce-refund-action-fields,
+  .commerce-refund-terminal-meta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .commerce-order-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .commerce-order-side-stack {
+    grid-row: 1;
+  }
+
+  .commerce-order-main-stack {
+    grid-row: 2;
+  }
+
+  .commerce-order-operations-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .commerce-order-detail-page {
+    --commerce-detail-gap: 14px;
+  }
+
+  .commerce-order-operations-card {
+    padding: 16px;
+  }
+
+  .commerce-order-card-heading,
+  .commerce-order-overview,
+  .commerce-order-finance .commerce-finance-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .commerce-order-items-polished > article {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .commerce-order-item-quantity,
+  .commerce-order-item-total {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    text-align: left;
+  }
+
+  .commerce-order-item-quantity strong,
+  .commerce-order-item-total strong {
+    text-align: right;
+  }
+
+  .commerce-order-timeline-list li {
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .commerce-order-timeline-list p {
+    grid-column: 2;
+  }
+
+  .commerce-delivery-grid > div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .commerce-refund-row,
+  .commerce-refund-row.is-terminal {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .commerce-refund-action-fields,
+  .commerce-refund-terminal-meta,
+  .commerce-refund-row > .ui-button {
+    grid-column: 1;
+  }
+
+  .commerce-refund-action-fields {
+    grid-template-columns: 1fr;
+  }
+}

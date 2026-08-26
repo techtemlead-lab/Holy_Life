@@ -15,6 +15,8 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+type AddressRecord = Record<string, unknown>;
+
 function orderTone(status: CommerceOrderState): "neutral" | "success" | "warning" | "danger" | "info" {
   if (status === "DELIVERED") return "success";
   if (status === "CANCELLED") return "danger";
@@ -35,6 +37,18 @@ function terminalOrderCopy(status: CommerceOrderState): string {
   if (status === "CANCELLED") return "This order is cancelled. Order workflow controls are closed.";
   if (status === "DELIVERED") return "Delivery is complete. Any refund must be managed through the refund workflow below.";
   return "No further operational status transition is available.";
+}
+
+function addressRecord(value: unknown): AddressRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as AddressRecord;
+}
+
+function addressText(address: AddressRecord, key: string): string | null {
+  const value = address[key];
+  if (typeof value !== "string") return null;
+  const normalized = value.trim();
+  return normalized || null;
 }
 
 export default async function Page({
@@ -62,16 +76,19 @@ export default async function Page({
       },
     }),
     canViewFinance
-      ? db.paymentAccount.findFirst({
+      ? db.paymentAccount.findUnique({
           where: {
-            domain: "COMMERCE",
-            referenceType: "ORDER",
-            referenceId: orderId,
+            domain_referenceType_referenceId: {
+              domain: "COMMERCE",
+              referenceType: "CommerceOrder",
+              referenceId: orderId,
+            },
           },
           select: {
             paidAmount: true,
             refundedAmount: true,
             currency: true,
+            status: true,
           },
         })
       : Promise.resolve(null),
@@ -85,8 +102,26 @@ export default async function Page({
     ? Math.max(0, Number(paymentAccount.paidAmount) - Number(paymentAccount.refundedAmount))
     : null;
 
+  const shippingAddress = addressRecord(order.shippingAddress);
+  const streetAddress = [
+    addressText(shippingAddress, "addressLine1"),
+    addressText(shippingAddress, "addressLine2"),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(", ");
+
+  const deliveryRows = [
+    { label: "Address", value: streetAddress || null },
+    { label: "Area", value: addressText(shippingAddress, "area") },
+    { label: "Upazila", value: addressText(shippingAddress, "upazila") },
+    { label: "City", value: addressText(shippingAddress, "city") },
+    { label: "District", value: addressText(shippingAddress, "district") },
+    { label: "Postal code", value: addressText(shippingAddress, "postalCode") },
+    { label: "Country", value: addressText(shippingAddress, "country") },
+  ].filter((row): row is { label: string; value: string } => Boolean(row.value));
+
   return (
-    <div className="admin-page">
+    <div className="admin-page commerce-order-detail-page">
       <PageHeader
         eyebrow="Order operations"
         title={order.code}
@@ -97,166 +132,221 @@ export default async function Page({
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
-      <div className="commerce-order-detail-grid">
-        <SectionCard title="Order items">
-          <div className="commerce-order-items">
-            {order.items.map((item) => (
-              <article key={item.id}>
-                <div>
-                  <strong>{item.productName}</strong>
-                  <span>{item.variantName} · {item.sku}</span>
-                </div>
-                <span>{item.quantity} × {formatMoney(item.unitPrice.toString())}</span>
-                <strong>{formatMoney(item.lineTotal.toString())}</strong>
-              </article>
-            ))}
-          </div>
-        </SectionCard>
-
-        <aside className="commerce-order-summary">
-          <h2>Operations</h2>
-          <StatusBadge tone={orderTone(orderState)}>{orderStatusLabel(orderState)}</StatusBadge>
-
-          <div>
-            <span>Payment</span>
-            <strong>{order.paymentStatus.replaceAll("_", " ")}</strong>
-          </div>
-          <div>
-            <span>Total</span>
-            <strong>{formatMoney(order.grandTotal.toString())}</strong>
-          </div>
-
-          {orderTransitions.length > 0 ? (
-            <form action={`/api/admin/commerce/orders/${order.id}/status`} method="post">
-              <label>
-                Next status
-                <select defaultValue="" name="status" required>
-                  <option disabled value="">Select next status</option>
-                  {orderTransitions.map((status) => (
-                    <option key={status} value={status}>{orderStatusLabel(status)}</option>
-                  ))}
-                </select>
-              </label>
-              <input maxLength={500} name="note" placeholder="Operational note" />
-              <button className="ui-button ui-button-primary" type="submit">Update status</button>
-            </form>
-          ) : (
-            <div className="commerce-terminal-state" role="status">
-              <strong>Workflow closed</strong>
-              <span>{terminalOrderCopy(orderState)}</span>
-            </div>
-          )}
-
-          <div className="admin-form-stack commerce-order-finance">
-            <p className="muted-copy">Payment changes are recorded in the auditable manual finance ledger.</p>
-
-            {canViewFinance && paymentAccount ? (
-              <>
-                <div className="commerce-finance-summary" aria-label="Order finance reconciliation">
-                  <div>
-                    <span>Verified paid</span>
-                    <strong>{formatMoney(paymentAccount.paidAmount, paymentAccount.currency)}</strong>
+      <div className="commerce-order-workspace">
+        <main className="commerce-order-main-stack">
+          <SectionCard title="Order items">
+            <div className="commerce-order-items commerce-order-items-polished">
+              {order.items.map((item) => (
+                <article key={item.id}>
+                  <div className="commerce-order-item-primary">
+                    <strong>{item.productName}</strong>
+                    <span>{item.variantName} · {item.sku}</span>
                   </div>
-                  <div>
-                    <span>Refunded</span>
-                    <strong>{formatMoney(paymentAccount.refundedAmount, paymentAccount.currency)}</strong>
+                  <div className="commerce-order-item-quantity">
+                    <span>Qty {item.quantity}</span>
+                    <strong>{formatMoney(item.unitPrice.toString())} each</strong>
                   </div>
-                  <div>
-                    <span>Net paid</span>
-                    <strong>{formatMoney(netPaid ?? 0, paymentAccount.currency)}</strong>
-                  </div>
-                </div>
-                <Link
-                  className="ui-button ui-button-secondary"
-                  href={`/admin/finance/payments?search=${encodeURIComponent(order.code)}`}
-                >
-                  Open finance ledger
-                </Link>
-              </>
-            ) : canViewFinance ? (
-              <p className="muted-copy">No linked finance account was found for this order.</p>
-            ) : (
-              <p className="muted-copy">
-                A Finance Manager or another admin with finance-view permission must record the payment.
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      <div className="two-column-grid">
-        <SectionCard title="Delivery">
-          <div className="commerce-address-card">
-            <strong>{order.customerName}</strong>
-            <span>{order.customerPhone}</span>
-            <pre>{JSON.stringify(order.shippingAddress, null, 2)}</pre>
-            <p>{order.customerNote}</p>
-          </div>
-        </SectionCard>
-
-        <SectionCard title="Timeline">
-          <ol className="commerce-timeline">
-            {order.statusHistory.map((event) => (
-              <li key={event.id}>
-                <strong>{orderStatusLabel(event.toStatus as CommerceOrderState)}</strong>
-                <span>{event.createdAt.toLocaleString("en-BD")}</span>
-                <p>{event.note}</p>
-              </li>
-            ))}
-          </ol>
-        </SectionCard>
-      </div>
-
-      {order.refundRequests.length ? (
-        <SectionCard title="Refund requests">
-          {order.refundRequests.map((refund) => {
-            const refundState = refund.status as RefundState;
-            const refundTransitions = availableRefundTransitions(refundState);
-
-            if (refundTransitions.length === 0) {
-              return (
-                <article className="commerce-refund-row is-terminal" key={refund.id}>
-                  <div>
-                    <strong>{refund.user.name} · {formatMoney(refund.amount.toString())}</strong>
-                    <p>{refund.reason}</p>
-                  </div>
-                  <StatusBadge tone={refundTone(refundState)}>{refundState}</StatusBadge>
-                  <div className="commerce-refund-terminal-meta">
-                    <strong>{refundState === "COMPLETED" ? "Refund closed" : "Request closed"}</strong>
-                    <span>{refund.resolutionNote || "No resolution note recorded."}</span>
-                    {refund.resolvedAt ? <span>{refund.resolvedAt.toLocaleString("en-BD")}</span> : null}
+                  <div className="commerce-order-item-total">
+                    <span>Line total</span>
+                    <strong>{formatMoney(item.lineTotal.toString())}</strong>
                   </div>
                 </article>
-              );
-            }
+              ))}
+            </div>
+          </SectionCard>
 
-            return (
-              <form
-                action={`/api/admin/commerce/refunds/${refund.id}`}
-                className="commerce-refund-row"
-                method="post"
-                key={refund.id}
-              >
-                <div>
-                  <strong>{refund.user.name} · {formatMoney(refund.amount.toString())}</strong>
-                  <p>{refund.reason}</p>
-                </div>
-                <StatusBadge tone={refundTone(refundState)}>{refundState}</StatusBadge>
-                <div className="commerce-refund-action-fields">
+          <SectionCard title="Timeline">
+            <ol className="commerce-timeline commerce-order-timeline-list">
+              {order.statusHistory.map((event) => (
+                <li key={event.id}>
+                  <div className="commerce-order-timeline-marker" aria-hidden="true" />
+                  <div className="commerce-order-timeline-heading">
+                    <strong>{orderStatusLabel(event.toStatus as CommerceOrderState)}</strong>
+                    <span>{event.createdAt.toLocaleString("en-BD")}</span>
+                  </div>
+                  {event.note ? <p>{event.note}</p> : <p className="muted-copy">No operational note.</p>}
+                </li>
+              ))}
+            </ol>
+          </SectionCard>
+
+          {order.refundRequests.length ? (
+            <SectionCard title="Refund requests">
+              <div className="commerce-refund-list">
+                {order.refundRequests.map((refund) => {
+                  const refundState = refund.status as RefundState;
+                  const refundTransitions = availableRefundTransitions(refundState);
+
+                  if (refundTransitions.length === 0) {
+                    return (
+                      <article className="commerce-refund-row is-terminal" key={refund.id}>
+                        <div className="commerce-refund-primary">
+                          <span className="commerce-refund-label">Refund amount</span>
+                          <strong>{formatMoney(refund.amount.toString())}</strong>
+                          <p>{refund.reason}</p>
+                        </div>
+                        <StatusBadge tone={refundTone(refundState)}>{refundState}</StatusBadge>
+                        <div className="commerce-refund-terminal-meta">
+                          <strong>{refundState === "COMPLETED" ? "Refund closed" : "Request closed"}</strong>
+                          <span>{refund.resolutionNote || "No resolution note recorded."}</span>
+                          {refund.resolvedAt ? <span>{refund.resolvedAt.toLocaleString("en-BD")}</span> : null}
+                          <span>Requested by {refund.user.name}</span>
+                        </div>
+                      </article>
+                    );
+                  }
+
+                  return (
+                    <form
+                      action={`/api/admin/commerce/refunds/${refund.id}`}
+                      className="commerce-refund-row"
+                      method="post"
+                      key={refund.id}
+                    >
+                      <div className="commerce-refund-primary">
+                        <span className="commerce-refund-label">Refund amount</span>
+                        <strong>{formatMoney(refund.amount.toString())}</strong>
+                        <p>{refund.reason}</p>
+                        <span className="muted-copy">Requested by {refund.user.name}</span>
+                      </div>
+                      <StatusBadge tone={refundTone(refundState)}>{refundState}</StatusBadge>
+                      <div className="commerce-refund-action-fields">
+                        <select defaultValue="" name="status" required>
+                          <option disabled value="">Select next status</option>
+                          {refundTransitions.map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                          ))}
+                        </select>
+                        <input maxLength={500} name="resolutionNote" placeholder="Resolution note" />
+                      </div>
+                      <button className="ui-button ui-button-secondary" type="submit">Resolve</button>
+                    </form>
+                  );
+                })}
+              </div>
+            </SectionCard>
+          ) : null}
+        </main>
+
+        <aside className="commerce-order-side-stack">
+          <section className="commerce-order-summary commerce-order-operations-card">
+            <div className="commerce-order-card-heading">
+              <div>
+                <span className="commerce-order-card-kicker">Order status</span>
+                <h2>Operations</h2>
+              </div>
+              <StatusBadge tone={orderTone(orderState)}>{orderStatusLabel(orderState)}</StatusBadge>
+            </div>
+
+            <div className="commerce-order-overview">
+              <div>
+                <span>Payment</span>
+                <strong>{order.paymentStatus.replaceAll("_", " ")}</strong>
+              </div>
+              <div>
+                <span>Order total</span>
+                <strong>{formatMoney(order.grandTotal.toString())}</strong>
+              </div>
+            </div>
+
+            {orderTransitions.length > 0 ? (
+              <form action={`/api/admin/commerce/orders/${order.id}/status`} method="post">
+                <label>
+                  Next status
                   <select defaultValue="" name="status" required>
                     <option disabled value="">Select next status</option>
-                    {refundTransitions.map((status) => (
-                      <option key={status} value={status}>{status}</option>
+                    {orderTransitions.map((status) => (
+                      <option key={status} value={status}>{orderStatusLabel(status)}</option>
                     ))}
                   </select>
-                  <input maxLength={500} name="resolutionNote" placeholder="Resolution note" />
-                </div>
-                <button className="ui-button ui-button-secondary" type="submit">Resolve</button>
+                </label>
+                <input maxLength={500} name="note" placeholder="Operational note" />
+                <button className="ui-button ui-button-primary" type="submit">Update status</button>
               </form>
-            );
-          })}
-        </SectionCard>
-      ) : null}
+            ) : (
+              <div className="commerce-terminal-state" role="status">
+                <strong>Workflow closed</strong>
+                <span>{terminalOrderCopy(orderState)}</span>
+              </div>
+            )}
+
+            <div className="admin-form-stack commerce-order-finance">
+              <div className="commerce-order-finance-heading">
+                <strong>Finance reconciliation</strong>
+                <span>Verified ledger position for this order.</span>
+              </div>
+
+              {canViewFinance && paymentAccount ? (
+                <>
+                  <div className="commerce-finance-summary" aria-label="Order finance reconciliation">
+                    <div>
+                      <span>Verified paid</span>
+                      <strong>{formatMoney(paymentAccount.paidAmount, paymentAccount.currency)}</strong>
+                    </div>
+                    <div>
+                      <span>Refunded</span>
+                      <strong>{formatMoney(paymentAccount.refundedAmount, paymentAccount.currency)}</strong>
+                    </div>
+                    <div>
+                      <span>Net paid</span>
+                      <strong>{formatMoney(netPaid ?? 0, paymentAccount.currency)}</strong>
+                    </div>
+                  </div>
+                  <Link
+                    className="ui-button ui-button-secondary"
+                    href={`/admin/finance/payments?search=${encodeURIComponent(order.code)}`}
+                  >
+                    Open finance ledger
+                  </Link>
+                </>
+              ) : canViewFinance ? (
+                <>
+                  <p className="muted-copy">No linked finance account is available for this order yet.</p>
+                  <Link
+                    className="ui-button ui-button-secondary"
+                    href={`/admin/finance/payments?search=${encodeURIComponent(order.code)}`}
+                  >
+                    Search finance ledger
+                  </Link>
+                </>
+              ) : (
+                <p className="muted-copy">
+                  Finance reconciliation is available to admins with finance-view permission.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <SectionCard title="Delivery">
+            <div className="commerce-address-card commerce-delivery-card">
+              <div className="commerce-delivery-recipient">
+                <strong>{order.customerName}</strong>
+                <span>{order.customerPhone}</span>
+              </div>
+
+              {deliveryRows.length ? (
+                <dl className="commerce-delivery-grid">
+                  {deliveryRows.map((row) => (
+                    <div key={row.label}>
+                      <dt>{row.label}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="muted-copy">No structured delivery address is available.</p>
+              )}
+
+              {order.customerNote ? (
+                <div className="commerce-delivery-note">
+                  <span>Customer note</span>
+                  <p>{order.customerNote}</p>
+                </div>
+              ) : null}
+            </div>
+          </SectionCard>
+        </aside>
+      </div>
     </div>
   );
 }
