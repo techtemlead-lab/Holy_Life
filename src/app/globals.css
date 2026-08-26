@@ -12651,3 +12651,66 @@ html[data-theme="dark"] .commerce-order-item-total {
     white-space: normal;
   }
 }
+
+/* Holy Life V11.10 - order detail card inset consistency */
+
+/* Align Order items body content with the card heading and keep totals away from the edge. */
+.commerce-order-items-polished > article {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.commerce-order-items-polished > article:first-child {
+  padding-top: 12px;
+}
+
+.commerce-order-items-polished > article:last-child {
+  padding-bottom: 12px;
+}
+
+/* Keep refund content aligned with the Refund requests heading. */
+.commerce-refund-list {
+  padding: 0 24px 16px;
+}
+
+.commerce-refund-row:first-child {
+  padding-top: 12px;
+}
+
+.commerce-refund-row:last-child {
+  padding-bottom: 0;
+}
+
+/* Delivery card body should share the same horizontal inset as its heading. */
+.commerce-delivery-card {
+  padding: 0 24px 18px;
+}
+
+.commerce-delivery-recipient {
+  padding-top: 4px;
+}
+
+/* Timeline notes already read well; give the list a consistent right-side breathing room. */
+.commerce-order-timeline-list li {
+  padding-right: 24px;
+}
+
+/* Keep compact mobile layouts from wasting horizontal space. */
+@media (max-width: 640px) {
+  .commerce-order-items-polished > article {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .commerce-refund-list {
+    padding: 0 16px 14px;
+  }
+
+  .commerce-delivery-card {
+    padding: 0 16px 16px;
+  }
+
+  .commerce-order-timeline-list li {
+    padding-right: 16px;
+  }
+}
