@@ -11859,3 +11859,99 @@ html[data-theme="dark"] .healthcare-mobile-record-grid > div { border-color: var
     min-width: 0;
   }
 }
+
+/* Holy Life V11.7 - commerce terminal state hardening */
+.commerce-terminal-state {
+  display: grid !important;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 10px;
+  background: var(--surface-soft, #f7faf9);
+}
+.commerce-terminal-state strong { font-size: .82rem; }
+.commerce-terminal-state span {
+  color: var(--muted, #66736c);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.commerce-order-finance {
+  padding-top: 12px;
+  border-top: 1px solid var(--line, #dfe5e1);
+}
+.commerce-finance-summary {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px !important;
+}
+.commerce-finance-summary > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 9px;
+  background: var(--surface-soft, #f7faf9);
+}
+.commerce-finance-summary span {
+  color: var(--muted, #66736c);
+  font-size: .68rem;
+  font-weight: 700;
+}
+.commerce-finance-summary strong {
+  overflow-wrap: anywhere;
+  font-size: .82rem;
+}
+.commerce-refund-row {
+  grid-template-columns: minmax(0, 1fr) auto minmax(250px, 360px) auto;
+}
+.commerce-refund-action-fields {
+  display: grid;
+  grid-template-columns: minmax(135px, .8fr) minmax(150px, 1.2fr);
+  gap: 8px;
+}
+.commerce-refund-action-fields :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--line, #dfe5e1);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+.commerce-refund-row.is-terminal {
+  grid-template-columns: minmax(0, 1fr) auto minmax(260px, .75fr);
+}
+.commerce-refund-terminal-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.commerce-refund-terminal-meta strong { font-size: .82rem; }
+.commerce-refund-terminal-meta span {
+  color: var(--muted, #66736c);
+  font-size: .76rem;
+  line-height: 1.45;
+}
+@media (max-width: 1050px) {
+  .commerce-refund-row,
+  .commerce-refund-row.is-terminal {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .commerce-refund-action-fields,
+  .commerce-refund-terminal-meta { grid-column: 1 / -1; }
+  .commerce-refund-row > .ui-button { grid-column: 2; }
+}
+@media (max-width: 720px) {
+  .commerce-finance-summary { grid-template-columns: 1fr; }
+  .commerce-refund-row,
+  .commerce-refund-row.is-terminal {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .commerce-refund-action-fields { grid-template-columns: 1fr; }
+  .commerce-refund-row > .ui-button,
+  .commerce-refund-action-fields,
+  .commerce-refund-terminal-meta { grid-column: 1; }
+}

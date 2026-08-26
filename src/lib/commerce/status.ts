@@ -8,6 +8,7 @@ const transitions: Record<CommerceOrderState, CommerceOrderState[]> = {
   CANCELLED: [],
   REFUNDED: [],
 };
+export function availableOrderTransitions(status: CommerceOrderState): CommerceOrderState[] { return [...transitions[status]]; }
 export function canTransitionOrder(from: CommerceOrderState, to: CommerceOrderState): boolean { return transitions[from].includes(to); }
 export function assertOrderTransition(from: CommerceOrderState, to: CommerceOrderState): void {
   if (!canTransitionOrder(from, to)) throw new Error(`Order cannot move from ${from} to ${to}.`);
@@ -22,6 +23,7 @@ const refundTransitions: Record<RefundState, RefundState[]> = {
   REJECTED: [],
   COMPLETED: [],
 };
+export function availableRefundTransitions(status: RefundState): RefundState[] { return [...refundTransitions[status]]; }
 export function canTransitionRefund(from: RefundState, to: RefundState): boolean { return refundTransitions[from].includes(to); }
 export function assertRefundTransition(from: RefundState, to: RefundState): void {
   if (!canTransitionRefund(from, to)) throw new Error(`Refund cannot move from ${from} to ${to}.`);
