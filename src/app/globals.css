@@ -15496,3 +15496,213 @@ html[data-theme="dark"] .theme-toggle-icon-light {
 html[data-theme="dark"] .theme-toggle-icon-dark {
   display: inline-grid;
 }
+
+/* ==========================================================================
+   Holy Life V11.22 — information-first internal summary metrics
+   Scope: Admin / Super Admin / member dashboard only.
+   Public-site cards, clinical detail cards, forms and tables are intentionally
+   untouched.
+   ========================================================================== */
+
+/* Shared KPI grids should consume one compact row whenever the viewport allows. */
+.panel-content .metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+.panel-content .metric-grid-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.panel-content .metric-grid-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+/* MetricCard becomes a dense information strip:
+   icon | value + label | contextual helper. */
+.panel-content .metric-card {
+  min-height: 64px !important;
+  display: grid !important;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 10px 12px !important;
+  overflow: hidden;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+
+.panel-content .metric-card::after {
+  display: none !important;
+}
+
+.panel-content .metric-card-top {
+  display: contents !important;
+  margin: 0 !important;
+}
+
+.panel-content .metric-icon {
+  width: 32px !important;
+  height: 32px !important;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  border-radius: 9px !important;
+}
+
+.panel-content .metric-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.panel-content .metric-value {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  letter-spacing: -0.035em;
+}
+
+.panel-content .metric-label {
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10.5px !important;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel-content .metric-helper {
+  max-width: 118px;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10px !important;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Older owner/admin summary cards use a separate raw markup pattern.
+   Give them the same density so the project feels like one system. */
+.panel-content .rbac-summary-grid {
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+.panel-content .rbac-summary-card {
+  min-height: 60px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 10px !important;
+  padding: 10px 13px !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+
+.panel-content .rbac-summary-card span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px !important;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel-content .rbac-summary-card strong {
+  margin: 0;
+  font-size: 20px !important;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: right;
+}
+
+/* Keep meaningful text values readable when a summary uses words instead of a number. */
+.panel-content .rbac-summary-card .user-control-metric-text {
+  max-width: 130px;
+  overflow: hidden;
+  font-size: 13px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Tablet: still favor information density instead of turning every KPI into a
+   full-width vertical card. */
+@media (max-width: 760px) {
+  .panel-content .metric-grid,
+  .panel-content .metric-grid-three,
+  .panel-content .metric-grid-four,
+  .panel-content .rbac-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+
+  .panel-content .metric-card {
+    min-height: 72px !important;
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 9px;
+    padding: 9px 10px !important;
+  }
+
+  .panel-content .metric-icon {
+    width: 28px !important;
+    height: 28px !important;
+    grid-row: 1 / 4;
+  }
+
+  .panel-content .metric-value {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 18px !important;
+  }
+
+  .panel-content .metric-label {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .panel-content .metric-helper {
+    max-width: 100%;
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    overflow: visible;
+    font-size: 9.5px !important;
+    text-align: left;
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .panel-content .rbac-summary-card {
+    min-height: 58px !important;
+    padding: 9px 11px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .panel-content .metric-grid,
+  .panel-content .metric-grid-three,
+  .panel-content .metric-grid-four,
+  .panel-content .rbac-summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
