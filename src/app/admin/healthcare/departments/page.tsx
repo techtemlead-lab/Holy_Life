@@ -55,7 +55,7 @@ export default async function MedicalDepartmentsPage({
         title="Medical departments"
       />
 
-      <ManagementModeTabs baseHref="/admin/healthcare/departments" mode={mode} />
+      <ManagementModeTabs addLabel="Add department" baseHref="/admin/healthcare/departments" dataLabel="Departments" mode={mode} />
       <AppointmentFlash error={params.error} success={params.success} />
 
       <div className="medical-department-layout medical-department-layout-v11-24">

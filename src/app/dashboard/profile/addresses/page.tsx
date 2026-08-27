@@ -166,7 +166,7 @@ export default async function AddressBookPage({
           { label: "Security & sessions", href: "/dashboard/profile/security" },
         ]}
       />
-      <ManagementModeTabs baseHref="/dashboard/profile/addresses" mode={mode} />
+      <ManagementModeTabs addLabel="Add address" baseHref="/dashboard/profile/addresses" dataLabel="Addresses" mode={mode} />
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 

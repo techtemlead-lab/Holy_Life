@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ButtonLink,
   EmptyState,
+  ManagementModeTabs,
   ManagementSearch,
   MetricCard,
   PageHeader,
@@ -56,6 +57,14 @@ export async function AdminProductList({
         eyebrow="E-commerce"
         title="Product management"
         description="Catalog, variants, pricing and inventory."
+      />
+
+      <ManagementModeTabs
+        addHref="/admin/commerce/products/create"
+        addLabel="Add product"
+        baseHref="/admin/commerce/products"
+        dataLabel="Products"
+        mode="data"
       />
 
       <div className="metric-grid">

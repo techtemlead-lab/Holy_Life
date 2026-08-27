@@ -6,17 +6,16 @@ function read(path: string) {
   return readFileSync(path, "utf8");
 }
 
-test("V11.24 makes Product management Data/Add first and entity-specific second", () => {
+test("V11.24 keeps Product management entity destinations available", () => {
   const navigation = read("src/config/navigation.ts");
   const shell = read("src/components/layout/panel-shell.tsx");
 
-  assert.match(navigation, /id: "admin-products-data"[\s\S]*label: "Data"/);
-  assert.match(navigation, /id: "admin-products-add"[\s\S]*label: "Add"/);
-  assert.match(navigation, /admin-product-category-create[\s\S]*\/admin\/commerce\/products\/categories\/create/);
-  assert.match(navigation, /admin-product-brand-create[\s\S]*\/admin\/commerce\/products\/brands\/create/);
+  assert.match(navigation, /label: "Products", href: "\/admin\/commerce\/products"/);
+  assert.match(navigation, /label: "Categories", href: "\/admin\/commerce\/products\/categories"/);
+  assert.match(navigation, /label: "Brands", href: "\/admin\/commerce\/products\/brands"/);
+  assert.match(navigation, /label: "Inventory", href: "\/admin\/commerce\/products\/inventory"/);
   assert.match(shell, /function itemMatchSpecificity/);
   assert.match(shell, /function mostSpecificMatchingItem/);
-  assert.match(shell, /const selectedChild = mostSpecificMatchingItem/);
 });
 
 test("V11.24 keeps Product category and brand create forms out of Data pages", () => {

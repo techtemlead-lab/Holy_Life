@@ -62,7 +62,7 @@ export default async function WellnessProgramsPage({
     <>
       <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: locale === "bn" ? "স্বাস্থ্যসেবা" : "Healthcare" }, { label: locale === "bn" ? "সুস্থতা প্রোগ্রাম" : "Wellness programs" }]} eyebrow={locale === "bn" ? "স্বাস্থ্যসেবা" : "Healthcare"} title={locale === "bn" ? "সুস্থতা প্রোগ্রাম" : "Wellness programs"} />
 
-      {canManage ? <ManagementModeTabs addLabel={locale === "bn" ? "যোগ করুন" : "Add"} baseHref="/admin/healthcare/programs" dataLabel={locale === "bn" ? "ডেটা" : "Data"} mode={mode} /> : null}
+      {canManage ? <ManagementModeTabs addLabel={locale === "bn" ? "প্রোগ্রাম যোগ করুন" : "Add program"} baseHref="/admin/healthcare/programs" dataLabel={locale === "bn" ? "প্রোগ্রাম" : "Programs"} mode={mode} /> : null}
       {params.error ? <div className="form-alert error">{params.error}</div> : null}
       {params.success ? <div className="form-alert success">{params.success}</div> : null}
 

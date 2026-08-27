@@ -41,7 +41,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
 
   return <div className="admin-page management-mode-stack">
     <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Communications" }]} eyebrow="Messaging operations" title="Communications center" />
-    {canAdd ? <ManagementModeTabs baseHref="/admin/messages" mode={mode} /> : null}
+    {canAdd ? <ManagementModeTabs addLabel="Add campaign / template" baseHref="/admin/messages" dataLabel="Messages" mode={mode} /> : null}
     {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}{query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
     {mode === "data" ? <>
       <div className="metric-grid"><MetricCard icon="message" label="Provider" value={messagingConfig.mode.toUpperCase()} helper="Current mode" />{canViewDeliveries || canRetry ? <MetricCard icon="activity" label="Queued" value={String(snapshot.queued)} helper="Waiting" tone="warning" /> : null}{canViewDeliveries || canRetry ? <MetricCard icon="bell" label="Failed" value={String(snapshot.failed)} helper="Needs review" tone="warning" /> : null}<MetricCard icon="file" label="Campaigns" value={String(snapshot.campaigns.length)} helper="Recent" /></div>

@@ -14,6 +14,13 @@ export default async function Page({
   return (
     <div className="admin-page">
       <PageHeader eyebrow="Catalog add" title="Add brand" />
+      <ManagementModeTabs
+        addHref="/admin/commerce/products/brands/create"
+        addLabel="Add brand"
+        baseHref="/admin/commerce/products/brands"
+        dataLabel="Brands"
+        mode="add"
+      />
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
 
       <SectionCard title="Brand information">

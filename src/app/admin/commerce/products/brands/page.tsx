@@ -1,4 +1,5 @@
 import {
+  ManagementModeTabs,
   ManagementSearch,
   PageHeader,
   SectionCard,
@@ -38,6 +39,13 @@ export default async function Page({
         description={`${brands.length} matching brand${brands.length === 1 ? "" : "s"}`}
         eyebrow="Catalog data"
         title="Brands"
+      />
+      <ManagementModeTabs
+        addHref="/admin/commerce/products/brands/create"
+        addLabel="Add brand"
+        baseHref="/admin/commerce/products/brands"
+        dataLabel="Brands"
+        mode="data"
       />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}

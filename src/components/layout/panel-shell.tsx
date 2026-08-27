@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { Icon } from "@/components/ui/icon";
@@ -26,42 +26,18 @@ type PanelShellProps = {
   themePreference: ThemePreference;
 };
 
-function hrefParts(href?: string): { pathname?: string; view?: string } {
-  if (!href) return {};
-  const [pathname, query = ""] = href.split("?");
-  const params = new URLSearchParams(query);
-  return { pathname, view: params.get("view") ?? undefined };
+function pathMatches(pathname: string, href?: string): boolean {
+  if (!href) return false;
+  if (href === "/dashboard" || href === "/admin" || href === "/super-admin") {
+    return pathname === href;
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function pathMatches(pathname: string, href?: string, currentView = "data"): boolean {
-  const target = hrefParts(href);
-  if (!target.pathname) return false;
-
-  const routeMatches =
-    target.pathname === "/dashboard" ||
-    target.pathname === "/admin" ||
-    target.pathname === "/super-admin"
-      ? pathname === target.pathname
-      : pathname === target.pathname || pathname.startsWith(`${target.pathname}/`);
-
-  if (!routeMatches) return false;
-  if (target.view && target.view !== currentView) return false;
-
-  return true;
-}
-
-function itemContainsPath(
-  item: NavigationItem,
-  pathname: string,
-  currentView = "data",
-): boolean {
+function itemContainsPath(item: NavigationItem, pathname: string): boolean {
   return (
-    pathMatches(pathname, item.href, currentView) ||
-    Boolean(
-      item.children?.some((child) =>
-        itemContainsPath(child, pathname, currentView),
-      ),
-    )
+    pathMatches(pathname, item.href) ||
+    Boolean(item.children?.some((child) => itemContainsPath(child, pathname)))
   );
 }
 
@@ -75,21 +51,11 @@ function primaryDestination(item: NavigationItem): string | undefined {
   return item.href;
 }
 
-function itemMatchSpecificity(
-  item: NavigationItem,
-  pathname: string,
-  currentView = "data",
-): number {
-  const target = hrefParts(item.href);
-  let specificity = pathMatches(pathname, item.href, currentView)
-    ? (target.pathname?.length ?? 0) + (target.view ? 10_000 : 0)
-    : -1;
+function itemMatchSpecificity(item: NavigationItem, pathname: string): number {
+  let specificity = pathMatches(pathname, item.href) ? (item.href?.length ?? 0) : -1;
 
   for (const child of item.children ?? []) {
-    specificity = Math.max(
-      specificity,
-      itemMatchSpecificity(child, pathname, currentView),
-    );
+    specificity = Math.max(specificity, itemMatchSpecificity(child, pathname));
   }
 
   return specificity;
@@ -98,39 +64,15 @@ function itemMatchSpecificity(
 function mostSpecificMatchingItem(
   items: readonly NavigationItem[],
   pathname: string,
-  currentView = "data",
 ): NavigationItem | undefined {
   return items
-    .map((item) => ({
-      item,
-      specificity: itemMatchSpecificity(item, pathname, currentView),
-    }))
+    .map((item) => ({ item, specificity: itemMatchSpecificity(item, pathname) }))
     .filter(({ specificity }) => specificity >= 0)
     .sort((left, right) => right.specificity - left.specificity)[0]?.item;
 }
 
-function activeNavigationPathIds(
-  items: readonly NavigationItem[],
-  pathname: string,
-  currentView = "data",
-): string[] {
-  const selected = mostSpecificMatchingItem(items, pathname, currentView);
-  if (!selected) return [];
-
-  return [
-    selected.id,
-    ...activeNavigationPathIds(
-      selected.children ?? [],
-      pathname,
-      currentView,
-    ),
-  ];
-}
-
-function isDataAddContainer(item?: NavigationItem): boolean {
-  if (!item?.children?.length) return false;
-  const labels = new Set(item.children.map((child) => child.label));
-  return labels.has("Data") && labels.has("Add");
+function activeMainSectionId(navigation: readonly NavigationItem[], pathname: string): string | null {
+  return navigation.find((item) => itemContainsPath(item, pathname))?.id ?? null;
 }
 
 type ContextualTabGroup = {
@@ -142,105 +84,210 @@ function contextualTabGroups(
   navigation: readonly NavigationItem[],
   pathname: string,
   surface: PanelSurface,
-  currentView = "data",
 ): ContextualTabGroup[] {
-  const mainSection = mostSpecificMatchingItem(
-    navigation,
-    pathname,
-    currentView,
-  );
+  const mainSection = navigation.find((item) => itemContainsPath(item, pathname));
   if (!mainSection?.children?.length) return [];
 
-  const selectedSubsection = mostSpecificMatchingItem(
-    mainSection.children,
-    pathname,
-    currentView,
-  );
+  const selectedSubsection = mostSpecificMatchingItem(mainSection.children, pathname);
   if (!selectedSubsection?.children?.length) return [];
-
-  const selectedChild = mostSpecificMatchingItem(
-    selectedSubsection.children,
-    pathname,
-    currentView,
-  );
-
-  // Data/Add is now a real recursive sidebar hierarchy. Do not repeat the
-  // same management structure as workspace tabs above the page.
-  if (
-    isDataAddContainer(mainSection) ||
-    isDataAddContainer(selectedSubsection) ||
-    isDataAddContainer(selectedChild)
-  ) {
-    return [];
-  }
 
   const groups: ContextualTabGroup[] = [];
   const ownerOperationsSidebar =
-    surface === "super-admin" &&
-    mainSection.id === "super-admin-master-operations";
+    surface === "super-admin" && mainSection.id === "super-admin-master-operations";
 
+  // In the Super Admin owner shell, Master Admin modules are expanded one level
+  // deeper in the sidebar. Avoid repeating that same module row as workspace tabs.
   if (!ownerOperationsSidebar) {
-    groups.push({
-      label: selectedSubsection.label,
-      items: selectedSubsection.children,
-    });
+    groups.push({ label: selectedSubsection.label, items: selectedSubsection.children });
   }
 
+  const selectedChild = mostSpecificMatchingItem(selectedSubsection.children, pathname);
   if (selectedChild?.children?.length) {
-    groups.push({
-      label: selectedChild.label,
-      items: selectedChild.children,
-    });
+    groups.push({ label: selectedChild.label, items: selectedChild.children });
   }
 
   return groups;
 }
 
-function sidebarDepthClass(prefix: string, depth: number): string {
-  return `${prefix}-${Math.min(depth, 5)}`;
+function activeNestedSectionId(
+  navigation: readonly NavigationItem[],
+  pathname: string,
+  surface: PanelSurface,
+): string | null {
+  if (surface !== "super-admin") return null;
+
+  const masterOperations = navigation.find(
+    (item) => item.id === "super-admin-master-operations" && itemContainsPath(item, pathname),
+  );
+
+  return (
+    masterOperations?.children?.find(
+      (item) => Boolean(item.children?.length) && itemContainsPath(item, pathname),
+    )?.id ?? null
+  );
 }
 
-function SidebarTreeItem({
+function SidebarNestedItem({
   item,
-  depth,
   pathname,
-  currentView,
-  activePathIds,
-  openPathIds,
-  onToggle,
   onNavigate,
   locale,
 }: {
   item: NavigationItem;
-  depth: number;
   pathname: string;
-  currentView: string;
-  activePathIds: readonly string[];
-  openPathIds: readonly string[];
-  onToggle: (depth: number, id: string) => void;
   onNavigate: () => void;
   locale: Locale;
 }) {
-  const hasChildren = Boolean(item.children?.length);
-  const isOpen = hasChildren && openPathIds[depth] === item.id;
-  const isActive = activePathIds[depth] === item.id;
-  const label = localizeNavigationLabel(locale, item.label);
-  const linkDepth = sidebarDepthClass("sidebar-link-depth", depth);
-  const submenuDepth = sidebarDepthClass("sidebar-submenu-depth", depth + 1);
+  const href = primaryDestination(item);
+  if (!href) return null;
 
+  const isBranchActive = itemContainsPath(item, pathname);
+  const label = localizeNavigationLabel(locale, item.label);
+
+  return (
+    <li className="sidebar-item sidebar-nested-item">
+      <Link
+        aria-current={isBranchActive ? "page" : undefined}
+        className={`sidebar-link sidebar-link-depth-2 ${isBranchActive ? "is-active" : ""}`}
+        href={href}
+        onClick={onNavigate}
+      >
+        <span className="sidebar-link-marker" aria-hidden="true" />
+        <span className="sidebar-link-label">{label}</span>
+        {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+      </Link>
+    </li>
+  );
+}
+
+function SidebarSubsection({
+  item,
+  pathname,
+  onNavigate,
+  locale,
+  expandChildren,
+  isOpen,
+  onToggleChildren,
+}: {
+  item: NavigationItem;
+  pathname: string;
+  onNavigate: () => void;
+  locale: Locale;
+  expandChildren: boolean;
+  isOpen: boolean;
+  onToggleChildren: (id: string) => void;
+}) {
+  const hasExpandableChildren = expandChildren && Boolean(item.children?.length);
+  const href = primaryDestination(item);
+  const isBranchActive = itemContainsPath(item, pathname);
+  const label = localizeNavigationLabel(locale, item.label);
   const className = [
     "sidebar-link",
-    linkDepth,
-    hasChildren ? "sidebar-tree-trigger" : "",
-    isActive ? "is-active" : "",
-    isActive && hasChildren ? "is-branch-active" : "",
+    "sidebar-link-depth-1",
+    hasExpandableChildren ? "sidebar-subsection-trigger" : "",
+    isBranchActive ? "is-active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (!href) {
+    return null;
+  }
+
+  const content = (
+    <>
+      <span className="sidebar-link-marker" aria-hidden="true" />
+      <span className="sidebar-link-label">{label}</span>
+      {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+      {hasExpandableChildren ? (
+        <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
+          <Icon name="chevron-right" size={15} />
+        </span>
+      ) : null}
+    </>
+  );
+
+  return (
+    <li
+      className={`sidebar-item sidebar-subsection-item ${
+        hasExpandableChildren ? "has-nested-children" : ""
+      } ${isOpen ? "is-open" : ""}`}
+    >
+      {hasExpandableChildren ? (
+        <button
+          aria-expanded={isOpen}
+          className={className}
+          onClick={() => onToggleChildren(item.id)}
+          type="button"
+        >
+          {content}
+        </button>
+      ) : (
+        <Link
+          aria-current={isBranchActive ? "page" : undefined}
+          className={className}
+          href={href}
+          onClick={onNavigate}
+        >
+          {content}
+        </Link>
+      )}
+
+      {hasExpandableChildren && isOpen ? (
+        <ul className="sidebar-submenu sidebar-submenu-depth-2">
+          {item.children?.map((child) => (
+            <SidebarNestedItem
+              item={child}
+              key={child.id}
+              locale={locale}
+              onNavigate={onNavigate}
+              pathname={pathname}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+function SidebarMainSection({
+  item,
+  pathname,
+  isOpen,
+  onToggle,
+  onNavigate,
+  locale,
+  nestedChildrenEnabled,
+  nestedOpenId,
+  onToggleNested,
+}: {
+  item: NavigationItem;
+  pathname: string;
+  isOpen: boolean;
+  onToggle: (id: string) => void;
+  onNavigate: () => void;
+  locale: Locale;
+  nestedChildrenEnabled: boolean;
+  nestedOpenId: string | null;
+  onToggleNested: (id: string) => void;
+}) {
+  const hasChildren = Boolean(item.children?.length);
+  const isBranchActive = itemContainsPath(item, pathname);
+  const isExactActive = Boolean(item.href && pathname === item.href && !hasChildren);
+  const label = localizeNavigationLabel(locale, item.label);
+  const className = [
+    "sidebar-link",
+    "sidebar-link-depth-0",
+    hasChildren ? "sidebar-main-trigger" : "",
+    isExactActive ? "is-active" : "",
+    isBranchActive && !isExactActive ? "is-branch-active" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   const content = (
     <>
-      {depth === 0 && item.icon ? (
+      {item.icon ? (
         <span className="sidebar-link-icon">
           <Icon name={item.icon} size={19} />
         </span>
@@ -251,7 +298,7 @@ function SidebarTreeItem({
       {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
       {hasChildren ? (
         <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
-          <Icon name="chevron-right" size={depth === 0 ? 16 : 14} />
+          <Icon name="chevron-right" size={16} />
         </span>
       ) : null}
     </>
@@ -259,52 +306,42 @@ function SidebarTreeItem({
 
   return (
     <li
-      className={[
-        "sidebar-item",
-        "sidebar-tree-item",
-        `sidebar-tree-depth-${Math.min(depth, 5)}`,
-        depth === 0 ? "sidebar-main-item" : "sidebar-subsection-item",
-        item.id === "super-admin-master-operations"
-          ? "sidebar-master-operations"
-          : "",
-        isOpen ? "is-open" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={`sidebar-item sidebar-main-item ${
+        item.id === "super-admin-master-operations" ? "sidebar-master-operations" : ""
+      } ${isOpen ? "is-open" : ""}`}
     >
-      {hasChildren ? (
-        <button
-          aria-expanded={isOpen}
-          className={className}
-          onClick={() => onToggle(depth, item.id)}
-          type="button"
-        >
-          {content}
-        </button>
-      ) : item.href ? (
-        <Link
-          aria-current={isActive ? "page" : undefined}
-          className={className}
-          href={item.href}
-          onClick={onNavigate}
-        >
-          {content}
-        </Link>
-      ) : null}
+      <div className="sidebar-link-row">
+        {hasChildren ? (
+          <button
+            aria-expanded={isOpen}
+            className={className}
+            onClick={() => onToggle(item.id)}
+            type="button"
+          >
+            {content}
+          </button>
+        ) : item.href ? (
+          <Link className={className} href={item.href} onClick={onNavigate}>
+            {content}
+          </Link>
+        ) : (
+          <button className={className} type="button">
+            {content}
+          </button>
+        )}
+      </div>
 
       {hasChildren && isOpen ? (
-        <ul className={`sidebar-submenu ${submenuDepth}`}>
+        <ul className="sidebar-submenu sidebar-submenu-depth-1">
           {item.children?.map((child) => (
-            <SidebarTreeItem
-              activePathIds={activePathIds}
-              currentView={currentView}
-              depth={depth + 1}
+            <SidebarSubsection
+              expandChildren={nestedChildrenEnabled}
+              isOpen={nestedOpenId === child.id}
               item={child}
               key={child.id}
               locale={locale}
               onNavigate={onNavigate}
-              onToggle={onToggle}
-              openPathIds={openPathIds}
+              onToggleChildren={onToggleNested}
               pathname={pathname}
             />
           ))}
@@ -319,25 +356,18 @@ function WorkspaceContextTabs({
   pathname,
   locale,
   surface,
-  currentView,
 }: {
   navigation: readonly NavigationItem[];
   pathname: string;
   locale: Locale;
   surface: PanelSurface;
-  currentView: string;
 }) {
-  const groups = contextualTabGroups(
-    navigation,
-    pathname,
-    surface,
-    currentView,
-  )
+  const groups = contextualTabGroups(navigation, pathname, surface)
     .map((group) => {
       const activeHref = group.items
         .flatMap((item) => {
           const href = primaryDestination(item);
-          return href && itemContainsPath(item, pathname, currentView) ? [href] : [];
+          return href && itemContainsPath(item, pathname) ? [href] : [];
         })
         .sort((left, right) => right.length - left.length)[0] ?? null;
 
@@ -413,26 +443,23 @@ export function PanelShell({
   themePreference,
 }: PanelShellProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const currentView = searchParams.get("view") === "add" ? "add" : "data";
-  const locationKey = `${pathname}?view=${currentView}`;
-
-  const activePathIds = useMemo(
-    () => activeNavigationPathIds(navigation, pathname, currentView),
-    [navigation, pathname, currentView],
+  const activeMainId = useMemo(
+    () => activeMainSectionId(navigation, pathname),
+    [navigation, pathname],
   );
-
-  const [openPathOverride, setOpenPathOverride] = useState<{
-    locationKey: string;
-    ids: string[];
-  } | null>(null);
+  const activeNestedId = useMemo(
+    () => activeNestedSectionId(navigation, pathname, surface),
+    [navigation, pathname, surface],
+  );
+  const [openMainOverride, setOpenMainOverride] = useState<{ pathname: string; id: string | null } | null>(null);
+  const [openNestedOverride, setOpenNestedOverride] = useState<{ pathname: string; id: string | null } | null>(null);
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
   const mobileOpen = mobileOpenPath === pathname;
-  const openPathIds =
-    openPathOverride?.locationKey === locationKey
-      ? openPathOverride.ids
-      : activePathIds;
+  const openMainId =
+    openMainOverride?.pathname === pathname ? openMainOverride.id : activeMainId;
+  const openNestedId =
+    openNestedOverride?.pathname === pathname ? openNestedOverride.id : activeNestedId;
   const closeMobileNavigation = () => setMobileOpenPath(null);
 
   useEffect(() => {
@@ -449,24 +476,19 @@ export function PanelShell({
     };
   }, [mobileOpen]);
 
-  const toggleSidebarBranch = (depth: number, id: string) => {
-    setOpenPathOverride((current) => {
-      const currentIds =
-        current?.locationKey === locationKey
-          ? current.ids
-          : activePathIds;
+  const toggleMainSection = (id: string) => {
+    setOpenMainOverride((current) => {
+      const currentOpenId =
+        current?.pathname === pathname ? current.id : activeMainId;
+      return { pathname, id: currentOpenId === id ? null : id };
+    });
+  };
 
-      if (currentIds[depth] === id) {
-        return {
-          locationKey,
-          ids: currentIds.slice(0, depth),
-        };
-      }
-
-      return {
-        locationKey,
-        ids: [...currentIds.slice(0, depth), id],
-      };
+  const toggleNestedSection = (id: string) => {
+    setOpenNestedOverride((current) => {
+      const currentOpenId =
+        current?.pathname === pathname ? current.id : activeNestedId;
+      return { pathname, id: currentOpenId === id ? null : id };
     });
   };
 
@@ -515,16 +537,18 @@ export function PanelShell({
         <nav className="sidebar-navigation" aria-label={`${title} navigation`}>
           <ul className="sidebar-menu">
             {navigation.map((item) => (
-              <SidebarTreeItem
-                activePathIds={activePathIds}
-                currentView={currentView}
-                depth={0}
+              <SidebarMainSection
+                isOpen={openMainId === item.id}
                 item={item}
                 key={item.id}
                 locale={locale}
+                nestedChildrenEnabled={
+                  surface === "super-admin" && item.id === "super-admin-master-operations"
+                }
+                nestedOpenId={openNestedId}
                 onNavigate={closeMobileNavigation}
-                onToggle={toggleSidebarBranch}
-                openPathIds={openPathIds}
+                onToggle={toggleMainSection}
+                onToggleNested={toggleNestedSection}
                 pathname={pathname}
               />
             ))}
@@ -591,7 +615,6 @@ export function PanelShell({
 
         <main className="panel-content">
           <WorkspaceContextTabs
-            currentView={currentView}
             locale={locale}
             navigation={navigation}
             pathname={pathname}

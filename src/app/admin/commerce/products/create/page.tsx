@@ -21,6 +21,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         eyebrow="Catalog"
         title="Create product"
       />
+      <ManagementModeTabs
+        addHref="/admin/commerce/products/create"
+        addLabel="Add product"
+        baseHref="/admin/commerce/products"
+        dataLabel="Products"
+        mode="add"
+      />
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       <SectionCard title="Product information">
         <form action="/api/admin/commerce/products" className="panel-form" method="post">

@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
 
   return <div className="admin-page management-mode-stack">
     <PageHeader eyebrow="Learning catalog" title="Categories & instructors" />
-    <ManagementModeTabs baseHref="/admin/learning/courses/categories" mode={mode} />
+    <ManagementModeTabs addLabel="Add category / instructor" baseHref="/admin/learning/courses/categories" dataLabel="Catalog data" mode={mode} />
     {query.error ? <div className="form-alert error">{query.error}</div> : null}{query.success ? <div className="form-alert success">{query.success}</div> : null}
     {mode === "data" ? <>
       <ManagementSearch action="/admin/learning/courses/categories" placeholder="Search category or instructor" query={q} resultLabel={`${categories.length + instructors.length} shown`} />

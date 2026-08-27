@@ -39,7 +39,7 @@ export default async function Page({
   return (
     <div className="admin-page management-mode-stack">
       <PageHeader eyebrow="Promotion" title="Coupons & discounts" />
-      <ManagementModeTabs baseHref="/admin/commerce/coupons" mode={mode} />
+      <ManagementModeTabs addLabel="Add coupon" baseHref="/admin/commerce/coupons" dataLabel="Coupons" mode={mode} />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}

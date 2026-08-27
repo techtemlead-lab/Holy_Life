@@ -153,18 +153,25 @@ export function ManagementModeTabs({
   mode,
   dataLabel = "Data",
   addLabel = "Add",
+  dataHref,
+  addHref,
 }: {
   baseHref: string;
   mode: "data" | "add";
   dataLabel?: string;
   addLabel?: string;
+  dataHref?: string;
+  addHref?: string;
 }) {
+  const resolvedDataHref = dataHref ?? baseHref;
+  const resolvedAddHref = addHref ?? `${baseHref}?view=add`;
+
   return (
     <TabBar
       ariaLabel="Management mode"
       items={[
-        { label: dataLabel, href: baseHref, active: mode === "data" },
-        { label: addLabel, href: `${baseHref}?view=add`, active: mode === "add" },
+        { label: dataLabel, href: resolvedDataHref, active: mode === "data" },
+        { label: addLabel, href: resolvedAddHref, active: mode === "add" },
       ]}
     />
   );
