@@ -43,5 +43,5 @@ test("phone theme control collapses to an icon instead of forcing intrinsic head
 
 test("collapsed phone theme trigger keeps an accessible label", () => {
   const preferences = readFileSync("src/components/ui/preferences-menu.tsx", "utf8");
-  assert.match(preferences, /aria-label=\{themeLabel\}/);
+  assert.match(preferences, /aria-label=\{themeToggleLabel\}/);
 });

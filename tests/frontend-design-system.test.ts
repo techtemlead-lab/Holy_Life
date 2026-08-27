@@ -18,7 +18,8 @@ test("root bootstraps locale and light/dark/system preference before hydration",
   assert.match(config, /export type ThemePreference = "light" \| "dark" \| "system"/);
   assert.match(preferences, /THEME_STORAGE_KEY/);
   assert.match(preferences, /LOCALE_STORAGE_KEY/);
-  assert.match(preferences, /media\.addEventListener\("change"/);
+  assert.match(preferences, /themePreference === "system"/);
+  assert.doesNotMatch(preferences, /media\.addEventListener\("change"/);
 });
 
 test("bilingual UI is centralized and default CMS content is translated safely", () => {

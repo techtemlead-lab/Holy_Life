@@ -52,7 +52,7 @@ test("public header keeps a localized role-aware account destination", () => {
   const dictionary = read("src/lib/i18n/dictionary.ts");
 
   assert.match(source, /uiText\(locale, "public\.myAccount"\)/);
-  assert.match(dictionary, /"public\.myAccount": "My account"/);
+  assert.match(dictionary, /"public\.myAccount": "Account"/);
   assert.match(source, /\/super-admin/);
   assert.match(source, /\/admin/);
   assert.match(source, /\/dashboard/);

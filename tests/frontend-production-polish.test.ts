@@ -138,7 +138,7 @@ test("Phase B lint guard keeps seed and preference handlers React/Next-safe", ()
   assert.doesNotMatch(seed, /\b(?:const|let|var)\s+module\b/);
   assert.match(seed, /const courseModule = await prisma\.courseModule\.upsert/);
   assert.match(preferences, /document\.documentElement\.dataset\.locale = locale/);
-  assert.match(preferences, /document\.documentElement\.dataset\.themePreference = themePreference/);
+  assert.match(preferences, /document\.documentElement\.dataset\.themePreference = resolved/);
   assert.doesNotMatch(
     preferences,
     /writePreferenceCookie\(THEME_COOKIE, nextTheme\);\s*document\.documentElement/,
