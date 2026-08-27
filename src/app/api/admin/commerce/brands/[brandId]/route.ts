@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ brandId: string }> }): Promise<NextResponse> {
   const { brandId } = await params;
-  const path = "/admin/commerce/products/categories";
+  const path = "/admin/commerce/products/brands";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();

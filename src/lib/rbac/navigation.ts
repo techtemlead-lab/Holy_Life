@@ -12,6 +12,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/healthcare/programs", "healthcare.wellness.program.view"],
   ["/admin/commerce/products/inventory", "commerce.inventory.stock.view"],
   ["/admin/commerce/products/categories", "commerce.catalog.category.manage"],
+  ["/admin/commerce/products/brands", "commerce.catalog.category.manage"],
   ["/admin/commerce/products/create", "commerce.catalog.product.create"],
   ["/admin/commerce/orders/returns", "commerce.orders.refund.approve"],
   ["/admin/commerce/orders", "commerce.orders.order.view"],

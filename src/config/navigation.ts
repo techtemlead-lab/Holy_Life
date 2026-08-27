@@ -296,7 +296,8 @@ export const adminNavigation: NavigationItem[] = [
         children: [
           { id: "admin-product-list", label: "Products", href: "/admin/commerce/products" },
           { id: "admin-product-create", label: "Add product", href: "/admin/commerce/products/create" },
-          { id: "admin-product-categories", label: "Categories & brands", href: "/admin/commerce/products/categories" },
+          { id: "admin-product-categories", label: "Categories", href: "/admin/commerce/products/categories" },
+          { id: "admin-product-brands", label: "Brands", href: "/admin/commerce/products/brands" },
           { id: "admin-inventory", label: "Inventory", href: "/admin/commerce/products/inventory" },
         ],
       },

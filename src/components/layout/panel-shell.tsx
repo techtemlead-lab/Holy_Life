@@ -344,13 +344,20 @@ function WorkspaceContextTabs({
 }) {
   const groups = contextualTabGroups(navigation, pathname, surface)
     .map((group) => {
+      const activeHref = group.items
+        .flatMap((item) => {
+          const href = primaryDestination(item);
+          return href && itemContainsPath(item, pathname) ? [href] : [];
+        })
+        .sort((left, right) => right.length - left.length)[0] ?? null;
+
       const tabs = group.items.flatMap((item) => {
         const href = primaryDestination(item);
         if (!href) return [];
         return [{
           href,
           label: localizeNavigationLabel(locale, item.label),
-          active: itemContainsPath(item, pathname),
+          active: href === activeHref,
           icon: item.icon,
         }];
       });
