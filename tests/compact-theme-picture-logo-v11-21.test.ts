@@ -23,7 +23,8 @@ test("V11.21 removes the System appearance choice and uses one icon-only light-d
 
   assert.match(preferences, /className="theme-toggle-button"/);
   assert.match(preferences, /toggleTheme/);
-  assert.match(preferences, /currentTheme === "dark" \? "sun" : "moon"/);
+  assert.match(preferences, /theme-toggle-icon-light/);
+  assert.match(preferences, /theme-toggle-icon-dark/);
   assert.match(preferences, /themePreference === "system"/);
   assert.doesNotMatch(preferences, /aria-haspopup="menu"/);
   assert.doesNotMatch(preferences, /theme-selector-menu/);
@@ -37,4 +38,14 @@ test("V11.21 shortens the public account label to reclaim header space", () => {
   assert.match(dictionary, /"public\.myAccount": "অ্যাকাউন্ট"/);
   assert.doesNotMatch(dictionary, /"public\.myAccount": "My account"/);
   assert.doesNotMatch(dictionary, /"public\.myAccount": "আমার অ্যাকাউন্ট"/);
+});
+
+
+test("V11.21.1 normalizes a legacy System preference without synchronous React state updates inside the effect", () => {
+  const preferences = read("src/components/ui/preferences-menu.tsx");
+
+  assert.match(preferences, /if \(themePreference === "system"\) \{/);
+  assert.match(preferences, /window\.localStorage\.setItem\(THEME_STORAGE_KEY, resolved\)/);
+  assert.match(preferences, /writePreferenceCookie\(THEME_COOKIE, resolved\)/);
+  assert.doesNotMatch(preferences, /if \(themePreference === "system"\) \{[\s\S]*setThemePreference\(resolved\)/);
 });

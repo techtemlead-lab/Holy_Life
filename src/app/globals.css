@@ -15477,3 +15477,22 @@ html[data-theme="dark"] .theme-toggle-button:hover {
     width: 100%;
   }
 }
+
+
+/* V11.21.1 — icon-only theme state follows the applied document theme */
+.theme-toggle-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.theme-toggle-icon-dark {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle-icon-light {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle-icon-dark {
+  display: inline-grid;
+}

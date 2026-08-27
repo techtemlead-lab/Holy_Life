@@ -43,7 +43,8 @@ test("language stays separate while appearance is a one-click light-dark icon to
   assert.match(preferences, />\s*EN\s*<\/button>/);
   assert.match(preferences, /className="theme-toggle-button"/);
   assert.match(preferences, /const nextTheme: "light" \| "dark"/);
-  assert.match(preferences, /currentTheme === "dark" \? "sun" : "moon"/);
+  assert.match(preferences, /className="theme-toggle-icon theme-toggle-icon-light"/);
+  assert.match(preferences, /className="theme-toggle-icon theme-toggle-icon-dark"/);
   assert.doesNotMatch(preferences, /theme-selector-menu/);
   assert.doesNotMatch(preferences, /\["light", "dark", "system"\]/);
   assert.match(css, /\.theme-toggle-button/);

@@ -50,7 +50,6 @@ export function PreferencesMenu({
     // Older saved "system" preferences are normalized once. System is no longer
     // a user-facing option; after this point the UI persists only light or dark.
     if (themePreference === "system") {
-      setThemePreference(resolved);
       window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
       writePreferenceCookie(THEME_COOKIE, resolved);
     }
@@ -73,11 +72,7 @@ export function PreferencesMenu({
     writePreferenceCookie(THEME_COOKIE, nextTheme);
   };
 
-  const currentTheme = themePreference === "dark" ? "dark" : "light";
-  const nextTheme = currentTheme === "dark" ? "light" : "dark";
-  const themeToggleLabel = locale === "bn"
-    ? nextTheme === "dark" ? "ডার্ক মোড চালু করুন" : "লাইট মোড চালু করুন"
-    : nextTheme === "dark" ? "Switch to dark mode" : "Switch to light mode";
+  const themeToggleLabel = locale === "bn" ? "থিম পরিবর্তন করুন" : "Toggle appearance";
 
   return (
     <div className={`preferences-controls preferences-controls-${placement}`}>
@@ -107,7 +102,12 @@ export function PreferencesMenu({
         title={themeToggleLabel}
         type="button"
       >
-        <Icon name={currentTheme === "dark" ? "sun" : "moon"} size={17} />
+        <span className="theme-toggle-icon theme-toggle-icon-light" aria-hidden="true">
+          <Icon name="moon" size={17} />
+        </span>
+        <span className="theme-toggle-icon theme-toggle-icon-dark" aria-hidden="true">
+          <Icon name="sun" size={17} />
+        </span>
       </button>
     </div>
   );
