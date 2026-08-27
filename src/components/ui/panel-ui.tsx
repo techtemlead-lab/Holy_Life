@@ -147,6 +147,67 @@ export function TabBar({ items, ariaLabel = "Page sections" }: { items: TabItem[
   );
 }
 
+
+export function ManagementModeTabs({
+  baseHref,
+  mode,
+  dataLabel = "Data",
+  addLabel = "Add",
+}: {
+  baseHref: string;
+  mode: "data" | "add";
+  dataLabel?: string;
+  addLabel?: string;
+}) {
+  return (
+    <TabBar
+      ariaLabel="Management mode"
+      items={[
+        { label: dataLabel, href: baseHref, active: mode === "data" },
+        { label: addLabel, href: `${baseHref}?view=add`, active: mode === "add" },
+      ]}
+    />
+  );
+}
+
+export function ManagementSearch({
+  action,
+  query,
+  placeholder = "Search data",
+  resultLabel,
+}: {
+  action: string;
+  query: string;
+  placeholder?: string;
+  resultLabel?: string;
+}) {
+  return (
+    <form action={action} className="management-search" method="get">
+      <label className="management-search-field">
+        <span className="sr-only">Search</span>
+        <Icon name="search" size={17} />
+        <input
+          autoComplete="off"
+          defaultValue={query}
+          maxLength={120}
+          name="q"
+          placeholder={placeholder}
+          type="search"
+        />
+      </label>
+      <button className="ui-button ui-button-secondary" type="submit">
+        Search
+      </button>
+      {query ? (
+        <Link className="ui-button ui-button-quiet" href={action}>
+          Clear
+        </Link>
+      ) : null}
+      {resultLabel ? <span className="management-search-result">{resultLabel}</span> : null}
+    </form>
+  );
+}
+
 export function EmptyState({
   icon,
   title,

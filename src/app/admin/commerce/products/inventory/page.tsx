@@ -1,4 +1,9 @@
-import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  ManagementSearch,
+  PageHeader,
+  SectionCard,
+  StatusBadge,
+} from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
@@ -8,58 +13,62 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
 }) {
   await requirePermission("commerce.inventory.stock.view", "/admin/commerce/products/inventory");
   const query = await searchParams;
+  const q = (query.q ?? "").trim().slice(0, 120);
+
   const variants = await db.productVariant.findMany({
     where: {
       isActive: true,
       product: { status: { not: "ARCHIVED" } },
+      ...(q
+        ? {
+            OR: [
+              { sku: { contains: q, mode: "insensitive" } },
+              { name: { contains: q, mode: "insensitive" } },
+              { nameBn: { contains: q, mode: "insensitive" } },
+              { product: { name: { contains: q, mode: "insensitive" } } },
+              { product: { nameBn: { contains: q, mode: "insensitive" } } },
+            ],
+          }
+        : {}),
     },
     include: {
       product: true,
       movements: { orderBy: { createdAt: "desc" }, take: 3 },
     },
     orderBy: [{ stockOnHand: "asc" }, { updatedAt: "desc" }],
+    take: 250,
   });
 
   return (
     <div className="admin-page">
-      <PageHeader
-        description={`${variants.length} active SKU${variants.length === 1 ? "" : "s"}`}
-        eyebrow="Inventory"
-        title="Stock ledger"
-      />
+      <PageHeader description={`${variants.length} matching active SKU${variants.length === 1 ? "" : "s"}`} eyebrow="Inventory data" title="Stock ledger" />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <SectionCard title="Variants">
+        <ManagementSearch
+          action="/admin/commerce/products/inventory"
+          placeholder="Search product, variant or SKU"
+          query={q}
+          resultLabel={`${variants.length} shown`}
+        />
+
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
-              <tr>
-                <th>Product / SKU</th>
-                <th>Price</th>
-                <th>On hand</th>
-                <th>Threshold</th>
-                <th>Adjust</th>
-              </tr>
+              <tr><th>Product / SKU</th><th>Price</th><th>On hand</th><th>Threshold</th><th>Adjust</th></tr>
             </thead>
             <tbody>
               {variants.map((variant) => (
                 <tr key={variant.id}>
-                  <td>
-                    <strong>{variant.product.name}</strong>
-                    <span>{variant.name} · {variant.sku}</span>
-                  </td>
+                  <td><strong>{variant.product.name}</strong><span>{variant.name} · {variant.sku}</span></td>
                   <td>{formatMoney(variant.price.toString())}</td>
-                  <td>
-                    <StatusBadge tone={variant.stockOnHand <= variant.lowStockAt ? "warning" : "success"}>
-                      {variant.stockOnHand}
-                    </StatusBadge>
-                  </td>
+                  <td><StatusBadge tone={variant.stockOnHand <= variant.lowStockAt ? "warning" : "success"}>{variant.stockOnHand}</StatusBadge></td>
                   <td>{variant.lowStockAt}</td>
                   <td>
                     <form action="/api/admin/commerce/inventory" className="table-inline-form" method="post">
@@ -78,6 +87,7 @@ export default async function Page({
                   </td>
                 </tr>
               ))}
+              {!variants.length ? <tr><td colSpan={5}>No inventory record matches this search.</td></tr> : null}
             </tbody>
           </table>
         </div>

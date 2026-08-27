@@ -292,13 +292,29 @@ export const adminNavigation: NavigationItem[] = [
     icon: "shop",
     children: [
       {
-        id: "admin-products", label: "Product management", href: "/admin/commerce/products",
+        id: "admin-products",
+        label: "Product management",
+        href: "/admin/commerce/products",
         children: [
-          { id: "admin-product-list", label: "Products", href: "/admin/commerce/products" },
-          { id: "admin-product-create", label: "Add product", href: "/admin/commerce/products/create" },
-          { id: "admin-product-categories", label: "Categories", href: "/admin/commerce/products/categories" },
-          { id: "admin-product-brands", label: "Brands", href: "/admin/commerce/products/brands" },
-          { id: "admin-inventory", label: "Inventory", href: "/admin/commerce/products/inventory" },
+          {
+            id: "admin-products-data",
+            label: "Data",
+            children: [
+              { id: "admin-product-list", label: "Products", href: "/admin/commerce/products" },
+              { id: "admin-product-categories", label: "Categories", href: "/admin/commerce/products/categories" },
+              { id: "admin-product-brands", label: "Brands", href: "/admin/commerce/products/brands" },
+              { id: "admin-inventory", label: "Inventory", href: "/admin/commerce/products/inventory" },
+            ],
+          },
+          {
+            id: "admin-products-add",
+            label: "Add",
+            children: [
+              { id: "admin-product-create", label: "Product", href: "/admin/commerce/products/create" },
+              { id: "admin-product-category-create", label: "Category", href: "/admin/commerce/products/categories/create" },
+              { id: "admin-product-brand-create", label: "Brand", href: "/admin/commerce/products/brands/create" },
+            ],
+          },
         ],
       },
       {

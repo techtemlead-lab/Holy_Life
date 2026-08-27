@@ -1,4 +1,9 @@
-import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  ManagementSearch,
+  PageHeader,
+  SectionCard,
+  StatusBadge,
+} from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -7,41 +12,46 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
 }) {
   await requirePermission("commerce.catalog.category.manage", "/admin/commerce/products/categories");
   const query = await searchParams;
+  const q = (query.q ?? "").trim().slice(0, 120);
   const categories = await db.productCategory.findMany({
+    where: q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { nameBn: { contains: q, mode: "insensitive" } },
+            { slug: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : undefined,
     include: { _count: { select: { products: true } } },
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    take: 200,
   });
 
   return (
     <div className="admin-page">
       <PageHeader
-        description={`${categories.length} categor${categories.length === 1 ? "y" : "ies"}`}
-        eyebrow="Catalog"
+        description={`${categories.length} matching categor${categories.length === 1 ? "y" : "ies"}`}
+        eyebrow="Catalog data"
         title="Categories"
       />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
-      <SectionCard title="Category management">
-        <form action="/api/admin/commerce/categories" className="panel-form" method="post">
-          <div className="form-grid two">
-            <label>Name (English)<input maxLength={100} name="name" required /></label>
-            <label>নাম (বাংলা)<input maxLength={100} name="nameBn" /></label>
-            <label>Slug<input maxLength={100} name="slug" placeholder="optional" /></label>
-            <label>Display order<input defaultValue="100" min="0" name="displayOrder" type="number" /></label>
-            <label className="span-2">Description (English)<textarea maxLength={500} name="description" rows={2} /></label>
-            <label className="span-2">বিবরণ (বাংলা)<textarea maxLength={500} name="descriptionBn" rows={2} /></label>
-            <label className="span-2">Category image URL<input maxLength={1000} name="imageUrl" type="url" /></label>
-          </div>
-          <button className="ui-button ui-button-primary" type="submit">Add category</button>
-        </form>
+      <SectionCard title="Category data">
+        <ManagementSearch
+          action="/admin/commerce/products/categories"
+          placeholder="Search category name or slug"
+          query={q}
+          resultLabel={`${categories.length} shown`}
+        />
 
-        <div className="settings-list compact-top">
+        <div className="settings-list">
           {categories.map((item) => (
             <details className="managed-record" key={item.id}>
               <summary>
@@ -68,6 +78,7 @@ export default async function Page({
               </form>
             </details>
           ))}
+          {!categories.length ? <p>No category matches this search.</p> : null}
         </div>
       </SectionCard>
     </div>

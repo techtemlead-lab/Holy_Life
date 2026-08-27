@@ -7,19 +7,20 @@ import { optionalText, requiredText, slugify } from "@/lib/commerce/validation";
 import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const path = "/admin/commerce/products/brands";
+  const dataPath = "/admin/commerce/products/brands";
+  const addPath = "/admin/commerce/products/brands/create";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session || !hasPermission(session.user, "commerce.catalog.category.manage")) return commerceRedirect(request, path, "error", "Category permission is required.");
+    if (!session || !hasPermission(session.user, "commerce.catalog.category.manage")) return commerceRedirect(request, addPath, "error", "Category permission is required.");
     const form = await readForm(request);
     const name = requiredText(form, "name", 100);
     const slug = slugify(optionalText(form, "slug", 100) || name);
     const brand = await db.productBrand.create({ data: { name, nameBn: optionalText(form, "nameBn", 100), slug, description: optionalText(form, "description", 500), descriptionBn: optionalText(form, "descriptionBn", 500), logoUrl: optionalText(form, "logoUrl", 1000) } });
     await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "COMMERCE", targetType: "ProductBrand", targetId: brand.id, metadata: { name, slug }, ipAddress: clientIp(request), userAgent: userAgent(request) });
-    return commerceRedirect(request, path, "success", "Brand created.");
+    return commerceRedirect(request, dataPath, "success", "Brand created.");
   } catch (error) {
     console.error("Brand creation failed", error);
-    return commerceRedirect(request, path, "error", "Brand could not be created. Check duplicate slug.");
+    return commerceRedirect(request, addPath, "error", "Brand could not be created. Check duplicate slug.");
   }
 }

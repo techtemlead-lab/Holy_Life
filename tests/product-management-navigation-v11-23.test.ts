@@ -6,18 +6,14 @@ function read(path: string) {
   return readFileSync(path, "utf8");
 }
 
-test("V11.23 exposes five independent Product management workspace tabs", () => {
+test("V11.23 keeps Product, Categories, Brands and Inventory as independent destinations", () => {
   const navigation = read("src/config/navigation.ts");
   const translations = read("src/lib/i18n/navigation.ts");
 
-  const products = navigation.indexOf('label: "Products", href: "/admin/commerce/products"');
-  const create = navigation.indexOf('label: "Add product", href: "/admin/commerce/products/create"');
-  const categories = navigation.indexOf('label: "Categories", href: "/admin/commerce/products/categories"');
-  const brands = navigation.indexOf('label: "Brands", href: "/admin/commerce/products/brands"');
-  const inventory = navigation.indexOf('label: "Inventory", href: "/admin/commerce/products/inventory"');
-
-  assert.ok(products >= 0);
-  assert.ok(products < create && create < categories && categories < brands && brands < inventory);
+  assert.match(navigation, /label: "Products", href: "\/admin\/commerce\/products"/);
+  assert.match(navigation, /label: "Categories", href: "\/admin\/commerce\/products\/categories"/);
+  assert.match(navigation, /label: "Brands", href: "\/admin\/commerce\/products\/brands"/);
+  assert.match(navigation, /label: "Inventory", href: "\/admin\/commerce\/products\/inventory"/);
   assert.doesNotMatch(navigation, /Categories & brands/);
   assert.match(translations, /"Brands": "ব্র্যান্ড"/);
   assert.doesNotMatch(translations, /"Categories & brands"/);
@@ -39,7 +35,7 @@ test("V11.23 keeps Categories and Brands on separate pages and redirects each fo
   assert.doesNotMatch(brands, /db\.productCategory\.findMany/);
   assert.doesNotMatch(brands, /<TabBar/);
 
-  assert.match(brandCreate, /const path = "\/admin\/commerce\/products\/brands"/);
+  assert.match(brandCreate, /const dataPath = "\/admin\/commerce\/products\/brands"/);
   assert.match(brandUpdate, /const path = "\/admin\/commerce\/products\/brands"/);
 });
 

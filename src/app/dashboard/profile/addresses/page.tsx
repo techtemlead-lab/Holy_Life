@@ -1,5 +1,7 @@
 import {
   EmptyState,
+  ManagementModeTabs,
+  ManagementSearch,
   PageHeader,
   SectionCard,
   StatusBadge,
@@ -123,16 +125,31 @@ function AddressFields({
 export default async function AddressBookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string }>;
+  searchParams: Promise<{ success?: string; error?: string; q?: string; view?: string }>;
 }) {
   const query = await searchParams;
-  const session = await requireAuthenticatedSession(
-    "/dashboard/profile/addresses",
-  );
+  const session = await requireAuthenticatedSession("/dashboard/profile/addresses");
   const addresses = await addressBook(session.user.id);
+  const mode = query.view === "add" || Boolean(query.error) ? "add" : "data";
+  const q = (query.q ?? "").trim().slice(0, 120).toLocaleLowerCase();
+  const shownAddresses = q
+    ? addresses.filter((address) =>
+        [
+          address.label,
+          address.recipientName,
+          address.phone,
+          address.addressLine1,
+          address.addressLine2,
+          address.area,
+          address.city,
+          address.district,
+          address.postalCode,
+        ].some((value) => String(value ?? "").toLocaleLowerCase().includes(q)),
+      )
+    : addresses;
 
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page management-mode-stack">
       <PageHeader
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },
@@ -141,42 +158,24 @@ export default async function AddressBookPage({
         ]}
         eyebrow="Account"
         title="Address book"
-        description="Manage reusable delivery addresses for faster checkout."
       />
       <TabBar
         items={[
           { label: "Profile", href: "/dashboard/profile" },
-          {
-            label: "Address book",
-            href: "/dashboard/profile/addresses",
-            active: true,
-            count: String(addresses.length),
-          },
-          {
-            label: "Security & sessions",
-            href: "/dashboard/profile/security",
-          },
+          { label: "Address book", href: "/dashboard/profile/addresses", active: true, count: String(addresses.length) },
+          { label: "Security & sessions", href: "/dashboard/profile/security" },
         ]}
       />
-      {query.success ? (
-        <div className="panel-inline-alert panel-inline-alert-success">
-          {query.success}
-        </div>
-      ) : null}
-      {query.error ? (
-        <div className="panel-inline-alert panel-inline-alert-error">
-          {query.error}
-        </div>
-      ) : null}
+      <ManagementModeTabs baseHref="/dashboard/profile/addresses" mode={mode} />
+      {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
+      {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 
-      <div className="content-grid content-grid-main unified-address-layout">
-        <SectionCard
-          title="Saved addresses"
-          description={`${addresses.length} address${addresses.length === 1 ? "" : "es"} saved.`}
-        >
-          {addresses.length ? (
+      {mode === "data" ? (
+        <SectionCard title="Saved address data">
+          <ManagementSearch action="/dashboard/profile/addresses" placeholder="Search name, phone or address" query={query.q ?? ""} resultLabel={`${shownAddresses.length} shown`} />
+          {shownAddresses.length ? (
             <div className="unified-address-list">
-              {addresses.map((address) => (
+              {shownAddresses.map((address) => (
                 <article key={address.id}>
                   <div className="unified-address-summary">
                     <span className="content-kicker">{address.label}</span>
@@ -184,101 +183,32 @@ export default async function AddressBookPage({
                     <p>{address.phone}</p>
                     <address>
                       {address.addressLine1}
-                      {address.addressLine2
-                        ? `, ${address.addressLine2}`
-                        : ""}
+                      {address.addressLine2 ? `, ${address.addressLine2}` : ""}
                       {address.area ? `, ${address.area}` : ""}, {address.city}
                       {address.district ? `, ${address.district}` : ""}
                       {address.postalCode ? ` ${address.postalCode}` : ""}
                     </address>
                   </div>
                   <div className="unified-address-actions">
-                    {address.isDefault ? (
-                      <StatusBadge tone="success">Default</StatusBadge>
-                    ) : (
-                      <form
-                        action={`/api/dashboard/addresses/${address.id}/default`}
-                        method="post"
-                      >
-                        <button
-                          className="ui-button ui-button-secondary"
-                          type="submit"
-                        >
-                          Set default
-                        </button>
-                      </form>
-                    )}
-                    <details className="unified-address-edit">
-                      <summary className="ui-button ui-button-quiet">
-                        Edit
-                      </summary>
-                      <form
-                        action={`/api/dashboard/addresses/${address.id}`}
-                        className="unified-address-form"
-                        method="post"
-                      >
-                        <AddressFields address={address} />
-                        <button
-                          className="ui-button ui-button-primary"
-                          type="submit"
-                        >
-                          Update address
-                        </button>
-                      </form>
-                    </details>
-                    <form
-                      action={`/api/dashboard/addresses/${address.id}/delete`}
-                      method="post"
-                    >
-                      <button
-                        className="ui-button ui-button-quiet"
-                        type="submit"
-                      >
-                        Delete
-                      </button>
-                    </form>
+                    {address.isDefault ? <StatusBadge tone="success">Default</StatusBadge> : <form action={`/api/dashboard/addresses/${address.id}/default`} method="post"><button className="ui-button ui-button-secondary" type="submit">Set default</button></form>}
+                    <details className="unified-address-edit"><summary className="ui-button ui-button-quiet">Edit</summary><form action={`/api/dashboard/addresses/${address.id}`} className="unified-address-form" method="post"><AddressFields address={address} /><button className="ui-button ui-button-primary" type="submit">Update address</button></form></details>
+                    <form action={`/api/dashboard/addresses/${address.id}/delete`} method="post"><button className="ui-button ui-button-quiet" type="submit">Delete</button></form>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
-            <EmptyState
-              icon="home"
-              title="No saved addresses"
-              description="Add a delivery address using the form."
-            />
+            <EmptyState icon="home" title={q ? "No matching addresses" : "No saved addresses"} description={q ? "Try a different search term." : "Use the Add section to save a delivery address."} />
           )}
         </SectionCard>
-
-        <SectionCard
-          title="Add address"
-          description="This address can be selected during future checkout."
-        >
-          <form
-            action="/api/dashboard/addresses"
-            className="unified-address-form"
-            method="post"
-          >
-            <AddressFields
-              address={{
-                label: "Home",
-                recipientName: session.user.name,
-                phone: session.user.phone ?? "",
-                addressLine1: "",
-                addressLine2: null,
-                area: null,
-                city: "",
-                district: null,
-                postalCode: null,
-                isDefault: addresses.length === 0,
-              }}
-            />
-            <button className="ui-button ui-button-primary" type="submit">
-              Save address
-            </button>
+      ) : (
+        <SectionCard title="Add address">
+          <form action="/api/dashboard/addresses" className="unified-address-form" method="post">
+            <AddressFields address={{ label: "Home", recipientName: session.user.name, phone: session.user.phone ?? "", addressLine1: "", addressLine2: null, area: null, city: "", district: null, postalCode: null, isDefault: addresses.length === 0 }} />
+            <button className="ui-button ui-button-primary" type="submit">Save address</button>
           </form>
         </SectionCard>
-      </div>
+      )}
     </div>
   );
 }

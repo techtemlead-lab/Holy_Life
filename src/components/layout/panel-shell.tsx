@@ -51,6 +51,26 @@ function primaryDestination(item: NavigationItem): string | undefined {
   return item.href;
 }
 
+function itemMatchSpecificity(item: NavigationItem, pathname: string): number {
+  let specificity = pathMatches(pathname, item.href) ? (item.href?.length ?? 0) : -1;
+
+  for (const child of item.children ?? []) {
+    specificity = Math.max(specificity, itemMatchSpecificity(child, pathname));
+  }
+
+  return specificity;
+}
+
+function mostSpecificMatchingItem(
+  items: readonly NavigationItem[],
+  pathname: string,
+): NavigationItem | undefined {
+  return items
+    .map((item) => ({ item, specificity: itemMatchSpecificity(item, pathname) }))
+    .filter(({ specificity }) => specificity >= 0)
+    .sort((left, right) => right.specificity - left.specificity)[0]?.item;
+}
+
 function activeMainSectionId(navigation: readonly NavigationItem[], pathname: string): string | null {
   return navigation.find((item) => itemContainsPath(item, pathname))?.id ?? null;
 }
@@ -68,7 +88,7 @@ function contextualTabGroups(
   const mainSection = navigation.find((item) => itemContainsPath(item, pathname));
   if (!mainSection?.children?.length) return [];
 
-  const selectedSubsection = mainSection.children.find((item) => itemContainsPath(item, pathname));
+  const selectedSubsection = mostSpecificMatchingItem(mainSection.children, pathname);
   if (!selectedSubsection?.children?.length) return [];
 
   const groups: ContextualTabGroup[] = [];
@@ -81,7 +101,7 @@ function contextualTabGroups(
     groups.push({ label: selectedSubsection.label, items: selectedSubsection.children });
   }
 
-  const selectedChild = selectedSubsection.children.find((item) => itemContainsPath(item, pathname));
+  const selectedChild = mostSpecificMatchingItem(selectedSubsection.children, pathname);
   if (selectedChild?.children?.length) {
     groups.push({ label: selectedChild.label, items: selectedChild.children });
   }

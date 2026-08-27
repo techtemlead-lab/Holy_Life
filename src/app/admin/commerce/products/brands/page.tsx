@@ -1,4 +1,9 @@
-import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  ManagementSearch,
+  PageHeader,
+  SectionCard,
+  StatusBadge,
+} from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -7,40 +12,46 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
 }) {
   await requirePermission("commerce.catalog.category.manage", "/admin/commerce/products/brands");
   const query = await searchParams;
+  const q = (query.q ?? "").trim().slice(0, 120);
   const brands = await db.productBrand.findMany({
+    where: q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { nameBn: { contains: q, mode: "insensitive" } },
+            { slug: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : undefined,
     include: { _count: { select: { products: true } } },
     orderBy: { name: "asc" },
+    take: 200,
   });
 
   return (
     <div className="admin-page">
       <PageHeader
-        description={`${brands.length} brand${brands.length === 1 ? "" : "s"}`}
-        eyebrow="Catalog"
+        description={`${brands.length} matching brand${brands.length === 1 ? "" : "s"}`}
+        eyebrow="Catalog data"
         title="Brands"
       />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
-      <SectionCard title="Brand management">
-        <form action="/api/admin/commerce/brands" className="panel-form" method="post">
-          <div className="form-grid two">
-            <label>Name (English)<input maxLength={100} name="name" required /></label>
-            <label>নাম (বাংলা)<input maxLength={100} name="nameBn" /></label>
-            <label>Slug<input maxLength={100} name="slug" placeholder="optional" /></label>
-            <label>Logo URL<input maxLength={1000} name="logoUrl" type="url" /></label>
-            <label className="span-2">Description (English)<textarea maxLength={500} name="description" rows={2} /></label>
-            <label className="span-2">বিবরণ (বাংলা)<textarea maxLength={500} name="descriptionBn" rows={2} /></label>
-          </div>
-          <button className="ui-button ui-button-primary" type="submit">Add brand</button>
-        </form>
+      <SectionCard title="Brand data">
+        <ManagementSearch
+          action="/admin/commerce/products/brands"
+          placeholder="Search brand name or slug"
+          query={q}
+          resultLabel={`${brands.length} shown`}
+        />
 
-        <div className="settings-list compact-top">
+        <div className="settings-list">
           {brands.map((item) => (
             <details className="managed-record" key={item.id}>
               <summary>
@@ -66,6 +77,7 @@ export default async function Page({
               </form>
             </details>
           ))}
+          {!brands.length ? <p>No brand matches this search.</p> : null}
         </div>
       </SectionCard>
     </div>
