@@ -9364,6 +9364,20 @@ html[data-theme="dark"] .workspace-search-popover {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.medical-department-layout.medical-department-layout-v11-24 {
+  width: 100%;
+}
+
+.medical-department-layout.medical-department-layout-v11-24 > .section-card {
+  width: 100%;
+  max-width: none;
+}
+
+.medical-department-layout.medical-department-layout-v11-24 .medical-department-table-wrap,
+.medical-department-layout.medical-department-layout-v11-24 .medical-department-table {
+  width: 100%;
+}
+
 .medical-department-table-wrap {
   overscroll-behavior-inline: contain;
 }
@@ -9744,7 +9758,19 @@ html[data-theme="dark"] .department-edit-dialog-actions {
 .form-check > span { min-width: 0; }
 
 /* Doctor/appointment filter surfaces now update automatically. */
-.healthcare-filter-panel { padding: 12px; }
+.healthcare-filter-panel {
+  display: block;
+  width: 100%;
+  padding: 12px;
+}
+
+.healthcare-filter-panel > .healthcare-auto-filter {
+  width: 100%;
+}
+
+.healthcare-filter-state:empty {
+  display: none;
+}
 .healthcare-auto-filter {
   display: grid;
   grid-template-columns: minmax(260px, 1fr) minmax(170px, .34fr) auto auto;
