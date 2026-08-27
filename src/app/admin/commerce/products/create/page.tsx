@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
