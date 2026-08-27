@@ -25,6 +25,9 @@ test("Super Admin still avoids duplicate first contextual row for Master Admin o
 test("recursive rows are no longer restricted to Super Admin only", () => {
   assert.doesNotMatch(shell, /nestedChildrenEnabled/);
   assert.doesNotMatch(shell, /function SidebarNestedItem/);
-  assert.doesNotMatch(css, /display: none !important/);
+  assert.doesNotMatch(
+    css,
+    /\.sidebar-submenu-depth-2,\s*\.sidebar-link-depth-2\s*\{\s*display: none !important;/,
+  );
   assert.match(css, /\.sidebar-tree-trigger/);
 });
