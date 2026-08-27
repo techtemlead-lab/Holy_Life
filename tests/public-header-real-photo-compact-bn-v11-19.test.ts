@@ -13,28 +13,28 @@ test("V11.19 desktop navigation exposes the current page with aria-current and a
   assert.match(nav, /usePathname/);
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
   assert.match(nav, /className=\{active \? "is-active" : undefined\}/);
-  assert.match(css, /\.public-header-navigation \.public-nav-links a\.is-active/);
+  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active/);
 });
 
-test("V11.19 keeps logo and utility controls in a compact top bar with menu navigation below", () => {
+test("V11.20 uses one compact premium header with centered navigation and right-side utilities", () => {
   const shell = read("src/components/layout/public-shell.tsx");
   const css = read("src/app/globals.css");
 
-  assert.match(shell, /public-header-utility/);
-  assert.match(shell, /public-utility-actions/);
+  assert.match(shell, /public-header-row-v20/);
+  assert.match(shell, /public-header-center-v20/);
+  assert.match(shell, /public-header-actions-v20/);
   assert.match(shell, /public-desktop-preferences/);
-  assert.match(shell, /public-header-navigation/);
-  assert.match(css, /\.public-utility-row \{\s*min-height: 52px;/);
-  assert.match(css, /\.public-navigation-row \{\s*min-height: 44px;/);
+  assert.match(css, /--public-header-v20-height: 72px/);
+  assert.match(css, /\.public-header-row-v20 \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
 });
 
 test("V11.19 shortens Bengali Home and About hero copy without changing English CMS copy", () => {
   const renderer = read("src/components/cms/public-page-renderer.tsx");
 
-  assert.match(renderer, /"চিকিৎসা, শেখা ও সুস্থতা—এক জায়গায়।"/);
-  assert.match(renderer, /"অ্যাপয়েন্টমেন্ট, স্বাস্থ্যশিক্ষা ও কেনাকাটা—এক অ্যাকাউন্টে।"/);
-  assert.match(renderer, /"ডাক্তারের নির্দেশনায় সহজ স্বাস্থ্যসেবা।"/);
-  assert.match(renderer, /"চিকিৎসা, স্বাস্থ্যশিক্ষা ও নির্বাচিত পণ্য—এক নিরাপদ অ্যাকাউন্টে।"/);
+  assert.match(renderer, /"চিকিৎসা, শেখা, সুস্থতা—একসাথে।"/);
+  assert.match(renderer, /"ডাক্তার, কোর্স ও প্রয়োজনীয় পণ্য—এক অ্যাকাউন্টে।"/);
+  assert.match(renderer, /"বিশ্বস্ত যত্ন, সহজ অভিজ্ঞতা।"/);
+  assert.match(renderer, /"ডাক্তার-নির্দেশিত সেবা, শেখা ও সুস্থতার পণ্য।"/);
   assert.match(renderer, /: localizedTitle/);
   assert.match(renderer, /: localizedDescription/);
 });

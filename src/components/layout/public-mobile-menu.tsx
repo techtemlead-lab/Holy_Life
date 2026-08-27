@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -77,7 +78,10 @@ export function PublicMobileMenu({
         role="dialog"
       >
         <div className="public-mobile-drawer-head">
-          <strong>Holy Life</strong>
+          <div className="public-mobile-brand">
+            <HolyLifeMark size={34} />
+            <strong>Holy Life</strong>
+          </div>
           <button aria-label={`${uiText(locale, "common.close")} navigation`} className="icon-button" onClick={close} type="button">
             <Icon name="close" size={21} />
           </button>

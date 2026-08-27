@@ -14916,3 +14916,409 @@ html[data-locale="bn"] .public-hero-actions {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* ==========================================================================
+   Holy Life V11.20 — care-first premium public redesign
+   ========================================================================== */
+
+:root {
+  --holy-life-brand: #0a6e61;
+  --holy-life-brand-strong: #07594f;
+  --holy-life-brand-soft: #edf8f5;
+  --holy-life-accent: #2f72b7;
+  --holy-life-mark-accent: #2f72b7;
+  --public-header-v20-height: 72px;
+}
+
+/* New H + life-pulse brand identity */
+.holy-life-mark {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--holy-life-brand);
+}
+.holy-life-mark-pulse { stroke: var(--holy-life-mark-accent, var(--holy-life-accent)); }
+
+.public-brand-mark-v20,
+.public-footer-brand-mark,
+.auth-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--holy-life-brand);
+}
+.public-footer-brand-mark {
+  color: #96e3d4;
+  --holy-life-mark-accent: #83b7e7;
+}
+.auth-brand-mark { --holy-life-mark-accent: var(--hl-info); }
+
+.panel-sidebar .brand-mark-holy-life {
+  width: 40px !important;
+  height: 40px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--hl-primary) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  --holy-life-mark-accent: var(--hl-info);
+}
+
+.public-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--holy-life-brand);
+  --holy-life-mark-accent: var(--holy-life-accent);
+}
+.public-mobile-brand strong { color: var(--hl-text-primary); }
+
+/* Premium integrated sticky header */
+.public-site .public-header-v20 {
+  min-height: var(--public-header-v20-height);
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--hl-border) 70%, transparent);
+  background: color-mix(in srgb, var(--hl-surface) 91%, transparent);
+  box-shadow: 0 10px 34px rgb(22 48 55 / 7%);
+  backdrop-filter: blur(18px) saturate(1.18);
+}
+.public-site .public-header-v20::before { display: none; }
+.public-header-v20 .public-container { width: min(1440px, calc(100% - 32px)) !important; }
+
+.public-header-row-v20 {
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.public-brand-v20 {
+  width: max-content;
+  justify-self: start;
+  gap: 9px !important;
+  color: var(--hl-text-primary);
+}
+.public-brand-v20:hover { transform: none; }
+.public-brand-wordmark { display: flex; align-items: center; }
+.public-brand-v20 strong {
+  color: var(--hl-text-primary);
+  font-size: 19px !important;
+  letter-spacing: -0.025em;
+}
+
+.public-header-center-v20 { min-width: 0; justify-self: center; }
+.public-nav-surface-v20 {
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--hl-border) 78%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hl-surface-muted) 84%, var(--hl-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 58%), 0 5px 18px rgb(28 58 64 / 5%);
+}
+.public-header-v20 .public-nav-links {
+  width: max-content !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 2px !important;
+  white-space: nowrap;
+}
+.public-header-v20 .public-nav-links a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  color: var(--hl-text-secondary);
+  font-size: 13px;
+  font-weight: 760;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+.public-header-v20 .public-nav-links a:hover {
+  color: var(--holy-life-brand-strong);
+  background: color-mix(in srgb, var(--holy-life-brand-soft) 82%, transparent);
+}
+.public-header-v20 .public-nav-links a.is-active {
+  color: #fff !important;
+  background: var(--holy-life-brand) !important;
+  box-shadow: 0 7px 16px rgb(10 110 97 / 20%) !important;
+}
+.public-header-v20 .public-nav-links a.is-active::after { display: none !important; }
+
+.public-header-actions-v20 {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.public-header-v20 .public-cart-shortcut,
+.public-header-v20 .public-account-button,
+.public-header-v20 .public-login-link,
+.public-header-v20 .public-primary-button { min-height: 38px !important; }
+
+.public-header-v20 .public-cart-shortcut,
+.public-header-v20 .public-account-button {
+  border-color: color-mix(in srgb, var(--hl-border) 82%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--hl-surface) 94%, transparent);
+  box-shadow: none;
+}
+.public-header-v20 .public-account-button { padding-block: 3px; }
+.public-header-v20 .public-account-avatar { width: 30px; height: 30px; }
+.public-header-v20 .public-account-copy small { display: none; }
+.public-header-v20 .locale-switcher { min-height: 38px; border-radius: 10px; }
+.public-header-v20 .locale-switcher button { min-height: 36px !important; padding-inline: 10px; }
+.public-header-v20 .theme-selector-trigger { min-height: 38px !important; border-radius: 10px; }
+.public-header-v20 .public-mobile-menu-wrap { margin-left: 0; }
+
+/* Editorial Home/About heroes with real care photography */
+.public-site .cms-hero-context-health,
+.public-site .cms-hero-context-about {
+  min-height: 0;
+  padding: clamp(48px, 5vw, 74px) 0 clamp(52px, 5.6vw, 82px);
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 8% 16%, rgb(10 110 97 / 10%), transparent 28%),
+    radial-gradient(circle at 90% 10%, rgb(47 114 183 / 9%), transparent 26%),
+    linear-gradient(180deg, #f9fcfb 0%, #fff 100%);
+}
+.public-site .cms-hero-context-about {
+  background:
+    radial-gradient(circle at 86% 18%, rgb(47 114 183 / 9%), transparent 26%),
+    radial-gradient(circle at 10% 82%, rgb(10 110 97 / 8%), transparent 30%),
+    linear-gradient(180deg, #fbfdfc 0%, #f5faf8 100%);
+}
+.public-site .cms-hero-context-health::before,
+.public-site .cms-hero-context-about::before {
+  opacity: 0.34;
+  background-size: 44px 44px;
+}
+
+.cms-hero-context-health .cms-hero-grid,
+.cms-hero-context-about .cms-hero-grid {
+  grid-template-columns: minmax(0, 0.92fr) minmax(460px, 1.08fr);
+  gap: clamp(40px, 5.5vw, 78px);
+  align-items: center;
+}
+.cms-hero-context-about .cms-hero-grid {
+  grid-template-columns: minmax(460px, 1.08fr) minmax(0, 0.92fr);
+}
+.cms-hero-context-about .cms-hero-copy { order: 2; }
+.cms-hero-context-about .cms-hero-visual { order: 1; }
+
+.cms-hero-context-health .cms-hero-copy,
+.cms-hero-context-about .cms-hero-copy { max-width: 680px; }
+
+.cms-hero-context-health .cms-hero-copy h1,
+.cms-hero-context-about .cms-hero-copy h1 {
+  max-width: 680px;
+  margin: 15px 0 18px;
+  font-size: clamp(46px, 4.8vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.cms-hero-context-health .cms-hero-copy > p,
+.cms-hero-context-about .cms-hero-copy > p {
+  max-width: 610px;
+  margin: 0 0 28px;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.7;
+}
+
+html[data-locale="bn"] .cms-hero-context-health .cms-hero-copy h1,
+html[data-locale="bn"] .cms-hero-context-about .cms-hero-copy h1 {
+  max-width: 620px;
+  margin: 14px 0 18px;
+  font-size: clamp(38px, 3.7vw, 54px);
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+}
+html[data-locale="bn"] .cms-hero-context-health .cms-hero-copy > p,
+html[data-locale="bn"] .cms-hero-context-about .cms-hero-copy > p {
+  max-width: 590px;
+  margin-bottom: 27px;
+  line-height: 1.72;
+}
+
+.cms-hero-context-health .cms-hero-visual-picture,
+.cms-hero-context-about .cms-hero-visual-picture {
+  min-height: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 30px 30px 30px 10px;
+  background: #e9f2ef;
+  box-shadow: 0 30px 74px rgb(23 55 61 / 17%);
+}
+.cms-hero-context-about .cms-hero-visual-picture { border-radius: 30px 30px 10px 30px; }
+.cms-hero-context-health .cms-hero-visual-picture::before,
+.cms-hero-context-about .cms-hero-visual-picture::before { display: none; }
+
+.cms-hero-context-health .cms-hero-picture,
+.cms-hero-context-about .cms-hero-picture {
+  width: 100%;
+  aspect-ratio: 1.36 / 1;
+  min-height: 0;
+  display: block;
+  object-fit: cover;
+  filter: saturate(0.92) contrast(1.02);
+}
+.cms-hero-context-health .cms-hero-picture { object-position: 50% 48%; }
+.cms-hero-context-about .cms-hero-picture { object-position: 50% 44%; }
+
+.cms-hero-photo-glow {
+  position: absolute;
+  inset: auto 20px 18px auto;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 34%);
+  box-shadow: 0 0 0 18px rgb(255 255 255 / 10%);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+
+/* Compact task dock under Home */
+.home-quick-section { padding: 26px 0 70px !important; background: var(--hl-background); }
+.home-quick-section .home-section-heading { margin-bottom: 18px; }
+.home-quick-section .home-section-heading h2 {
+  margin: 0;
+  font-size: clamp(23px, 2.2vw, 30px);
+  letter-spacing: -0.035em;
+}
+.home-quick-grid { gap: 12px !important; }
+.home-quick-card {
+  min-height: 92px !important;
+  padding: 16px 17px !important;
+  border-color: color-mix(in srgb, var(--hl-border) 84%, transparent) !important;
+  border-radius: 17px !important;
+  background: var(--hl-surface) !important;
+  box-shadow: 0 12px 28px rgb(28 57 64 / 6%) !important;
+}
+.home-quick-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgb(28 57 64 / 10%) !important;
+}
+
+/* About mission/value rhythm */
+.cms-hero-context-about + .cms-rich-section {
+  padding-top: 76px;
+  padding-bottom: 76px;
+  background: var(--hl-surface);
+}
+.cms-hero-context-about + .cms-rich-section .cms-rich-grid { gap: clamp(34px, 5vw, 72px); }
+.cms-hero-context-about + .cms-rich-section + .public-section { padding-top: 70px; }
+
+/* Constrained sticky appointment selector */
+@media (min-width: 861px) {
+  .appointment-booking-layout-sticky { overflow: visible; }
+
+  .appointment-booking-layout-sticky > .appointment-selector-card {
+    position: sticky;
+    top: calc(var(--public-header-v20-height) + 16px);
+    align-self: start;
+    max-height: calc(100dvh - var(--public-header-v20-height) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .appointment-booking-layout-sticky > .appointment-selector-card::-webkit-scrollbar { width: 6px; }
+  .appointment-booking-layout-sticky > .appointment-selector-card::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--holy-life-brand) 34%, transparent);
+  }
+}
+
+@media (max-width: 1180px) {
+  .public-header-row-v20 { grid-template-columns: minmax(0, 1fr) auto; }
+  .public-header-center-v20 { display: none; }
+  .public-header-v20 .public-mobile-menu-wrap { display: block !important; }
+  .public-header-v20 .public-auth-actions { display: none; }
+}
+@media (min-width: 1181px) {
+  .public-header-v20 .public-mobile-menu-wrap { display: none !important; }
+}
+
+@media (max-width: 900px) {
+  :root { --public-header-v20-height: 66px; }
+
+  .cms-hero-context-health .cms-hero-grid,
+  .cms-hero-context-about .cms-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .cms-hero-context-about .cms-hero-copy { order: 1; }
+  .cms-hero-context-about .cms-hero-visual { order: 2; }
+  .cms-hero-context-health .cms-hero-visual-picture,
+  .cms-hero-context-about .cms-hero-visual-picture { border-radius: 24px; }
+}
+
+@media (max-width: 760px) {
+  .public-site .public-header-v20 { padding: 6px 0; }
+  .public-header-v20 .public-container { width: min(100% - 22px, 1440px) !important; }
+  .public-header-row-v20 { min-height: 52px; gap: 8px; }
+  .public-brand-v20 strong { font-size: 16px !important; }
+  .public-brand-mark-v20 .holy-life-mark { width: 30px; height: 30px; }
+  .public-header-v20 .public-desktop-preferences { display: none !important; }
+  .public-header-v20 .public-cart-label,
+  .public-header-v20 .public-account-copy { display: none; }
+  .public-header-v20 .public-cart-shortcut,
+  .public-header-v20 .public-account-button { min-width: 38px; padding-inline: 8px; }
+
+  .public-site .cms-hero-context-health,
+  .public-site .cms-hero-context-about { padding: 38px 0 54px; }
+
+  .cms-hero-context-health .cms-hero-copy h1,
+  .cms-hero-context-about .cms-hero-copy h1,
+  html[data-locale="bn"] .cms-hero-context-health .cms-hero-copy h1,
+  html[data-locale="bn"] .cms-hero-context-about .cms-hero-copy h1 {
+    margin: 12px 0 16px;
+    font-size: clamp(33px, 9.5vw, 44px);
+    line-height: 1.18;
+  }
+
+  .cms-hero-context-health .cms-hero-copy > p,
+  .cms-hero-context-about .cms-hero-copy > p,
+  html[data-locale="bn"] .cms-hero-context-health .cms-hero-copy > p,
+  html[data-locale="bn"] .cms-hero-context-about .cms-hero-copy > p {
+    margin-bottom: 22px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .cms-hero-context-health .cms-hero-picture,
+  .cms-hero-context-about .cms-hero-picture { aspect-ratio: 4 / 3; }
+
+  .home-quick-section { padding-bottom: 52px !important; }
+}
+
+html[data-theme="dark"] .public-site .public-header-v20 {
+  border-color: var(--hl-border);
+  background: rgb(11 20 23 / 88%);
+}
+html[data-theme="dark"] .public-nav-surface-v20 {
+  border-color: var(--hl-border);
+  background: color-mix(in srgb, var(--hl-surface-raised) 86%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+}
+html[data-theme="dark"] .public-brand-v20 strong,
+html[data-theme="dark"] .public-mobile-brand strong { color: var(--hl-text-primary); }
+html[data-theme="dark"] .holy-life-mark {
+  color: #75d7c5;
+  --holy-life-mark-accent: #7fb6eb;
+}
+html[data-theme="dark"] .public-site .cms-hero-context-health,
+html[data-theme="dark"] .public-site .cms-hero-context-about {
+  background:
+    radial-gradient(circle at 8% 16%, rgb(73 192 171 / 10%), transparent 28%),
+    radial-gradient(circle at 90% 10%, rgb(91 145 208 / 9%), transparent 26%),
+    linear-gradient(180deg, #0d181b 0%, #0b1417 100%);
+}

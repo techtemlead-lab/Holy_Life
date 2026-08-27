@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { WorkspaceSearch } from "@/components/layout/workspace-search";
@@ -486,8 +487,8 @@ export function PanelShell({
       <aside className={`panel-sidebar ${mobileOpen ? "is-mobile-open" : ""}`}>
         <div className="sidebar-brand-row">
           <Link className="sidebar-brand" href="/" onClick={closeMobileNavigation}>
-            <span className="brand-mark" aria-hidden="true">
-              <Icon name="heart" size={20} />
+            <span className="brand-mark brand-mark-holy-life" aria-hidden="true">
+              <HolyLifeMark size={34} />
             </span>
             <span className="sidebar-brand-copy">
               <strong>Holy Life</strong>

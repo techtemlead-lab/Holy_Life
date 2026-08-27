@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { PublicDesktopNav } from "@/components/layout/public-desktop-nav";
 import { PublicMobileMenu } from "@/components/layout/public-mobile-menu";
 import { Icon } from "@/components/ui/icon";
@@ -36,60 +37,60 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
   }));
 
   return (
-    <header className="public-header">
-      <div className="public-header-utility">
-        <div className="public-container public-utility-row">
-          <Link className="public-brand" href="/">
-            <span className="public-brand-mark"><Icon name="heart" size={20} /></span>
-            <span><strong>{branding.name}</strong></span>
-          </Link>
+    <header className="public-header public-header-v20">
+      <div className="public-container public-header-row-v20">
+        <Link className="public-brand public-brand-v20" href="/">
+          <span className="public-brand-mark-v20" aria-hidden="true">
+            <HolyLifeMark size={34} />
+          </span>
+          <span className="public-brand-wordmark"><strong>{branding.name}</strong></span>
+        </Link>
 
-          <div className="public-utility-actions">
-            <Link
-              aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
-              className="public-cart-shortcut"
-              href="/cart"
-            >
-              <Icon name="cart" size={17} />
-              <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
-              {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
-            </Link>
-
-            <div className="public-desktop-preferences">
-              <PreferencesMenu locale={locale} themePreference={themePreference} />
-            </div>
-
-            {session ? (
-              <Link className="public-account-button" href={accountHref}>
-                <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
-                <span className="public-account-copy">
-                  <small>{uiText(locale, "public.signedIn")}</small>
-                  <strong>{uiText(locale, "public.myAccount")}</strong>
-                </span>
-                <Icon name="chevron-right" size={15} />
-              </Link>
-            ) : (
-              <div className="public-auth-actions">
-                <Link className="public-login-link" href="/login">{uiText(locale, "public.signIn")}</Link>
-                <Link className="public-primary-button" href="/register">{uiText(locale, "public.createAccount")}</Link>
-              </div>
-            )}
-
-            <PublicMobileMenu
-              accountHref={accountHref}
-              locale={locale}
-              navigation={localizedNavigation}
-              signedIn={Boolean(session)}
-              themePreference={themePreference}
-              userName={session?.user.name}
-            />
+        <div className="public-header-center-v20">
+          <div className="public-nav-surface-v20">
+            <PublicDesktopNav navigation={localizedNavigation} />
           </div>
         </div>
-      </div>
 
-      <div className="public-header-navigation">
-        <div className="public-container public-navigation-row">
-          <PublicDesktopNav navigation={localizedNavigation} />
+        <div className="public-header-actions-v20">
+          <Link
+            aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
+            className="public-cart-shortcut"
+            href="/cart"
+          >
+            <Icon name="cart" size={17} />
+            <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
+            {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+          </Link>
+
+          <div className="public-desktop-preferences">
+            <PreferencesMenu locale={locale} themePreference={themePreference} />
+          </div>
+
+          {session ? (
+            <Link className="public-account-button" href={accountHref}>
+              <span className="public-account-avatar" aria-hidden="true">{session.user.name.trim().charAt(0).toUpperCase()}</span>
+              <span className="public-account-copy">
+                <small>{uiText(locale, "public.signedIn")}</small>
+                <strong>{uiText(locale, "public.myAccount")}</strong>
+              </span>
+              <Icon name="chevron-right" size={15} />
+            </Link>
+          ) : (
+            <div className="public-auth-actions">
+              <Link className="public-login-link" href="/login">{uiText(locale, "public.signIn")}</Link>
+              <Link className="public-primary-button" href="/register">{uiText(locale, "public.createAccount")}</Link>
+            </div>
+          )}
+
+          <PublicMobileMenu
+            accountHref={accountHref}
+            locale={locale}
+            navigation={localizedNavigation}
+            signedIn={Boolean(session)}
+            themePreference={themePreference}
+            userName={session?.user.name}
+          />
         </div>
       </div>
     </header>
@@ -109,7 +110,7 @@ async function PublicFooter({ locale }: { locale: Locale }) {
       <div className="public-container public-footer-grid">
         <div className="public-footer-brand">
           <Link className="public-brand" href="/">
-            <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
+            <span className="public-footer-brand-mark" aria-hidden="true"><HolyLifeMark size={34} /></span>
             <span><strong>{branding.name}</strong></span>
           </Link>
         </div>

@@ -62,15 +62,18 @@ function heroVariant(section: PublicWebsiteSection): HeroVisualVariant {
 
 function HeroVisual({ variant, locale }: { variant: HeroVisualVariant; locale: Locale }) {
   const pictureByVariant: Partial<Record<HeroVisualVariant, string>> = {
-    health: "https://images.pexels.com/photos/3992806/pexels-photo-3992806.jpeg?auto=compress&cs=tinysrgb&w=1400",
-    about: "https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&cs=tinysrgb&w=1400",
+    // Pexels free-to-use healthcare photography. Normal <img> sources keep this
+    // CMS renderer independent from Next image host configuration.
+    health: "https://images.pexels.com/photos/4266936/pexels-photo-4266936.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    about: "https://images.pexels.com/photos/7108332/pexels-photo-7108332.jpeg?auto=compress&cs=tinysrgb&w=1600",
   };
   const picture = pictureByVariant[variant];
 
   if (picture) {
     return (
       <div className={`cms-hero-visual cms-hero-visual-${variant} cms-hero-visual-picture`} aria-hidden="true">
-        <img alt="" className="cms-hero-picture" src={picture} />
+        <img alt="" className="cms-hero-picture" decoding="async" fetchPriority="high" src={picture} />
+        <span className="cms-hero-photo-glow" />
       </div>
     );
   }
@@ -152,14 +155,14 @@ function HeroSection({ section, locale }: { section: PublicWebsiteSection; local
   const localizedTitle = localizedString(locale, content, "title", section.title);
   const localizedDescription = localizedString(locale, content, "description");
   const title = locale === "bn" && variant === "health"
-    ? "চিকিৎসা, শেখা ও সুস্থতা—এক জায়গায়।"
+    ? "চিকিৎসা, শেখা, সুস্থতা—একসাথে।"
     : locale === "bn" && variant === "about"
-      ? "ডাক্তারের নির্দেশনায় সহজ স্বাস্থ্যসেবা।"
+      ? "বিশ্বস্ত যত্ন, সহজ অভিজ্ঞতা।"
       : localizedTitle;
   const description = locale === "bn" && variant === "health"
-    ? "অ্যাপয়েন্টমেন্ট, স্বাস্থ্যশিক্ষা ও কেনাকাটা—এক অ্যাকাউন্টে।"
+    ? "ডাক্তার, কোর্স ও প্রয়োজনীয় পণ্য—এক অ্যাকাউন্টে।"
     : locale === "bn" && variant === "about"
-      ? "চিকিৎসা, স্বাস্থ্যশিক্ষা ও নির্বাচিত পণ্য—এক নিরাপদ অ্যাকাউন্টে।"
+      ? "ডাক্তার-নির্দেশিত সেবা, শেখা ও সুস্থতার পণ্য।"
       : localizedDescription;
 
   return (

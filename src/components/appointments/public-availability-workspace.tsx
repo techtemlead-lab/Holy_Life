@@ -26,7 +26,7 @@ export function PublicAvailabilityWorkspace({
   }
 
   return (
-    <div className="appointment-booking-layout" onChange={handleSelectionChange}>
+    <div className="appointment-booking-layout appointment-booking-layout-sticky" onChange={handleSelectionChange}>
       {selector}
       {selectionDirty ? (
         <div className="appointment-booking-card" aria-live="polite">

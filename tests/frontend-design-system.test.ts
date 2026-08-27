@@ -103,16 +103,17 @@ test("frontend shell avoids lint-unsafe render/effect patterns", () => {
 });
 
 
-test("public desktop header keeps navigation and account actions on one line", () => {
+test("public desktop header uses the V11.20 centered premium navigation system", () => {
+  const shell = read("src/components/layout/public-shell.tsx");
   const css = read("src/app/globals.css");
   const dictionary = read("src/lib/i18n/dictionary.ts");
 
-  assert.match(css, /Public header single-line hardening/);
-  assert.match(css, /\.public-header \.public-container \{[\s\S]*width: min\(1460px, calc\(100% - 48px\)\)/);
-  assert.match(css, /\.public-header \.public-nav-links a,[\s\S]*white-space: nowrap/);
-  assert.match(css, /\.public-header \.public-nav-actions \{[\s\S]*white-space: nowrap/);
-  assert.match(css, /@media \(min-width: 1025px\) and \(max-width: 1280px\) \{[\s\S]*\.public-header \.public-nav-links \{[\s\S]*display: none/);
+  assert.match(shell, /public-header-v20/);
+  assert.match(shell, /public-header-center-v20/);
+  assert.match(shell, /public-header-actions-v20/);
+  assert.match(css, /\.public-header-row-v20 \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active \{[\s\S]*background: var\(--holy-life-brand\)/);
+  assert.match(css, /@media \(max-width: 1180px\)[\s\S]*\.public-header-center-v20 \{[\s\S]*display: none/);
   assert.match(dictionary, /"public\.createAccount": "অ্যাকাউন্ট তৈরি"/);
   assert.match(dictionary, /"appointment\.createAccount": "অ্যাকাউন্ট তৈরি"/);
-  assert.doesNotMatch(dictionary, /"public\.createAccount": "অ্যাকাউন্ট তৈরি করুন"/);
 });

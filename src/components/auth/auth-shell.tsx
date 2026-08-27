@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -28,7 +29,7 @@ export async function AuthShell({
       <div className="auth-grid">
         <section className="auth-brand-panel">
           <Link className="public-brand auth-brand" href="/">
-            <span className="public-brand-mark"><Icon name="heart" size={21} /></span>
+            <span className="auth-brand-mark" aria-hidden="true"><HolyLifeMark size={42} /></span>
             <span><strong>Holy Life</strong></span>
           </Link>
           <div className="auth-brand-copy">
