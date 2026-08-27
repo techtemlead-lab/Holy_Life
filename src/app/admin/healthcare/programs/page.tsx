@@ -66,8 +66,9 @@ export default async function WellnessProgramsPage({
       {params.error ? <div className="form-alert error">{params.error}</div> : null}
       {params.success ? <div className="form-alert success">{params.success}</div> : null}
 
-      {mode === "data" ? (
-        <>
+      <div className="wellness-directory-layout">
+        {mode === "data" ? (
+          <>
           <section className="metric-grid metric-grid-four">
             <MetricCard helper={locale === "bn" ? "সব রেকর্ড" : "All records"} icon="heart" label={locale === "bn" ? "প্রোগ্রাম" : "Programs"} tone="health" value={String(total)} />
             <MetricCard helper={locale === "bn" ? "সদস্যদের জন্য চালু" : "Available to members"} icon="activity" label={locale === "bn" ? "সক্রিয়" : "Active"} tone="success" value={String(active)} />
@@ -93,7 +94,8 @@ export default async function WellnessProgramsPage({
             <div className="wellness-create-actions"><label className="form-checkbox"><input name="allowSelfEnrollment" type="checkbox" value="true" /><span>{locale === "bn" ? "সদস্য নিজে থেকে যোগ দিতে পারবে" : "Allow member self-enrollment"}</span></label><button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "প্রোগ্রাম তৈরি" : "Add program"}</button></div>
           </form>
         </SectionCard>
-      )}
+        )}
+      </div>
     </>
   );
 }

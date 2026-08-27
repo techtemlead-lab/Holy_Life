@@ -58,8 +58,9 @@ export default async function MedicalDepartmentsPage({
       <ManagementModeTabs baseHref="/admin/healthcare/departments" mode={mode} />
       <AppointmentFlash error={params.error} success={params.success} />
 
-      {mode === "data" ? (
-        <>
+      <div className="medical-department-layout medical-department-layout-v11-24">
+        {mode === "data" ? (
+          <>
           <section className="metric-grid metric-grid-four">
             <MetricCard helper="Available for new doctors" icon="activity" label="Active" tone="health" value={String(active)} />
             <MetricCard helper="Hidden from public filters" icon="file" label="Archived" value={String(departments.length - active)} />
@@ -122,7 +123,8 @@ export default async function MedicalDepartmentsPage({
             <button className="ui-button ui-button-primary" type="submit">Create department</button>
           </form>
         </SectionCard>
-      )}
+        )}
+      </div>
     </>
   );
 }

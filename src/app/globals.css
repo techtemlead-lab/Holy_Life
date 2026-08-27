@@ -9359,6 +9359,11 @@ html[data-theme="dark"] .workspace-search-popover {
   align-items: start;
 }
 
+/* V11.24 Data/Add separation no longer has a side-by-side create panel. */
+.medical-department-layout.medical-department-layout-v11-24 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .medical-department-table-wrap {
   overscroll-behavior-inline: contain;
 }
