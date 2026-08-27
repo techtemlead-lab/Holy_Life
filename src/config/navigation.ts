@@ -152,6 +152,22 @@ export const dashboardNavigation: NavigationItem[] = [
     label: "Support",
     href: "/dashboard/support",
     icon: "message",
+    children: [
+      {
+        id: "dashboard-support-data",
+        label: "Data",
+        children: [
+          { id: "dashboard-support-tickets", label: "Support tickets", href: "/dashboard/support" },
+        ],
+      },
+      {
+        id: "dashboard-support-add",
+        label: "Add",
+        children: [
+          { id: "dashboard-support-create", label: "Support ticket", href: "/dashboard/support?view=add" },
+        ],
+      },
+    ],
   },
   {
     id: "dashboard-profile",
@@ -168,6 +184,22 @@ export const dashboardNavigation: NavigationItem[] = [
         id: "dashboard-profile-addresses",
         label: "Address book",
         href: "/dashboard/profile/addresses",
+        children: [
+          {
+            id: "dashboard-addresses-data",
+            label: "Data",
+            children: [
+              { id: "dashboard-address-list", label: "Addresses", href: "/dashboard/profile/addresses" },
+            ],
+          },
+          {
+            id: "dashboard-addresses-add",
+            label: "Add",
+            children: [
+              { id: "dashboard-address-create", label: "Address", href: "/dashboard/profile/addresses?view=add" },
+            ],
+          },
+        ],
       },
       {
         id: "dashboard-profile-security",
@@ -196,24 +228,21 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/healthcare/doctors",
         children: [
           {
-            id: "admin-doctor-list",
-            label: "Doctor profiles",
-            href: "/admin/healthcare/doctors",
+            id: "admin-doctors-data",
+            label: "Data",
+            children: [
+              { id: "admin-doctor-list", label: "Doctor profiles", href: "/admin/healthcare/doctors" },
+              { id: "admin-medical-departments", label: "Departments", href: "/admin/healthcare/departments" },
+              { id: "admin-doctor-schedules", label: "Schedules", href: "/admin/healthcare/schedules" },
+            ],
           },
           {
-            id: "admin-doctor-create",
-            label: "Add doctor",
-            href: "/admin/healthcare/doctors/create",
-          },
-          {
-            id: "admin-medical-departments",
-            label: "Departments",
-            href: "/admin/healthcare/departments",
-          },
-          {
-            id: "admin-doctor-schedules",
-            label: "Schedules",
-            href: "/admin/healthcare/schedules",
+            id: "admin-doctors-add",
+            label: "Add",
+            children: [
+              { id: "admin-doctor-create", label: "Doctor", href: "/admin/healthcare/doctors/create" },
+              { id: "admin-medical-department-create", label: "Department", href: "/admin/healthcare/departments?view=add" },
+            ],
           },
         ],
       },
@@ -223,20 +252,20 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/healthcare/appointments",
         children: [
           {
-            id: "admin-all-appointments",
-            label: "All appointments",
-            href: "/admin/healthcare/appointments/all",
+            id: "admin-appointments-data",
+            label: "Data",
+            children: [
+              { id: "admin-all-appointments", label: "All appointments", href: "/admin/healthcare/appointments/all" },
+              { id: "admin-pending-appointments", label: "Pending requests", href: "/admin/healthcare/appointments/pending", badge: "8" },
+              { id: "admin-appointment-schedule", label: "Schedule", href: "/admin/healthcare/appointments/schedule" },
+            ],
           },
           {
-            id: "admin-pending-appointments",
-            label: "Pending requests",
-            href: "/admin/healthcare/appointments/pending",
-            badge: "8",
-          },
-          {
-            id: "admin-appointment-schedule",
-            label: "Schedule",
-            href: "/admin/healthcare/appointments/schedule",
+            id: "admin-appointments-add",
+            label: "Add",
+            children: [
+              { id: "admin-appointment-create", label: "Appointment", href: "/admin/healthcare/appointments/create" },
+            ],
           },
         ],
       },
@@ -268,14 +297,19 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/healthcare/prescriptions",
         children: [
           {
-            id: "admin-create-prescription",
-            label: "Create prescription",
-            href: "/admin/healthcare/prescriptions/create",
+            id: "admin-prescriptions-data",
+            label: "Data",
+            children: [
+              { id: "admin-prescription-list", label: "Prescriptions", href: "/admin/healthcare/prescriptions" },
+              { id: "admin-prescription-history", label: "Prescription history", href: "/admin/healthcare/prescriptions/history" },
+            ],
           },
           {
-            id: "admin-prescription-history",
-            label: "Prescription history",
-            href: "/admin/healthcare/prescriptions/history",
+            id: "admin-prescriptions-add",
+            label: "Add",
+            children: [
+              { id: "admin-create-prescription", label: "Prescription", href: "/admin/healthcare/prescriptions/create" },
+            ],
           },
         ],
       },
@@ -283,6 +317,22 @@ export const adminNavigation: NavigationItem[] = [
         id: "admin-wellness",
         label: "Wellness programs",
         href: "/admin/healthcare/programs",
+        children: [
+          {
+            id: "admin-wellness-data",
+            label: "Data",
+            children: [
+              { id: "admin-wellness-programs", label: "Programs", href: "/admin/healthcare/programs" },
+            ],
+          },
+          {
+            id: "admin-wellness-add",
+            label: "Add",
+            children: [
+              { id: "admin-wellness-program-create", label: "Program", href: "/admin/healthcare/programs?view=add" },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -326,8 +376,48 @@ export const adminNavigation: NavigationItem[] = [
         ],
       },
       { id: "admin-commerce-payments", label: "Payments", href: "/admin/commerce/payments" },
-      { id: "admin-coupons", label: "Coupons", href: "/admin/commerce/coupons" },
-      { id: "admin-commerce-settings", label: "Shipping settings", href: "/admin/commerce/settings" },
+      {
+        id: "admin-coupons",
+        label: "Coupons",
+        href: "/admin/commerce/coupons",
+        children: [
+          {
+            id: "admin-coupons-data",
+            label: "Data",
+            children: [
+              { id: "admin-coupon-list", label: "Coupons", href: "/admin/commerce/coupons" },
+            ],
+          },
+          {
+            id: "admin-coupons-add",
+            label: "Add",
+            children: [
+              { id: "admin-coupon-create", label: "Coupon", href: "/admin/commerce/coupons?view=add" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "admin-commerce-settings",
+        label: "Shipping settings",
+        href: "/admin/commerce/settings",
+        children: [
+          {
+            id: "admin-shipping-data",
+            label: "Data",
+            children: [
+              { id: "admin-shipping-methods", label: "Shipping methods", href: "/admin/commerce/settings" },
+            ],
+          },
+          {
+            id: "admin-shipping-add",
+            label: "Add",
+            children: [
+              { id: "admin-shipping-method-create", label: "Shipping method", href: "/admin/commerce/settings?view=add" },
+            ],
+          },
+        ],
+      },
       { id: "admin-reviews", label: "Reviews", href: "/admin/commerce/reviews" },
       { id: "admin-commerce-reports", label: "Reports", href: "/admin/commerce/reports" },
     ],
@@ -343,24 +433,21 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/learning/courses",
         children: [
           {
-            id: "admin-course-list",
-            label: "All courses",
-            href: "/admin/learning/courses/all",
+            id: "admin-courses-data",
+            label: "Data",
+            children: [
+              { id: "admin-course-list", label: "All courses", href: "/admin/learning/courses/all" },
+              { id: "admin-course-categories", label: "Categories & instructors", href: "/admin/learning/courses/categories" },
+              { id: "admin-course-content", label: "Lessons & content", href: "/admin/learning/courses/content" },
+            ],
           },
           {
-            id: "admin-course-create",
-            label: "Create course",
-            href: "/admin/learning/courses/create",
-          },
-          {
-            id: "admin-course-categories",
-            label: "Categories",
-            href: "/admin/learning/courses/categories",
-          },
-          {
-            id: "admin-course-content",
-            label: "Lessons & content",
-            href: "/admin/learning/courses/content",
+            id: "admin-courses-add",
+            label: "Add",
+            children: [
+              { id: "admin-course-create", label: "Course", href: "/admin/learning/courses/create" },
+              { id: "admin-course-catalog-create", label: "Category / instructor", href: "/admin/learning/courses/categories?view=add" },
+            ],
           },
         ],
       },
@@ -370,19 +457,21 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/learning/enrollments",
         children: [
           {
-            id: "admin-students",
-            label: "Students",
-            href: "/admin/learning/enrollments/students",
+            id: "admin-enrollments-data",
+            label: "Data",
+            children: [
+              { id: "admin-enrollment-list", label: "Enrollments", href: "/admin/learning/enrollments" },
+              { id: "admin-students", label: "Students", href: "/admin/learning/enrollments/students" },
+              { id: "admin-progress", label: "Progress", href: "/admin/learning/enrollments/progress" },
+              { id: "admin-completion", label: "Completion", href: "/admin/learning/enrollments/completion" },
+            ],
           },
           {
-            id: "admin-progress",
-            label: "Progress",
-            href: "/admin/learning/enrollments/progress",
-          },
-          {
-            id: "admin-completion",
-            label: "Completion",
-            href: "/admin/learning/enrollments/completion",
+            id: "admin-enrollments-add",
+            label: "Add",
+            children: [
+              { id: "admin-enrollment-create", label: "Enrollment", href: "/admin/learning/enrollments?view=add" },
+            ],
           },
         ],
       },
@@ -390,6 +479,22 @@ export const adminNavigation: NavigationItem[] = [
         id: "admin-assessments",
         label: "Assessments",
         href: "/admin/learning/assessments",
+        children: [
+          {
+            id: "admin-assessments-data",
+            label: "Data",
+            children: [
+              { id: "admin-assessment-list", label: "Assessments", href: "/admin/learning/assessments" },
+            ],
+          },
+          {
+            id: "admin-assessments-add",
+            label: "Add",
+            children: [
+              { id: "admin-assessment-create", label: "Assessment", href: "/admin/learning/assessments?view=add" },
+            ],
+          },
+        ],
       },
       {
         id: "admin-certificates",
@@ -403,6 +508,25 @@ export const adminNavigation: NavigationItem[] = [
     label: "Website management",
     href: "/admin/website",
     icon: "globe",
+    children: [
+      {
+        id: "admin-website-data",
+        label: "Data",
+        children: [
+          { id: "admin-website-overview", label: "Website overview", href: "/admin/website" },
+          { id: "admin-website-media", label: "Media", href: "/admin/website/media" },
+          { id: "admin-website-settings", label: "Website settings", href: "/admin/website/settings" },
+        ],
+      },
+      {
+        id: "admin-website-add",
+        label: "Add",
+        children: [
+          { id: "admin-website-page-create", label: "Page", href: "/admin/website/pages/create" },
+          { id: "admin-website-media-create", label: "Media", href: "/admin/website/media?view=add" },
+        ],
+      },
+    ],
   },
   {
     id: "admin-messages",
@@ -410,7 +534,27 @@ export const adminNavigation: NavigationItem[] = [
     href: "/admin/messages",
     icon: "message",
     children: [
-      { id: "admin-messaging-campaigns", label: "Messaging", href: "/admin/messages" },
+      {
+        id: "admin-messaging-campaigns",
+        label: "Messaging",
+        href: "/admin/messages",
+        children: [
+          {
+            id: "admin-messaging-data",
+            label: "Data",
+            children: [
+              { id: "admin-messaging-records", label: "Messages", href: "/admin/messages" },
+            ],
+          },
+          {
+            id: "admin-messaging-add",
+            label: "Add",
+            children: [
+              { id: "admin-messaging-create", label: "Campaign / template", href: "/admin/messages?view=add" },
+            ],
+          },
+        ],
+      },
       { id: "admin-support-tickets", label: "Support tickets", href: "/admin/messages/support" },
     ],
   },
@@ -446,6 +590,22 @@ export const adminNavigation: NavigationItem[] = [
     label: "Notifications",
     href: "/admin/notifications",
     icon: "bell",
+    children: [
+      {
+        id: "admin-notifications-data",
+        label: "Data",
+        children: [
+          { id: "admin-notification-list", label: "Notifications", href: "/admin/notifications" },
+        ],
+      },
+      {
+        id: "admin-notifications-add",
+        label: "Add",
+        children: [
+          { id: "admin-notification-create", label: "Notification", href: "/admin/notifications?view=add" },
+        ],
+      },
+    ],
   },
   {
     id: "admin-insights",
@@ -512,19 +672,19 @@ export const superAdminNavigation: NavigationItem[] = [
         href: "/super-admin/administration/admins",
         children: [
           {
-            id: "super-admin-admin-list",
-            label: "All admins",
-            href: "/super-admin/administration/admins",
+            id: "super-admin-admins-data",
+            label: "Data",
+            children: [
+              { id: "super-admin-admin-list", label: "All admins", href: "/super-admin/administration/admins" },
+              { id: "super-admin-admin-sessions", label: "Sessions", href: "/super-admin/security" },
+            ],
           },
           {
-            id: "super-admin-create-admin",
-            label: "Create admin",
-            href: "/super-admin/administration/admins/create",
-          },
-          {
-            id: "super-admin-admin-sessions",
-            label: "Sessions",
-            href: "/super-admin/security",
+            id: "super-admin-admins-add",
+            label: "Add",
+            children: [
+              { id: "super-admin-create-admin", label: "Admin", href: "/super-admin/administration/admins/create" },
+            ],
           },
         ],
       },
@@ -534,14 +694,18 @@ export const superAdminNavigation: NavigationItem[] = [
         href: "/super-admin/administration/roles",
         children: [
           {
-            id: "super-admin-role-presets",
-            label: "All roles",
-            href: "/super-admin/administration/roles",
+            id: "super-admin-roles-data",
+            label: "Data",
+            children: [
+              { id: "super-admin-role-presets", label: "All roles", href: "/super-admin/administration/roles" },
+            ],
           },
           {
-            id: "super-admin-permission-matrix",
-            label: "Create custom role",
-            href: "/super-admin/administration/roles/create",
+            id: "super-admin-roles-add",
+            label: "Add",
+            children: [
+              { id: "super-admin-permission-matrix", label: "Custom role", href: "/super-admin/administration/roles/create" },
+            ],
           },
         ],
       },

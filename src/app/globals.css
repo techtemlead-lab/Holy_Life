@@ -8627,11 +8627,95 @@ html[data-theme="dark"] :is(.admin-form-section-heading span,.managed-record > s
   opacity: 0.72;
 }
 
-/* Grandchildren remain workspace tabs by default. Only the Super Admin owner shell
-   exposes one extra sidebar level inside Master Admin operations. */
+/* V11.25 recursive sidebar: management branches may expose Data -> entity
+   and Add -> entity at any internal panel depth. */
 .sidebar-submenu-depth-2,
-.sidebar-link-depth-2 {
-  display: none !important;
+.sidebar-submenu-depth-3,
+.sidebar-submenu-depth-4,
+.sidebar-submenu-depth-5 {
+  display: block;
+  margin: 2px 0 5px 17px;
+  padding: 2px 0 2px 9px;
+  border-left: 1px solid rgb(255 255 255 / 8%);
+}
+
+.sidebar-link-depth-2,
+.sidebar-link-depth-3,
+.sidebar-link-depth-4,
+.sidebar-link-depth-5 {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  margin-left: 0;
+  padding: 5px 8px 5px 14px;
+  border-radius: 7px;
+  color: var(--sidebar-muted);
+  font-size: 12.4px;
+}
+
+.sidebar-link-depth-3 {
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.sidebar-link-depth-4,
+.sidebar-link-depth-5 {
+  min-height: 30px;
+  font-size: 11.75px;
+}
+
+.sidebar-tree-trigger {
+  width: 100%;
+  cursor: pointer;
+}
+
+.sidebar-tree-trigger .sidebar-chevron {
+  margin-left: auto;
+}
+
+.sidebar-tree-item.is-open > .sidebar-tree-trigger .sidebar-chevron {
+  transform: rotate(90deg);
+}
+
+.sidebar-link-depth-2:hover,
+.sidebar-link-depth-3:hover,
+.sidebar-link-depth-4:hover,
+.sidebar-link-depth-5:hover,
+.sidebar-link-depth-2.is-active,
+.sidebar-link-depth-3.is-active,
+.sidebar-link-depth-4.is-active,
+.sidebar-link-depth-5.is-active {
+  color: var(--sidebar-text);
+  background: rgb(255 255 255 / 5.5%);
+}
+
+.sidebar-link-depth-2.is-active,
+.sidebar-link-depth-3.is-active,
+.sidebar-link-depth-4.is-active,
+.sidebar-link-depth-5.is-active {
+  color: #ffffff;
+  background: rgb(43 158 132 / 18%);
+}
+
+.sidebar-link-depth-2 .sidebar-link-marker,
+.sidebar-link-depth-3 .sidebar-link-marker,
+.sidebar-link-depth-4 .sidebar-link-marker,
+.sidebar-link-depth-5 .sidebar-link-marker {
+  width: 4px;
+  height: 4px;
+  border: 0;
+  background: currentColor;
+  opacity: 0.62;
+}
+
+.panel-app.is-compact .sidebar-submenu {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .panel-app.is-compact .panel-sidebar.is-mobile-open .sidebar-submenu {
+    display: block;
+  }
 }
 
 .panel-surface-super-admin
