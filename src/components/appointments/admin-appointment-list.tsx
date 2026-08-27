@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
 import { AppointmentDirectoryFilters } from "@/components/appointments/appointment-directory-filters";
 import { AppointmentFlash, AppointmentStatusBadge } from "@/components/appointments/appointment-ui";
-import { ButtonLink, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { appointmentAccessWhere, doctorAccessWhere } from "@/lib/appointments/access";
 import { dateInputToUtc, formatDisplayDate, formatDisplayTime, todayInDhaka } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
@@ -58,7 +58,8 @@ export async function AdminAppointmentList({
 
   return (
     <>
-      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Appointments" }]} description="Manage live appointment requests, confirmation, check-in, consultation flow, completion, cancellation, and rescheduling." eyebrow="Appointment operations" title="Appointment management" actions={<ButtonLink href="/admin/healthcare/appointments/create" icon="appointment">New appointment</ButtonLink>} />
+      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Appointments" }]} description="Manage live appointment requests, confirmation, check-in, consultation flow, completion, cancellation, and rescheduling." eyebrow="Appointment operations" title="Appointment management" />
+      <ManagementModeTabs addHref="/admin/healthcare/appointments/create" addLabel="Add appointment" baseHref="/admin/healthcare/appointments" dataLabel="Appointments" mode="data" />
       <AppointmentFlash error={params.error} success={params.success} />
       <section className="metric-grid metric-grid-four"><MetricCard helper={`${count("PENDING")} pending`} icon="appointment" label="Today's queue" tone="health" value={String(activeQueue)} /><MetricCard helper="Ready for reception" icon="calendar" label="Confirmed" tone="success" value={String(count("CONFIRMED"))} /><MetricCard helper="Patient arrived" icon="users" label="Checked in" tone="warning" value={String(count("CHECKED_IN"))} /><MetricCard helper="Finished today" icon="activity" label="Completed" value={String(count("COMPLETED"))} /></section>
       <section className="filter-panel healthcare-filter-panel">

@@ -27,6 +27,11 @@ export const dashboardNavigation: NavigationItem[] = [
         href: "/dashboard/healthcare/appointments",
         children: [
           {
+            id: "dashboard-all-appointments",
+            label: "All",
+            href: "/dashboard/healthcare/appointments",
+          },
+          {
             id: "dashboard-upcoming-appointments",
             label: "Upcoming",
             href: "/dashboard/healthcare/appointments/upcoming",
@@ -66,6 +71,11 @@ export const dashboardNavigation: NavigationItem[] = [
         href: "/dashboard/learning/courses",
         children: [
           {
+            id: "dashboard-all-courses",
+            label: "All",
+            href: "/dashboard/learning/courses",
+          },
+          {
             id: "dashboard-active-courses",
             label: "In progress",
             href: "/dashboard/learning/courses/active",
@@ -99,6 +109,11 @@ export const dashboardNavigation: NavigationItem[] = [
         label: "My orders",
         href: "/dashboard/shopping/orders",
         children: [
+          {
+            id: "dashboard-all-orders",
+            label: "All orders",
+            href: "/dashboard/shopping/orders",
+          },
           {
             id: "dashboard-active-orders",
             label: "Active orders",
@@ -197,13 +212,8 @@ export const adminNavigation: NavigationItem[] = [
         children: [
           {
             id: "admin-doctor-list",
-            label: "Doctor profiles",
+            label: "Doctors",
             href: "/admin/healthcare/doctors",
-          },
-          {
-            id: "admin-doctor-create",
-            label: "Add doctor",
-            href: "/admin/healthcare/doctors/create",
           },
           {
             id: "admin-medical-departments",
@@ -268,9 +278,9 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/healthcare/prescriptions",
         children: [
           {
-            id: "admin-create-prescription",
-            label: "Create prescription",
-            href: "/admin/healthcare/prescriptions/create",
+            id: "admin-prescription-list",
+            label: "Prescriptions",
+            href: "/admin/healthcare/prescriptions",
           },
           {
             id: "admin-prescription-history",
@@ -329,13 +339,8 @@ export const adminNavigation: NavigationItem[] = [
         children: [
           {
             id: "admin-course-list",
-            label: "All courses",
-            href: "/admin/learning/courses/all",
-          },
-          {
-            id: "admin-course-create",
-            label: "Create course",
-            href: "/admin/learning/courses/create",
+            label: "Courses",
+            href: "/admin/learning/courses",
           },
           {
             id: "admin-course-categories",
@@ -354,6 +359,11 @@ export const adminNavigation: NavigationItem[] = [
         label: "Enrollments",
         href: "/admin/learning/enrollments",
         children: [
+          {
+            id: "admin-enrollment-list",
+            label: "Enrollments",
+            href: "/admin/learning/enrollments",
+          },
           {
             id: "admin-students",
             label: "Students",
@@ -498,13 +508,8 @@ export const superAdminNavigation: NavigationItem[] = [
         children: [
           {
             id: "super-admin-admin-list",
-            label: "All admins",
+            label: "Admins",
             href: "/super-admin/administration/admins",
-          },
-          {
-            id: "super-admin-create-admin",
-            label: "Create admin",
-            href: "/super-admin/administration/admins/create",
           },
           {
             id: "super-admin-admin-sessions",
@@ -517,18 +522,6 @@ export const superAdminNavigation: NavigationItem[] = [
         id: "super-admin-roles",
         label: "Roles & permissions",
         href: "/super-admin/administration/roles",
-        children: [
-          {
-            id: "super-admin-role-presets",
-            label: "All roles",
-            href: "/super-admin/administration/roles",
-          },
-          {
-            id: "super-admin-permission-matrix",
-            label: "Create custom role",
-            href: "/super-admin/administration/roles/create",
-          },
-        ],
       },
     ],
   },

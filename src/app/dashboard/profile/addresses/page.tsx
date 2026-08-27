@@ -5,7 +5,6 @@ import {
   PageHeader,
   SectionCard,
   StatusBadge,
-  TabBar,
 } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { addressBook } from "@/lib/dashboard/queries";
@@ -158,13 +157,6 @@ export default async function AddressBookPage({
         ]}
         eyebrow="Account"
         title="Address book"
-      />
-      <TabBar
-        items={[
-          { label: "Profile", href: "/dashboard/profile" },
-          { label: "Address book", href: "/dashboard/profile/addresses", active: true, count: String(addresses.length) },
-          { label: "Security & sessions", href: "/dashboard/profile/security" },
-        ]}
       />
       <ManagementModeTabs addLabel="Add address" baseHref="/dashboard/profile/addresses" dataLabel="Addresses" mode={mode} />
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}

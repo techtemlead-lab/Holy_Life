@@ -1,4 +1,4 @@
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -15,6 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <div className="admin-page">
       <PageHeader eyebrow="Learning" title="Create course" description="Create a bilingual course record with real public media, pricing and enrollment controls." />
+      <ManagementModeTabs addHref="/admin/learning/courses/create" addLabel="Add course" baseHref="/admin/learning/courses" dataLabel="Courses" mode="add" />
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       <SectionCard title="Course details">
         <form action="/api/admin/learning/courses" className="panel-form" method="post">

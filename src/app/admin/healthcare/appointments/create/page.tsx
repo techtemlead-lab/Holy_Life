@@ -1,5 +1,5 @@
 import { AppointmentFlash, DoctorAvatar, SlotPicker } from "@/components/appointments/appointment-ui";
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { getDoctorAvailability, listActiveDoctors } from "@/lib/appointments/queries";
@@ -20,6 +20,7 @@ export default async function CreateAppointmentPage({ searchParams }: { searchPa
   return (
     <>
       <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Appointments", href: "/admin/healthcare/appointments" }, { label: "Create" }]} description="Create and immediately confirm an appointment for a patient from reception or phone support." eyebrow="Manual booking" title="New appointment" />
+      <ManagementModeTabs addHref="/admin/healthcare/appointments/create" addLabel="Add appointment" baseHref="/admin/healthcare/appointments" dataLabel="Appointments" mode="add" />
       <AppointmentFlash error={params.error} success={params.success} />
       <div className="content-grid content-grid-main">
         <div className="content-stack">

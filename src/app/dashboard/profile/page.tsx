@@ -1,4 +1,4 @@
-import { ButtonLink, PageHeader, ProgressBar, SectionCard, StatusBadge, TabBar } from "@/components/ui/panel-ui";
+import { ButtonLink, PageHeader, ProgressBar, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { dashboardProfile } from "@/lib/dashboard/queries";
 import { profileCompletion } from "@/lib/dashboard/status";
@@ -34,11 +34,6 @@ export default async function ProfilePage({
         title="Profile & health details"
         actions={<ButtonLink href="/dashboard/profile/security" icon="shield">Security sessions</ButtonLink>}
       />
-      <TabBar items={[
-        { label: "Profile", href: "/dashboard/profile", active: true },
-        { label: "Address book", href: "/dashboard/profile/addresses" },
-        { label: "Security & sessions", href: "/dashboard/profile/security" },
-      ]} />
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 

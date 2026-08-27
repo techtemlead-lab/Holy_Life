@@ -1,5 +1,5 @@
 import { AdminAccessBuilder, type AdminAccessRole } from "@/components/rbac/admin-access-builder";
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { appOrigin } from "@/lib/auth/config";
 import { db } from "@/lib/db";
@@ -48,6 +48,7 @@ export default async function CreateAdminPage({
         eyebrow="Admin onboarding"
         title="Create or invite admin"
       />
+      <ManagementModeTabs addHref="/super-admin/administration/admins/create" addLabel="Add admin" baseHref="/super-admin/administration/admins" dataLabel="Admins" mode="add" />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
       {invitationUrl ? (

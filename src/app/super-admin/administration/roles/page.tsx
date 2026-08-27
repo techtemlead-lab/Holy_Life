@@ -1,4 +1,4 @@
-import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, ManagementModeTabs, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -15,12 +15,12 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        actions={<ButtonLink href="/super-admin/administration/roles/create">Create custom role</ButtonLink>}
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Administration" }, { label: "Roles & permissions" }]}
         description="Preset and custom roles support multiple assignments, nested permissions, default data scopes, cloning, renaming, and archive-only removal."
         eyebrow="Role authorization"
         title="Roles & permission matrix"
       />
+      <ManagementModeTabs addHref="/super-admin/administration/roles/create" addLabel="Add role" baseHref="/super-admin/administration/roles" dataLabel="Roles" mode="data" />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
       <SectionCard title="Admin roles" description="System roles can be renamed and their permissions customized, but protected roles cannot be archived.">

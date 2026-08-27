@@ -45,7 +45,6 @@ export default async function AdminManagementPage({
   return (
     <>
       <PageHeader
-        actions={<ButtonLink href="/super-admin/administration/admins/create">Create or invite admin</ButtonLink>}
         breadcrumbs={[
           { label: "Super Admin", href: "/super-admin" },
           { label: "Administration" },
@@ -55,6 +54,7 @@ export default async function AdminManagementPage({
         eyebrow="Admin access control"
         title="Admin management"
       />
+      <ManagementModeTabs addHref="/super-admin/administration/admins/create" addLabel="Add admin" baseHref="/super-admin/administration/admins" dataLabel="Admins" mode="data" />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
 

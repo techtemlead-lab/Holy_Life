@@ -1,4 +1,4 @@
-import { PageHeader, SectionCard, StatusBadge, TabBar } from "@/components/ui/panel-ui";
+import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -35,10 +35,6 @@ export default async function SecurityPage({
         eyebrow="Account security"
         title="Security & sessions"
       />
-      <TabBar items={[
-        { label: "Profile", href: "/dashboard/profile" },
-        { label: "Security & sessions", href: "/dashboard/profile/security", active: true, count: String(sessions.length) },
-      ]} />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
       <div className="content-stack">

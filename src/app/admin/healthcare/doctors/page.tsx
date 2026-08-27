@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appointment-ui";
 import { DoctorDirectoryFilters } from "@/components/appointments/doctor-directory-filters";
-import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ManagementModeTabs, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { db } from "@/lib/db";
@@ -29,7 +29,8 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Doctors" }]} description="Manage public doctor profiles, fees, status, and linked weekly schedules." eyebrow="Healthcare team" title="Doctor management" actions={<ButtonLink href="/admin/healthcare/doctors/create" icon="doctor">Add doctor</ButtonLink>} />
+      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Doctors" }]} description="Manage public doctor profiles, fees, status, and linked weekly schedules." eyebrow="Healthcare team" title="Doctor management" />
+      <ManagementModeTabs addHref="/admin/healthcare/doctors/create" addLabel="Add doctor" baseHref="/admin/healthcare/doctors" dataLabel="Doctors" mode="data" />
       <AppointmentFlash error={params.error} success={params.success} />
       <section className="metric-grid metric-grid-four">
         <MetricCard helper="Available publicly" icon="doctor" label="Active doctors" tone="health" value={String(countFor("ACTIVE"))} />
