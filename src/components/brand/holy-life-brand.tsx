@@ -1,6 +1,6 @@
-import type { SVGProps } from "react";
+import type { ImgHTMLAttributes } from "react";
 
-type HolyLifeMarkProps = SVGProps<SVGSVGElement> & {
+type HolyLifeMarkProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "alt" | "height" | "src" | "width"> & {
   size?: number;
   title?: string;
 };
@@ -12,33 +12,17 @@ export function HolyLifeMark({
   ...props
 }: HolyLifeMarkProps) {
   return (
-    <svg
+    <img
+      alt={title ?? ""}
       aria-hidden={title ? undefined : true}
       className={`holy-life-mark ${className}`.trim()}
-      fill="none"
-      focusable="false"
+      decoding="async"
+      draggable={false}
       height={size}
-      role={title ? "img" : undefined}
-      viewBox="0 0 48 48"
+      src="/holy-life-logo-hd.png"
+      title={title}
       width={size}
       {...props}
-    >
-      {title ? <title>{title}</title> : null}
-      <path
-        className="holy-life-mark-structure"
-        d="M12 8v32M36 8v32"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="5"
-      />
-      <path
-        className="holy-life-mark-pulse"
-        d="M12 24h7l4-8 5 16 4-8h4"
-        stroke="var(--holy-life-mark-accent, currentColor)"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="4.2"
-      />
-    </svg>
+    />
   );
 }

@@ -15322,3 +15322,158 @@ html[data-theme="dark"] .public-site .cms-hero-context-about {
     radial-gradient(circle at 90% 10%, rgb(91 145 208 / 9%), transparent 26%),
     linear-gradient(180deg, #0d181b 0%, #0b1417 100%);
 }
+
+/* ==========================================================================
+   Holy Life V11.21 — compact appearance toggle + supplied HD picture logo
+   ========================================================================== */
+
+.holy-life-mark {
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  color: initial;
+  filter: none;
+}
+
+.public-brand-mark-v20 .holy-life-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.public-footer-brand-mark .holy-life-mark {
+  width: 38px;
+  height: 38px;
+}
+
+.auth-brand-mark .holy-life-mark {
+  width: 48px;
+  height: 48px;
+}
+
+.panel-sidebar .brand-mark-holy-life .holy-life-mark {
+  width: 38px;
+  height: 38px;
+}
+
+.public-mobile-brand .holy-life-mark {
+  width: 38px;
+  height: 38px;
+}
+
+/* One-click appearance control: moon in light mode, sun in dark mode. */
+.theme-toggle-button {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle-button:hover {
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  color: var(--text);
+  background: var(--surface-soft);
+}
+
+.theme-toggle-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--hl-focus-ring) 58%, transparent);
+  outline-offset: 2px;
+}
+
+/* The old popup selector is intentionally retired. */
+.theme-selector,
+.theme-selector-trigger,
+.theme-selector-menu,
+.theme-selector-check-placeholder {
+  display: none !important;
+}
+
+.preferences-controls-mobile {
+  width: 100%;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+}
+
+.preferences-controls-mobile .theme-toggle-button {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+}
+
+.preferences-controls-auth .theme-toggle-button {
+  width: 38px;
+  min-width: 38px;
+}
+
+.panel-topbar .theme-toggle-button {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.public-header-v20 .theme-toggle-button {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border-color: color-mix(in srgb, var(--hl-border) 82%, transparent);
+  background: color-mix(in srgb, var(--hl-surface) 94%, transparent);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .holy-life-mark {
+  color: initial;
+  --holy-life-mark-accent: initial;
+  filter: none;
+}
+
+html[data-theme="dark"] .theme-toggle-button {
+  border-color: var(--hl-border);
+  color: var(--hl-text-secondary);
+  background: var(--hl-surface-raised);
+}
+
+html[data-theme="dark"] .theme-toggle-button:hover {
+  color: var(--hl-text-primary);
+  background: var(--hl-surface);
+}
+
+@media (max-width: 760px) {
+  .public-brand-mark-v20 .holy-life-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .preferences-controls-mobile {
+    grid-template-columns: 92px 42px;
+  }
+
+  .preferences-controls-mobile .locale-switcher {
+    width: 92px;
+  }
+}
+
+@media (max-width: 430px) {
+  .preferences-controls-mobile {
+    grid-template-columns: minmax(0, 1fr) 42px;
+  }
+
+  .preferences-controls-mobile .locale-switcher {
+    width: 100%;
+  }
+}

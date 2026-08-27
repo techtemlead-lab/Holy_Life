@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Holy Life health, fitness, wellness, learning, and commerce platform.",
   icons: {
-    icon: [{ url: "/brand-mark.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/brand-mark.png", type: "image/png", sizes: "512x512" }],
   },
   openGraph: {
     type: "website",

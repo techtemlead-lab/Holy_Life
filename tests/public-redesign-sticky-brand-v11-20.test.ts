@@ -6,22 +6,23 @@ function read(path: string) {
   return readFileSync(path, "utf8");
 }
 
-test("V11.20 uses one reusable Holy Life H-plus-pulse mark across public, auth and panel shells", () => {
+test("Holy Life uses the supplied picture logo through one reusable component across public, auth and panel shells", () => {
   const brand = read("src/components/brand/holy-life-brand.tsx");
   const shell = read("src/components/layout/public-shell.tsx");
   const mobile = read("src/components/layout/public-mobile-menu.tsx");
   const auth = read("src/components/auth/auth-shell.tsx");
   const panel = read("src/components/layout/panel-shell.tsx");
-  const favicon = read("public/brand-mark.svg");
+  const layout = read("src/app/layout.tsx");
+  const manifest = read("src/app/manifest.ts");
 
+  assert.match(brand, /src="\/holy-life-logo-hd\.png"/);
   assert.match(brand, /export function HolyLifeMark/);
-  assert.match(brand, /d="M12 8v32M36 8v32"/);
-  assert.match(brand, /d="M12 24h7l4-8 5 16 4-8h4"/);
   assert.match(shell, /<HolyLifeMark size=\{34\}/);
   assert.match(mobile, /<HolyLifeMark size=\{34\}/);
   assert.match(auth, /<HolyLifeMark size=\{42\}/);
   assert.match(panel, /<HolyLifeMark size=\{34\}/);
-  assert.match(favicon, /M17 12v40M47 12v40/);
+  assert.match(layout, /\/brand-mark\.png/);
+  assert.match(manifest, /\/brand-mark\.png/);
 });
 
 test("V11.20 appointment selector is constrained sticky on desktop", () => {

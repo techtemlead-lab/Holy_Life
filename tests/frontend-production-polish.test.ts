@@ -34,18 +34,19 @@ test("Bangla navigation and shared panel chrome are Bangla-first", () => {
   assert.match(superLayout, /"মালিকের নিয়ন্ত্রণ কেন্দ্র"/);
 });
 
-test("language and theme controls are separate and the theme menu closes on outside interaction", () => {
+test("language stays separate while appearance is a one-click light-dark icon toggle", () => {
   const preferences = read("src/components/ui/preferences-menu.tsx");
   const css = read("src/app/globals.css");
 
   assert.match(preferences, /className="locale-switcher"/);
   assert.match(preferences, />\s*BN\s*<\/button>/);
   assert.match(preferences, />\s*EN\s*<\/button>/);
-  assert.match(preferences, /className={`theme-selector/);
-  assert.match(preferences, /document\.addEventListener\("pointerdown", onPointerDown\)/);
-  assert.match(preferences, /event\.key === "Escape"/);
-  assert.match(css, /\.locale-switcher/);
-  assert.match(css, /\.theme-selector-menu/);
+  assert.match(preferences, /className="theme-toggle-button"/);
+  assert.match(preferences, /const nextTheme: "light" \| "dark"/);
+  assert.match(preferences, /currentTheme === "dark" \? "sun" : "moon"/);
+  assert.doesNotMatch(preferences, /theme-selector-menu/);
+  assert.doesNotMatch(preferences, /\["light", "dark", "system"\]/);
+  assert.match(css, /\.theme-toggle-button/);
 });
 
 test("dark theme parity and doctor-card repair use semantic surfaces", () => {
