@@ -1,4 +1,4 @@
-import { ButtonLink, ManagementModeTabs, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, ManagementModeTabs, ManagementSearch, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -18,12 +18,12 @@ function statusTone(status: string): "success" | "warning" | "danger" | "neutral
 export default async function AdminManagementPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string; status?: string; roleId?: string; sessions?: string }>;
 }) {
   const params = await searchParams;
   await requireSuperAdminSession();
-  const now = new Date();
-  const [admins, invitations] = await Promise.all([
+  const now = new Date(); const q=(params.q??"").trim().slice(0,120).toLocaleLowerCase(); const status=params.status??""; const roleId=params.roleId??""; const sessions=["ACTIVE","NONE"].includes(params.sessions??"")?params.sessions??"":"";
+  const [rawAdmins, invitations, roles] = await Promise.all([
     db.user.findMany({
       where: {
         isSuperAdmin: false,
@@ -40,7 +40,9 @@ export default async function AdminManagementPage({
       orderBy: { createdAt: "desc" },
       include: { roles: { include: { role: true } } },
     }),
+    db.role.findMany({ where: { isAdminRole: true, status: "ACTIVE" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const admins=rawAdmins.filter(admin=>(!q||[admin.name,admin.email,admin.phone,...admin.roles.map(item=>item.role.name)].some(value=>String(value??"").toLocaleLowerCase().includes(q)))&&(!status||admin.status===status)&&(!roleId||admin.roles.some(item=>item.role.id===roleId))&&(!sessions||(sessions==="ACTIVE"?admin.sessions.length>0:admin.sessions.length===0)));
 
   return (
     <>
@@ -65,6 +67,7 @@ export default async function AdminManagementPage({
         <article className="rbac-summary-card"><span>Active sessions</span><strong>{admins.reduce((sum, item) => sum + item.sessions.length, 0)}</strong></article>
       </div>
 
+      <ManagementSearch action="/super-admin/administration/admins" filterCount={3} hasActiveFilters={Boolean(status||roleId||sessions)} placeholder="Search admin name, contact or role" query={params.q??""} resultLabel={`${admins.length} shown`}><select aria-label="Filter admins by status" className="management-filter-control" defaultValue={status} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INVITED">Invited</option><option value="SUSPENDED">Suspended</option><option value="ARCHIVED">Archived</option></select><select aria-label="Filter admins by role" className="management-filter-control" defaultValue={roleId} name="roleId"><option value="">All roles</option>{roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}</select><select aria-label="Filter admins by active sessions" className="management-filter-control" defaultValue={sessions} name="sessions"><option value="">Any sessions</option><option value="ACTIVE">Has active session</option><option value="NONE">No active session</option></select></ManagementSearch>
       <SectionCard title="Admin accounts" description="Archive-only lifecycle preserves audit history. System owner accounts never appear in this list.">
         <div className="data-table-wrap">
           <table className="data-table">

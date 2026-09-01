@@ -26,7 +26,7 @@ function statusTone(status: WellnessProgramStatus): "success" | "warning" | "neu
 export default async function WellnessProgramsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; error?: string; success?: string; view?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; coachId?: string; enrollment?: string; error?: string; success?: string; view?: string }>;
 }) {
   const [session, preferences, params] = await Promise.all([
     requirePermission("healthcare.wellness.program.view", "/admin/healthcare/programs"),
@@ -38,7 +38,7 @@ export default async function WellnessProgramsPage({
   const canManage = hasPermission(session.user, "healthcare.wellness.program.manage");
   const mode = canManage && (params.view === "add" || Boolean(params.error)) ? "add" : "data";
   const q = (params.q ?? "").trim().slice(0, 120);
-  const status = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? (params.status as WellnessProgramStatus) : undefined;
+  const status = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? (params.status as WellnessProgramStatus) : undefined; const coachId=params.coachId??""; const enrollment=["WITH","WITHOUT"].includes(params.enrollment??"")?params.enrollment??"":"";
 
   const where: Prisma.WellnessProgramWhereInput = {
     ...(status ? { status } : {}),
@@ -50,13 +50,13 @@ export default async function WellnessProgramsPage({
     ] } : {}),
   };
 
-  const [programs, total, active, enrolled, coaches] = await Promise.all([
+  const [rawPrograms, total, active, enrolled, coaches] = await Promise.all([
     mode === "data" ? db.wellnessProgram.findMany({ where, include: { coach: { select: { id: true, name: true } }, _count: { select: { enrollments: true } } }, orderBy: [{ displayOrder: "asc" }, { updatedAt: "desc" }], take: 100 }) : Promise.resolve([]),
     db.wellnessProgram.count(),
     db.wellnessProgram.count({ where: { status: "ACTIVE" } }),
     db.wellnessEnrollment.count({ where: { status: "ACTIVE" } }),
     mode === "add" ? db.user.findMany({ where: { status: "ACTIVE", isSuperAdmin: false, roles: { some: { role: { permissions: { some: { allowed: true, permission: { key: "healthcare.wellness.program.manage" } } } } } } }, select: { id: true, name: true, email: true }, orderBy: { name: "asc" }, take: 100 }) : Promise.resolve([]),
-  ]);
+  ]); const coachMap = new Map<string, { id: string; name: string }>(); for (const item of rawPrograms) if (item.coach) coachMap.set(item.coach.id, item.coach); const coachOptions = Array.from(coachMap.values()).sort((a, b) => a.name.localeCompare(b.name)); const programs=rawPrograms.filter(item=>(!coachId||item.coach?.id===coachId)&&(!enrollment||(enrollment==="WITH"?item._count.enrollments>0:item._count.enrollments===0)));
 
   return (
     <>
@@ -75,7 +75,7 @@ export default async function WellnessProgramsPage({
             <MetricCard helper={locale === "bn" ? "বর্তমান অংশগ্রহণ" : "Current participation"} icon="users" label={locale === "bn" ? "অংশগ্রহণকারী" : "Enrollments"} tone="learning" value={String(enrolled)} />
             <MetricCard helper={locale === "bn" ? "বর্তমান ফিল্টার" : "Current filter"} icon="search" label={locale === "bn" ? "দেখানো হচ্ছে" : "Listed"} value={String(programs.length)} />
           </section>
-          <section className="filter-panel healthcare-filter-panel wellness-filter-panel"><WellnessProgramFilters initialQuery={q} initialStatus={status ?? ""} locale={locale} /></section>
+          <section className="filter-panel healthcare-filter-panel wellness-filter-panel"><WellnessProgramFilters coaches={coachOptions} initialCoachId={coachId} initialEnrollment={enrollment} initialQuery={q} initialStatus={status ?? ""} locale={locale} /></section>
           <SectionCard title={locale === "bn" ? "প্রোগ্রাম ডেটা" : "Program data"}>
             <div className="data-table-wrap"><table className="data-table"><thead><tr><th>{locale === "bn" ? "প্রোগ্রাম" : "Program"}</th><th>{locale === "bn" ? "কোচ" : "Coach"}</th><th>{locale === "bn" ? "সময়কাল" : "Duration"}</th><th>{locale === "bn" ? "সদস্য" : "Members"}</th><th>{locale === "bn" ? "স্ট্যাটাস" : "Status"}</th><th>{locale === "bn" ? "অ্যাকশন" : "Action"}</th></tr></thead><tbody>
               {programs.map((program) => <tr key={program.id}><td><strong>{locale === "bn" ? program.nameBn || program.name : program.name}</strong><span>{program.slug}</span></td><td>{program.coach?.name ?? "—"}</td><td>{program.durationDays} {locale === "bn" ? "দিন" : "days"}</td><td>{program._count.enrollments}</td><td><StatusBadge tone={statusTone(program.status)}>{program.status}</StatusBadge></td><td><ButtonLink href={`/admin/healthcare/programs/${program.id}`} variant="secondary">{locale === "bn" ? "ম্যানেজ" : "Manage"}</ButtonLink></td></tr>)}

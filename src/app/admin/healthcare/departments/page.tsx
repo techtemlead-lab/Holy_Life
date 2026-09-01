@@ -16,15 +16,18 @@ export const dynamic = "force-dynamic";
 export default async function MedicalDepartmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string; q?: string; view?: string }>;
+  searchParams: Promise<{ success?: string; error?: string; q?: string; view?: string; status?: string; doctors?: string; appointments?: string }>;
 }) {
   await requirePermission("healthcare.doctors.department.view", "/admin/healthcare/departments");
 
   const params = await searchParams;
   const mode = params.view === "add" || Boolean(params.error) ? "add" : "data";
   const q = (params.q ?? "").trim().slice(0, 120);
+  const status = ["ACTIVE", "ARCHIVED"].includes(params.status ?? "") ? params.status ?? "" : "";
+  const doctors = ["WITH", "WITHOUT"].includes(params.doctors ?? "") ? params.doctors ?? "" : "";
+  const appointments = ["WITH", "WITHOUT"].includes(params.appointments ?? "") ? params.appointments ?? "" : "";
 
-  const departments = await db.medicalDepartment.findMany({
+  const rawDepartments = await db.medicalDepartment.findMany({
     where:
       mode === "data" && q
         ? {
@@ -41,6 +44,14 @@ export default async function MedicalDepartmentsPage({
     take: 200,
   });
 
+  const departments = rawDepartments.filter((item) => {
+    if (status && (status === "ACTIVE" ? !item.isActive : item.isActive)) return false;
+    if (doctors === "WITH" && item._count.doctors === 0) return false;
+    if (doctors === "WITHOUT" && item._count.doctors > 0) return false;
+    if (appointments === "WITH" && item._count.appointments === 0) return false;
+    if (appointments === "WITHOUT" && item._count.appointments > 0) return false;
+    return true;
+  });
   const active = departments.filter((item) => item.isActive).length;
 
   return (
@@ -68,12 +79,11 @@ export default async function MedicalDepartmentsPage({
             <MetricCard helper="Preserved history" icon="appointment" label="Appointments" value={String(departments.reduce((sum, item) => sum + item._count.appointments, 0))} />
           </section>
 
-          <ManagementSearch
-            action="/admin/healthcare/departments"
-            placeholder="Search department, code or slug"
-            query={q}
-            resultLabel={`${departments.length} shown`}
-          />
+          <ManagementSearch action="/admin/healthcare/departments" filterCount={3} hasActiveFilters={Boolean(status || doctors || appointments)} placeholder="Search department, code or slug" query={q} resultLabel={`${departments.length} shown`}>
+            <select aria-label="Filter departments by status" className="management-filter-control" defaultValue={status} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select>
+            <select aria-label="Filter departments by doctors" className="management-filter-control" defaultValue={doctors} name="doctors"><option value="">Any doctor count</option><option value="WITH">Has doctors</option><option value="WITHOUT">No doctors</option></select>
+            <select aria-label="Filter departments by appointments" className="management-filter-control" defaultValue={appointments} name="appointments"><option value="">Any appointment count</option><option value="WITH">Has appointments</option><option value="WITHOUT">No appointments</option></select>
+          </ManagementSearch>
 
           <SectionCard title="Department data">
             <div className="data-table-wrap medical-department-table-wrap">

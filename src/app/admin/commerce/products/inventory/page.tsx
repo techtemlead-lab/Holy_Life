@@ -13,13 +13,14 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string; stock?: string }>;
 }) {
   await requirePermission("commerce.inventory.stock.view", "/admin/commerce/products/inventory");
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
+  const stock = ["IN", "LOW", "OUT"].includes(query.stock ?? "") ? query.stock ?? "" : "";
 
-  const variants = await db.productVariant.findMany({
+  const rawVariants = await db.productVariant.findMany({
     where: {
       isActive: true,
       product: { status: { not: "ARCHIVED" } },
@@ -43,6 +44,8 @@ export default async function Page({
     take: 250,
   });
 
+  const variants = rawVariants.filter((variant) => { if (stock === "OUT") return variant.stockOnHand <= 0; if (stock === "LOW") return variant.stockOnHand > 0 && variant.stockOnHand <= variant.lowStockAt; if (stock === "IN") return variant.stockOnHand > 0; return true; });
+
   return (
     <div className="admin-page">
       <PageHeader description={`${variants.length} matching active SKU${variants.length === 1 ? "" : "s"}`} eyebrow="Inventory data" title="Stock ledger" />
@@ -51,12 +54,9 @@ export default async function Page({
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <SectionCard title="Variants">
-        <ManagementSearch
-          action="/admin/commerce/products/inventory"
-          placeholder="Search product, variant or SKU"
-          query={q}
-          resultLabel={`${variants.length} shown`}
-        />
+        <ManagementSearch action="/admin/commerce/products/inventory" filterCount={1} hasActiveFilters={Boolean(stock)} placeholder="Search product, variant or SKU" query={q} resultLabel={`${variants.length} shown`}>
+          <select aria-label="Filter inventory by stock state" className="management-filter-control" defaultValue={stock} name="stock"><option value="">All stock</option><option value="IN">In stock</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option></select>
+        </ManagementSearch>
 
         <div className="data-table-wrap">
           <table className="data-table">

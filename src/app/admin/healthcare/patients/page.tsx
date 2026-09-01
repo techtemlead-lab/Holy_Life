@@ -14,12 +14,12 @@ export const dynamic = "force-dynamic";
 export default async function PatientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; success?: string; error?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; account?: string; success?: string; error?: string }>;
 }) {
   const session = await requirePermission("healthcare.patients.patient.view", "/admin/healthcare/patients");
   const params = await searchParams;
   const canViewClinical = hasPermission(session.user, "healthcare.patients.clinical-record.view");
-  const q = params.q?.trim().slice(0, 100) ?? "";
+  const q = params.q?.trim().slice(0, 100) ?? ""; const status = params.status === "ACTIVE" || params.status === "ARCHIVED" ? params.status : undefined; const account=["LINKED","UNLINKED"].includes(params.account??"")?params.account??"":"";
   const accessWhere = patientAccessWhere(session.user);
 
   const [patients, total, linked] = await Promise.all([
@@ -27,6 +27,8 @@ export default async function PatientsPage({
       where: {
         AND: [
           accessWhere,
+          ...(status ? [{ status }] : []),
+          ...(account === "LINKED" ? [{ userId: { not: null } }] : account === "UNLINKED" ? [{ userId: null }] : []),
           q
             ? {
                 OR: [
@@ -72,7 +74,7 @@ export default async function PatientsPage({
       </section>
 
       <section className="filter-panel">
-        <PatientDirectorySearch initialQuery={q} />
+        <PatientDirectorySearch initialAccount={account} initialQuery={q} initialStatus={status ?? ""} />
       </section>
 
       <SectionCard

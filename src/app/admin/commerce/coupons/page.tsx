@@ -14,13 +14,15 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string; q?: string; view?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string; view?: string; status?: string; type?: string }>;
 }) {
   await requirePermission("commerce.catalog.coupon.manage", "/admin/commerce/coupons");
   const query = await searchParams;
   const mode = query.view === "add" || Boolean(query.error) ? "add" : "data";
   const q = (query.q ?? "").trim().slice(0, 120);
-  const coupons = mode === "data"
+  const status = ["ACTIVE", "INACTIVE"].includes(query.status ?? "") ? query.status ?? "" : "";
+  const type = ["FIXED", "PERCENTAGE"].includes(query.type ?? "") ? query.type ?? "" : "";
+  const rawCoupons = mode === "data"
     ? await db.coupon.findMany({
         where: q
           ? {
@@ -35,6 +37,7 @@ export default async function Page({
         take: 200,
       })
     : [];
+  const coupons = rawCoupons.filter((coupon) => (!status || (status === "ACTIVE" ? coupon.isActive : !coupon.isActive)) && (!type || coupon.type === type));
 
   return (
     <div className="admin-page management-mode-stack">
@@ -46,7 +49,7 @@ export default async function Page({
 
       {mode === "data" ? (
         <SectionCard title="Coupon data">
-          <ManagementSearch action="/admin/commerce/coupons" placeholder="Search coupon code or name" query={q} resultLabel={`${coupons.length} shown`} />
+          <ManagementSearch action="/admin/commerce/coupons" filterCount={2} hasActiveFilters={Boolean(status || type)} placeholder="Search coupon code or name" query={q} resultLabel={`${coupons.length} shown`}><select aria-label="Filter coupons by status" className="management-filter-control" defaultValue={status} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select><select aria-label="Filter coupons by type" className="management-filter-control" defaultValue={type} name="type"><option value="">All types</option><option value="FIXED">Fixed</option><option value="PERCENTAGE">Percentage</option></select></ManagementSearch>
           <div className="settings-list">
             {coupons.map((coupon) => (
               <div key={coupon.id}>

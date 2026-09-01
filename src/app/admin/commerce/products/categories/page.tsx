@@ -13,12 +13,13 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string; status?: string }>;
 }) {
   await requirePermission("commerce.catalog.category.manage", "/admin/commerce/products/categories");
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
-  const categories = await db.productCategory.findMany({
+  const status = ["ACTIVE", "INACTIVE"].includes(query.status ?? "") ? query.status ?? "" : "";
+  const rawCategories = await db.productCategory.findMany({
     where: q
       ? {
           OR: [
@@ -32,6 +33,8 @@ export default async function Page({
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     take: 200,
   });
+
+  const categories = rawCategories.filter((item) => !status || (status === "ACTIVE" ? item.isActive : !item.isActive));
 
   return (
     <div className="admin-page">
@@ -52,12 +55,9 @@ export default async function Page({
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <SectionCard title="Category data">
-        <ManagementSearch
-          action="/admin/commerce/products/categories"
-          placeholder="Search category name or slug"
-          query={q}
-          resultLabel={`${categories.length} shown`}
-        />
+        <ManagementSearch action="/admin/commerce/products/categories" filterCount={1} hasActiveFilters={Boolean(status)} placeholder="Search category name or slug" query={q} resultLabel={`${categories.length} shown`}>
+          <select aria-label="Filter categories by status" className="management-filter-control" defaultValue={status} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+        </ManagementSearch>
 
         <div className="settings-list">
           {categories.map((item) => (

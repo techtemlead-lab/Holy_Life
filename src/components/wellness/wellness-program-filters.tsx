@@ -9,25 +9,35 @@ export function WellnessProgramFilters({
   initialQuery,
   initialStatus,
   locale,
+  initialCoachId,
+  initialEnrollment,
+  coaches,
 }: {
   initialQuery: string;
   initialStatus: string;
   locale: string;
+  initialCoachId: string;
+  initialEnrollment: string;
+  coaches: Array<{ id: string; name: string }>;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus);
+  const [coachId, setCoachId] = useState(initialCoachId);
+  const [enrollment, setEnrollment] = useState(initialEnrollment);
   const [isPending, startTransition] = useTransition();
 
   const currentQuery = searchParams.get("q") ?? "";
-  const active = Boolean(query.trim() || status);
+  const active = Boolean(query.trim() || status || coachId || enrollment);
 
   const navigate = useCallback(
-    (next: { query?: string; status?: string }) => {
+    (next: { query?: string; status?: string; coachId?: string; enrollment?: string }) => {
       const nextQuery = next.query ?? query;
       const nextStatus = next.status ?? status;
+      const nextCoachId = next.coachId ?? coachId;
+      const nextEnrollment = next.enrollment ?? enrollment;
       const params = new URLSearchParams(searchParams.toString());
 
       params.delete("success");
@@ -39,13 +49,15 @@ export function WellnessProgramFilters({
 
       if (nextStatus) params.set("status", nextStatus);
       else params.delete("status");
+      if (nextCoachId) params.set("coachId", nextCoachId); else params.delete("coachId");
+      if (nextEnrollment) params.set("enrollment", nextEnrollment); else params.delete("enrollment");
 
       const suffix = params.toString();
       startTransition(() => {
         router.replace(suffix ? `${pathname}?${suffix}` : pathname, { scroll: false });
       });
     },
-    [pathname, query, router, searchParams, status],
+    [coachId, enrollment, pathname, query, router, searchParams, status],
   );
 
   useEffect(() => {
@@ -61,7 +73,7 @@ export function WellnessProgramFilters({
   return (
     <div
       aria-busy={isPending}
-      className="filter-inline-form healthcare-auto-filter wellness-auto-filter"
+      className="filter-inline-form healthcare-auto-filter healthcare-auto-filter-many wellness-auto-filter"
     >
       <div className="filter-search-field">
         <span aria-hidden="true">⌕</span>
@@ -92,13 +104,18 @@ export function WellnessProgramFilters({
         ))}
       </select>
 
+      <select aria-label={bangla ? "কোচ দিয়ে ফিল্টার করুন" : "Filter wellness programs by coach"} onChange={(event) => { const value = event.currentTarget.value; setCoachId(value); navigate({ coachId: value }); }} value={coachId}><option value="">{bangla ? "সব কোচ" : "All coaches"}</option>{coaches.map((coach) => <option key={coach.id} value={coach.id}>{coach.name}</option>)}</select>
+      <select aria-label={bangla ? "অংশগ্রহণকারী দিয়ে ফিল্টার করুন" : "Filter by enrollment usage"} onChange={(event) => { const value = event.currentTarget.value; setEnrollment(value); navigate({ enrollment: value }); }} value={enrollment}><option value="">{bangla ? "সব অংশগ্রহণ" : "Any enrollments"}</option><option value="WITH">{bangla ? "অংশগ্রহণকারী আছে" : "Has enrollments"}</option><option value="WITHOUT">{bangla ? "অংশগ্রহণকারী নেই" : "No enrollments"}</option></select>
+
       {active ? (
         <button
           className="ui-button ui-button-quiet healthcare-clear-filter"
           onClick={() => {
             setQuery("");
             setStatus("");
-            navigate({ query: "", status: "" });
+            setCoachId("");
+            setEnrollment("");
+            navigate({ query: "", status: "", coachId: "", enrollment: "" });
           }}
           type="button"
         >

@@ -182,14 +182,27 @@ export function ManagementSearch({
   query,
   placeholder = "Search data",
   resultLabel,
+  children,
+  filterCount = 0,
+  hasActiveFilters = false,
 }: {
   action: string;
   query: string;
   placeholder?: string;
   resultLabel?: string;
+  children?: ReactNode;
+  filterCount?: number;
+  hasActiveFilters?: boolean;
 }) {
+  const normalizedFilterCount = Math.max(0, Math.min(4, filterCount));
+  const className = [
+    "management-search",
+    normalizedFilterCount ? "management-search-with-filters" : "",
+    normalizedFilterCount ? `management-search-filter-count-${normalizedFilterCount}` : "",
+  ].filter(Boolean).join(" ");
+
   return (
-    <form action={action} className="management-search" method="get">
+    <form action={action} className={className} method="get">
       <label className="management-search-field">
         <span className="sr-only">Search</span>
         <Icon name="search" size={17} />
@@ -202,10 +215,11 @@ export function ManagementSearch({
           type="search"
         />
       </label>
+      {children ? <div className="management-search-filters">{children}</div> : null}
       <button className="ui-button ui-button-secondary" type="submit">
         Search
       </button>
-      {query ? (
+      {query || hasActiveFilters ? (
         <Link className="ui-button ui-button-quiet" href={action}>
           Clear
         </Link>

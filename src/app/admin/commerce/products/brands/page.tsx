@@ -13,12 +13,13 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string; q?: string }>;
+  searchParams: Promise<{ error?: string; success?: string; q?: string; status?: string }>;
 }) {
   await requirePermission("commerce.catalog.category.manage", "/admin/commerce/products/brands");
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
-  const brands = await db.productBrand.findMany({
+  const status = ["ACTIVE", "INACTIVE"].includes(query.status ?? "") ? query.status ?? "" : "";
+  const rawBrands = await db.productBrand.findMany({
     where: q
       ? {
           OR: [
@@ -32,6 +33,8 @@ export default async function Page({
     orderBy: { name: "asc" },
     take: 200,
   });
+
+  const brands = rawBrands.filter((item) => !status || (status === "ACTIVE" ? item.isActive : !item.isActive));
 
   return (
     <div className="admin-page">
@@ -52,12 +55,9 @@ export default async function Page({
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <SectionCard title="Brand data">
-        <ManagementSearch
-          action="/admin/commerce/products/brands"
-          placeholder="Search brand name or slug"
-          query={q}
-          resultLabel={`${brands.length} shown`}
-        />
+        <ManagementSearch action="/admin/commerce/products/brands" filterCount={1} hasActiveFilters={Boolean(status)} placeholder="Search brand name or slug" query={q} resultLabel={`${brands.length} shown`}>
+          <select aria-label="Filter brands by status" className="management-filter-control" defaultValue={status} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+        </ManagementSearch>
 
         <div className="settings-list">
           {brands.map((item) => (

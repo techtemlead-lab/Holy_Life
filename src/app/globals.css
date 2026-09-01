@@ -15811,3 +15811,96 @@ html[data-theme="dark"] .theme-toggle-icon-dark {
     margin-left: 0;
   }
 }
+
+
+/* ==========================================================================
+   Holy Life V11.29 — Search + useful filters on internal data collections
+   ========================================================================== */
+.management-search {
+  width: 100%;
+}
+
+.management-search-with-filters .management-search-field {
+  flex: 1 1 320px;
+  width: auto;
+  max-width: 380px;
+}
+
+.management-search-filter-count-1 .management-search-field { max-width: 380px; }
+.management-search-filter-count-2 .management-search-field { max-width: 330px; }
+.management-search-filter-count-3 .management-search-field { max-width: 285px; }
+.management-search-filter-count-4 .management-search-field { max-width: 245px; }
+
+.management-search-filters {
+  min-width: 0;
+  display: contents;
+}
+
+.management-filter-control {
+  min-width: 138px;
+  min-height: 38px;
+  max-width: 220px;
+  padding: 0 32px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.management-filter-control:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.management-filter-inline {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(135px, .34fr)) auto auto;
+  gap: 9px;
+  align-items: center;
+}
+
+.management-filter-inline .filter-search-field { width: 100%; min-width: 0; }
+.management-filter-inline select { width: 100%; min-width: 0; }
+
+/* V11.28's department override must win over older later @media width caps. */
+.panel-content .medical-department-layout.medical-department-layout-v11-24 {
+  width: 100% !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.panel-content .medical-department-layout.medical-department-layout-v11-24 > .section-card {
+  width: 100% !important;
+  max-width: none !important;
+}
+.panel-content .medical-department-layout.medical-department-layout-v11-24 .medical-department-table-wrap {
+  width: 100% !important;
+}
+.panel-content .medical-department-layout.medical-department-layout-v11-24 .medical-department-table {
+  width: 100% !important;
+  min-width: 100%;
+}
+
+.healthcare-auto-filter-many {
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(135px, .34fr)) auto auto;
+}
+
+@media (max-width: 1180px) {
+  .management-search-with-filters { flex-wrap: wrap; }
+  .management-search-with-filters .management-search-field {
+    flex: 1 1 260px;
+    max-width: none;
+  }
+  .management-filter-control { flex: 1 1 150px; max-width: none; }
+  .management-filter-inline,
+  .healthcare-auto-filter-many { grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(150px, .42fr)) auto; }
+}
+
+@media (max-width: 760px) {
+  .management-search-with-filters .management-search-field,
+  .management-filter-control { width: 100%; max-width: none; flex-basis: 100%; }
+  .management-search-filters { display: contents; }
+  .management-filter-inline,
+  .healthcare-auto-filter-many { grid-template-columns: 1fr; }
+}

@@ -8,15 +8,17 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminDoctorsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; success?: string; error?: string }> }) {
+export default async function AdminDoctorsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; departmentId?: string; schedule?: string; success?: string; error?: string }> }) {
   const session = await requirePermission("healthcare.doctors.doctor.view", "/admin/healthcare/doctors");
   const params = await searchParams;
   const status = params.status === "ACTIVE" || params.status === "INACTIVE" || params.status === "ARCHIVED" ? params.status : undefined;
-  const q = params.q?.trim().slice(0, 100) ?? "";
-  const [doctors, counts] = await Promise.all([
+  const q = params.q?.trim().slice(0, 100) ?? ""; const departmentId=params.departmentId??""; const schedule=["WITH","WITHOUT"].includes(params.schedule??"")?params.schedule??"":"";
+  const [doctors, counts, departments] = await Promise.all([
     db.doctorProfile.findMany({
       where: { AND: [doctorAccessWhere(session.user), {
         ...(status ? { status } : {}),
+        ...(departmentId ? { departmentId } : {}),
+        ...(schedule === "WITH" ? { schedules: { some: {} } } : schedule === "WITHOUT" ? { schedules: { none: {} } } : {}),
         ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }, { specialization: { contains: q, mode: "insensitive" } }] } : {}),
       }] },
       include: { department: true, _count: { select: { appointments: true, schedules: true } } },
@@ -24,6 +26,7 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
       take: 200,
     }),
     db.doctorProfile.groupBy({ where: doctorAccessWhere(session.user), by: ["status"], _count: { _all: true } }),
+    db.medicalDepartment.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }], take: 200 }),
   ]);
   const countFor = (value: string) => counts.find((item) => item.status === value)?._count._all ?? 0;
 
@@ -39,7 +42,7 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
         <MetricCard helper="Current result" icon="search" label="Listed" value={String(doctors.length)} />
       </section>
       <section className="filter-panel healthcare-filter-panel">
-        <DoctorDirectoryFilters initialQuery={q} initialStatus={status} />
+        <DoctorDirectoryFilters departments={departments} initialDepartmentId={departmentId} initialQuery={q} initialSchedule={schedule} initialStatus={status} />
       </section>
       <SectionCard description="Every profile is connected to department, public visibility, schedule, and appointment history." title="Doctor directory">
         <div className="data-table-wrap healthcare-desktop-table doctor-admin-table-wrap">

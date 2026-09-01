@@ -8,24 +8,30 @@ const PRESCRIPTION_STATUSES = ["DRAFT", "SIGNED", "VOIDED"] as const;
 export function PrescriptionDirectoryFilters({
   initialQuery,
   initialStatus,
+  initialDoctorId,
+  doctors,
 }: {
   initialQuery: string;
   initialStatus: string;
+  initialDoctorId: string;
+  doctors: Array<{ id: string; name: string }>;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus);
+  const [doctorId, setDoctorId] = useState(initialDoctorId);
   const [isPending, startTransition] = useTransition();
 
   const currentQuery = searchParams.get("q") ?? "";
-  const active = Boolean(query.trim() || status);
+  const active = Boolean(query.trim() || status || doctorId);
 
   const navigate = useCallback(
-    (next: { query?: string; status?: string }) => {
+    (next: { query?: string; status?: string; doctorId?: string }) => {
       const nextQuery = next.query ?? query;
       const nextStatus = next.status ?? status;
+      const nextDoctorId = next.doctorId ?? doctorId;
       const params = new URLSearchParams(searchParams.toString());
 
       params.delete("success");
@@ -37,13 +43,14 @@ export function PrescriptionDirectoryFilters({
 
       if (nextStatus) params.set("status", nextStatus);
       else params.delete("status");
+      if (nextDoctorId) params.set("doctorId", nextDoctorId); else params.delete("doctorId");
 
       const suffix = params.toString();
       startTransition(() => {
         router.replace(suffix ? `${pathname}?${suffix}` : pathname, { scroll: false });
       });
     },
-    [pathname, query, router, searchParams, status],
+    [doctorId, pathname, query, router, searchParams, status],
   );
 
   useEffect(() => {
@@ -57,7 +64,7 @@ export function PrescriptionDirectoryFilters({
   return (
     <div
       aria-busy={isPending}
-      className="filter-inline-form healthcare-auto-filter prescription-auto-filter"
+      className="filter-inline-form healthcare-auto-filter healthcare-auto-filter-many prescription-auto-filter"
     >
       <div className="filter-search-field">
         <span aria-hidden="true">⌕</span>
@@ -86,6 +93,8 @@ export function PrescriptionDirectoryFilters({
           </option>
         ))}
       </select>
+
+      <select aria-label="Filter prescriptions by doctor" onChange={(event) => { const value = event.currentTarget.value; setDoctorId(value); navigate({ doctorId: value }); }} value={doctorId}><option value="">All doctors</option>{doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}</select>
 
       {active ? (
         <button
