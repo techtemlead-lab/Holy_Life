@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { listBlogSitemapPosts } from "@/lib/blog/queries";
 
 const origin = (process.env.APP_URL ?? "https://holylife.techteamlead.com").replace(/\/+$/, "");
 
@@ -16,12 +17,22 @@ const routes = [
   { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  return routes.map((route) => ({
-    url: `${origin}${route.path === "/" ? "" : route.path}`,
-    lastModified,
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
-  }));
+  const blogPosts = await listBlogSitemapPosts();
+
+  return [
+    ...routes.map((route) => ({
+      url: `${origin}${route.path === "/" ? "" : route.path}`,
+      lastModified,
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+    })),
+    ...blogPosts.map((post) => ({
+      url: `${origin}/blog/${post.slug}`,
+      lastModified: post.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.55,
+    })),
+  ];
 }

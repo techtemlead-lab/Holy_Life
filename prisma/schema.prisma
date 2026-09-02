@@ -81,6 +81,13 @@ enum WebsitePageStatus {
   ARCHIVED
 }
 
+enum BlogPostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
 enum WebsiteSectionType {
   HERO
   RICH_TEXT
@@ -452,6 +459,9 @@ model User {
   websitePagesUpdated    WebsitePage[] @relation("WebsitePageUpdatedBy")
   websiteRevisions       WebsitePageRevision[]
   websiteMediaCreated    WebsiteMedia[]
+  blogPostsAuthored      BlogPost[] @relation("BlogPostAuthor")
+  blogPostsCreated       BlogPost[] @relation("BlogPostCreatedBy")
+  blogPostsUpdated       BlogPost[] @relation("BlogPostUpdatedBy")
   doctorProfile          DoctorProfile? @relation("DoctorAccount")
   patientProfile         PatientProfile? @relation("PatientAccount")
   appointments           Appointment[]
@@ -769,6 +779,82 @@ model WebsiteMedia {
   createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([isArchived, createdAt])
+}
+
+
+model BlogCategory {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  posts       BlogPost[]
+
+  @@index([isActive, name])
+}
+
+model BlogTag {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  posts     BlogPostTag[]
+
+  @@index([isActive, name])
+}
+
+model BlogPost {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  title          String
+  excerpt        String?
+  body           String         @db.Text
+  status         BlogPostStatus @default(DRAFT)
+  isFeatured     Boolean        @default(false)
+  coverImageUrl  String?
+  coverImageAlt  String?
+  categoryId     String?
+  authorId       String?
+  authorName     String
+  createdById    String?
+  updatedById    String?
+  seoTitle       String?
+  seoDescription String?
+  canonicalPath  String?
+  publishedAt    DateTime?
+  scheduledAt    DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  category       BlogCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  author         User?          @relation("BlogPostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdBy      User?          @relation("BlogPostCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy      User?          @relation("BlogPostUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  tags           BlogPostTag[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status, publishedAt])
+  @@index([isFeatured, status, publishedAt])
+  @@index([authorId, publishedAt])
+  @@index([updatedAt])
+}
+
+model BlogPostTag {
+  postId String
+  tagId  String
+
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId, postId])
 }
 
 model SiteSection {

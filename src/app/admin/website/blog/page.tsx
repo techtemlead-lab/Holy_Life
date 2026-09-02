@@ -1,0 +1,217 @@
+import Link from "next/link";
+import { Prisma } from "@/generated/prisma/client";
+import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
+import { BlogPostStatusBadge } from "@/components/blog/blog-status";
+import { ManagementSearch, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { requireWebsitePermission } from "@/lib/cms/admin";
+import { db } from "@/lib/db";
+
+const PAGE_SIZE = 20;
+
+function pageHref(input: {
+  q: string;
+  status: string;
+  category: string;
+  featured: string;
+  page: number;
+}) {
+  const params = new URLSearchParams();
+  if (input.q) params.set("q", input.q);
+  if (input.status) params.set("status", input.status);
+  if (input.category) params.set("category", input.category);
+  if (input.featured) params.set("featured", input.featured);
+  if (input.page > 1) params.set("page", String(input.page));
+  const query = params.toString();
+  return query ? `/admin/website/blog?${query}` : "/admin/website/blog";
+}
+
+export default async function BlogManagementPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    error?: string;
+    success?: string;
+    q?: string;
+    status?: string;
+    category?: string;
+    featured?: string;
+    page?: string;
+  }>;
+}) {
+  const query = await searchParams;
+  await requireWebsitePermission("website.cms.content.view", "/admin/website/blog");
+
+  const q = (query.q ?? "").trim().slice(0, 120);
+  const allowedStatuses = new Set(["DRAFT", "PUBLISHED", "SCHEDULED", "ARCHIVED"]);
+  const status = allowedStatuses.has(query.status ?? "") ? query.status! : "";
+  const category = (query.category ?? "").trim().slice(0, 100);
+  const featured = query.featured === "YES" || query.featured === "NO" ? query.featured : "";
+  const requestedPage = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+
+  const filters: Prisma.BlogPostWhereInput[] = [];
+
+  if (q) {
+    filters.push({
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { slug: { contains: q, mode: "insensitive" } },
+        { excerpt: { contains: q, mode: "insensitive" } },
+        { authorName: { contains: q, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (status) filters.push({ status: status as "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED" });
+  if (category) filters.push({ category: { is: { slug: category } } });
+  if (featured) filters.push({ isFeatured: featured === "YES" });
+
+  const where: Prisma.BlogPostWhereInput = filters.length ? { AND: filters } : {};
+
+  const [total, published, scheduled, drafts, categories] = await Promise.all([
+    db.blogPost.count({ where }),
+    db.blogPost.count({ where: { status: "PUBLISHED" } }),
+    db.blogPost.count({ where: { status: "SCHEDULED" } }),
+    db.blogPost.count({ where: { status: "DRAFT" } }),
+    db.blogCategory.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, slug: true, isActive: true } }),
+  ]);
+
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requestedPage, pageCount);
+
+  const posts = await db.blogPost.findMany({
+    where,
+    orderBy: [{ updatedAt: "desc" }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+    include: {
+      category: { select: { name: true, slug: true } },
+      _count: { select: { tags: true } },
+    },
+  });
+
+  return (
+    <div className="admin-page management-mode-stack">
+      <PageHeader
+        breadcrumbs={[
+          { label: "Admin", href: "/admin" },
+          { label: "Website", href: "/admin/website" },
+          { label: "Blog" },
+        ]}
+        description="Create, schedule, publish, archive, and optimize Holy Life articles from one workspace."
+        eyebrow="Website content"
+        title="Blog & articles"
+      />
+
+      <BlogAdminTabs active="posts" />
+
+      {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
+      {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
+
+      <div className="metric-grid cms-metric-grid">
+        <MetricCard icon="file" label="Matching posts" value={String(total)} helper="Current result" />
+        <MetricCard icon="globe" label="Published" value={String(published)} helper="Live now" tone="success" />
+        <MetricCard icon="calendar" label="Scheduled" value={String(scheduled)} helper="Future publish" />
+        <MetricCard icon="clipboard" label="Drafts" value={String(drafts)} helper="Not public" tone="warning" />
+      </div>
+
+      <SectionCard title="Blog posts" description={`${total} matching article${total === 1 ? "" : "s"}`}>
+        <ManagementSearch
+          action="/admin/website/blog"
+          filterCount={3}
+          hasActiveFilters={Boolean(status || category || featured)}
+          placeholder="Search title, slug, excerpt or author"
+          query={q}
+          resultLabel={`${posts.length} shown`}
+        >
+          <select aria-label="Filter posts by status" className="management-filter-control" defaultValue={status} name="status">
+            <option value="">All statuses</option>
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+
+          <select aria-label="Filter posts by category" className="management-filter-control" defaultValue={category} name="category">
+            <option value="">All categories</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.slug}>
+                {item.name}{item.isActive ? "" : " (inactive)"}
+              </option>
+            ))}
+          </select>
+
+          <select aria-label="Filter posts by featured status" className="management-filter-control" defaultValue={featured} name="featured">
+            <option value="">Any feature state</option>
+            <option value="YES">Featured only</option>
+            <option value="NO">Not featured</option>
+          </select>
+        </ManagementSearch>
+
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Status</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Publish</th>
+                <th>Updated</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {posts.map((post) => (
+                <tr key={post.id}>
+                  <td>
+                    <strong>{post.title}</strong>
+                    <span>/{post.slug} · {post._count.tags} tags{post.isFeatured ? " · featured" : ""}</span>
+                  </td>
+                  <td><BlogPostStatusBadge status={post.status} /></td>
+                  <td>{post.category?.name ?? "Uncategorized"}</td>
+                  <td>{post.authorName}</td>
+                  <td>
+                    <strong>{post.publishedAt ? post.publishedAt.toLocaleDateString("en-GB") : "—"}</strong>
+                    <span>{post.status === "SCHEDULED" && post.publishedAt ? post.publishedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                  </td>
+                  <td>{post.updatedAt.toLocaleDateString("en-GB")}</td>
+                  <td>
+                    <Link className="ui-button ui-button-secondary" href={`/admin/website/blog/${post.id}`}>
+                      Edit
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+
+              {!posts.length ? (
+                <tr>
+                  <td colSpan={7}>No blog post matches the current search and filters.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+
+        {pageCount > 1 ? (
+          <nav className="management-pagination" aria-label="Blog post pagination">
+            <Link
+              aria-disabled={page <= 1}
+              className={`ui-button ui-button-secondary ${page <= 1 ? "is-disabled" : ""}`}
+              href={pageHref({ q, status, category, featured, page: Math.max(1, page - 1) })}
+            >
+              Previous
+            </Link>
+            <span>Page {page} of {pageCount}</span>
+            <Link
+              aria-disabled={page >= pageCount}
+              className={`ui-button ui-button-secondary ${page >= pageCount ? "is-disabled" : ""}`}
+              href={pageHref({ q, status, category, featured, page: Math.min(pageCount, page + 1) })}
+            >
+              Next
+            </Link>
+          </nav>
+        ) : null}
+      </SectionCard>
+    </div>
+  );
+}

@@ -308,14 +308,17 @@ export async function PublicPageRenderer({
   page,
   insertBeforeFinalCta,
   hideFinalCta = false,
+  excludeSectionKeys = [],
 }: {
   page: PublicWebsitePage;
   insertBeforeFinalCta?: ReactNode;
   hideFinalCta?: boolean;
+  excludeSectionKeys?: string[];
 }) {
   const { locale } = await getUiPreferences();
+  const excludedSectionKeys = new Set(excludeSectionKeys);
   const sections = page.sections
-    .filter((section) => section.isEnabled)
+    .filter((section) => section.isEnabled && !excludedSectionKeys.has(section.key))
     .sort((a, b) => a.position - b.position);
   const finalCtaIndex = sections.map((section) => section.type).lastIndexOf("CTA");
 
