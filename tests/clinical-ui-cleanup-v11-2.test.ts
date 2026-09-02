@@ -58,7 +58,7 @@ test("patient detail keeps every clinical profile field while reducing profile a
 test("prescription register uses client-side auto filters with no manual Filter or Reset controls", () => {
   assert.match(
     prescriptionPage,
-    /<PrescriptionDirectoryFilters initialQuery=\{q\} initialStatus=\{status \?\? ""\} \/>/,
+    /<PrescriptionDirectoryFilters[^>]*initialQuery=\{q\}[^>]*initialStatus=\{status \?\? ""\}[^>]*\/>/,
   );
   assert.doesNotMatch(prescriptionPage, />Filter<\/button>/);
   assert.doesNotMatch(prescriptionPage, />Reset<\/Link>/);

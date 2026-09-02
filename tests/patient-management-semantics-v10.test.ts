@@ -35,7 +35,7 @@ test("patient directories count and label attended clinical visits instead of ev
 });
 
 test("patient and clinical-record searches update automatically without Search or Reset buttons", () => {
-  assert.match(patientList, /PatientDirectorySearch initialQuery=\{q\}/);
+  assert.match(patientList, /PatientDirectorySearch[^>]*initialQuery=\{q\}/);
   assert.match(clinicalRecords, /PatientDirectorySearch initialQuery=\{query\}/);
   assert.match(patientSearch, /router\.replace/);
   assert.match(patientSearch, /setTimeout\(\(\) => navigate\(query\), 320\)/);

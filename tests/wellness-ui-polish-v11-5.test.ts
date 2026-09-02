@@ -25,7 +25,7 @@ test("wellness auto filter preserves server query semantics and clears stale fla
   assert.match(filters, /params\.delete\("error"\)/);
   assert.match(filters, /params\.set\("q", trimmed\)/);
   assert.match(filters, /params\.set\("status", nextStatus\)/);
-  assert.match(filters, /Boolean\(query\.trim\(\) \|\| status\)/);
+  assert.match(filters, /Boolean\(query\.trim\(\) \|\| status \|\| coachId \|\| enrollment\)/);
 });
 
 test("wellness create program is a full-width compact workspace instead of a narrow tall sidebar", () => {
