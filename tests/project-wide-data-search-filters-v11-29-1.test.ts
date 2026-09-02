@@ -10,7 +10,10 @@ test("V11.29.1 keeps patient filters Prisma-typed without losing appointment inc
   const source = read("src/app/admin/healthcare/patients/page.tsx");
   assert.match(source, /import type \{ PatientStatus, Prisma \}/);
   assert.match(source, /const status: PatientStatus \| undefined/);
+  assert.match(source, /const patientFilters: Prisma\.PatientProfileWhereInput\[\]/);
+  assert.match(source, /patientFilters\.push\(\{/);
   assert.match(source, /const patientWhere: Prisma\.PatientProfileWhereInput/);
+  assert.match(source, /AND: patientFilters/);
   assert.match(source, /where: patientWhere/);
   assert.match(source, /appointments:\s*\{/);
   assert.match(source, /_count:\s*\{/);

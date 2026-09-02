@@ -27,27 +27,30 @@ export default async function PatientsPage({
   const account =
     params.account === "LINKED" || params.account === "UNLINKED" ? params.account : "";
   const accessWhere = patientAccessWhere(session.user);
+  const patientFilters: Prisma.PatientProfileWhereInput[] = [accessWhere];
+
+  if (status) {
+    patientFilters.push({ status });
+  }
+
+  if (account === "LINKED") {
+    patientFilters.push({ userId: { not: null } });
+  } else if (account === "UNLINKED") {
+    patientFilters.push({ userId: null });
+  }
+
+  if (q) {
+    patientFilters.push({
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { phone: { contains: q } },
+        { patientCode: { contains: q, mode: "insensitive" } },
+      ],
+    });
+  }
+
   const patientWhere: Prisma.PatientProfileWhereInput = {
-    AND: [
-      accessWhere,
-      ...(status ? [{ status }] : []),
-      ...(account === "LINKED"
-        ? [{ userId: { not: null } }]
-        : account === "UNLINKED"
-          ? [{ userId: null }]
-          : []),
-      ...(q
-        ? [
-            {
-              OR: [
-                { name: { contains: q, mode: "insensitive" } },
-                { phone: { contains: q } },
-                { patientCode: { contains: q, mode: "insensitive" } },
-              ],
-            },
-          ]
-        : []),
-    ],
+    AND: patientFilters,
   };
 
   const [patients, total, linked] = await Promise.all([
