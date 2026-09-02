@@ -33,9 +33,11 @@ const scopeHelp: Record<DataScopeValue, string> = {
 export function AdminAccessBuilder({
   roles,
   initialAssignments = {},
+  disabled = false,
 }: {
   roles: AdminAccessRole[];
   initialAssignments?: Record<string, DataScopeValue>;
+  disabled?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("ALL");
@@ -67,6 +69,7 @@ export function AdminAccessBuilder({
   const visibleRoleSet = useMemo(() => new Set(visibleRoleIds), [visibleRoleIds]);
 
   const updateVisible = (checked: boolean) => {
+    if (disabled) return;
     setSelected((current) => {
       const next = new Set(current);
       for (const roleId of visibleRoleIds) {
@@ -78,12 +81,13 @@ export function AdminAccessBuilder({
   };
 
   return (
-    <div className="admin-access-builder">
+    <div className={`admin-access-builder ${disabled ? "is-disabled" : ""}`.trim()}>
       <div className="admin-access-toolbar">
         <label className="admin-access-filter-field">
           <span>Filter roles</span>
           <input
             aria-label="Filter roles"
+            disabled={disabled}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search role name or code"
             type="search"
@@ -94,6 +98,7 @@ export function AdminAccessBuilder({
           <span>Department</span>
           <select
             aria-label="Filter roles by department"
+            disabled={disabled}
             onChange={(event) => setDepartment(event.target.value)}
             value={department}
           >
@@ -104,10 +109,10 @@ export function AdminAccessBuilder({
           </select>
         </label>
         <div className="admin-access-toolbar-actions">
-          <button className="ui-button ui-button-secondary" onClick={() => updateVisible(true)} type="button">
+          <button className="ui-button ui-button-secondary" disabled={disabled} onClick={() => updateVisible(true)} type="button">
             Select visible
           </button>
-          <button className="ui-button ui-button-quiet" onClick={() => updateVisible(false)} type="button">
+          <button className="ui-button ui-button-quiet" disabled={disabled} onClick={() => updateVisible(false)} type="button">
             Clear visible
           </button>
         </div>
@@ -133,6 +138,7 @@ export function AdminAccessBuilder({
                 <label className="admin-access-role-choice">
                   <input
                     checked={isSelected}
+                    disabled={disabled}
                     name="roleId"
                     onChange={(event) => {
                       setSelected((current) => {
@@ -164,7 +170,7 @@ export function AdminAccessBuilder({
                 <span>Data scope</span>
                 <select
                   aria-label={`${role.name} data scope`}
-                  disabled={!isSelected}
+                  disabled={disabled || !isSelected}
                   name={`scope_${role.id}`}
                   onChange={(event) => {
                     const nextScope = event.target.value as DataScopeValue;

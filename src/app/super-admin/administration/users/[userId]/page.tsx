@@ -38,11 +38,18 @@ export default async function UserControlPage({
   });
   if (!user || user.isSuperAdmin) notFound();
   const adminRole = user.roles.find(({ role }) => role.isAdminRole);
+  const isArchived = user.status === "ARCHIVED";
+
+  const headerAction = adminRole ? (
+    <ButtonLink href={`/super-admin/administration/admins/${user.id}`} variant="secondary">Edit admin access</ButtonLink>
+  ) : !isArchived ? (
+    <ButtonLink href={`/super-admin/administration/admins/create?promote=${encodeURIComponent(user.id)}`} variant="secondary">Promote to admin</ButtonLink>
+  ) : undefined;
 
   return (
     <>
       <PageHeader
-        actions={adminRole ? <ButtonLink href={`/super-admin/administration/admins/${user.id}`} variant="secondary">Edit admin access</ButtonLink> : undefined}
+        actions={headerAction}
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Users", href: "/super-admin/administration/users" }, { label: user.name }]}
         description="Owner-only account lifecycle, session, identity, and linked-service overview."
         eyebrow="User control"
@@ -58,7 +65,7 @@ export default async function UserControlPage({
         <article className="rbac-summary-card"><span>Enrollments</span><strong>{user._count.courseEnrollments}</strong></article>
       </div>
 
-      <div className="two-column-grid user-control-layout">
+      <div className="user-control-overview-grid">
         <SectionCard title="Account identity" description="Core identity and connected profile types.">
           <dl className="user-control-detail-list">
             <div><dt>Name</dt><dd>{user.name}</dd></div>
@@ -70,38 +77,50 @@ export default async function UserControlPage({
           </dl>
         </SectionCard>
 
-        <SectionCard title="Roles & scope" description="Admin permissions remain role-based and auditable.">
-          <div className="user-control-role-list">
-            {user.roles.map(({ role, dataScope }) => (
-              <article key={role.id}>
-                <div>
-                  <strong>{role.name}</strong>
-                  <span>{role.isAdminRole ? "Administrative role" : "Member role"}</span>
-                </div>
-                <StatusBadge tone={role.isAdminRole ? "info" : "neutral"}>{dataScope}</StatusBadge>
-              </article>
-            ))}
-            {user.roles.length === 0 ? <p className="panel-empty-state">No explicit role assignment.</p> : null}
+        <SectionCard
+          title="Account control"
+          description={isArchived ? "Archived accounts cannot sign in. Unarchive keeps identity, roles, linked records, and audit history." : "Suspend access, revoke live sessions when needed, or archive the account while preserving history."}
+        >
+          <div className="user-control-actions">
+            {isArchived ? (
+              <>
+                <form action={`/api/super-admin/users/${user.id}/restore`} method="post">
+                  <button className="ui-button ui-button-primary" type="submit">Unarchive account</button>
+                </form>
+                <StatusBadge tone={statusTone(user.status)}>ARCHIVED</StatusBadge>
+              </>
+            ) : (
+              <>
+                <form action={`/api/super-admin/users/${user.id}/status`} method="post">
+                  <input name="status" type="hidden" value={user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} />
+                  <button className={`ui-button ${user.status === "ACTIVE" ? "ui-button-secondary" : "ui-button-primary"}`} type="submit">{user.status === "ACTIVE" ? "Suspend account" : "Activate account"}</button>
+                </form>
+                {user.sessions.length > 0 ? (
+                  <form action={`/api/super-admin/users/${user.id}/revoke-sessions`} method="post">
+                    <button className="ui-button ui-button-secondary" type="submit">Revoke {user.sessions.length} active session{user.sessions.length === 1 ? "" : "s"}</button>
+                  </form>
+                ) : null}
+                <form action={`/api/super-admin/users/${user.id}/archive`} method="post">
+                  <button className="ui-button ui-button-quiet user-control-archive-button" type="submit">Archive account</button>
+                </form>
+              </>
+            )}
           </div>
         </SectionCard>
       </div>
 
-      <SectionCard title="Account control" description="Suspension immediately revokes active sessions. Archive is permanent from this screen and preserves audit history.">
-        <div className="user-control-actions">
-          {user.status !== "ARCHIVED" ? (
-            <form action={`/api/super-admin/users/${user.id}/status`} method="post">
-              <input name="status" type="hidden" value={user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} />
-              <button className={`ui-button ${user.status === "ACTIVE" ? "ui-button-secondary" : "ui-button-primary"}`} type="submit">{user.status === "ACTIVE" ? "Suspend account" : "Activate account"}</button>
-            </form>
-          ) : null}
-          <form action={`/api/super-admin/users/${user.id}/revoke-sessions`} method="post">
-            <button className="ui-button ui-button-secondary" disabled={user.sessions.length === 0} type="submit">Revoke {user.sessions.length} active session{user.sessions.length === 1 ? "" : "s"}</button>
-          </form>
-          {user.status !== "ARCHIVED" ? (
-            <form action={`/api/super-admin/users/${user.id}/archive`} method="post">
-              <button className="ui-button ui-button-quiet user-control-archive-button" type="submit">Archive account</button>
-            </form>
-          ) : <StatusBadge tone={statusTone(user.status)}>ARCHIVED</StatusBadge>}
+      <SectionCard title="Roles & scope" description="Admin permissions remain role-based and auditable.">
+        <div className="user-control-role-list user-control-role-grid">
+          {user.roles.map(({ role, dataScope }) => (
+            <article key={role.id}>
+              <div>
+                <strong>{role.name}</strong>
+                <span>{role.isAdminRole ? "Administrative role" : "Member role"}</span>
+              </div>
+              <StatusBadge tone={role.isAdminRole ? "info" : "neutral"}>{dataScope}</StatusBadge>
+            </article>
+          ))}
+          {user.roles.length === 0 ? <p className="panel-empty-state">No explicit role assignment.</p> : null}
         </div>
       </SectionCard>
 
