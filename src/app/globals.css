@@ -16482,3 +16482,60 @@ html[data-theme="dark"] .theme-toggle-icon-dark {
   }
 }
 /* === END V11.31.2 PLATFORM CONTROL NATURAL PAGE SCROLL === */
+
+/* === V11.31.4 PLATFORM CONTROL HIDDEN SCROLLBARS + ITEM ALIGNMENT === */
+
+/*
+ * Keep every Platform Control navigation item aligned to one clean left edge.
+ * The route/path column already communicates hierarchy clearly, so the previous
+ * depth-based visual indentation only made the Item column look jagged.
+ */
+.navigation-item-label {
+  padding-inline-start: 0 !important;
+}
+
+/*
+ * Keep scrolling functional while removing visual scrollbar chrome.
+ * Sidebar and navigation tables remain wheel/touch/keyboard scrollable.
+ */
+.sidebar-navigation,
+.navigation-control-table {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sidebar-navigation::-webkit-scrollbar,
+.navigation-control-table::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/*
+ * Platform Control pages use normal document scrolling, but the browser-side
+ * scrollbar itself is intentionally hidden for the cleaner owner-control UI.
+ * Scrolling remains fully available with mouse wheel, touchpad, keyboard,
+ * touch and programmatic navigation.
+ */
+html:has(.platform-navigation-section),
+body:has(.platform-navigation-section),
+html:has(.platform-department-grid),
+body:has(.platform-department-grid),
+html:has(.platform-navigation-grid),
+body:has(.platform-navigation-grid) {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html:has(.platform-navigation-section)::-webkit-scrollbar,
+body:has(.platform-navigation-section)::-webkit-scrollbar,
+html:has(.platform-department-grid)::-webkit-scrollbar,
+body:has(.platform-department-grid)::-webkit-scrollbar,
+html:has(.platform-navigation-grid)::-webkit-scrollbar,
+body:has(.platform-navigation-grid)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* === END V11.31.4 PLATFORM CONTROL HIDDEN SCROLLBARS + ITEM ALIGNMENT === */
