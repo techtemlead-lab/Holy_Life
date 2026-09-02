@@ -1,13 +1,38 @@
 import type { ReactNode } from "react";
 import { PanelShell } from "@/components/layout/panel-shell";
-import { dashboardNavigation } from "@/config/navigation";
+import { dashboardNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
+import { isAdminUser } from "@/lib/auth/session";
 import { dashboardNavigationWithUnread, dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
 import { configuredNavigation } from "@/lib/navigation/runtime";
 
 export const dynamic = "force-dynamic";
+
+function withAdminWorkspace(
+  navigation: NavigationItem[],
+  destination: "/admin" | "/super-admin",
+  locale: "en" | "bn",
+): NavigationItem[] {
+  const workspace: NavigationItem = {
+    id: "dashboard-admin-workspace",
+    label:
+      locale === "bn"
+        ? destination === "/super-admin"
+          ? "সুপার অ্যাডমিন কর্মক্ষেত্র"
+          : "অ্যাডমিন কর্মক্ষেত্র"
+        : destination === "/super-admin"
+          ? "Super Admin workspace"
+          : "Admin workspace",
+    href: destination,
+    icon: "dashboard",
+  };
+
+  return navigation.length
+    ? [navigation[0], workspace, ...navigation.slice(1)]
+    : [workspace];
+}
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const [session, preferences] = await Promise.all([
@@ -18,7 +43,15 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const role = localizeRoleLabel(preferences.locale, roleName);
   const unread = await dashboardUnreadCount(session.user.id);
   const configured = await configuredNavigation("USER_DASHBOARD", dashboardNavigation);
-  const navigation = dashboardNavigationWithUnread(configured, unread);
+  const memberNavigation = dashboardNavigationWithUnread(configured, unread);
+
+  const navigation = isAdminUser(session.user)
+    ? withAdminWorkspace(
+        memberNavigation,
+        session.user.isSuperAdmin ? "/super-admin" : "/admin",
+        preferences.locale,
+      )
+    : memberNavigation;
 
   return (
     <PanelShell
