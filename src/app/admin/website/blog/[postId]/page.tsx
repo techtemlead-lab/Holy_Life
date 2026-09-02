@@ -5,6 +5,7 @@ import { BlogEditor } from "@/components/blog/blog-editor";
 import { BlogPostStatusBadge } from "@/components/blog/blog-status";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { formatDhakaDateTimeInput } from "@/lib/blog/content";
+import { getPublishedBlogPost } from "@/lib/blog/queries";
 import { requireWebsitePermission } from "@/lib/cms/admin";
 import { db } from "@/lib/db";
 
@@ -27,7 +28,7 @@ export default async function EditBlogPostPage({
 
   if (!post) notFound();
 
-  const [categories, tags, media] = await Promise.all([
+  const [categories, tags, media, publicPost] = await Promise.all([
     db.blogCategory.findMany({
       orderBy: [{ isActive: "desc" }, { name: "asc" }],
     }),
@@ -40,13 +41,11 @@ export default async function EditBlogPostPage({
       take: 100,
       select: { id: true, name: true, url: true, altText: true },
     }),
+    getPublishedBlogPost(post.slug),
   ]);
 
   const selectedTags = new Set(post.tags.map((item) => item.tagId));
-  const publishDate = post.publishedAt ?? post.scheduledAt;
-  const isPublicNow =
-    (post.status === "PUBLISHED" || post.status === "SCHEDULED") &&
-    Boolean(publishDate && publishDate.getTime() <= Date.now());
+  const isPublicNow = Boolean(publicPost);
 
   return (
     <div className="admin-page management-mode-stack">
@@ -192,7 +191,6 @@ export default async function EditBlogPostPage({
             <span>Bangladesh local time. The public site will expose the article automatically when this time is reached.</span>
             <input
               defaultValue={post.status === "SCHEDULED" ? formatDhakaDateTimeInput(post.publishedAt) : ""}
-              min={formatDhakaDateTimeInput(new Date())}
               name="scheduledAt"
               required
               type="datetime-local"
