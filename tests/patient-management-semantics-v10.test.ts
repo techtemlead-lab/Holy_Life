@@ -38,7 +38,7 @@ test("patient and clinical-record searches update automatically without Search o
   assert.match(patientList, /PatientDirectorySearch[^>]*initialQuery=\{q\}/);
   assert.match(clinicalRecords, /PatientDirectorySearch initialQuery=\{query\}/);
   assert.match(patientSearch, /router\.replace/);
-  assert.match(patientSearch, /setTimeout\(\(\) => navigate\(query\), 320\)/);
+  assert.match(patientSearch, /setTimeout\(\(\)\s*=>\s*navigate\(\{\s*query\s*\}\),\s*320\)/);
   assert.match(patientSearch, /Clear filters/);
   assert.doesNotMatch(patientList, />Search<\/button>|>Reset<\/Link>/);
   assert.doesNotMatch(clinicalRecords, />Search<\/button>|>Reset<\/Link>/);
