@@ -16539,3 +16539,177 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 }
 
 /* === END V11.31.4 PLATFORM CONTROL HIDDEN SCROLLBARS + ITEM ALIGNMENT === */
+
+/* === V11.32 DEPARTMENT CONTROL PREMIUM LAYOUT === */
+.department-control-page {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.department-control-page > .page-header,
+.department-control-page > .metric-grid,
+.department-control-page > .two-column-grid,
+.department-control-page > .section-card {
+  margin-bottom: 0 !important;
+}
+
+.department-control-page .page-header-row {
+  align-items: center;
+}
+
+.department-control-page .page-header-actions .ui-button {
+  min-height: 42px;
+  padding-inline: 15px;
+}
+
+.department-control-metrics {
+  gap: 10px !important;
+}
+
+.department-control-page .section-card {
+  box-shadow: none;
+}
+
+.department-control-page .section-card-header {
+  min-height: 60px;
+  padding: 12px 16px;
+}
+
+.department-control-page .section-card-header h2 {
+  margin-bottom: 2px;
+}
+
+.department-control-page .section-card-header p {
+  max-width: 760px;
+  line-height: 1.4;
+}
+
+.department-healthcare-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 0;
+}
+
+.department-healthcare-grid > .section-card {
+  height: 100%;
+}
+
+.department-operational-card .section-card-body {
+  padding: 10px;
+}
+
+.department-action-grid {
+  gap: 8px;
+}
+
+.department-action-grid .ui-button {
+  min-height: 42px;
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.department-action-grid-wide {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.department-boundary-card .settings-list > div {
+  min-height: 54px;
+  padding: 10px 14px;
+}
+
+.department-boundary-card .settings-list strong {
+  font-size: 12.5px;
+}
+
+.department-boundary-card .settings-list small {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.department-boundary-card .status-badge {
+  flex: 0 0 auto;
+}
+
+.department-data-card .section-card-header {
+  min-height: 62px;
+}
+
+.department-data-card .section-card-action .ui-button {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+
+.department-control-page .data-table-wrap {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.department-control-page .data-table-wrap::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.department-control-page .data-table th,
+.department-control-page .data-table td {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.department-control-page .data-table td:first-child {
+  min-width: 220px;
+}
+
+.department-control-page .data-table td strong {
+  margin-bottom: 1px;
+}
+
+@media (max-width: 1100px) {
+  .department-healthcare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .department-action-grid-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .department-control-page {
+    gap: 12px;
+  }
+
+  .department-control-page .page-header-row {
+    align-items: flex-start;
+  }
+
+  .department-control-page .page-header-actions {
+    width: 100%;
+  }
+
+  .department-control-page .page-header-actions .ui-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .department-action-grid,
+  .department-action-grid-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .department-action-grid,
+  .department-action-grid-wide {
+    grid-template-columns: 1fr;
+  }
+
+  .department-boundary-card .settings-list > div {
+    align-items: flex-start;
+  }
+}
+/* === END V11.32 DEPARTMENT CONTROL PREMIUM LAYOUT === */

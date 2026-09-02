@@ -20,7 +20,7 @@ export default async function SuperAdminCommerceDepartmentPage() {
   ]);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page department-control-page department-control-commerce">
       <PageHeader
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Department control", href: "/super-admin/control/departments" }, { label: "E-commerce" }]}
         eyebrow="Owner department overview"
@@ -29,15 +29,15 @@ export default async function SuperAdminCommerceDepartmentPage() {
         actions={<ButtonLink href="/admin/commerce" icon="shop">Open commerce operations</ButtonLink>}
       />
 
-      <div className="metric-grid metric-grid-four">
+      <div className="metric-grid metric-grid-four department-control-metrics">
         <MetricCard icon="inventory" label="Active products" value={String(activeProducts)} helper="Published catalog" tone="commerce" />
         <MetricCard icon="inventory" label="Low-stock variants" value={String(lowStockVariants)} helper="5 units or fewer" tone={lowStockVariants ? "warning" : "success"} />
         <MetricCard icon="cart" label="Pending orders" value={String(pendingOrders)} helper="Needs processing" tone={pendingOrders ? "warning" : "success"} />
         <MetricCard icon="activity" label="Refund requests" value={String(requestedRefunds)} helper="Open requests" tone={requestedRefunds ? "warning" : "success"} />
       </div>
 
-      <SectionCard title="Operational access" description="Use the established Master Admin workspaces without duplicating business mutations inside owner settings.">
-        <div className="platform-control-grid">
+      <SectionCard className="department-operational-card" title="Operational access" description="Open the commerce workspace you need.">
+        <div className="platform-control-grid department-action-grid department-action-grid-wide">
           <ButtonLink href="/admin/commerce/products" variant="secondary">Products</ButtonLink>
           <ButtonLink href="/admin/commerce/products/inventory" variant="secondary">Inventory</ButtonLink>
           <ButtonLink href="/admin/commerce/orders" variant="secondary">Orders</ButtonLink>
@@ -47,7 +47,7 @@ export default async function SuperAdminCommerceDepartmentPage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Recent orders" description="Latest order activity for owner visibility." action={<ButtonLink href="/admin/commerce/orders" variant="quiet">Manage orders</ButtonLink>}>
+      <SectionCard className="department-data-card" title="Recent orders" description={`${recentOrders.length} latest orders`} action={<ButtonLink href="/admin/commerce/orders" variant="quiet">Manage orders</ButtonLink>}>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead>

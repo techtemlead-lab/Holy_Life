@@ -20,7 +20,7 @@ export default async function SuperAdminHealthcareDepartmentPage() {
   ]);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page department-control-page department-control-healthcare">
       <PageHeader
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Department control", href: "/super-admin/control/departments" }, { label: "Healthcare" }]}
         eyebrow="Owner department overview"
@@ -29,16 +29,16 @@ export default async function SuperAdminHealthcareDepartmentPage() {
         actions={<ButtonLink href="/admin/healthcare/appointments" icon="calendar">Open healthcare operations</ButtonLink>}
       />
 
-      <div className="metric-grid metric-grid-four">
+      <div className="metric-grid metric-grid-four department-control-metrics">
         <MetricCard icon="doctor" label="Active doctors" value={String(activeDoctors)} helper="Available profiles" tone="health" />
         <MetricCard icon="users" label="Active patients" value={String(activePatients)} helper="Patient records" tone="health" />
         <MetricCard icon="calendar" label="Pending appointments" value={String(pendingAppointments)} helper="Needs operational review" tone={pendingAppointments ? "warning" : "success"} />
         <MetricCard icon="heart" label="Active wellness programs" value={String(activePrograms)} helper="Local programs" tone="health" />
       </div>
 
-      <div className="two-column-grid">
-        <SectionCard title="Operational access" description="Super Admin includes the complete Master Admin operational surface.">
-          <div className="platform-control-grid">
+      <div className="two-column-grid department-healthcare-grid">
+        <SectionCard className="department-operational-card" title="Operational access" description="Open the healthcare workspace you need.">
+          <div className="platform-control-grid department-action-grid">
             <ButtonLink href="/admin/healthcare/doctors" variant="secondary">Doctors</ButtonLink>
             <ButtonLink href="/admin/healthcare/appointments" variant="secondary">Appointments</ButtonLink>
             <ButtonLink href="/admin/healthcare/patients" variant="secondary">Patients</ButtonLink>
@@ -47,7 +47,7 @@ export default async function SuperAdminHealthcareDepartmentPage() {
             <ButtonLink href="/admin/healthcare/schedules" variant="secondary">Schedules</ButtonLink>
           </div>
         </SectionCard>
-        <SectionCard title="Control boundary" description="Owner controls do not bypass healthcare record rules in ordinary Admin accounts.">
+        <SectionCard className="department-boundary-card" title="Control boundary" description="Owner access remains inside the clinical security boundary.">
           <div className="settings-list">
             <div><span><strong>Primary owner</strong><small>Protected Super Admin control remains owner-only.</small></span><StatusBadge tone="success">Protected</StatusBadge></div>
             <div><span><strong>Admin access</strong><small>Role permission plus OWN / ASSIGNED / DEPARTMENT / BRANCH / ALL data scopes.</small></span><StatusBadge tone="info">Scoped</StatusBadge></div>
@@ -56,7 +56,7 @@ export default async function SuperAdminHealthcareDepartmentPage() {
         </SectionCard>
       </div>
 
-      <SectionCard title="Medical departments" description="Current healthcare department activity at a glance." action={<ButtonLink href="/admin/healthcare/departments" variant="quiet">Manage departments</ButtonLink>}>
+      <SectionCard className="department-data-card" title="Medical departments" description={`${departments.length} configured departments`} action={<ButtonLink href="/admin/healthcare/departments" variant="quiet">Manage departments</ButtonLink>}>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead><tr><th>Department</th><th>Doctors</th><th>Appointments</th><th>Status</th></tr></thead>

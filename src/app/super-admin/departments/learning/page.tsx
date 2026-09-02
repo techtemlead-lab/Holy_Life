@@ -20,7 +20,7 @@ export default async function SuperAdminLearningDepartmentPage() {
   ]);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page department-control-page department-control-learning">
       <PageHeader
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Department control", href: "/super-admin/control/departments" }, { label: "Course & learning" }]}
         eyebrow="Owner department overview"
@@ -29,15 +29,15 @@ export default async function SuperAdminLearningDepartmentPage() {
         actions={<ButtonLink href="/admin/learning/courses" icon="learning">Open learning operations</ButtonLink>}
       />
 
-      <div className="metric-grid metric-grid-four">
+      <div className="metric-grid metric-grid-four department-control-metrics">
         <MetricCard icon="learning" label="Published courses" value={String(publishedCourses)} helper="Visible catalog" tone="learning" />
         <MetricCard icon="users" label="Active enrollments" value={String(activeEnrollments)} helper="Current learners" tone="learning" />
         <MetricCard icon="clipboard" label="Published quizzes" value={String(publishedQuizzes)} helper="Available assessments" tone="learning" />
         <MetricCard icon="file" label="Certificates issued" value={String(issuedCertificates)} helper="Active certificates" tone="success" />
       </div>
 
-      <SectionCard title="Operational access" description="Super Admin can use all Master Admin learning operations while owner-only controls remain separate.">
-        <div className="platform-control-grid">
+      <SectionCard className="department-operational-card" title="Operational access" description="Open the learning workspace you need.">
+        <div className="platform-control-grid department-action-grid department-action-grid-wide">
           <ButtonLink href="/admin/learning/courses" variant="secondary">Courses</ButtonLink>
           <ButtonLink href="/admin/learning/enrollments" variant="secondary">Enrollments</ButtonLink>
           <ButtonLink href="/admin/learning/assessments" variant="secondary">Assessments</ButtonLink>
@@ -46,7 +46,7 @@ export default async function SuperAdminLearningDepartmentPage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Recently updated courses" description="Latest course content state." action={<ButtonLink href="/admin/learning/courses" variant="quiet">Manage courses</ButtonLink>}>
+      <SectionCard className="department-data-card" title="Recently updated courses" description={`${recentCourses.length} recently updated courses`} action={<ButtonLink href="/admin/learning/courses" variant="quiet">Manage courses</ButtonLink>}>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead><tr><th>Course</th><th>Level</th><th>Content</th><th>Enrollments</th><th>Status</th></tr></thead>
