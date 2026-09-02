@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { PatientStatus, Prisma } from "@/generated/prisma/client";
 import { AppointmentFlash } from "@/components/appointments/appointment-ui";
 import { PatientDirectorySearch } from "@/components/clinical/patient-directory-search";
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
@@ -19,27 +20,39 @@ export default async function PatientsPage({
   const session = await requirePermission("healthcare.patients.patient.view", "/admin/healthcare/patients");
   const params = await searchParams;
   const canViewClinical = hasPermission(session.user, "healthcare.patients.clinical-record.view");
-  const q = params.q?.trim().slice(0, 100) ?? ""; const status = params.status === "ACTIVE" || params.status === "ARCHIVED" ? params.status : undefined; const account=["LINKED","UNLINKED"].includes(params.account??"")?params.account??"":"";
+  const q = params.q?.trim().slice(0, 100) ?? "";
+  const rawStatus = params.status;
+  const status: PatientStatus | undefined =
+    rawStatus === "ACTIVE" || rawStatus === "ARCHIVED" ? rawStatus : undefined;
+  const account =
+    params.account === "LINKED" || params.account === "UNLINKED" ? params.account : "";
   const accessWhere = patientAccessWhere(session.user);
+  const patientWhere: Prisma.PatientProfileWhereInput = {
+    AND: [
+      accessWhere,
+      ...(status ? [{ status }] : []),
+      ...(account === "LINKED"
+        ? [{ userId: { not: null } }]
+        : account === "UNLINKED"
+          ? [{ userId: null }]
+          : []),
+      ...(q
+        ? [
+            {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { phone: { contains: q } },
+                { patientCode: { contains: q, mode: "insensitive" } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
 
   const [patients, total, linked] = await Promise.all([
     db.patientProfile.findMany({
-      where: {
-        AND: [
-          accessWhere,
-          ...(status ? [{ status }] : []),
-          ...(account === "LINKED" ? [{ userId: { not: null } }] : account === "UNLINKED" ? [{ userId: null }] : []),
-          q
-            ? {
-                OR: [
-                  { name: { contains: q, mode: "insensitive" } },
-                  { phone: { contains: q } },
-                  { patientCode: { contains: q, mode: "insensitive" } },
-                ],
-              }
-            : {},
-        ],
-      },
+      where: patientWhere,
       include: {
         user: { select: { emailVerifiedAt: true, phoneVerifiedAt: true } },
         appointments: {
