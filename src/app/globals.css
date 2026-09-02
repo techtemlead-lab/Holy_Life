@@ -16462,3 +16462,23 @@ html[data-theme="dark"] .theme-toggle-icon-dark {
   }
 }
 /* === END V11.31.1 PLATFORM CONTROL CURRENT-SOURCE POLISH === */
+
+/* === V11.31.2 PLATFORM CONTROL NATURAL PAGE SCROLL === */
+.navigation-control-table {
+  max-height: none;
+  overflow: visible;
+}
+
+.navigation-control-table .data-table thead {
+  position: static;
+  top: auto;
+}
+
+@media (max-width: 900px) {
+  .navigation-control-table {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+}
+/* === END V11.31.2 PLATFORM CONTROL NATURAL PAGE SCROLL === */
