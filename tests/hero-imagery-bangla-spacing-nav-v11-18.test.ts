@@ -6,10 +6,14 @@ function read(path: string) {
   return readFileSync(path, "utf8");
 }
 
-test("V11.19 home and about heroes use real healthcare photos instead of explanatory right-side cards", () => {
+test("V11.19/V11.37 home and about heroes use database-backed healthcare visuals instead of explanatory right-side cards", () => {
   const renderer = read("src/components/cms/public-page-renderer.tsx");
-  assert.match(renderer, /photos\/4266936\/pexels-photo-4266936\.jpeg/);
-  assert.match(renderer, /photos\/7108332\/pexels-photo-7108332\.jpeg/);
+  const defaults = read("src/lib/cms/defaults.ts");
+
+  assert.match(renderer, /health: "\/api\/media\/hero-health"/);
+  assert.match(renderer, /about: "\/api\/media\/hero-about"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-health"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-about"/);
   assert.match(renderer, /cms-hero-visual-picture/);
   assert.match(renderer, /className="cms-hero-picture"/);
 });
@@ -31,12 +35,17 @@ test("V11.20 keeps the public navigation centered inside one compact premium hea
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
 });
 
-test("V11.19 uses only the approved Pexels healthcare photo hosts and keeps images responsive", () => {
+test("V11.19/V11.37 hero photography uses same-origin database media and keeps images responsive", () => {
   const renderer = read("src/components/cms/public-page-renderer.tsx");
+  const defaults = read("src/lib/cms/defaults.ts");
   const css = read("src/app/globals.css");
-  assert.match(renderer, /https:\/\/images\.pexels\.com\/photos\/4266936/);
-  assert.match(renderer, /https:\/\/images\.pexels\.com\/photos\/7108332/);
-  assert.doesNotMatch(renderer, /images\.unsplash\.com/);
+
+  assert.match(renderer, /"\/api\/media\/hero-health"/);
+  assert.match(renderer, /"\/api\/media\/hero-about"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-health"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-about"/);
+  assert.doesNotMatch(renderer, /https:\/\/images\.(?:pexels|unsplash)\.com/);
+  assert.doesNotMatch(defaults, /https:\/\/images\.(?:pexels|unsplash)\.com/);
   assert.match(css, /\.cms-hero-picture \{[\s\S]*object-fit: cover;/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.cms-hero-picture \{[\s\S]*aspect-ratio: 4 \/ 3;/);
 });

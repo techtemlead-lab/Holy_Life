@@ -36,13 +36,17 @@ test("V11.20 appointment selector is constrained sticky on desktop", () => {
   assert.match(css, /overflow-y: auto/);
 });
 
-test("V11.20 hero copy stays concise in Bangla and uses researched real-care photography", () => {
+test("V11.20/V11.37 hero copy stays concise in Bangla and uses database-backed same-origin healthcare photography", () => {
   const renderer = read("src/components/cms/public-page-renderer.tsx");
+  const defaults = read("src/lib/cms/defaults.ts");
 
   assert.match(renderer, /"চিকিৎসা, শেখা, সুস্থতা—একসাথে।"/);
   assert.match(renderer, /"বিশ্বস্ত যত্ন, সহজ অভিজ্ঞতা।"/);
-  assert.match(renderer, /photos\/4266936\/pexels-photo-4266936\.jpeg/);
-  assert.match(renderer, /photos\/7108332\/pexels-photo-7108332\.jpeg/);
+  assert.match(renderer, /health: "\/api\/media\/hero-health"/);
+  assert.match(renderer, /about: "\/api\/media\/hero-about"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-health"/);
+  assert.match(defaults, /imageUrl: "\/api\/media\/hero-about"/);
+  assert.doesNotMatch(renderer, /pexels-photo-|images\.pexels\.com|images\.unsplash\.com/);
   assert.match(renderer, /fetchPriority="high"/);
 });
 
