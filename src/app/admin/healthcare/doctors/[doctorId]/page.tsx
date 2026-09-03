@@ -5,18 +5,164 @@ import { DoctorForm } from "@/components/appointments/doctor-form";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
-import { db } from "@/lib/db";
 import { formatDisplayDate } from "@/lib/appointments/time";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function DoctorDetailPage({ params, searchParams }: { params: Promise<{ doctorId: string }>; searchParams: Promise<{ success?: string; error?: string }> }) {
+export default async function DoctorDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ doctorId: string }>;
+  searchParams: Promise<{ success?: string; error?: string }>;
+}) {
   const session = await requirePermission("healthcare.doctors.doctor.view", "/admin/healthcare/doctors");
   const [{ doctorId }, query] = await Promise.all([params, searchParams]);
   const [doctor, departments] = await Promise.all([
-    db.doctorProfile.findFirst({ where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user)] }, include: { department: true, schedules: { orderBy: [{ weekday: "asc" }, { startTime: "asc" }] }, appointments: { orderBy: [{ appointmentDate: "desc" }, { startTime: "desc" }], take: 5 } } }),
-    db.medicalDepartment.findMany({ where: { isActive: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] }),
+    db.doctorProfile.findFirst({
+      where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user)] },
+      include: {
+        department: true,
+        schedules: { orderBy: [{ weekday: "asc" }, { startTime: "asc" }] },
+        appointments: {
+          orderBy: [{ appointmentDate: "desc" }, { startTime: "desc" }],
+          take: 5,
+        },
+      },
+    }),
+    db.medicalDepartment.findMany({
+      where: { isActive: true },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    }),
   ]);
+
   if (!doctor) notFound();
-  return <div className="doctor-profile-detail-page"><PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Doctors", href: "/admin/healthcare/doctors" }, { label: doctor.name }]} description={`${doctor.department.name} · ${doctor.specialization}`} eyebrow="Doctor profile" title={doctor.name} actions={<ButtonLink href={`/admin/healthcare/schedules?doctorId=${doctor.id}`} icon="calendar">Manage schedule</ButtonLink>} /><AppointmentFlash error={query.error} success={query.success} /><div className="content-grid content-grid-main"><div className="content-stack"><SectionCard description="Edit profile, public information, fee, order, and visibility." title="Profile details"><DoctorForm action={`/api/admin/healthcare/doctors/${doctor.id}`} departments={departments} doctor={doctor} submitLabel="Save doctor profile" /></SectionCard></div><div className="content-stack"><SectionCard title="Profile summary"><div className="doctor-admin-summary"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} /><h3>{doctor.name}</h3><p>{doctor.designation} · {doctor.specialization}</p><StatusBadge tone={doctor.status === "ACTIVE" ? "success" : doctor.status === "INACTIVE" ? "warning" : "neutral"}>{doctor.status}</StatusBadge><div><span>Weekly windows<strong>{doctor.schedules.length}</strong></span><span>Consultation fee<strong>৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</strong></span><span>Public profile<strong><Link href={`/our-expertise/${doctor.slug}`}>Open</Link></strong></span></div></div></SectionCard><SectionCard title="Recent appointments">{doctor.appointments.length ? <div className="compact-list">{doctor.appointments.map((appointment) => <Link className="compact-list-item" href={`/admin/healthcare/appointments/${appointment.id}`} key={appointment.id}><div><strong>{appointment.patientName}</strong><span>{appointment.code}</span></div><div><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{appointment.status}</span></div></Link>)}</div> : <div className="table-empty">No appointments yet.</div>}</SectionCard>{doctor.status !== "ARCHIVED" ? <SectionCard description="Archiving hides the public profile but preserves schedule and appointment history." title="Archive doctor"><form action={`/api/admin/healthcare/doctors/${doctor.id}/archive`} method="post"><button className="ui-button ui-button-secondary" type="submit">Archive profile</button></form></SectionCard> : null}</div></div></div>;
+
+  return (
+    <div className="doctor-profile-detail-page doctor-profile-editor-page">
+      <PageHeader
+        breadcrumbs={[
+          { label: "Admin", href: "/admin" },
+          { label: "Doctors", href: "/admin/healthcare/doctors" },
+          { label: doctor.name },
+        ]}
+        description={`${doctor.department.name} · ${doctor.specialization}`}
+        eyebrow="Doctor profile"
+        title={doctor.name}
+        actions={
+          <ButtonLink href={`/admin/healthcare/schedules?doctorId=${doctor.id}`} icon="calendar">
+            Manage schedule
+          </ButtonLink>
+        }
+      />
+
+      <AppointmentFlash error={query.error} success={query.success} />
+
+      <section className="doctor-profile-overview" aria-label="Doctor profile overview">
+        <div className="doctor-profile-overview-identity">
+          <DoctorAvatar imageUrl={doctor.imageUrl} name={doctor.name} />
+          <div className="doctor-profile-overview-copy">
+            <span className="doctor-profile-overview-kicker">Public Our Expertise profile</span>
+            <div className="doctor-profile-overview-title-row">
+              <h2>{doctor.name}</h2>
+              <StatusBadge tone={doctor.status === "ACTIVE" ? "success" : doctor.status === "INACTIVE" ? "warning" : "neutral"}>
+                {doctor.status}
+              </StatusBadge>
+            </div>
+            <p>{doctor.designation} · {doctor.specialization}</p>
+            <div className="doctor-profile-overview-meta">
+              <span>{doctor.department.name}</span>
+              <span>{doctor.experienceYears} years experience</span>
+              <span>{doctor.isFeatured ? "Featured profile" : "Standard profile"}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="doctor-profile-overview-actions">
+          <div className="doctor-profile-overview-stat">
+            <span>Weekly windows</span>
+            <strong>{doctor.schedules.length}</strong>
+          </div>
+          <div className="doctor-profile-overview-stat">
+            <span>Consultation</span>
+            <strong>৳{Number(doctor.consultationFee).toLocaleString("en-BD")}</strong>
+          </div>
+          <div className="doctor-profile-overview-stat">
+            <span>Recent visits</span>
+            <strong>{doctor.appointments.length}</strong>
+          </div>
+          <Link className="ui-button ui-button-secondary doctor-profile-public-link" href={`/our-expertise/${doctor.slug}`}>
+            View public profile
+          </Link>
+        </div>
+      </section>
+
+      <div className="content-grid content-grid-main doctor-profile-workspace">
+        <div className="content-stack">
+          <SectionCard
+            description="Keep public identity, chamber details, fees, biography, and visibility in one structured editor."
+            title="Profile details"
+          >
+            <DoctorForm
+              action={`/api/admin/healthcare/doctors/${doctor.id}`}
+              departments={departments}
+              doctor={doctor}
+              submitLabel="Save doctor profile"
+            />
+          </SectionCard>
+        </div>
+
+        <aside className="content-stack doctor-profile-side-stack">
+          <SectionCard description="Quick operational context without repeating the full editor." title="Profile status">
+            <div className="doctor-profile-facts">
+              <div><span>Doctor code</span><strong>{doctor.code}</strong></div>
+              <div><span>Department</span><strong>{doctor.department.name}</strong></div>
+              <div><span>Visibility</span><strong>{doctor.status === "ACTIVE" ? "Public" : "Not public"}</strong></div>
+              <div><span>Featured</span><strong>{doctor.isFeatured ? "Yes" : "No"}</strong></div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Recent appointments">
+            {doctor.appointments.length ? (
+              <div className="compact-list doctor-profile-appointment-list">
+                {doctor.appointments.map((appointment) => (
+                  <Link
+                    className="compact-list-item"
+                    href={`/admin/healthcare/appointments/${appointment.id}`}
+                    key={appointment.id}
+                  >
+                    <div>
+                      <strong>{appointment.patientName}</strong>
+                      <span>{appointment.code}</span>
+                    </div>
+                    <div>
+                      <strong>{formatDisplayDate(appointment.appointmentDate)}</strong>
+                      <span>{appointment.status}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="table-empty">No appointments yet.</div>
+            )}
+          </SectionCard>
+
+          {doctor.status !== "ARCHIVED" ? (
+            <SectionCard
+              description="Archiving hides the public profile while preserving schedule and appointment history."
+              title="Archive doctor"
+            >
+              <div className="doctor-profile-archive-action">
+                <p>Use archive only when this doctor should no longer appear in public discovery.</p>
+                <form action={`/api/admin/healthcare/doctors/${doctor.id}/archive`} method="post">
+                  <button className="ui-button ui-button-secondary" type="submit">Archive profile</button>
+                </form>
+              </div>
+            </SectionCard>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
 }

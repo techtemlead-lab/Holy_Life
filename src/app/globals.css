@@ -18064,3 +18064,508 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 }
 /* === END V11.35.2 BLOG CONTROL + DASHBOARD BALANCE POLISH === */
+
+/* V11.35.3 Doctor profile editor — compact, information-first operational layout. */
+.doctor-profile-editor-page {
+  --doctor-editor-border: color-mix(in srgb, var(--border) 88%, transparent);
+  --doctor-editor-soft: color-mix(in srgb, var(--primary-soft) 38%, var(--surface));
+}
+
+.doctor-profile-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--doctor-editor-border);
+  border-radius: 15px;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--primary-soft) 48%, transparent), transparent 56%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.doctor-profile-overview-identity {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 15px;
+  align-items: center;
+}
+
+.doctor-profile-overview-identity .doctor-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+}
+
+.doctor-profile-overview-copy {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.doctor-profile-overview-kicker {
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.doctor-profile-overview-title-row {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.doctor-profile-overview-title-row h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.doctor-profile-overview-copy > p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.doctor-profile-overview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.doctor-profile-overview-meta > span {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-soft) 82%, var(--surface));
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.doctor-profile-overview-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(92px, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.doctor-profile-overview-stat {
+  min-width: 92px;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.doctor-profile-overview-stat span {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.doctor-profile-overview-stat strong {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.doctor-profile-public-link {
+  grid-column: 1 / -1;
+  justify-content: center;
+  min-height: 38px;
+}
+
+.doctor-profile-workspace {
+  grid-template-columns: minmax(0, 1.72fr) minmax(285px, .64fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.doctor-profile-workspace > .content-stack {
+  gap: 14px;
+}
+
+.doctor-profile-editor-page .section-card {
+  border-radius: 14px;
+}
+
+.doctor-profile-editor-page .section-card-header {
+  min-height: 62px;
+  padding: 13px 16px;
+}
+
+.doctor-profile-editor-page .section-card-body {
+  padding: 14px;
+}
+
+.doctor-profile-form {
+  gap: 12px !important;
+}
+
+.doctor-profile-form .doctor-form-section {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--doctor-editor-border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.doctor-form-section-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 11px;
+  align-items: center;
+  margin: 0 !important;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--doctor-editor-border);
+  background: var(--doctor-editor-soft);
+}
+
+.doctor-form-section-heading > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.doctor-form-section-heading > div > strong {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.doctor-form-section-heading > div > span {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.doctor-form-section-number {
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+.doctor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.doctor-form-span-2 { grid-column: span 2; }
+.doctor-form-span-3 { grid-column: span 3; }
+.doctor-form-span-6 { grid-column: 1 / -1; }
+
+.doctor-profile-form .form-field {
+  gap: 5px !important;
+}
+
+.doctor-profile-form .form-field > span {
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: .005em;
+}
+
+.doctor-profile-form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+}
+
+.doctor-profile-form textarea {
+  min-height: 118px !important;
+}
+
+.doctor-form-featured {
+  min-height: 40px;
+  align-self: end;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary-soft) 30%, var(--surface));
+}
+
+.doctor-form-featured input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.doctor-form-featured span {
+  gap: 1px;
+}
+
+.doctor-form-featured strong {
+  font-size: 11px;
+}
+
+.doctor-form-featured small {
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+.doctor-form-bio-grid {
+  align-items: start;
+}
+
+.doctor-profile-form .doctor-profile-photo-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.doctor-profile-form .doctor-image-field {
+  display: grid;
+  gap: 5px;
+}
+
+.doctor-profile-form .doctor-image-upload {
+  min-height: 82px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.doctor-profile-form .doctor-image-preview {
+  width: 58px;
+  height: 58px;
+  flex-basis: 58px;
+  border-radius: 14px;
+}
+
+.doctor-profile-form .doctor-image-upload-copy {
+  gap: 5px;
+}
+
+.doctor-profile-form .doctor-image-upload-copy small {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+.doctor-form-save-bar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 10px 28px rgb(15 44 38 / 9%);
+  backdrop-filter: blur(12px);
+}
+
+.doctor-form-save-bar > div {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.doctor-form-save-bar strong {
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.doctor-form-save-bar span {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+.doctor-form-save-bar .ui-button {
+  flex: 0 0 auto;
+}
+
+.doctor-profile-side-stack {
+  position: sticky;
+  top: 86px;
+}
+
+.doctor-profile-facts {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.doctor-profile-facts > div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  background: var(--surface);
+}
+
+.doctor-profile-facts > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.doctor-profile-facts span {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.doctor-profile-facts strong {
+  min-width: 0;
+  max-width: 170px;
+  color: var(--text);
+  font-size: 10.5px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.doctor-profile-appointment-list .compact-list-item {
+  gap: 12px;
+  padding: 10px 11px;
+}
+
+.doctor-profile-appointment-list .compact-list-item > div:last-child {
+  min-width: 88px;
+  text-align: right;
+}
+
+.doctor-profile-archive-action {
+  display: grid;
+  gap: 10px;
+}
+
+.doctor-profile-archive-action p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1280px) {
+  .doctor-profile-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doctor-profile-overview-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .doctor-profile-public-link {
+    grid-column: auto;
+  }
+
+  .doctor-profile-workspace {
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, .7fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .doctor-profile-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .doctor-profile-side-stack {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .doctor-profile-overview {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .doctor-profile-overview-identity {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .doctor-profile-overview-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doctor-profile-public-link {
+    grid-column: 1 / -1;
+  }
+
+  .doctor-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .doctor-form-span-2,
+  .doctor-form-span-3 {
+    grid-column: span 1;
+  }
+
+  .doctor-form-span-6 {
+    grid-column: 1 / -1;
+  }
+
+  .doctor-form-save-bar {
+    bottom: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .doctor-profile-overview-actions,
+  .doctor-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doctor-form-span-2,
+  .doctor-form-span-3,
+  .doctor-form-span-6 {
+    grid-column: 1 / -1;
+  }
+
+  .doctor-form-section-heading {
+    align-items: start;
+  }
+
+  .doctor-form-save-bar {
+    position: static;
+    display: grid;
+  }
+
+  .doctor-form-save-bar .ui-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .doctor-profile-facts strong {
+    max-width: 46vw;
+  }
+}
