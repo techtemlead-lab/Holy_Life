@@ -19814,3 +19814,293 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     padding-top: 14px;
   }
 }
+
+/* ==========================================================================
+   V11.36.2 — Wellness detail + participant workspace density polish
+   Scope: visual sizing, card height and spacing only.
+   ========================================================================== */
+
+.wellness-program-metrics,
+.wellness-participant-metrics {
+  margin-bottom: 12px !important;
+}
+
+.wellness-program-overview-grid,
+.wellness-plan-grid,
+.wellness-participant-hero,
+.wellness-participant-workspace {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.wellness-program-overview-grid {
+  grid-template-columns: minmax(0, 1.62fr) minmax(260px, .7fr);
+}
+
+.wellness-plan-grid {
+  grid-template-columns: minmax(0, 1.68fr) minmax(285px, .72fr);
+}
+
+.wellness-participant-hero {
+  grid-template-columns: minmax(0, 1.58fr) minmax(250px, .58fr);
+}
+
+.wellness-participant-workspace {
+  grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr);
+}
+
+.wellness-program-overview-grid > .section-card .section-card-header,
+.wellness-plan-grid > .section-card .section-card-header,
+.wellness-participant-hero > .section-card .section-card-header,
+.wellness-participant-workspace > .section-card .section-card-header {
+  min-height: 58px;
+  padding: 12px 16px;
+}
+
+.wellness-program-overview-grid > .section-card .section-card-header h2,
+.wellness-plan-grid > .section-card .section-card-header h2,
+.wellness-participant-hero > .section-card .section-card-header h2,
+.wellness-participant-workspace > .section-card .section-card-header h2 {
+  font-size: 14px;
+}
+
+.wellness-program-overview-grid > .section-card .section-card-header p,
+.wellness-plan-grid > .section-card .section-card-header p,
+.wellness-participant-hero > .section-card .section-card-header p,
+.wellness-participant-workspace > .section-card .section-card-header p {
+  font-size: 10.75px;
+  line-height: 1.45;
+}
+
+.wellness-program-overview-body {
+  gap: 12px;
+  padding: 14px 16px 15px;
+}
+
+.wellness-program-title-row {
+  gap: 14px;
+}
+
+.wellness-program-title-row p {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.wellness-progress-ring {
+  width: 72px;
+  height: 72px;
+  border-width: 6px;
+}
+
+.wellness-progress-ring strong {
+  font-size: 17px;
+}
+
+.wellness-progress-ring span {
+  margin-top: 3px;
+  font-size: 8.5px;
+}
+
+.wellness-fact-grid,
+.wellness-participant-summary-grid {
+  gap: 7px;
+}
+
+.wellness-fact-grid > div,
+.wellness-participant-summary-grid > div {
+  gap: 3px;
+  padding: 10px 11px;
+}
+
+.wellness-fact-grid span,
+.wellness-participant-summary-grid span,
+.wellness-operations-snapshot span {
+  font-size: 9.5px;
+}
+
+.wellness-fact-grid strong,
+.wellness-participant-summary-grid strong {
+  font-size: 11px;
+}
+
+.wellness-operations-snapshot {
+  gap: 7px;
+  padding: 11px 12px 12px;
+}
+
+.wellness-operations-snapshot > div {
+  min-height: 66px;
+  gap: 6px;
+  padding: 10px 11px;
+}
+
+.wellness-operations-snapshot strong {
+  font-size: 18px;
+}
+
+.wellness-milestone-list {
+  gap: 8px;
+  padding: 12px;
+}
+
+.wellness-milestone-card {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 11px 12px;
+}
+
+.wellness-milestone-index {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+
+.wellness-milestone-copy p {
+  margin: 4px 0;
+  font-size: 10.5px;
+}
+
+.wellness-empty-plan,
+.wellness-readonly-note {
+  padding: 14px 16px;
+}
+
+.wellness-milestone-create-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.wellness-milestone-create-form > .form-grid,
+.wellness-milestone-create-form > label:last-of-type,
+.wellness-milestone-create-form > .ui-button {
+  grid-column: 1 / -1;
+}
+
+.panel-app .wellness-milestone-create-form textarea {
+  min-height: 86px;
+}
+
+.wellness-assign-member-form {
+  gap: 9px;
+  padding: 13px 16px 14px;
+}
+
+.wellness-assign-member-form .ui-button {
+  min-width: 136px;
+}
+
+.wellness-settings-disclosure {
+  margin-top: 14px;
+}
+
+.wellness-settings-disclosure > summary {
+  min-height: 46px;
+  padding: 0 16px;
+}
+
+.wellness-participant-summary-grid {
+  padding: 11px 12px 12px;
+}
+
+.wellness-participant-state-card {
+  gap: 10px;
+  padding: 14px 16px 15px;
+}
+
+.wellness-participant-state-card p {
+  font-size: 10.75px;
+  line-height: 1.5;
+}
+
+.wellness-participant-progress-large {
+  gap: 7px;
+}
+
+.wellness-participant-progress-large strong {
+  font-size: 23px;
+}
+
+.wellness-participant-progress-large > div {
+  height: 7px;
+}
+
+.wellness-participant-plan-form {
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.panel-app .wellness-participant-plan-form textarea {
+  min-height: 94px;
+}
+
+.wellness-checkin-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.wellness-checkin-form .form-grid {
+  gap: 9px;
+}
+
+.panel-app .wellness-checkin-form textarea {
+  min-height: 112px;
+}
+
+.wellness-checkin-table th,
+.wellness-checkin-table td {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+@media (max-width: 1180px) {
+  .wellness-program-overview-grid,
+  .wellness-plan-grid,
+  .wellness-participant-hero,
+  .wellness-participant-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-milestone-create-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .wellness-program-overview-grid,
+  .wellness-plan-grid,
+  .wellness-participant-hero,
+  .wellness-participant-workspace {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .wellness-program-overview-grid > .section-card .section-card-header,
+  .wellness-plan-grid > .section-card .section-card-header,
+  .wellness-participant-hero > .section-card .section-card-header,
+  .wellness-participant-workspace > .section-card .section-card-header {
+    padding: 12px 14px;
+  }
+
+  .wellness-program-overview-body,
+  .wellness-participant-state-card,
+  .wellness-participant-plan-form,
+  .wellness-checkin-form {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .wellness-milestone-create-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 13px 14px 14px;
+  }
+
+  .wellness-milestone-create-form > .form-grid,
+  .wellness-milestone-create-form > label:last-of-type,
+  .wellness-milestone-create-form > .ui-button {
+    grid-column: auto;
+  }
+}
