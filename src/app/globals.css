@@ -19260,3 +19260,498 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     padding: 15px 14px 16px;
   }
 }
+
+/* ==========================================================================
+   V11.36 — Wellness Program Operations Expansion
+   ========================================================================== */
+
+.wellness-create-grid .wellness-create-description {
+  grid-column: span 2;
+}
+
+.panel-app .wellness-create-form .wellness-create-description textarea {
+  min-height: 118px;
+}
+
+.wellness-program-table td:nth-child(3) strong,
+.wellness-program-table td:nth-child(3) span,
+.wellness-participant-table td:nth-child(5) strong,
+.wellness-participant-table td:nth-child(5) span {
+  display: block;
+}
+
+.wellness-program-table td:nth-child(3) span,
+.wellness-participant-table td:nth-child(5) span {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.wellness-program-overview-grid,
+.wellness-plan-grid,
+.wellness-participant-hero,
+.wellness-participant-workspace {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.wellness-program-overview-grid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, .72fr);
+}
+
+.wellness-plan-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, .76fr);
+}
+
+.wellness-participant-hero {
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, .62fr);
+}
+
+.wellness-participant-workspace {
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+}
+
+.wellness-program-overview-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.wellness-program-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.wellness-program-title-row > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.wellness-program-title-row p {
+  max-width: 720px;
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.wellness-progress-ring {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-content: center;
+  flex: 0 0 auto;
+  border: 8px solid var(--health-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.wellness-progress-ring strong {
+  display: block;
+  color: var(--health);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.wellness-progress-ring span {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 9.5px;
+  text-transform: uppercase;
+}
+
+.wellness-fact-grid,
+.wellness-participant-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wellness-fact-grid > div,
+.wellness-participant-summary-grid > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.wellness-fact-grid span,
+.wellness-participant-summary-grid span,
+.wellness-operations-snapshot span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.wellness-fact-grid strong,
+.wellness-participant-summary-grid strong {
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+
+.wellness-operations-snapshot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px;
+}
+
+.wellness-operations-snapshot > div {
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.wellness-operations-snapshot strong {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.wellness-milestone-list {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.wellness-milestone-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--health);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.wellness-milestone-card.is-inactive {
+  border-left-color: var(--border-strong);
+  background: var(--surface-soft);
+  opacity: .78;
+}
+
+.wellness-milestone-index {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--health);
+  background: var(--health-soft);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.wellness-milestone-copy {
+  min-width: 0;
+}
+
+.wellness-milestone-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wellness-milestone-heading strong {
+  font-size: 12.5px;
+}
+
+.wellness-milestone-copy p {
+  margin: 6px 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.wellness-milestone-copy > span {
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.wellness-milestone-editor {
+  min-width: 86px;
+}
+
+.wellness-milestone-editor summary,
+.wellness-settings-disclosure > summary {
+  cursor: pointer;
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 750;
+  list-style: none;
+}
+
+.wellness-milestone-editor summary::-webkit-details-marker,
+.wellness-settings-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wellness-milestone-editor[open] {
+  grid-column: 2 / -1;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.wellness-milestone-editor .panel-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wellness-milestone-editor .span-2,
+.wellness-participant-plan-form .span-2 {
+  grid-column: 1 / -1;
+}
+
+.wellness-empty-plan,
+.wellness-readonly-note {
+  padding: 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.wellness-milestone-create-form {
+  padding: 16px;
+}
+
+.wellness-assign-member-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(220px, 1fr) minmax(170px, .65fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.wellness-assign-member-form .ui-button {
+  min-width: 150px;
+  justify-content: center;
+}
+
+.wellness-table-progress {
+  min-width: 110px;
+  display: grid;
+  gap: 5px;
+}
+
+.wellness-table-progress > span {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.wellness-table-progress > span > i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--health);
+}
+
+.wellness-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.wellness-pagination > span {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.wellness-pagination > div {
+  display: flex;
+  gap: 6px;
+}
+
+.wellness-settings-disclosure {
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.wellness-settings-disclosure > summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.wellness-settings-disclosure > summary::after {
+  margin-left: auto;
+  content: "+";
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.wellness-settings-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.wellness-settings-disclosure-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.wellness-program-settings-form {
+  padding-top: 16px;
+}
+
+.wellness-program-settings-form .span-3 {
+  grid-column: 1 / -1;
+}
+
+.wellness-participant-summary-grid {
+  padding: 14px;
+}
+
+.wellness-participant-state-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.wellness-participant-state-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.wellness-participant-progress-large {
+  display: grid;
+  gap: 8px;
+}
+
+.wellness-participant-progress-large strong {
+  font-size: 26px;
+  letter-spacing: -.04em;
+}
+
+.wellness-participant-progress-large > div {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.wellness-participant-progress-large > div > span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--health);
+}
+
+.wellness-participant-plan-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 16px 18px;
+}
+
+.wellness-checkin-form {
+  padding: 16px 18px;
+}
+
+.wellness-checkin-form .form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wellness-checkin-table td:nth-child(5) {
+  min-width: 260px;
+  white-space: normal;
+}
+
+@media (max-width: 1180px) {
+  .wellness-create-grid .wellness-create-description {
+    grid-column: 1 / -1;
+  }
+
+  .wellness-program-overview-grid,
+  .wellness-plan-grid,
+  .wellness-participant-hero,
+  .wellness-participant-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-assign-member-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wellness-assign-member-form .ui-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .wellness-create-grid .wellness-create-description {
+    grid-column: auto;
+  }
+
+  .wellness-program-title-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wellness-progress-ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .wellness-fact-grid,
+  .wellness-participant-summary-grid,
+  .wellness-operations-snapshot,
+  .wellness-assign-member-form,
+  .wellness-participant-plan-form,
+  .wellness-checkin-form .form-grid,
+  .wellness-milestone-editor .panel-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-milestone-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .wellness-milestone-editor,
+  .wellness-milestone-editor[open] {
+    grid-column: 1 / -1;
+  }
+
+  .wellness-milestone-editor .span-2,
+  .wellness-participant-plan-form .span-2 {
+    grid-column: auto;
+  }
+
+  .wellness-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

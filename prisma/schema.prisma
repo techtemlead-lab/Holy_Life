@@ -499,6 +499,8 @@ model User {
   wellnessProgramsCoached WellnessProgram[] @relation("WellnessProgramCoach")
   wellnessProgramsCreated WellnessProgram[] @relation("WellnessProgramCreatedBy")
   wellnessProgramsUpdated WellnessProgram[] @relation("WellnessProgramUpdatedBy")
+  wellnessMilestonesCreated WellnessMilestone[] @relation("WellnessMilestoneCreatedBy")
+  wellnessCheckInsRecorded WellnessCheckIn[] @relation("WellnessCheckInRecordedBy")
   wellnessEnrollments     WellnessEnrollment[]
   wellnessAssignments     WellnessEnrollment[] @relation("WellnessEnrollmentAssignedBy")
   supportTickets          SupportTicket[]
@@ -2082,6 +2084,9 @@ model WellnessProgram {
   descriptionBn       String?
   coachUserId         String?
   durationDays        Int                   @default(30)
+  startDate           DateTime?             @db.Date
+  endDate             DateTime?             @db.Date
+  checkInCadenceDays  Int                   @default(7)
   allowSelfEnrollment Boolean               @default(false)
   status              WellnessProgramStatus @default(DRAFT)
   displayOrder        Int                   @default(0)
@@ -2094,32 +2099,80 @@ model WellnessProgram {
   createdBy           User?                 @relation("WellnessProgramCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy           User?                 @relation("WellnessProgramUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   enrollments         WellnessEnrollment[]
+  milestones          WellnessMilestone[]
 
   @@index([status, displayOrder])
   @@index([coachUserId, status])
+  @@index([startDate, endDate])
+}
+
+model WellnessMilestone {
+  id            String          @id @default(cuid())
+  programId     String
+  title         String
+  titleBn       String?
+  description   String?
+  targetDay     Int?
+  displayOrder  Int             @default(0)
+  isActive      Boolean         @default(true)
+  createdById   String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  program       WellnessProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdBy     User?           @relation("WellnessMilestoneCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  currentFor    WellnessEnrollment[] @relation("WellnessEnrollmentCurrentMilestone")
+
+  @@index([programId, isActive, displayOrder])
 }
 
 model WellnessEnrollment {
-  id              String                   @id @default(cuid())
-  programId       String
-  userId          String
-  status          WellnessEnrollmentStatus @default(ACTIVE)
-  progressPercent Int                      @default(0)
-  goal            String?
-  notes           String?
-  assignedById    String?
-  enrolledAt      DateTime                 @default(now())
-  startedAt       DateTime?
-  completedAt     DateTime?
-  updatedAt       DateTime                 @updatedAt
+  id                 String                   @id @default(cuid())
+  programId          String
+  userId             String
+  status             WellnessEnrollmentStatus @default(ACTIVE)
+  progressPercent    Int                      @default(0)
+  goal               String?
+  notes              String?
+  currentMilestoneId String?
+  assignedById       String?
+  enrolledAt         DateTime                 @default(now())
+  startedAt          DateTime?
+  targetDate         DateTime?                @db.Date
+  nextCheckInAt      DateTime?                @db.Date
+  lastCheckInAt      DateTime?
+  pausedAt           DateTime?
+  completedAt        DateTime?
+  updatedAt          DateTime                 @updatedAt
 
-  program         WellnessProgram          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  assignedBy      User?                    @relation("WellnessEnrollmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  program            WellnessProgram          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user               User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentMilestone   WellnessMilestone?        @relation("WellnessEnrollmentCurrentMilestone", fields: [currentMilestoneId], references: [id], onDelete: SetNull)
+  assignedBy         User?                    @relation("WellnessEnrollmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  checkIns           WellnessCheckIn[]
 
   @@unique([programId, userId])
   @@index([userId, status, updatedAt])
   @@index([programId, status, updatedAt])
+  @@index([programId, nextCheckInAt])
+  @@index([currentMilestoneId])
+}
+
+model WellnessCheckIn {
+  id               String             @id @default(cuid())
+  enrollmentId     String
+  recordedById     String?
+  progressPercent  Int
+  adherencePercent Int?
+  energyScore      Int?
+  note             String?
+  createdAt        DateTime           @default(now())
+
+  enrollment       WellnessEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  recordedBy       User?              @relation("WellnessCheckInRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([enrollmentId, createdAt])
+  @@index([recordedById, createdAt])
 }
 
 model SupportTicket {
