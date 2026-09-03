@@ -31,6 +31,7 @@ enum DepartmentCode {
   HEALTHCARE
   COMMERCE
   LEARNING
+  BLOG
   WEBSITE
   SYSTEM
 }
@@ -83,6 +84,7 @@ enum WebsitePageStatus {
 
 enum BlogPostStatus {
   DRAFT
+  REVIEW
   PUBLISHED
   SCHEDULED
   ARCHIVED

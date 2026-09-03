@@ -41,7 +41,7 @@ test("V11.17 makes doctor and appointment landing areas data first", () => {
   assert.doesNotMatch(appointment, /appointment-trust-card/);
   assert.doesNotMatch(appointment, /appointment\.clinicalTeamDescription/);
 
-  const doctors = source("src/app/doctors/page.tsx");
+  const doctors = source("src/app/our-expertise/page.tsx");
   assert.match(doctors, /information-first-stat/);
   assert.doesNotMatch(doctors, /doctors\.description/);
 });

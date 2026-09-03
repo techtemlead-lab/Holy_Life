@@ -2,18 +2,22 @@ import { TabBar } from "@/components/ui/panel-ui";
 
 export function BlogAdminTabs({
   active,
+  canCreate = true,
+  canManageTaxonomy = true,
 }: {
   active: "posts" | "create" | "categories" | "tags";
+  canCreate?: boolean;
+  canManageTaxonomy?: boolean;
 }) {
-  return (
-    <TabBar
-      ariaLabel="Blog management"
-      items={[
-        { label: "Posts", href: "/admin/website/blog", active: active === "posts" },
-        { label: "Add post", href: "/admin/website/blog/create", active: active === "create" },
-        { label: "Categories", href: "/admin/website/blog/categories", active: active === "categories" },
-        { label: "Tags", href: "/admin/website/blog/tags", active: active === "tags" },
-      ]}
-    />
-  );
+  const items = [
+    { label: "Posts", href: "/admin/blog", active: active === "posts" },
+    ...(canCreate ? [{ label: "Add post", href: "/admin/blog/create", active: active === "create" }] : []),
+    ...(canManageTaxonomy
+      ? [
+          { label: "Categories", href: "/admin/blog/categories", active: active === "categories" },
+          { label: "Tags", href: "/admin/blog/tags", active: active === "tags" },
+        ]
+      : []),
+  ];
+  return <TabBar ariaLabel="Blog management" items={items} />;
 }

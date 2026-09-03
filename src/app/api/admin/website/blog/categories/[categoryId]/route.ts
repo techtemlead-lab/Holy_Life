@@ -12,18 +12,18 @@ export async function POST(
   { params }: { params: Promise<{ categoryId: string }> },
 ): Promise<NextResponse> {
   const { categoryId } = await params;
-  const path = `/admin/website/blog/categories/${categoryId}`;
+  const path = `/admin/blog/categories/${categoryId}`;
 
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
 
-    if (!session || !hasPermission(session.user, "website.cms.content.edit")) {
-      return cmsRedirect(request, path, "error", "Website content edit permission is required.");
+    if (!session || !hasPermission(session.user, "blog.taxonomy.category.manage")) {
+      return cmsRedirect(request, path, "error", "Blog taxonomy management permission is required.");
     }
 
     const existing = await db.blogCategory.findUnique({ where: { id: categoryId }, select: { id: true } });
-    if (!existing) return cmsRedirect(request, "/admin/website/blog/categories", "error", "Category not found.");
+    if (!existing) return cmsRedirect(request, "/admin/blog/categories", "error", "Category not found.");
 
     const form = await readForm(request);
     const name = formString(form, "name", 80);
@@ -51,7 +51,7 @@ export async function POST(
     await writeAuditLog({
       actorId: session.user.id,
       action: "UPDATE",
-      department: "WEBSITE",
+      department: "BLOG",
       targetType: "BlogCategory",
       targetId: categoryId,
       metadata: { name, slug, isActive },

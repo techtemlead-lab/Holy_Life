@@ -19,18 +19,18 @@ test("V11.33 adds database-backed Blog CMS models and an additive migration", ()
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/);
 });
 
-test("V11.33 Blog admin uses existing Website CMS RBAC and lifecycle endpoints", () => {
+test("V11.33 Blog lifecycle remains database-backed under dedicated Blog RBAC", () => {
   const list = read("src/app/admin/website/blog/page.tsx");
   const create = read("src/app/api/admin/website/blog/route.ts");
   const publish = read("src/app/api/admin/website/blog/[postId]/publish/route.ts");
   const schedule = read("src/app/api/admin/website/blog/[postId]/schedule/route.ts");
   const archive = read("src/app/api/admin/website/blog/[postId]/archive/route.ts");
 
-  assert.match(list, /website\.cms\.content\.view/);
-  assert.match(create, /website\.cms\.content\.create/);
-  assert.match(publish, /website\.cms\.content\.publish/);
-  assert.match(schedule, /website\.cms\.content\.publish/);
-  assert.match(archive, /website\.cms\.content\.archive/);
+  assert.match(list, /blog\.content\.article\.view/);
+  assert.match(create, /blog\.content\.article\.create/);
+  assert.match(publish, /blog\.content\.article\.publish/);
+  assert.match(schedule, /blog\.content\.article\.schedule/);
+  assert.match(archive, /blog\.content\.article\.archive/);
   assert.match(schedule, /status:\s*"SCHEDULED"/);
   assert.match(schedule, /publishedAt:\s*scheduledAt/);
   assert.match(archive, /action:\s*"ARCHIVE"/);
@@ -59,12 +59,12 @@ test("V11.33 Blog editor is Markdown-based and does not enable raw HTML renderin
   assert.match(renderer, /safeHref/);
 });
 
-test("V11.33 Website CMS exposes Blog management and sitemap includes live posts", () => {
+test("V11.33 Website CMS bridges to the Blog department and sitemap includes live posts", () => {
   const website = read("src/app/admin/website/page.tsx");
   const sitemap = read("src/app/sitemap.ts");
 
-  assert.match(website, /href="\/admin\/website\/blog"/);
-  assert.match(website, />Blog posts</);
+  assert.match(website, /href="\/admin\/blog"/);
+  assert.match(website, />Open Blog department</);
   assert.match(sitemap, /listBlogSitemapPosts/);
   assert.match(sitemap, /\/blog\/\$\{post\.slug\}/);
 });

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
-import { requireWebsitePermission } from "@/lib/cms/admin";
+import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
 export default async function EditBlogCategoryPage({
@@ -12,7 +12,7 @@ export default async function EditBlogCategoryPage({
   searchParams: Promise<{ error?: string; success?: string }>;
 }) {
   const [{ categoryId }, query] = await Promise.all([params, searchParams]);
-  await requireWebsitePermission("website.cms.content.view", `/admin/website/blog/categories/${categoryId}`);
+  await requirePermission("blog.taxonomy.category.manage", `/admin/blog/categories/${categoryId}`);
 
   const category = await db.blogCategory.findUnique({
     where: { id: categoryId },
@@ -25,20 +25,19 @@ export default async function EditBlogCategoryPage({
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
-          { label: "Website", href: "/admin/website" },
-          { label: "Blog", href: "/admin/website/blog" },
-          { label: "Categories", href: "/admin/website/blog/categories" },
+          { label: "Blog", href: "/admin/blog" },
+          { label: "Categories", href: "/admin/blog/categories" },
           { label: category.name },
         ]}
         description={`${category._count.posts} linked posts`}
         eyebrow="Blog category"
         title={category.name}
       />
-      <BlogAdminTabs active="categories" />
+      <BlogAdminTabs active="categories" canCreate={false} canManageTaxonomy />
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
       <SectionCard title="Category details">
-        <form action={`/api/admin/website/blog/categories/${category.id}`} className="rbac-form" method="post">
+        <form action={`/api/admin/blog/categories/${category.id}`} className="rbac-form" method="post">
           <div className="rbac-form-grid">
             <label><span>Name</span><input defaultValue={category.name} maxLength={80} name="name" required /></label>
             <label><span>Slug</span><input defaultValue={category.slug} maxLength={100} name="slug" required /></label>

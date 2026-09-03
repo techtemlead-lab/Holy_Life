@@ -394,6 +394,18 @@ export const adminNavigation: NavigationItem[] = [
     ],
   },
   {
+    id: "admin-blog",
+    label: "Blog management",
+    href: "/admin/blog",
+    icon: "file",
+    children: [
+      { id: "admin-blog-posts", label: "Articles", href: "/admin/blog" },
+      { id: "admin-blog-create", label: "Add article", href: "/admin/blog/create" },
+      { id: "admin-blog-categories", label: "Categories", href: "/admin/blog/categories" },
+      { id: "admin-blog-tags", label: "Tags", href: "/admin/blog/tags" },
+    ],
+  },
+  {
     id: "admin-website",
     label: "Website management",
     href: "/admin/website",
@@ -576,6 +588,11 @@ export const superAdminNavigation: NavigationItem[] = [
         id: "super-admin-learning",
         label: "Course & learning",
         href: "/super-admin/departments/learning",
+      },
+      {
+        id: "super-admin-blog",
+        label: "Blog",
+        href: "/super-admin/departments/blog",
       },
     ],
   },

@@ -340,7 +340,7 @@ export async function listSavedDashboardItems(userId: string): Promise<SavedDash
             referenceId: item.referenceId,
             title: doctor.name,
             description: `${doctor.department.name} · ${doctor.specialization}`,
-            href: `/doctors/${doctor.slug}`,
+            href: `/our-expertise/${doctor.slug}`,
             imageUrl: doctor.imageUrl,
             createdAt: item.createdAt,
           }]

@@ -17900,3 +17900,19 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 }
 /* === END V11.34.4 DASHBOARD FINAL VISUAL POLISH === */
+
+/* === V11.35 BLOG DEPARTMENT DASHBOARD INTEGRATION === */
+.dashboard-summary-blog .section-card-header {
+  background: color-mix(in srgb, var(--surface-muted) 58%, var(--health-soft) 42%);
+}
+
+.owner-system-summary-grid .dashboard-summary-operations {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .owner-system-summary-grid .dashboard-summary-operations {
+    grid-column: auto;
+  }
+}
+/* === END V11.35 BLOG DEPARTMENT DASHBOARD INTEGRATION === */

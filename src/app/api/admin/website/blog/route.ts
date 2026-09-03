@@ -18,8 +18,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     assertSameOrigin(request);
 
     const session = await getCurrentSession();
-    if (!session || !hasPermission(session.user, "website.cms.content.create")) {
-      return cmsRedirect(request, "/admin/website/blog", "error", "Website content create permission is required.");
+    if (!session || !hasPermission(session.user, "blog.content.article.create")) {
+      return cmsRedirect(request, "/admin/blog", "error", "Blog article create permission is required.");
     }
 
     const form = await readForm(request);
@@ -29,43 +29,37 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const slugError = validateBlogSlug(slug);
 
     if (title.length < 3) {
-      return cmsRedirect(request, "/admin/website/blog/create", "error", "Enter a valid article title.");
+      return cmsRedirect(request, "/admin/blog/create", "error", "Enter a valid article title.");
     }
-
-    if (slugError) {
-      return cmsRedirect(request, "/admin/website/blog/create", "error", slugError);
-    }
+    if (slugError) return cmsRedirect(request, "/admin/blog/create", "error", slugError);
 
     const duplicate = await db.blogPost.findUnique({ where: { slug }, select: { id: true } });
     if (duplicate) {
-      return cmsRedirect(request, "/admin/website/blog/create", "error", "Another article already uses this slug.");
+      return cmsRedirect(request, "/admin/blog/create", "error", "Another article already uses this slug.");
     }
 
     const rawCover = formString(form, "coverImageUrl", 2000);
     const coverImageUrl = safeBlogImageUrl(rawCover);
     if (rawCover && !coverImageUrl) {
-      return cmsRedirect(request, "/admin/website/blog/create", "error", "Cover image must use a valid HTTPS URL.");
+      return cmsRedirect(request, "/admin/blog/create", "error", "Cover image must use a valid HTTPS URL.");
     }
 
     const requestedCategoryId = formString(form, "categoryId", 100);
     const category = requestedCategoryId
-      ? await db.blogCategory.findUnique({ where: { id: requestedCategoryId }, select: { id: true } })
+      ? await db.blogCategory.findFirst({ where: { id: requestedCategoryId, isActive: true }, select: { id: true } })
       : null;
 
     const requestedTagIds = [...new Set(form.getAll("tagIds").map(String).filter(Boolean))].slice(0, 12);
     const validTags = requestedTagIds.length
-      ? await db.blogTag.findMany({
-          where: { id: { in: requestedTagIds }, isActive: true },
-          select: { id: true },
-        })
+      ? await db.blogTag.findMany({ where: { id: { in: requestedTagIds }, isActive: true }, select: { id: true } })
       : [];
 
     const excerpt = formMultiline(form, "excerpt", 320) || blogExcerpt(body, 220) || null;
-    const authorName = formString(form, "authorName", 100) || session.user.name;
-    const canonicalPath = safeBlogCanonicalPath(
-      formString(form, "canonicalPath", 180),
-      `/blog/${slug}`,
-    );
+    const canEditAny = hasPermission(session.user, "blog.content.article.edit-any");
+    const authorName = canEditAny
+      ? formString(form, "authorName", 100) || session.user.name
+      : session.user.name;
+    const canonicalPath = safeBlogCanonicalPath(formString(form, "canonicalPath", 180), `/blog/${slug}`);
 
     const post = await db.blogPost.create({
       data: {
@@ -95,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
-      department: "WEBSITE",
+      department: "BLOG",
       targetType: "BlogPost",
       targetId: post.id,
       metadata: { slug, title, status: "DRAFT" },
@@ -103,16 +97,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: userAgent(request),
     });
 
-    revalidatePath("/admin/website/blog");
-
-    return cmsRedirect(
-      request,
-      `/admin/website/blog/${post.id}`,
-      "success",
-      "Draft article created. Preview it before publishing or scheduling.",
-    );
+    revalidatePath("/admin/blog");
+    return cmsRedirect(request, `/admin/blog/${post.id}`, "success", "Draft article created. Preview it before submitting or publishing.");
   } catch (error) {
     console.error("Blog post creation failed", error);
-    return cmsRedirect(request, "/admin/website/blog/create", "error", "Article could not be created.");
+    return cmsRedirect(request, "/admin/blog/create", "error", "Article could not be created.");
   }
 }

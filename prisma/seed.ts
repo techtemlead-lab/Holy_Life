@@ -28,7 +28,7 @@ type NavigationSeed = {
   iconKey?: string;
   order: number;
   depth: number;
-  department?: "HEALTHCARE" | "COMMERCE" | "LEARNING" | "WEBSITE" | "SYSTEM";
+  department?: "HEALTHCARE" | "COMMERCE" | "LEARNING" | "BLOG" | "WEBSITE" | "SYSTEM";
   requiredPermissionKey?: string;
   parentKey?: string;
   surface: "PUBLIC_SITE" | "USER_DASHBOARD" | "ADMIN_PANEL" | "SUPER_ADMIN_PANEL";
@@ -36,9 +36,11 @@ type NavigationSeed = {
 
 const navigationItems: NavigationSeed[] = [
   { key: "public.home", title: "Home", href: "/", iconKey: "home", order: 10, depth: 0, surface: "PUBLIC_SITE" },
-  { key: "public.appointment", title: "Doctors & appointment", href: "/appointment", iconKey: "doctor", order: 20, depth: 0, department: "HEALTHCARE", surface: "PUBLIC_SITE" },
+  { key: "public.expertise", title: "Our Expertise", href: "/our-expertise", iconKey: "doctor", order: 20, depth: 0, department: "HEALTHCARE", surface: "PUBLIC_SITE" },
+  { key: "public.appointment", title: "Appointment", href: "/appointment", iconKey: "calendar", order: 25, depth: 0, department: "HEALTHCARE", surface: "PUBLIC_SITE" },
   { key: "public.courses", title: "Courses", href: "/courses", iconKey: "learning", order: 30, depth: 0, department: "LEARNING", surface: "PUBLIC_SITE" },
   { key: "public.shop", title: "Shop", href: "/shop", iconKey: "shop", order: 40, depth: 0, department: "COMMERCE", surface: "PUBLIC_SITE" },
+  { key: "public.blog", title: "Blog", href: "/blog", iconKey: "file", order: 50, depth: 0, department: "BLOG", surface: "PUBLIC_SITE" },
 
   { key: "dashboard.overview", title: "Overview", href: "/dashboard", iconKey: "dashboard", order: 10, depth: 0, surface: "USER_DASHBOARD" },
   { key: "dashboard.healthcare", title: "Healthcare", iconKey: "heart", order: 20, depth: 0, department: "HEALTHCARE", surface: "USER_DASHBOARD" },
@@ -79,7 +81,8 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.learning.enrollments", title: "Enrollments", href: "/admin/learning/enrollments", order: 20, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.enrollments.enrollment.view", surface: "ADMIN_PANEL" },
   { key: "admin.learning.assessments", title: "Assessments", href: "/admin/learning/assessments", order: 30, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.assessments.quiz.manage", surface: "ADMIN_PANEL" },
   { key: "admin.learning.certificates", title: "Certificates", href: "/admin/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.certificates.certificate.issue", surface: "ADMIN_PANEL" },
-  { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 50, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
+  { key: "admin.blog", title: "Blog management", href: "/admin/blog", iconKey: "file", order: 50, depth: 0, department: "BLOG", requiredPermissionKey: "blog.content.article.view", surface: "ADMIN_PANEL" },
+  { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 52, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
   { key: "admin.messages", title: "Communications", href: "/admin/messages", iconKey: "message", order: 55, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.messaging.campaign.view", surface: "ADMIN_PANEL" },
   { key: "admin.finance", title: "Finance & reports", iconKey: "reports", order: 60, depth: 0, department: "SYSTEM", surface: "ADMIN_PANEL" },
   { key: "admin.finance.payments", title: "Manual payments", href: "/admin/finance/payments", order: 10, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
@@ -284,6 +287,7 @@ async function seedSiteConfiguration(): Promise<void> {
         healthcare: { enabled: true },
         commerce: { enabled: true },
         learning: { enabled: true },
+        blog: { enabled: true },
       },
     },
     create: {
@@ -292,6 +296,7 @@ async function seedSiteConfiguration(): Promise<void> {
         healthcare: { enabled: true },
         commerce: { enabled: true },
         learning: { enabled: true },
+        blog: { enabled: true },
       },
     },
   });

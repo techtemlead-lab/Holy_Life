@@ -11,8 +11,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     assertSameOrigin(request);
     const session = await getCurrentSession();
 
-    if (!session || !hasPermission(session.user, "website.cms.content.create")) {
-      return cmsRedirect(request, "/admin/website/blog/tags", "error", "Website content create permission is required.");
+    if (!session || !hasPermission(session.user, "blog.taxonomy.tag.manage")) {
+      return cmsRedirect(request, "/admin/blog/tags", "error", "Blog taxonomy management permission is required.");
     }
 
     const form = await readForm(request);
@@ -20,18 +20,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const slug = normalizeBlogSlug(formString(form, "slug", 100) || name);
     const slugError = validateBlogSlug(slug);
 
-    if (name.length < 2) return cmsRedirect(request, "/admin/website/blog/tags", "error", "Enter a valid tag name.");
-    if (slugError) return cmsRedirect(request, "/admin/website/blog/tags", "error", slugError);
+    if (name.length < 2) return cmsRedirect(request, "/admin/blog/tags", "error", "Enter a valid tag name.");
+    if (slugError) return cmsRedirect(request, "/admin/blog/tags", "error", slugError);
 
     const duplicate = await db.blogTag.findUnique({ where: { slug }, select: { id: true } });
-    if (duplicate) return cmsRedirect(request, "/admin/website/blog/tags", "error", "Another tag already uses this slug.");
+    if (duplicate) return cmsRedirect(request, "/admin/blog/tags", "error", "Another tag already uses this slug.");
 
     const tag = await db.blogTag.create({ data: { name, slug }, select: { id: true } });
 
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
-      department: "WEBSITE",
+      department: "BLOG",
       targetType: "BlogTag",
       targetId: tag.id,
       metadata: { name, slug },
@@ -39,9 +39,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: userAgent(request),
     });
 
-    return cmsRedirect(request, "/admin/website/blog/tags", "success", "Blog tag added.");
+    return cmsRedirect(request, "/admin/blog/tags", "success", "Blog tag added.");
   } catch (error) {
     console.error("Blog tag creation failed", error);
-    return cmsRedirect(request, "/admin/website/blog/tags", "error", "Tag could not be created.");
+    return cmsRedirect(request, "/admin/blog/tags", "error", "Tag could not be created.");
   }
 }

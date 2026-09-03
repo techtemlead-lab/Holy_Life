@@ -6,6 +6,7 @@ import {
 } from "@/lib/appointments/access";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
+import { blogPostAccessWhere } from "@/lib/blog/admin-access";
 import { commerceOrderAccessWhere } from "@/lib/commerce/access";
 import { db } from "@/lib/db";
 
@@ -42,6 +43,10 @@ export default async function AdminPage() {
     session.user,
     "learning.enrollments.enrollment.view",
   );
+  const canViewBlog = hasPermission(
+    session.user,
+    "blog.content.article.view",
+  );
   const canViewWebsite = hasPermission(
     session.user,
     "website.cms.content.view",
@@ -55,6 +60,8 @@ export default async function AdminPage() {
     "system.finance.payment.view",
   );
 
+  const blogAccessWhere = blogPostAccessWhere(session.user);
+
   const [
     activeDoctors,
     activePatients,
@@ -66,8 +73,10 @@ export default async function AdminPage() {
     activeEnrollments,
     certificates,
     publishedPages,
+    draftPages,
     publishedArticles,
-    draftContent,
+    reviewArticles,
+    draftAndScheduledArticles,
     openSupportTickets,
     campaigns,
     deliveries,
@@ -143,15 +152,16 @@ export default async function AdminPage() {
       ? db.websitePage.count({ where: { status: "PUBLISHED" } })
       : Promise.resolve(0),
     canViewWebsite
-      ? db.blogPost.count({ where: { status: "PUBLISHED" } })
+      ? db.websitePage.count({ where: { status: "DRAFT" } })
       : Promise.resolve(0),
-    canViewWebsite
-      ? Promise.all([
-          db.websitePage.count({ where: { status: "DRAFT" } }),
-          db.blogPost.count({
-            where: { status: { in: ["DRAFT", "SCHEDULED"] } },
-          }),
-        ]).then(([pages, posts]) => pages + posts)
+    canViewBlog
+      ? db.blogPost.count({ where: { AND: [blogAccessWhere, { status: "PUBLISHED" }] } })
+      : Promise.resolve(0),
+    canViewBlog
+      ? db.blogPost.count({ where: { AND: [blogAccessWhere, { status: "REVIEW" }] } })
+      : Promise.resolve(0),
+    canViewBlog
+      ? db.blogPost.count({ where: { AND: [blogAccessWhere, { status: { in: ["DRAFT", "SCHEDULED"] } }] } })
       : Promise.resolve(0),
     canViewCommunications
       ? db.supportTicket.count({
@@ -207,6 +217,7 @@ export default async function AdminPage() {
     hasHealthcare,
     hasCommerce,
     hasLearning,
+    canViewBlog,
     canViewWebsite,
     canViewCommunications,
     canViewFinance,
@@ -325,6 +336,33 @@ export default async function AdminPage() {
           </SectionCard>
         ) : null}
 
+        {canViewBlog ? (
+          <SectionCard
+            className="dashboard-summary-card dashboard-summary-blog"
+            title="Blog"
+            action={
+              <ButtonLink href="/admin/blog" variant="secondary">
+                Open
+              </ButtonLink>
+            }
+          >
+            <div className="dashboard-module-stats">
+              <div>
+                <span>Published articles</span>
+                <strong>{publishedArticles}</strong>
+              </div>
+              <div>
+                <span>In review</span>
+                <strong>{reviewArticles}</strong>
+              </div>
+              <div>
+                <span>Draft / scheduled</span>
+                <strong>{draftAndScheduledArticles}</strong>
+              </div>
+            </div>
+          </SectionCard>
+        ) : null}
+
         {canViewWebsite ? (
           <SectionCard
             className="dashboard-summary-card dashboard-summary-website"
@@ -341,12 +379,8 @@ export default async function AdminPage() {
                 <strong>{publishedPages}</strong>
               </div>
               <div>
-                <span>Published articles</span>
-                <strong>{publishedArticles}</strong>
-              </div>
-              <div>
-                <span>Draft / scheduled</span>
-                <strong>{draftContent}</strong>
+                <span>Draft pages</span>
+                <strong>{draftPages}</strong>
               </div>
             </div>
           </SectionCard>

@@ -11,18 +11,18 @@ export async function POST(
   { params }: { params: Promise<{ tagId: string }> },
 ): Promise<NextResponse> {
   const { tagId } = await params;
-  const path = `/admin/website/blog/tags/${tagId}`;
+  const path = `/admin/blog/tags/${tagId}`;
 
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
 
-    if (!session || !hasPermission(session.user, "website.cms.content.edit")) {
-      return cmsRedirect(request, path, "error", "Website content edit permission is required.");
+    if (!session || !hasPermission(session.user, "blog.taxonomy.tag.manage")) {
+      return cmsRedirect(request, path, "error", "Blog taxonomy management permission is required.");
     }
 
     const existing = await db.blogTag.findUnique({ where: { id: tagId }, select: { id: true } });
-    if (!existing) return cmsRedirect(request, "/admin/website/blog/tags", "error", "Tag not found.");
+    if (!existing) return cmsRedirect(request, "/admin/blog/tags", "error", "Tag not found.");
 
     const form = await readForm(request);
     const name = formString(form, "name", 60);
@@ -42,7 +42,7 @@ export async function POST(
     await writeAuditLog({
       actorId: session.user.id,
       action: "UPDATE",
-      department: "WEBSITE",
+      department: "BLOG",
       targetType: "BlogTag",
       targetId: tagId,
       metadata: { name, slug, isActive },

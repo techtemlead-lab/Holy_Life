@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: [
         "/",
         "/about",
-        "/doctors",
+        "/our-expertise",
         "/appointment",
         "/programs",
         "/courses",

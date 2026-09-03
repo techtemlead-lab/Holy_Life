@@ -1,7 +1,8 @@
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { BlogEditor } from "@/components/blog/blog-editor";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
-import { requireWebsitePermission } from "@/lib/cms/admin";
+import { requirePermission } from "@/lib/auth/authorization";
+import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 
 export default async function CreateBlogPostPage({
@@ -10,7 +11,11 @@ export default async function CreateBlogPostPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const query = await searchParams;
-  const session = await requireWebsitePermission("website.cms.content.create", "/admin/website/blog/create");
+  const session = await requirePermission("blog.content.article.create", "/admin/blog/create");
+  const canManageTaxonomy =
+    hasPermission(session.user, "blog.taxonomy.category.manage") ||
+    hasPermission(session.user, "blog.taxonomy.tag.manage");
+  const canBrowseWebsiteMedia = hasPermission(session.user, "website.cms.content.view");
 
   const [categories, tags, media] = await Promise.all([
     db.blogCategory.findMany({
@@ -21,12 +26,14 @@ export default async function CreateBlogPostPage({
       where: { isActive: true },
       orderBy: { name: "asc" },
     }),
-    db.websiteMedia.findMany({
-      where: { isArchived: false, mimeType: { startsWith: "image/" } },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-      select: { id: true, name: true, url: true, altText: true },
-    }),
+    canBrowseWebsiteMedia
+      ? db.websiteMedia.findMany({
+          where: { isArchived: false, mimeType: { startsWith: "image/" } },
+          orderBy: { createdAt: "desc" },
+          take: 100,
+          select: { id: true, name: true, url: true, altText: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   return (
@@ -34,8 +41,7 @@ export default async function CreateBlogPostPage({
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
-          { label: "Website", href: "/admin/website" },
-          { label: "Blog", href: "/admin/website/blog" },
+          { label: "Blog", href: "/admin/blog" },
           { label: "Add post" },
         ]}
         description="Create a draft first. Preview, publish, or schedule it from the editor after saving."
@@ -43,11 +49,11 @@ export default async function CreateBlogPostPage({
         title="Create blog post"
       />
 
-      <BlogAdminTabs active="create" />
+      <BlogAdminTabs active="create" canCreate canManageTaxonomy={canManageTaxonomy} />
 
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 
-      <form action="/api/admin/website/blog" className="blog-post-form" method="post">
+      <form action="/api/admin/blog" className="blog-post-form" method="post">
         <SectionCard title="Article details" description="Keep the title, summary, cover image, and taxonomy clear and concise.">
           <div className="rbac-form-grid">
             <label>
@@ -62,7 +68,7 @@ export default async function CreateBlogPostPage({
 
             <label>
               <span>Author</span>
-              <input defaultValue={session.user.name} maxLength={100} name="authorName" required />
+              <input defaultValue={session.user.name} maxLength={100} name="authorName" readOnly required />
             </label>
 
             <label>

@@ -30,7 +30,7 @@ export default async function EditWebsitePage({ params, searchParams }: { params
       />
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
-      {page.slug === "blog" ? <div className="panel-inline-alert panel-inline-alert-success">Public article cards now come from the Blog & Articles CMS. The legacy <strong>articles</strong> section is ignored on /blog. <Link href="/admin/website/blog">Manage blog posts</Link>.</div> : null}
+      {page.slug === "blog" ? <div className="panel-inline-alert panel-inline-alert-success">Public article cards now come from the Blog & Articles CMS. The legacy <strong>articles</strong> section is ignored on /blog. <Link href="/admin/blog">Open Blog department</Link>.</div> : null}
       <SectionCard title="Page metadata" description="Changing metadata creates a restorable revision before the update is applied.">
         <form action={`/api/admin/website/pages/${page.id}`} className="rbac-form" method="post">
           <div className="rbac-form-grid">

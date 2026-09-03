@@ -96,8 +96,8 @@ test("permission-controlled Admin routes manage bilingual healthcare, commerce a
   assert.match(shippingRoute, /commerce\.shipping\.shipping\.manage/);
 });
 
-test("public doctors directory renders only active database profiles", () => {
-  const page = read("src/app/doctors/page.tsx");
+test("public expertise directory renders only active database doctor profiles", () => {
+  const page = read("src/app/our-expertise/page.tsx");
   const queries = read("src/lib/appointments/queries.ts");
 
   assert.match(page, /listActiveDoctors\(\)/);

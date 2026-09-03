@@ -11,8 +11,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     assertSameOrigin(request);
     const session = await getCurrentSession();
 
-    if (!session || !hasPermission(session.user, "website.cms.content.create")) {
-      return cmsRedirect(request, "/admin/website/blog/categories", "error", "Website content create permission is required.");
+    if (!session || !hasPermission(session.user, "blog.taxonomy.category.manage")) {
+      return cmsRedirect(request, "/admin/blog/categories", "error", "Blog taxonomy management permission is required.");
     }
 
     const form = await readForm(request);
@@ -20,11 +20,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const slug = normalizeBlogSlug(formString(form, "slug", 100) || name);
     const slugError = validateBlogSlug(slug);
 
-    if (name.length < 2) return cmsRedirect(request, "/admin/website/blog/categories", "error", "Enter a valid category name.");
-    if (slugError) return cmsRedirect(request, "/admin/website/blog/categories", "error", slugError);
+    if (name.length < 2) return cmsRedirect(request, "/admin/blog/categories", "error", "Enter a valid category name.");
+    if (slugError) return cmsRedirect(request, "/admin/blog/categories", "error", slugError);
 
     const duplicate = await db.blogCategory.findUnique({ where: { slug }, select: { id: true } });
-    if (duplicate) return cmsRedirect(request, "/admin/website/blog/categories", "error", "Another category already uses this slug.");
+    if (duplicate) return cmsRedirect(request, "/admin/blog/categories", "error", "Another category already uses this slug.");
 
     const category = await db.blogCategory.create({
       data: {
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
-      department: "WEBSITE",
+      department: "BLOG",
       targetType: "BlogCategory",
       targetId: category.id,
       metadata: { name, slug },
@@ -46,9 +46,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: userAgent(request),
     });
 
-    return cmsRedirect(request, "/admin/website/blog/categories", "success", "Blog category added.");
+    return cmsRedirect(request, "/admin/blog/categories", "success", "Blog category added.");
   } catch (error) {
     console.error("Blog category creation failed", error);
-    return cmsRedirect(request, "/admin/website/blog/categories", "error", "Category could not be created.");
+    return cmsRedirect(request, "/admin/blog/categories", "error", "Category could not be created.");
   }
 }

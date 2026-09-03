@@ -85,6 +85,8 @@ export default async function SuperAdminPage({
     certificates,
     publishedPages,
     publishedArticles,
+    reviewArticles,
+    draftAndScheduledArticles,
     openSupportTickets,
     pendingPayments,
     auditCount,
@@ -127,6 +129,8 @@ export default async function SuperAdminPage({
     db.courseCertificate.count(),
     db.websitePage.count({ where: { status: "PUBLISHED" } }),
     db.blogPost.count({ where: { status: "PUBLISHED" } }),
+    db.blogPost.count({ where: { status: "REVIEW" } }),
+    db.blogPost.count({ where: { status: { in: ["DRAFT", "SCHEDULED"] } } }),
     db.supportTicket.count({
       where: {
         status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_USER"] },
@@ -278,6 +282,31 @@ export default async function SuperAdminPage({
         </SectionCard>
 
         <SectionCard
+          className="dashboard-summary-card dashboard-summary-blog"
+          title="Blog"
+          action={
+            <ButtonLink href="/super-admin/departments/blog" variant="secondary">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Published articles</span>
+              <strong>{publishedArticles}</strong>
+            </div>
+            <div>
+              <span>In review</span>
+              <strong>{reviewArticles}</strong>
+            </div>
+            <div>
+              <span>Draft / scheduled</span>
+              <strong>{draftAndScheduledArticles}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
           className="dashboard-summary-card dashboard-summary-website"
           title="Website & content"
           action={
@@ -290,10 +319,6 @@ export default async function SuperAdminPage({
             <div>
               <span>Published pages</span>
               <strong>{publishedPages}</strong>
-            </div>
-            <div>
-              <span>Published articles</span>
-              <strong>{publishedArticles}</strong>
             </div>
             <div>
               <span>Hidden navigation</span>

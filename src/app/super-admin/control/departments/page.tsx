@@ -12,7 +12,7 @@ const DEPARTMENTS = [
     label: "Healthcare",
     prefixes: [
       "/appointment",
-      "/doctors",
+      "/our-expertise",
       "/programs",
       "/dashboard/healthcare",
       "/admin/healthcare",
@@ -30,6 +30,12 @@ const DEPARTMENTS = [
     label: "Course & learning",
     prefixes: ["/courses", "/dashboard/learning", "/admin/learning"],
     href: "/super-admin/departments/learning",
+  },
+  {
+    code: "BLOG",
+    label: "Blog",
+    prefixes: ["/blog", "/admin/blog"],
+    href: "/super-admin/departments/blog",
   },
 ] as const;
 

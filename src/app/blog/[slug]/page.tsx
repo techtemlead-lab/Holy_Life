@@ -66,7 +66,13 @@ export default async function BlogArticlePage({
     datePublished: (post.publishedAt ?? post.createdAt).toISOString(),
     dateModified: post.updatedAt.toISOString(),
     mainEntityOfPage: `${origin}${canonical}`,
-    author: { "@type": "Person", name: post.authorName },
+    author: {
+      "@type": "Person",
+      name: post.authorName,
+      ...(post.author?.doctorProfile?.status === "ACTIVE"
+        ? { url: `${origin}/our-expertise/${post.author.doctorProfile.slug}` }
+        : {}),
+    },
     publisher: { "@type": "Organization", name: "Holy Life" },
   }).replace(/</g, "\\u003c");
 

@@ -92,7 +92,7 @@ export function DoctorCard({
         {location || roomLabel ? <span><Icon name="home" size={16} />{[location, roomLabel].filter(Boolean).join(" · ")}</span> : null}
       </div>
       <div className="doctor-card-actions">
-        <Link className="public-secondary-button" href={`/doctors/${doctor.slug}`}>{uiText(locale, "appointment.viewProfile")}</Link>
+        <Link className="public-secondary-button" href={`/our-expertise/${doctor.slug}`}>{uiText(locale, "appointment.viewProfile")}</Link>
         <Link className="public-primary-button" href={`/appointment?doctorId=${encodeURIComponent(doctor.id)}&date=${selectedDate}#book`}>{uiText(locale, "appointment.checkAvailability")}</Link>
       </div>
     </article>

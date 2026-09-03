@@ -102,7 +102,11 @@ export default async function BlogIndexPage({
                     {post.excerpt ? <p>{post.excerpt}</p> : null}
 
                     <div className="blog-card-footer">
-                      <span>{post.authorName}</span>
+                      {post.author?.doctorProfile?.status === "ACTIVE" ? (
+                        <Link href={`/our-expertise/${post.author.doctorProfile.slug}`}>{post.authorName}</Link>
+                      ) : (
+                        <span>{post.authorName}</span>
+                      )}
                       <span>{blogReadingMinutes(post.body)} min read</span>
                     </div>
                   </div>

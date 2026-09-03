@@ -27,6 +27,7 @@ export function BlogArticle({
     coverImageUrl: string | null;
     coverImageAlt: string | null;
     authorName: string;
+    author?: { doctorProfile: { slug: string; status: string } | null } | null;
     publishedAt: Date | null;
     updatedAt: Date;
     category: BlogArticleCategory;
@@ -62,7 +63,11 @@ export function BlogArticle({
           {post.excerpt ? <p className="blog-article-excerpt">{post.excerpt}</p> : null}
 
           <div className="blog-article-meta">
-            <span>{post.authorName}</span>
+            {post.author?.doctorProfile?.status === "ACTIVE" ? (
+              <Link href={`/our-expertise/${post.author.doctorProfile.slug}`}>{post.authorName}</Link>
+            ) : (
+              <span>{post.authorName}</span>
+            )}
             <span>{publishDate.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</span>
             <span>{readingMinutes} min read</span>
           </div>

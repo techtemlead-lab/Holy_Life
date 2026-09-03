@@ -3,7 +3,7 @@ export type DataScopeValue = (typeof DATA_SCOPES)[number];
 
 export type PermissionDefinition = {
   key: string;
-  department: "HEALTHCARE" | "COMMERCE" | "LEARNING" | "WEBSITE" | "SYSTEM";
+  department: "HEALTHCARE" | "COMMERCE" | "LEARNING" | "BLOG" | "WEBSITE" | "SYSTEM";
   module: string;
   resource: string;
   action: string;
@@ -94,6 +94,18 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   permission("LEARNING", "reports", "learning-report", "view", "View learning reports."),
   permission("LEARNING", "reports", "learning-report", "export", "Export learning reports."),
 
+  permission("BLOG", "content", "article", "view", "Open the Blog workspace; record access remains author-scoped unless broader editorial authority is granted."),
+  permission("BLOG", "content", "article", "create", "Create a Blog article draft."),
+  permission("BLOG", "content", "article", "edit-own", "Edit an article authored by the current user while it remains a draft."),
+  permission("BLOG", "content", "article", "edit-any", "Edit any non-archived Blog article."),
+  permission("BLOG", "content", "article", "submit", "Submit an authored draft for editorial review."),
+  permission("BLOG", "content", "article", "review", "Review submitted Blog articles and return them to draft when changes are required."),
+  permission("BLOG", "content", "article", "publish", "Publish reviewed Blog articles immediately."),
+  permission("BLOG", "content", "article", "schedule", "Schedule Blog articles for future publication."),
+  permission("BLOG", "content", "article", "archive", "Archive Blog articles without deleting their records."),
+  permission("BLOG", "taxonomy", "category", "manage", "Create and maintain Blog categories."),
+  permission("BLOG", "taxonomy", "tag", "manage", "Create and maintain Blog tags."),
+
   permission("WEBSITE", "cms", "content", "view", "View website content."),
   permission("WEBSITE", "cms", "content", "create", "Create website content."),
   permission("WEBSITE", "cms", "content", "edit", "Edit website content."),
@@ -161,7 +173,7 @@ export const ROLE_PRESETS = [
     isSystem: true,
     isAdminRole: true,
     isMasterAdmin: false,
-    patterns: ["healthcare.*"],
+    patterns: ["healthcare.*", "blog.content.article.view", "blog.content.article.review"],
   },
   {
     code: "RECEPTIONIST",
@@ -194,6 +206,10 @@ export const ROLE_PRESETS = [
       "healthcare.patients.patient.view",
       "healthcare.patients.clinical-record.*",
       "healthcare.prescriptions.*",
+      "blog.content.article.view",
+      "blog.content.article.create",
+      "blog.content.article.edit-own",
+      "blog.content.article.submit",
     ],
   },
   {
@@ -304,7 +320,17 @@ export const ROLE_PRESETS = [
     isSystem: true,
     isAdminRole: true,
     isMasterAdmin: false,
-    patterns: ["website.*"],
+    patterns: ["website.*", "blog.*"],
+  },
+  {
+    code: "BLOG_MANAGER",
+    name: "Blog Manager",
+    description: "Full Blog editorial, publishing, taxonomy, and lifecycle control.",
+    defaultDataScope: "ALL" as DataScopeValue,
+    isSystem: true,
+    isAdminRole: true,
+    isMasterAdmin: false,
+    patterns: ["blog.*"],
   },
   {
     code: "REPORT_VIEWER",

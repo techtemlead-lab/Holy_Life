@@ -3,7 +3,9 @@ import { Prisma } from "@/generated/prisma/client";
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { BlogPostStatusBadge } from "@/components/blog/blog-status";
 import { ManagementSearch, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
-import { requireWebsitePermission } from "@/lib/cms/admin";
+import { requirePermission } from "@/lib/auth/authorization";
+import { hasPermission } from "@/lib/auth/session";
+import { blogPostAccessWhere } from "@/lib/blog/admin-access";
 import { db } from "@/lib/db";
 
 const PAGE_SIZE = 20;
@@ -22,7 +24,7 @@ function pageHref(input: {
   if (input.featured) params.set("featured", input.featured);
   if (input.page > 1) params.set("page", String(input.page));
   const query = params.toString();
-  return query ? `/admin/website/blog?${query}` : "/admin/website/blog";
+  return query ? `/admin/blog?${query}` : "/admin/blog";
 }
 
 export default async function BlogManagementPage({
@@ -39,10 +41,14 @@ export default async function BlogManagementPage({
   }>;
 }) {
   const query = await searchParams;
-  await requireWebsitePermission("website.cms.content.view", "/admin/website/blog");
+  const session = await requirePermission("blog.content.article.view", "/admin/blog");
+  const canCreate = hasPermission(session.user, "blog.content.article.create");
+  const canManageTaxonomy =
+    hasPermission(session.user, "blog.taxonomy.category.manage") ||
+    hasPermission(session.user, "blog.taxonomy.tag.manage");
 
   const q = (query.q ?? "").trim().slice(0, 120);
-  const allowedStatuses = new Set(["DRAFT", "PUBLISHED", "SCHEDULED", "ARCHIVED"]);
+  const allowedStatuses = new Set(["DRAFT", "REVIEW", "PUBLISHED", "SCHEDULED", "ARCHIVED"]);
   const status = allowedStatuses.has(query.status ?? "") ? query.status! : "";
   const category = (query.category ?? "").trim().slice(0, 100);
   const featured = query.featured === "YES" || query.featured === "NO" ? query.featured : "";
@@ -61,17 +67,21 @@ export default async function BlogManagementPage({
     });
   }
 
-  if (status) filters.push({ status: status as "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED" });
+  if (status) filters.push({ status: status as "DRAFT" | "REVIEW" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED" });
   if (category) filters.push({ category: { is: { slug: category } } });
   if (featured) filters.push({ isFeatured: featured === "YES" });
 
-  const where: Prisma.BlogPostWhereInput = filters.length ? { AND: filters } : {};
+  const accessWhere = blogPostAccessWhere(session.user);
+  const where: Prisma.BlogPostWhereInput = {
+    AND: [accessWhere, ...(filters.length ? filters : [])],
+  };
 
-  const [total, published, scheduled, drafts, categories] = await Promise.all([
+  const [total, published, review, scheduled, drafts, categories] = await Promise.all([
     db.blogPost.count({ where }),
-    db.blogPost.count({ where: { status: "PUBLISHED" } }),
-    db.blogPost.count({ where: { status: "SCHEDULED" } }),
-    db.blogPost.count({ where: { status: "DRAFT" } }),
+    db.blogPost.count({ where: { AND: [accessWhere, { status: "PUBLISHED" }] } }),
+    db.blogPost.count({ where: { AND: [accessWhere, { status: "REVIEW" }] } }),
+    db.blogPost.count({ where: { AND: [accessWhere, { status: "SCHEDULED" }] } }),
+    db.blogPost.count({ where: { AND: [accessWhere, { status: "DRAFT" }] } }),
     db.blogCategory.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, slug: true, isActive: true } }),
   ]);
 
@@ -94,29 +104,28 @@ export default async function BlogManagementPage({
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
-          { label: "Website", href: "/admin/website" },
           { label: "Blog" },
         ]}
         description="Create, schedule, publish, archive, and optimize Holy Life articles from one workspace."
-        eyebrow="Website content"
+        eyebrow="Blog department"
         title="Blog & articles"
       />
 
-      <BlogAdminTabs active="posts" />
+      <BlogAdminTabs active="posts" canCreate={canCreate} canManageTaxonomy={canManageTaxonomy} />
 
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
 
       <div className="metric-grid cms-metric-grid">
-        <MetricCard icon="file" label="Matching posts" value={String(total)} helper="Current result" />
         <MetricCard icon="globe" label="Published" value={String(published)} helper="Live now" tone="success" />
+        <MetricCard icon="permission" label="In review" value={String(review)} helper="Editorial queue" tone="warning" />
         <MetricCard icon="calendar" label="Scheduled" value={String(scheduled)} helper="Future publish" />
-        <MetricCard icon="clipboard" label="Drafts" value={String(drafts)} helper="Not public" tone="warning" />
+        <MetricCard icon="clipboard" label="Drafts" value={String(drafts)} helper="Editable drafts" />
       </div>
 
       <SectionCard title="Blog posts" description={`${total} matching article${total === 1 ? "" : "s"}`}>
         <ManagementSearch
-          action="/admin/website/blog"
+          action="/admin/blog"
           filterCount={3}
           hasActiveFilters={Boolean(status || category || featured)}
           placeholder="Search title, slug, excerpt or author"
@@ -126,6 +135,7 @@ export default async function BlogManagementPage({
           <select aria-label="Filter posts by status" className="management-filter-control" defaultValue={status} name="status">
             <option value="">All statuses</option>
             <option value="DRAFT">Draft</option>
+            <option value="REVIEW">In review</option>
             <option value="PUBLISHED">Published</option>
             <option value="SCHEDULED">Scheduled</option>
             <option value="ARCHIVED">Archived</option>
@@ -176,8 +186,8 @@ export default async function BlogManagementPage({
                   </td>
                   <td>{post.updatedAt.toLocaleDateString("en-GB")}</td>
                   <td>
-                    <Link className="ui-button ui-button-secondary" href={`/admin/website/blog/${post.id}`}>
-                      Edit
+                    <Link className="ui-button ui-button-secondary" href={`/admin/blog/${post.id}`}>
+                      Open
                     </Link>
                   </td>
                 </tr>

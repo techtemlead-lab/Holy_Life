@@ -89,14 +89,14 @@ export async function getWebsiteNavigation(): Promise<{
       header: [
         { href: "/", label: "Home" },
         { href: "/about", label: "About" },
-        { href: "/doctors", label: "Doctors" },
+        { href: "/our-expertise", label: "Our Expertise" },
         { href: "/appointment", label: "Appointment" },
         { href: "/courses", label: "Courses" },
         { href: "/shop", label: "Shop" },
       ],
       footer: [
         { href: "/about", label: "About" },
-        { href: "/doctors", label: "Doctors" },
+        { href: "/our-expertise", label: "Our Expertise" },
         { href: "/appointment", label: "Appointment" },
         { href: "/programs", label: "Programs" },
         { href: "/courses", label: "Courses" },

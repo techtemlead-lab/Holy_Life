@@ -52,6 +52,7 @@ export async function listPublishedBlogPosts(input: {
       take: pageSize,
       include: {
         category: { select: { id: true, name: true, slug: true } },
+        author: { select: { doctorProfile: { select: { slug: true, status: true } } } },
         tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
       },
     }),
@@ -83,6 +84,7 @@ export async function getPublishedBlogPost(slug: string) {
     },
     include: {
       category: { select: { id: true, name: true, slug: true } },
+      author: { select: { doctorProfile: { select: { slug: true, status: true } } } },
       tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
     },
   });
