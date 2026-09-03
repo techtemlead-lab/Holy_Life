@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
-import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -70,33 +70,32 @@ export default async function SuperAdminPage({
   }
 
   const [
-    admins,
-    activeAdminCount,
-    suspendedAdminCount,
+    activeUsers,
+    activeAdmins,
+    suspendedAdmins,
     adminRoleCount,
-    permissionCount,
-    securityEvents,
+    activeDoctors,
+    activePatients,
+    pendingAppointments,
+    activeProducts,
+    openOrders,
+    openRefunds,
+    publishedCourses,
+    activeEnrollments,
+    certificates,
+    publishedPages,
+    publishedArticles,
+    openSupportTickets,
+    pendingPayments,
+    auditCount,
+    recentAdmins,
+    recentAudit,
     publicHidden,
     dashboardHidden,
     adminHidden,
     operations,
   ] = await Promise.all([
-    db.user.findMany({
-      where: {
-        isSuperAdmin: false,
-        status: { not: "ARCHIVED" },
-        roles: { some: { role: { isAdminRole: true } } },
-      },
-      include: {
-        roles: {
-          where: { role: { isAdminRole: true } },
-          include: { role: true },
-          orderBy: { assignedAt: "asc" },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-    }),
+    db.user.count({ where: { status: "ACTIVE" } }),
     db.user.count({
       where: {
         isSuperAdmin: false,
@@ -112,8 +111,58 @@ export default async function SuperAdminPage({
       },
     }),
     db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
-    db.permission.count(),
+    db.doctorProfile.count({ where: { status: "ACTIVE" } }),
+    db.patientProfile.count({ where: { status: "ACTIVE" } }),
+    db.appointment.count({ where: { status: "PENDING" } }),
+    db.product.count({ where: { status: "ACTIVE" } }),
+    db.commerceOrder.count({
+      where: {
+        status: { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED"] },
+      },
+    }),
+    db.refundRequest.count({
+      where: { status: { in: ["REQUESTED", "APPROVED"] } },
+    }),
+    db.course.count({ where: { status: "PUBLISHED" } }),
+    db.courseEnrollment.count({ where: { status: "ACTIVE" } }),
+    db.courseCertificate.count(),
+    db.websitePage.count({ where: { status: "PUBLISHED" } }),
+    db.blogPost.count({ where: { status: "PUBLISHED" } }),
+    db.supportTicket.count({
+      where: {
+        status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_USER"] },
+      },
+    }),
+    db.paymentTransaction.count({ where: { status: "PENDING" } }),
     db.auditLog.count(),
+    db.user.findMany({
+      where: {
+        isSuperAdmin: false,
+        status: { not: "ARCHIVED" },
+        roles: { some: { role: { isAdminRole: true } } },
+      },
+      include: {
+        roles: {
+          where: { role: { isAdminRole: true } },
+          include: { role: true },
+          orderBy: { assignedAt: "asc" },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+    db.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        action: true,
+        targetType: true,
+        department: true,
+        createdAt: true,
+        actor: { select: { name: true } },
+      },
+    }),
     hiddenNavigationHrefs("PUBLIC_SITE"),
     hiddenNavigationHrefs("USER_DASHBOARD"),
     hiddenNavigationHrefs("ADMIN_PANEL"),
@@ -122,240 +171,292 @@ export default async function SuperAdminPage({
 
   const hiddenNavigationCount =
     publicHidden.size + dashboardHidden.size + adminHidden.size;
-
-  const departmentVisible = (prefixes: string[]) => {
-    const hidden = [...publicHidden, ...dashboardHidden, ...adminHidden];
-    return !prefixes.some((prefix) =>
-      hidden.some((href) => href === prefix || href.startsWith(`${prefix}/`)),
-    );
-  };
-
-  const healthcareVisible = departmentVisible([
-    "/appointment",
-    "/doctors",
-    "/programs",
-    "/dashboard/healthcare",
-    "/admin/healthcare",
-  ]);
-  const commerceVisible = departmentVisible([
-    "/shop",
-    "/dashboard/shopping",
-    "/admin/commerce",
-  ]);
-  const learningVisible = departmentVisible([
-    "/courses",
-    "/dashboard/learning",
-    "/admin/learning",
-  ]);
+  const continuityEvidence =
+    Number(Boolean(operations.latestBackup)) +
+    Number(Boolean(operations.latestRestoreTest));
 
   return (
-    <div className="admin-page information-dashboard owner-information-dashboard">
+    <div className="admin-page summary-dashboard owner-summary-dashboard">
       <PageHeader
         breadcrumbs={[{ label: "Super Admin" }, { label: "System overview" }]}
-        description="Owner-level status, access, visibility, and continuity controls."
+        description="Live owner summary across Holy Life accounts, operations, content, and controls."
         title="System overview"
         actions={
           <div className="page-header-actions">
-            <ButtonLink href="/dashboard" icon="profile" variant="secondary">Member account</ButtonLink>
-            <ButtonLink href="/super-admin/administration/admins/create" icon="users">Create admin</ButtonLink>
+            <ButtonLink href="/dashboard" icon="profile" variant="secondary">
+              Member account
+            </ButtonLink>
+            <ButtonLink href="/super-admin/administration/admins/create" icon="users">
+              Create admin
+            </ButtonLink>
           </div>
         }
       />
 
-      <section className="metric-grid information-dashboard-metrics" aria-label="System summary">
-        <MetricCard label="Active admins" value={String(activeAdminCount)} helper={`${suspendedAdminCount} suspended`} icon="users" tone="neutral" />
-        <MetricCard label="Admin roles" value={String(adminRoleCount)} helper={`${permissionCount} permission rules`} icon="permission" tone="health" />
-        <MetricCard label="Hidden navigation" value={String(hiddenNavigationCount)} helper="Across controlled surfaces" icon="menu" tone={hiddenNavigationCount ? "warning" : "success"} />
-        <MetricCard label="Audit events" value={String(securityEvents)} helper="Recorded trail" icon="activity" tone="learning" />
-      </section>
-
-      <div className="content-grid content-grid-main information-dashboard-grid owner-dashboard-grid">
-        <div className="content-stack">
-          <SectionCard
-            className="information-attention-card"
-            title="Needs attention"
-            description="Owner-level items that may need review."
-          >
-            <div className="task-list information-task-list">
-              <article className="task-item">
-                <div>
-                  <strong>{hiddenNavigationCount} hidden navigation entr{hiddenNavigationCount === 1 ? "y" : "ies"}</strong>
-                  <span>Public website, member dashboard, and admin panel</span>
-                </div>
-                <div className="information-task-action">
-                  <StatusBadge tone={hiddenNavigationCount ? "warning" : "success"}>
-                    {hiddenNavigationCount ? "Review" : "Clear"}
-                  </StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/control/navigation">Open</Link>
-                </div>
-              </article>
-
-              <article className="task-item">
-                <div>
-                  <strong>{suspendedAdminCount} suspended admin account{suspendedAdminCount === 1 ? "" : "s"}</strong>
-                  <span>Administration</span>
-                </div>
-                <div className="information-task-action">
-                  <StatusBadge tone={suspendedAdminCount ? "warning" : "success"}>
-                    {suspendedAdminCount ? "Review" : "Clear"}
-                  </StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/administration/admins">Open</Link>
-                </div>
-              </article>
-
-              <article className="task-item">
-                <div>
-                  <strong>Latest backup evidence</strong>
-                  <span>{operations.latestBackup ? "Backup evidence is reported." : "No backup evidence is currently reported."}</span>
-                </div>
-                <div className="information-task-action">
-                  <StatusBadge tone={operations.latestBackup ? "success" : "warning"}>
-                    {operations.latestBackup ? "Reported" : "Review"}
-                  </StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/backup">Open</Link>
-                </div>
-              </article>
-
-              <article className="task-item">
-                <div>
-                  <strong>Restore verification</strong>
-                  <span>{operations.latestRestoreTest ? "Restore-test evidence is reported." : "No restore-test evidence is currently reported."}</span>
-                </div>
-                <div className="information-task-action">
-                  <StatusBadge tone={operations.latestRestoreTest ? "success" : "warning"}>
-                    {operations.latestRestoreTest ? "Reported" : "Review"}
-                  </StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/backup">Open</Link>
-                </div>
-              </article>
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            className="owner-admin-access-card"
-            title="Admin access"
-            description={`${admins.length} recent operational account${admins.length === 1 ? "" : "s"}`}
-            action={<ButtonLink href="/super-admin/administration/admins" variant="quiet">Manage admins</ButtonLink>}
-          >
-            <div className="data-table-wrap">
-              <table className="data-table owner-admin-access-table">
-                <thead>
-                  <tr>
-                    <th>Admin</th>
-                    <th>Primary role</th>
-                    <th>Scope</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {admins.map((admin) => {
-                    const adminRoles = admin.roles;
-                    const primaryRole =
-                      adminRoles.find(({ role }) => role.isMasterAdmin) ?? adminRoles[0];
-                    const scopes = [...new Set(adminRoles.map(({ dataScope }) => dataScope))];
-                    const scopeLabel = scopes.includes("ALL")
-                      ? "ALL"
-                      : scopes.slice(0, 2).join(", ") || "—";
-
-                    return (
-                      <tr key={admin.id}>
-                        <td>
-                          <strong>{admin.name}</strong>
-                          <span>{admin.email ?? admin.phone ?? "No contact"}</span>
-                        </td>
-                        <td>
-                          <strong>{primaryRole?.role.name ?? "No admin role"}</strong>
-                          <span>{adminRoles.length > 1 ? `+${adminRoles.length - 1} more role${adminRoles.length === 2 ? "" : "s"}` : "Assigned role"}</span>
-                        </td>
-                        <td>
-                          <strong>{scopeLabel}</strong>
-                          <span>{scopes.length > 2 && !scopes.includes("ALL") ? `+${scopes.length - 2} more scopes` : "Data scope"}</span>
-                        </td>
-                        <td>
-                          <StatusBadge tone={admin.status === "ACTIVE" ? "success" : admin.status === "SUSPENDED" ? "danger" : "neutral"}>
-                            {admin.status}
-                          </StatusBadge>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {admins.length === 0 ? <tr><td colSpan={4}><span>No admin account has been created yet.</span></td></tr> : null}
-                </tbody>
-              </table>
-            </div>
-          </SectionCard>
-
-          <SectionCard title="Platform surfaces" description="Current visibility state for each major interface.">
-            <div className="surface-control-list owner-surface-list">
-              <article>
-                <div className="surface-control-icon"><span>PU</span></div>
-                <div><strong>Public website</strong><p>{publicHidden.size ? `${publicHidden.size} navigation entries hidden` : "All configured public navigation is visible"}</p></div>
-                <div className="information-task-action">
-                  <StatusBadge tone={publicHidden.size ? "warning" : "success"}>{publicHidden.size ? "Review" : "Visible"}</StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/control/public-site">Open</Link>
-                </div>
-              </article>
-              <article>
-                <div className="surface-control-icon"><span>UD</span></div>
-                <div><strong>User dashboard</strong><p>{dashboardHidden.size ? `${dashboardHidden.size} navigation entries hidden` : "All configured member navigation is visible"}</p></div>
-                <div className="information-task-action">
-                  <StatusBadge tone={dashboardHidden.size ? "warning" : "success"}>{dashboardHidden.size ? "Review" : "Visible"}</StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/control/dashboard">Open</Link>
-                </div>
-              </article>
-              <article>
-                <div className="surface-control-icon"><span>AP</span></div>
-                <div><strong>Admin panel</strong><p>{adminHidden.size ? `${adminHidden.size} navigation entries hidden` : "All configured admin navigation is visible"}</p></div>
-                <div className="information-task-action">
-                  <StatusBadge tone={adminHidden.size ? "warning" : "success"}>{adminHidden.size ? "Review" : "Visible"}</StatusBadge>
-                  <Link className="table-action-link" href="/super-admin/control/admin-panel">Open</Link>
-                </div>
-              </article>
-            </div>
-          </SectionCard>
-        </div>
-
-        <div className="content-stack">
-          <SectionCard title="Department controls" description="Operational visibility for the three business areas.">
-            <div className="department-control-grid owner-department-grid">
-              <article className="department-control-card department-health">
-                <span>Healthcare</span>
-                <strong>{healthcareVisible ? "Enabled" : "Partially hidden"}</strong>
-                <small><Link href="/super-admin/departments/healthcare">Open controls</Link></small>
-              </article>
-              <article className="department-control-card department-commerce">
-                <span>E-commerce</span>
-                <strong>{commerceVisible ? "Enabled" : "Partially hidden"}</strong>
-                <small><Link href="/super-admin/departments/commerce">Open controls</Link></small>
-              </article>
-              <article className="department-control-card department-learning">
-                <span>Course & learning</span>
-                <strong>{learningVisible ? "Enabled" : "Partially hidden"}</strong>
-                <small><Link href="/super-admin/departments/learning">Open controls</Link></small>
-              </article>
-            </div>
-          </SectionCard>
-
-          <SectionCard title="Security & continuity" description="Live owner safeguards and evidence.">
-            <div className="status-list">
-              <div><span>Permission catalog</span><StatusBadge tone="info">{permissionCount} rules</StatusBadge></div>
-              <div><span>Failed-login protection</span><StatusBadge tone="success">Configured</StatusBadge></div>
-              <div><span>Latest backup</span><StatusBadge tone={operations.latestBackup ? "success" : "warning"}>{operations.latestBackup ? "Reported" : "Not reported"}</StatusBadge></div>
-              <div><span>Restore verification</span><StatusBadge tone={operations.latestRestoreTest ? "success" : "warning"}>{operations.latestRestoreTest ? "Reported" : "Not reported"}</StatusBadge></div>
-            </div>
-          </SectionCard>
-
-          <SectionCard className="member-workspace-card" title="Member account" description="Use the owner identity as a normal Holy Life member when needed.">
-            <div className="member-workspace-callout">
-              <div>
-                <strong>Personal workspace</strong>
-                <p>Only your own appointments, health records, courses, orders, payments, saved items, and profile are shown.</p>
-              </div>
-              <ButtonLink href="/dashboard" icon="profile">Open member account</ButtonLink>
-            </div>
-          </SectionCard>
-        </div>
+      <div className="dashboard-summary-intro">
+        <strong>Holy Life system summary</strong>
+        <span>Current database totals across the owner-controlled platform.</span>
       </div>
+
+      <div className="dashboard-summary-grid owner-system-summary-grid">
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-access"
+          title="Accounts & access"
+          action={
+            <ButtonLink href="/super-admin/administration/admins" variant="quiet">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Active users</span>
+              <strong>{activeUsers}</strong>
+            </div>
+            <div>
+              <span>Active admins</span>
+              <strong>{activeAdmins}</strong>
+            </div>
+            <div>
+              <span>Admin roles</span>
+              <strong>{adminRoleCount}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-health"
+          title="Healthcare"
+          action={
+            <ButtonLink href="/super-admin/departments/healthcare" variant="quiet">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Active doctors</span>
+              <strong>{activeDoctors}</strong>
+            </div>
+            <div>
+              <span>Active patients</span>
+              <strong>{activePatients}</strong>
+            </div>
+            <div>
+              <span>Pending appointments</span>
+              <strong>{pendingAppointments}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-commerce"
+          title="E-commerce"
+          action={
+            <ButtonLink href="/super-admin/departments/commerce" variant="quiet">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Active products</span>
+              <strong>{activeProducts}</strong>
+            </div>
+            <div>
+              <span>Open orders</span>
+              <strong>{openOrders}</strong>
+            </div>
+            <div>
+              <span>Open refunds</span>
+              <strong>{openRefunds}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-learning"
+          title="Course & learning"
+          action={
+            <ButtonLink href="/super-admin/departments/learning" variant="quiet">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Published courses</span>
+              <strong>{publishedCourses}</strong>
+            </div>
+            <div>
+              <span>Active enrollments</span>
+              <strong>{activeEnrollments}</strong>
+            </div>
+            <div>
+              <span>Certificates</span>
+              <strong>{certificates}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-website"
+          title="Website & content"
+          action={
+            <ButtonLink href="/admin/website" variant="quiet">
+              Open CMS
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Published pages</span>
+              <strong>{publishedPages}</strong>
+            </div>
+            <div>
+              <span>Published articles</span>
+              <strong>{publishedArticles}</strong>
+            </div>
+            <div>
+              <span>Hidden navigation</span>
+              <strong>{hiddenNavigationCount}</strong>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-summary-card dashboard-summary-operations"
+          title="Operations & assurance"
+          action={
+            <ButtonLink href="/admin" variant="quiet">
+              Open
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-module-stats">
+            <div>
+              <span>Open support</span>
+              <strong>{openSupportTickets}</strong>
+            </div>
+            <div>
+              <span>Payment reviews</span>
+              <strong>{pendingPayments}</strong>
+            </div>
+            <div>
+              <span>Continuity evidence</span>
+              <strong>{continuityEvidence}/2</strong>
+            </div>
+          </div>
+        </SectionCard>
+      </div>
+
+      <div className="dashboard-detail-grid">
+        <SectionCard
+          className="dashboard-recent-card"
+          title="Recent admin accounts"
+          action={
+            <ButtonLink href="/super-admin/administration/admins" variant="quiet">
+              Open admins
+            </ButtonLink>
+          }
+        >
+          <div className="data-table-wrap">
+            <table className="data-table dashboard-compact-table">
+              <thead>
+                <tr>
+                  <th>Admin</th>
+                  <th>Primary role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentAdmins.map((admin) => {
+                  const adminRoles = admin.roles;
+                  const primaryRole =
+                    adminRoles.find(({ role }) => role.isMasterAdmin) ??
+                    adminRoles[0];
+
+                  return (
+                    <tr key={admin.id}>
+                      <td>
+                        <strong>{admin.name}</strong>
+                        <span>{admin.email ?? admin.phone ?? "No contact"}</span>
+                      </td>
+                      <td>
+                        <strong>{primaryRole?.role.name ?? "No admin role"}</strong>
+                        <span>
+                          {adminRoles.length > 1
+                            ? `+${adminRoles.length - 1} more`
+                            : "Assigned role"}
+                        </span>
+                      </td>
+                      <td>
+                        <StatusBadge
+                          tone={
+                            admin.status === "ACTIVE"
+                              ? "success"
+                              : admin.status === "SUSPENDED"
+                                ? "danger"
+                                : "neutral"
+                          }
+                        >
+                          {admin.status}
+                        </StatusBadge>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!recentAdmins.length ? (
+                  <tr>
+                    <td colSpan={3}>
+                      <span>No operational admin account yet.</span>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="dashboard-recent-card"
+          title="Recent audit activity"
+          description={`${auditCount} recorded event${auditCount === 1 ? "" : "s"}`}
+          action={
+            <ButtonLink href="/super-admin/audit" variant="quiet">
+              Open audit
+            </ButtonLink>
+          }
+        >
+          <div className="dashboard-activity-list">
+            {recentAudit.map((event) => (
+              <article className="dashboard-activity-row" key={event.id}>
+                <div>
+                  <strong>{event.action.replaceAll("_", " ")}</strong>
+                  <span>
+                    {event.actor?.name ?? "System"} · {event.targetType}
+                    {event.department ? ` · ${event.department}` : ""}
+                  </span>
+                </div>
+                <time>
+                  {event.createdAt.toLocaleString("en-BD", {
+                    timeZone: "Asia/Dhaka",
+                  })}
+                </time>
+              </article>
+            ))}
+          </div>
+        </SectionCard>
+      </div>
+
+      {suspendedAdmins > 0 ? (
+        <div className="dashboard-inline-notice">
+          <strong>{suspendedAdmins} suspended admin account{suspendedAdmins === 1 ? "" : "s"}</strong>
+          <ButtonLink href="/super-admin/administration/admins" variant="quiet">
+            Review
+          </ButtonLink>
+        </div>
+      ) : null}
     </div>
   );
 }

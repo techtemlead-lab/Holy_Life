@@ -17518,3 +17518,300 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 }
 /* === END V11.34 INFORMATION-FIRST DASHBOARDS + MEMBER WORKSPACE === */
+
+/* === V11.34.2 DYNAMIC SUMMARY DASHBOARDS === */
+.summary-dashboard {
+  display: grid;
+  gap: 11px;
+  align-content: start;
+}
+
+.summary-dashboard > .page-header,
+.summary-dashboard > .dashboard-summary-grid,
+.summary-dashboard > .dashboard-detail-grid,
+.summary-dashboard > .section-card,
+.summary-dashboard > .dashboard-inline-notice {
+  margin-bottom: 0 !important;
+}
+
+.dashboard-summary-intro {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.dashboard-summary-intro strong {
+  font-size: 12px;
+}
+
+.dashboard-summary-intro span {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.dashboard-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.dashboard-summary-card {
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.dashboard-summary-card .section-card-header {
+  min-height: 52px;
+  padding: 10px 12px;
+}
+
+.dashboard-summary-card .section-card-header h2 {
+  font-size: 13px;
+}
+
+.dashboard-summary-card .section-card-action .ui-button {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+}
+
+.dashboard-summary-card .section-card-body {
+  padding: 0;
+}
+
+.dashboard-module-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+
+.dashboard-module-stats > div {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 11px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.dashboard-module-stats > div + div {
+  border-left: 1px solid var(--border);
+}
+
+.dashboard-module-stats span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+
+.dashboard-module-stats strong {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dashboard-summary-health .section-card-header {
+  background: color-mix(in srgb, var(--health-soft) 46%, transparent);
+}
+
+.dashboard-summary-commerce .section-card-header {
+  background: color-mix(in srgb, var(--commerce-soft) 45%, transparent);
+}
+
+.dashboard-summary-learning .section-card-header {
+  background: color-mix(in srgb, var(--learning-soft) 45%, transparent);
+}
+
+.dashboard-summary-website .section-card-header,
+.dashboard-summary-communications .section-card-header,
+.dashboard-summary-finance .section-card-header,
+.dashboard-summary-access .section-card-header,
+.dashboard-summary-operations .section-card-header {
+  background: color-mix(in srgb, var(--surface-muted) 72%, transparent);
+}
+
+.dashboard-recent-card {
+  box-shadow: none;
+}
+
+.dashboard-recent-card .section-card-header {
+  min-height: 52px;
+  padding: 10px 12px;
+}
+
+.dashboard-recent-card .section-card-header h2 {
+  font-size: 13px;
+}
+
+.dashboard-recent-card .section-card-header p {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.dashboard-recent-card .section-card-action .ui-button {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+}
+
+.dashboard-activity-list {
+  display: grid;
+}
+
+.dashboard-activity-row {
+  min-height: 50px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+}
+
+.dashboard-activity-row + .dashboard-activity-row {
+  border-top: 1px solid var(--border);
+}
+
+.dashboard-activity-row > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.dashboard-activity-row strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-activity-row span,
+.dashboard-activity-row time {
+  color: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.dashboard-activity-row time {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.dashboard-empty-copy {
+  margin: 0;
+  padding: 12px;
+}
+
+.dashboard-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.dashboard-compact-table th,
+.dashboard-compact-table td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.dashboard-compact-table td strong {
+  margin-bottom: 1px;
+  font-size: 10.5px;
+}
+
+.dashboard-compact-table td span {
+  font-size: 9.5px;
+}
+
+.dashboard-summary-empty .section-card-body {
+  padding: 12px;
+}
+
+.dashboard-inline-notice {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border, var(--border));
+  border-radius: 10px;
+  background: var(--warning-soft, var(--surface));
+}
+
+.dashboard-inline-notice strong {
+  font-size: 11px;
+}
+
+.dashboard-inline-notice .ui-button {
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
+@media (max-width: 1180px) {
+  .dashboard-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard-summary-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .dashboard-summary-intro span {
+    text-align: left;
+  }
+
+  .dashboard-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-module-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .summary-dashboard .page-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .summary-dashboard .page-header-actions .ui-button {
+    flex: 1 1 160px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-module-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-module-stats > div + div {
+    border-left: 0;
+  }
+
+  .dashboard-activity-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .dashboard-activity-row time {
+    text-align: left;
+  }
+}
+/* === END V11.34.2 DYNAMIC SUMMARY DASHBOARDS === */
