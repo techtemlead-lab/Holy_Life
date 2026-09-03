@@ -18634,3 +18634,263 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     max-width: 46vw;
   }
 }
+
+/* Holy Life V11.35.5 — Doctor schedule workspace visual + interaction polish. */
+.schedule-selector-card {
+  grid-template-columns: minmax(150px, 210px) minmax(320px, 720px);
+  justify-content: start;
+  gap: 14px 18px;
+  padding: 14px 16px;
+}
+
+.schedule-doctor-select-control {
+  grid-template-columns: minmax(260px, 1fr) auto;
+}
+
+.schedule-management-toolbar {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) auto;
+  gap: 14px 20px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.schedule-management-toolbar .schedule-doctor-heading {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.schedule-management-toolbar-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.schedule-management-toolbar .schedule-management-summary {
+  justify-content: flex-end;
+}
+
+.schedule-public-availability-button {
+  min-width: 196px;
+}
+
+.schedule-management-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, .85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* The page already scrolls. Schedule records stay in normal document flow. */
+.schedule-management-grid .schedule-window-list,
+.schedule-management-grid .schedule-override-list {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  scrollbar-gutter: auto;
+  padding-right: 0;
+}
+
+.schedule-management-grid .schedule-window-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.schedule-management-grid .schedule-window-grid .schedule-record-card {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.schedule-management-grid .schedule-window-grid .schedule-record-actions {
+  width: 100%;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.schedule-management-grid .schedule-window-grid .schedule-record-actions > a,
+.schedule-management-grid .schedule-window-grid .schedule-record-actions > form {
+  flex: 1 1 0;
+}
+
+.schedule-management-grid .schedule-window-grid .schedule-record-actions > a,
+.schedule-management-grid .schedule-window-grid .schedule-record-actions form .table-action-button {
+  width: 100%;
+}
+
+.schedule-management-grid .schedule-empty-state {
+  min-height: 56px;
+  padding: 12px 14px;
+}
+
+.schedule-management-grid .schedule-create-form,
+.schedule-management-grid .schedule-override-form {
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.schedule-editor-heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.schedule-editor-heading > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.schedule-editor-heading span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.schedule-editor-heading strong {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.schedule-editor-heading small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.schedule-management-grid .schedule-weekly-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+}
+
+.schedule-management-grid .schedule-active-field {
+  min-height: 42px;
+  align-self: end;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.schedule-management-grid .schedule-active-field span {
+  gap: 1px;
+}
+
+.schedule-management-grid .schedule-active-field small {
+  display: none;
+}
+
+.schedule-override-fieldset {
+  display: grid;
+  gap: 10px;
+}
+
+.schedule-override-mode-note {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.schedule-management-grid .schedule-override-details-grid-blocked {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.schedule-management-grid .schedule-override-details-grid-available {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1280px) {
+  .schedule-management-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(330px, .8fr);
+  }
+
+  .schedule-management-grid .schedule-window-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schedule-management-grid .schedule-weekly-fields,
+  .schedule-management-grid .schedule-override-details-grid-available {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .schedule-selector-card,
+  .schedule-management-toolbar,
+  .schedule-management-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schedule-selector-card {
+    justify-content: stretch;
+  }
+
+  .schedule-doctor-select-control {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .schedule-management-toolbar-actions,
+  .schedule-management-toolbar .schedule-management-summary {
+    justify-content: flex-start;
+  }
+
+  .schedule-public-availability-button {
+    width: auto;
+  }
+
+  .schedule-management-grid .schedule-window-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .schedule-selector-card,
+  .schedule-doctor-select-control,
+  .schedule-management-grid .schedule-window-grid,
+  .schedule-management-grid .schedule-weekly-fields,
+  .schedule-management-grid .schedule-override-primary-grid,
+  .schedule-management-grid .schedule-override-details-grid-blocked,
+  .schedule-management-grid .schedule-override-details-grid-available {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schedule-management-toolbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .schedule-management-toolbar .schedule-management-summary {
+    width: 100%;
+  }
+
+  .schedule-public-availability-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .schedule-editor-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .schedule-editor-heading small {
+    text-align: left;
+  }
+}

@@ -13,25 +13,24 @@ test("schedule workspace keeps public availability beside a compact summary tool
   assert.doesNotMatch(page, /className="schedule-public-availability-action"/);
 });
 
-test("record-heavy desktop schedules are bounded without forcing empty fixed-height panels", () => {
-  assert.match(css, /Holy Life UAT V7/);
-  assert.match(css, /max-height: clamp\(220px, 25vh, 280px\)/);
-  assert.match(css, /overflow-y: auto/);
-  assert.match(css, /scrollbar-gutter: stable/);
-  assert.doesNotMatch(css, /height: clamp\(248px, 31vh, 330px\)/);
+test("record-heavy schedules use normal page flow instead of a nested scrollbar", () => {
+  assert.match(css, /Holy Life V11\.35\.5/);
+  assert.match(css, /\.schedule-management-grid \.schedule-window-list,[\s\S]*max-height:\s*none/);
+  assert.match(css, /\.schedule-management-grid \.schedule-window-list,[\s\S]*overflow:\s*visible/);
+  assert.match(css, /scrollbar-gutter:\s*auto/);
+  assert.match(css, /\.schedule-window-grid[\s\S]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
 });
 
 test("weekly and override forms use the available desktop width and collapse safely", () => {
   assert.match(page, /schedule-weekly-fields/);
-  assert.match(page, /schedule-override-primary-grid/);
-  assert.match(page, /schedule-override-details-grid/);
+  assert.match(page, /ScheduleOverrideFields/);
   assert.match(css, /\.schedule-weekly-fields[\s\S]*repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.schedule-override-details-grid[\s\S]*repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.schedule-override-details-grid-available[\s\S]*repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test("tablet layouts release the desktop record-list cap", () => {
+test("tablet layouts keep schedule records in document flow", () => {
   assert.match(css, /@media \(max-width: 1100px\)/);
-  assert.match(css, /max-height: none/);
-  assert.match(css, /overflow: visible/);
+  assert.match(css, /\.schedule-management-grid[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(css, /\.schedule-management-grid \.schedule-window-grid[\s\S]*repeat\(2, minmax\(0, 1fr\)\)/);
 });

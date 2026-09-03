@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appointment-ui";
 import { DoctorScheduleSelector } from "@/components/appointments/doctor-schedule-selector";
+import { ScheduleOverrideFields } from "@/components/appointments/schedule-override-fields";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
@@ -90,35 +91,36 @@ export default async function DoctorSchedulesPage({
       {selectedDoctor ? (
         <>
           <div className="schedule-management-toolbar">
-            <div className="schedule-management-summary" aria-label="Schedule summary">
-              <span><strong>{selectedDoctor.schedules.length}</strong> weekly windows</span>
-              <span><strong>{selectedDoctor.availability.length}</strong> upcoming overrides</span>
+            <div className="schedule-doctor-heading">
+              <DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={selectedDoctor.name} size="small" />
+              <div className="schedule-doctor-meta">
+                <div className="schedule-doctor-title-row">
+                  <strong>{selectedDoctor.name}</strong>
+                  <StatusBadge tone={selectedDoctor.status === "ACTIVE" ? "success" : "warning"}>
+                    {selectedDoctor.status}
+                  </StatusBadge>
+                </div>
+                <span>{selectedDoctor.specialization}</span>
+              </div>
             </div>
-            <Link
-              className="ui-button ui-button-primary schedule-public-availability-button"
-              href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`}
-            >
-              Open public availability
-            </Link>
+            <div className="schedule-management-toolbar-actions">
+              <div className="schedule-management-summary" aria-label="Schedule summary">
+                <span><strong>{selectedDoctor.schedules.length}</strong> weekly windows</span>
+                <span><strong>{selectedDoctor.availability.length}</strong> upcoming overrides</span>
+              </div>
+              <Link
+                className="ui-button ui-button-primary schedule-public-availability-button"
+                href={`/appointment?doctorId=${selectedDoctor.id}&date=${todayInDhaka()}#book`}
+              >
+                Open public availability
+              </Link>
+            </div>
           </div>
 
           <div className="content-grid schedule-management-grid">
             <div className="content-stack">
               <SectionCard description="Add one or more consultation windows for each weekday." title="Weekly schedule">
-                <div className="schedule-doctor-heading">
-                  <DoctorAvatar imageUrl={selectedDoctor.imageUrl} name={selectedDoctor.name} size="small" />
-                  <div className="schedule-doctor-meta">
-                    <div className="schedule-doctor-title-row">
-                      <strong>{selectedDoctor.name}</strong>
-                      <StatusBadge tone={selectedDoctor.status === "ACTIVE" ? "success" : "warning"}>
-                        {selectedDoctor.status}
-                      </StatusBadge>
-                    </div>
-                    <span>{selectedDoctor.specialization}</span>
-                  </div>
-                </div>
-
-                <div className="schedule-record-list schedule-window-list">
+                <div className="schedule-record-list schedule-window-list schedule-window-grid">
                   {selectedDoctor.schedules.map((schedule) => (
                     <article className="schedule-record-card schedule-record-card-weekly" key={schedule.id}>
                       <div className="schedule-record-main">
@@ -162,10 +164,17 @@ export default async function DoctorSchedulesPage({
                 <form action="/api/admin/healthcare/schedules" className="admin-form-stack schedule-create-form" id="weekly-form" method="post">
                   <input name="doctorId" type="hidden" value={selectedDoctor.id} />
                   {editingSchedule ? <input name="scheduleId" type="hidden" value={editingSchedule.id} /> : null}
+                  <div className="schedule-editor-heading">
+                    <div>
+                      <span>Weekly window editor</span>
+                      <strong>{editingSchedule ? `Editing ${weekdayLabels[editingSchedule.weekday] ?? "weekly window"}` : "Add weekly window"}</strong>
+                    </div>
+                    <small>{editingSchedule ? "Update this saved window." : "Create another recurring consultation window."}</small>
+                  </div>
                   {editingSchedule ? (
                     <div className="schedule-edit-banner">
                       <div>
-                        <strong>Editing weekly window</strong>
+                        <strong>Editing {weekdayLabels[editingSchedule.weekday] ?? "weekly window"}</strong>
                         <span>Update the saved record below. Changes keep the same doctor scope and audit trail.</span>
                       </div>
                       <Link href={`${basePath}#weekly-form`}>Cancel edit</Link>
@@ -208,7 +217,7 @@ export default async function DoctorSchedulesPage({
                       <span>Break end</span>
                       <input defaultValue={editingSchedule?.breakEnd ?? ""} name="breakEnd" type="time" />
                     </label>
-                    <label className="form-check form-check-inline">
+                    <label className="form-check form-check-inline schedule-active-field">
                       <input defaultChecked={editingSchedule?.isActive ?? true} name="isActive" type="checkbox" />
                       <span><strong>Active</strong><small>Use this window for slot generation.</small></span>
                     </label>
@@ -277,38 +286,22 @@ export default async function DoctorSchedulesPage({
                       <Link href={`${basePath}#override-form`}>Cancel edit</Link>
                     </div>
                   ) : null}
-                  <div className="admin-form-grid schedule-override-primary-grid">
-                    <label className="form-field">
-                      <span>Date</span>
-                      <input defaultValue={editingOverride ? utcDateToInput(editingOverride.date) : ""} min={todayInDhaka()} name="date" required type="date" />
-                    </label>
-                    <label className="form-field">
-                      <span>Override type</span>
-                      <select defaultValue={editingOverride?.kind ?? "LEAVE"} name="kind">
-                        <option value="LEAVE">Full-day leave</option>
-                        <option value="BLOCKED">Block full day or time range</option>
-                        <option value="AVAILABLE">Special available window</option>
-                      </select>
-                    </label>
+                  <div className="schedule-editor-heading">
+                    <div>
+                      <span>Date override editor</span>
+                      <strong>{editingOverride ? `Editing ${overrideLabel(editingOverride.kind)}` : "Add date override"}</strong>
+                    </div>
+                    <small>Only fields relevant to the selected override type are shown.</small>
                   </div>
-                  <div className="admin-form-grid schedule-override-details-grid">
-                    <label className="form-field">
-                      <span>Start time (optional)</span>
-                      <input defaultValue={editingOverride?.startTime ?? ""} name="startTime" type="time" />
-                    </label>
-                    <label className="form-field">
-                      <span>End time (optional)</span>
-                      <input defaultValue={editingOverride?.endTime ?? ""} name="endTime" type="time" />
-                    </label>
-                    <label className="form-field">
-                      <span>Slot minutes</span>
-                      <input defaultValue={String(editingOverride?.slotMinutes ?? 30)} min="5" name="slotMinutes" type="number" />
-                    </label>
-                    <label className="form-field">
-                      <span>Capacity</span>
-                      <input defaultValue={String(editingOverride?.maxPatients ?? 1)} min="1" name="maxPatients" type="number" />
-                    </label>
-                  </div>
+                  <ScheduleOverrideFields
+                    initialDate={editingOverride ? utcDateToInput(editingOverride.date) : ""}
+                    initialEndTime={editingOverride?.endTime ?? ""}
+                    initialKind={editingOverride?.kind ?? "LEAVE"}
+                    initialMaxPatients={editingOverride?.maxPatients ?? 1}
+                    initialSlotMinutes={editingOverride?.slotMinutes ?? 30}
+                    initialStartTime={editingOverride?.startTime ?? ""}
+                    minDate={todayInDhaka()}
+                  />
                   <label className="form-field">
                     <span>Reason / note</span>
                     <input defaultValue={editingOverride?.reason ?? ""} maxLength={300} name="reason" placeholder="Conference, emergency leave, special clinic..." />
