@@ -57,6 +57,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
           secondaryLabel: "Open member dashboard",
           secondaryHref: "/dashboard",
           tone: "health",
+          imageUrl: "/api/media/hero-health",
         },
       },
       {
@@ -118,7 +119,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 10,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "About hero", position: 10, content: { eyebrow: "About Holy Life", title: "Doctor-led guidance with a simpler digital experience.", description: "We connect care, practical learning, and selected wellness products through one secure member account.", primaryLabel: "Meet our experts", primaryHref: "/our-expertise", secondaryLabel: "Contact us", secondaryHref: "/contact", tone: "health" } },
+      { key: "hero", type: "HERO", title: "About hero", position: 10, content: { eyebrow: "About Holy Life", title: "Doctor-led guidance with a simpler digital experience.", description: "We connect care, practical learning, and selected wellness products through one secure member account.", primaryLabel: "Meet our experts", primaryHref: "/our-expertise", secondaryLabel: "Contact us", secondaryHref: "/contact", tone: "health", imageUrl: "/api/media/hero-about" } },
       { key: "mission", type: "RICH_TEXT", title: "Mission", position: 20, content: { eyebrow: "Our mission", title: "Make better health decisions easier to take and easier to sustain.", body: "Holy Life is built around clear guidance, trusted professionals, and practical daily action.\n\nThe platform keeps healthcare, learning, and commerce separate where they should be, while giving every member one clear place to manage their journey." } },
       { key: "values", type: "FEATURE_GRID", title: "Values", position: 30, content: { eyebrow: "How we work", title: "Trust, clarity, and responsible access.", items: [{ title: "Doctor-led", description: "Healthcare content and decisions remain grounded in professional guidance.", icon: "doctor", tone: "health" }, { title: "Privacy-aware", description: "Sensitive information is protected through role and record-level access.", icon: "shield", tone: "health" }, { title: "Practical", description: "Every workflow is designed around a clear next action.", icon: "check", tone: "learning" }] } },
     ],
@@ -134,7 +135,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 20,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Our Expertise hero", position: 10, content: { eyebrow: "Our expertise", title: "Choose a professional whose expertise matches your goal.", description: "Explore doctor profiles and continue to appointment booking when you are ready.", primaryLabel: "Book appointment", primaryHref: "/appointment", tone: "health" } },
+      { key: "hero", type: "HERO", title: "Our Expertise hero", position: 10, content: { eyebrow: "Our expertise", title: "Choose a professional whose expertise matches your goal.", description: "Explore doctor profiles and continue to appointment booking when you are ready.", primaryLabel: "Book appointment", primaryHref: "/appointment", tone: "health", imageUrl: "/api/media/hero-doctors" } },
       { key: "doctor-grid", type: "CARD_GRID", title: "Doctor profiles", position: 20, content: { eyebrow: "Healthcare team", title: "Professionals supporting your journey", items: [{ title: "Dr. Kawsar Ahmed", description: "Lifestyle medicine and wellness consultation.", label: "Book appointment", href: "/appointment", icon: "doctor", tone: "health" }, { title: "Dr. Nusrat Jahan", description: "Nutrition and weight management.", label: "Book appointment", href: "/appointment", icon: "doctor", tone: "health" }, { title: "Dr. Farhan Kabir", description: "Fitness and preventive care.", label: "Book appointment", href: "/appointment", icon: "doctor", tone: "health" }] } },
     ],
   },
@@ -149,7 +150,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 30,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Appointment hero", position: 10, content: { eyebrow: "Doctor & appointment", title: "Book the right care without a complicated process.", description: "Choose a doctor, select your preferred time, and track every appointment from your Holy Life dashboard.", primaryLabel: "Open dashboard", primaryHref: "/dashboard/healthcare/appointments", secondaryLabel: "Our Expertise", secondaryHref: "/our-expertise", tone: "health" } },
+      { key: "hero", type: "HERO", title: "Appointment hero", position: 10, content: { eyebrow: "Doctor & appointment", title: "Book the right care without a complicated process.", description: "Choose a doctor, select your preferred time, and track every appointment from your Holy Life dashboard.", primaryLabel: "Open dashboard", primaryHref: "/dashboard/healthcare/appointments", secondaryLabel: "Our Expertise", secondaryHref: "/our-expertise", tone: "health", imageUrl: "/api/media/hero-appointment" } },
       { key: "steps", type: "FEATURE_GRID", title: "Booking steps", position: 20, content: { eyebrow: "How booking works", title: "A clear appointment request journey", items: [{ title: "Choose a doctor", description: "Review the available professional and service." }, { title: "Request a suitable time", description: "Select your preferred date and time." }, { title: "Track confirmation", description: "Follow appointment status from your dashboard." }] } },
       { key: "cta", type: "CTA", title: "Appointment CTA", position: 30, content: { eyebrow: "Member appointment tools", title: "Sign in to request and track your appointment.", primaryLabel: "Sign in", primaryHref: "/login", secondaryLabel: "Create account", secondaryHref: "/register" } },
     ],
@@ -164,7 +165,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 40,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Programs hero", position: 10, content: { eyebrow: "Wellness programs", title: "Structured support for healthier routines.", description: "Programs will connect assigned professionals, progress notes, diet guidance, exercise plans, and member tracking.", primaryLabel: "Create account", primaryHref: "/register", tone: "learning" } },
+      { key: "hero", type: "HERO", title: "Programs hero", position: 10, content: { eyebrow: "Wellness programs", title: "Structured support for healthier routines.", description: "Programs will connect assigned professionals, progress notes, diet guidance, exercise plans, and member tracking.", primaryLabel: "Create account", primaryHref: "/register", tone: "learning", imageUrl: "/api/media/hero-health" } },
       { key: "programs", type: "CARD_GRID", title: "Program list", position: 20, content: { eyebrow: "Program areas", title: "Support built around real goals", items: [{ title: "Healthy weight", description: "Guided nutrition, activity, and progress tracking." }, { title: "Lifestyle foundations", description: "Practical routines for sleep, food, movement, and stress." }, { title: "Preventive wellness", description: "Doctor-guided habits and follow-up for long-term health." }] } },
     ],
   },
@@ -179,7 +180,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 50,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Courses hero", position: 10, content: { eyebrow: "Holy Life learning", title: "Learn healthier habits through clear, structured lessons.", description: "Explore practical courses designed to turn health knowledge into daily action.", primaryLabel: "Open learning dashboard", primaryHref: "/dashboard/learning/courses", tone: "learning" } },
+      { key: "hero", type: "HERO", title: "Courses hero", position: 10, content: { eyebrow: "Holy Life learning", title: "Learn healthier habits through clear, structured lessons.", description: "Explore practical courses designed to turn health knowledge into daily action.", primaryLabel: "Open learning dashboard", primaryHref: "/dashboard/learning/courses", tone: "learning", imageUrl: "/api/media/hero-learning" } },
       { key: "course-grid", type: "CARD_GRID", title: "Course cards", position: 20, content: { eyebrow: "Featured learning", title: "Build useful knowledge at your own pace", items: [{ title: "Healthy Lifestyle Foundations", description: "Core habits for food, sleep, movement, and consistency.", icon: "learning", tone: "learning" }, { title: "Nutrition Basics", description: "Understand balanced meals and practical portions.", icon: "learning", tone: "learning" }, { title: "Everyday Fitness", description: "Simple movement strategies for sustainable progress.", icon: "learning", tone: "learning" }] } },
     ],
   },
@@ -194,7 +195,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 60,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Shop hero", position: 10, content: { eyebrow: "Holy Life shop", title: "Trusted products for healthier everyday routines.", description: "Browse selected wellness products and manage future orders through one member dashboard.", primaryLabel: "Open my orders", primaryHref: "/dashboard/shopping/orders", tone: "commerce" } },
+      { key: "hero", type: "HERO", title: "Shop hero", position: 10, content: { eyebrow: "Holy Life shop", title: "Trusted products for healthier everyday routines.", description: "Browse selected wellness products and manage future orders through one member dashboard.", primaryLabel: "Open my orders", primaryHref: "/dashboard/shopping/orders", tone: "commerce", imageUrl: "/api/media/hero-commerce" } },
       { key: "categories", type: "FEATURE_GRID", title: "Shop categories", position: 20, content: { eyebrow: "Shop by purpose", title: "Simple categories, useful products", items: [{ title: "Healthy kitchen", description: "Practical tools and products for meal routines.", icon: "shop", tone: "commerce" }, { title: "Fitness essentials", description: "Selected items that support safe movement.", icon: "package", tone: "commerce" }, { title: "Wellness resources", description: "Useful materials for healthier daily planning.", icon: "clipboard", tone: "commerce" }] } },
     ],
   },
@@ -209,7 +210,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 70,
     isSystem: true,
     sections: [
-      { key: "hero", type: "HERO", title: "Blog hero", position: 10, content: { eyebrow: "Health articles", title: "Clear guidance for better everyday decisions.", description: "Publish doctor-informed articles, updates, and useful resources from the Holy Life CMS.", tone: "learning" } },
+      { key: "hero", type: "HERO", title: "Blog hero", position: 10, content: { eyebrow: "Health articles", title: "Clear guidance for better everyday decisions.", description: "Publish doctor-informed articles, updates, and useful resources from the Holy Life CMS.", tone: "learning", imageUrl: "/api/media/blog-01" } },
       { key: "articles", type: "CARD_GRID", title: "Article cards", position: 20, content: { eyebrow: "Latest resources", title: "Start with practical topics", items: [{ title: "Building a consistent sleep routine", description: "Simple ideas for creating a healthier evening pattern." }, { title: "Balanced meals without confusion", description: "A practical way to think about everyday portions." }, { title: "Movement that fits a busy day", description: "Small activity choices that are easier to repeat." }] } },
     ],
   },

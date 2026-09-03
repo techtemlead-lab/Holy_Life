@@ -60,14 +60,16 @@ function heroVariant(section: PublicWebsiteSection): HeroVisualVariant {
   return "health";
 }
 
-function HeroVisual({ variant, locale }: { variant: HeroVisualVariant; locale: Locale }) {
+function HeroVisual({ variant, locale, pictureUrl }: { variant: HeroVisualVariant; locale: Locale; pictureUrl?: string }) {
   const pictureByVariant: Partial<Record<HeroVisualVariant, string>> = {
-    // Pexels free-to-use healthcare photography. Normal <img> sources keep this
-    // CMS renderer independent from Next image host configuration.
-    health: "https://images.pexels.com/photos/4266936/pexels-photo-4266936.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    about: "https://images.pexels.com/photos/7108332/pexels-photo-7108332.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    health: "/api/media/hero-health",
+    doctors: "/api/media/hero-doctors",
+    appointment: "/api/media/hero-appointment",
+    learning: "/api/media/hero-learning",
+    commerce: "/api/media/hero-commerce",
+    about: "/api/media/hero-about",
   };
-  const picture = pictureByVariant[variant];
+  const picture = pictureUrl || pictureByVariant[variant];
 
   if (picture) {
     return (
@@ -179,7 +181,7 @@ function HeroSection({ section, locale }: { section: PublicWebsiteSection; local
             </div>
           ) : null}
         </div>
-        <HeroVisual locale={locale} variant={variant} />
+        <HeroVisual locale={locale} pictureUrl={readString(content, "imageUrl") || undefined} variant={variant} />
       </div>
     </section>
   );
