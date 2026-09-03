@@ -40,6 +40,7 @@ export default async function PatientHistoryPage() {
                 <th>Doctor</th>
                 <th>Diagnosis</th>
                 <th>Records</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -61,6 +62,15 @@ export default async function PatientHistoryPage() {
                   <td>{visit.clinicalEncounter?.diagnosis ?? "—"}</td>
                   <td>
                     {visit._count.vitals} vitals · {visit._count.prescriptions} Rx
+                  </td>
+                  <td>
+                    <Link
+                      aria-label={`Open visit ${visit.code}`}
+                      className="ui-button ui-button-secondary"
+                      href={`/admin/healthcare/appointments/${visit.id}`}
+                    >
+                      Open
+                    </Link>
                   </td>
                 </tr>
               ))}

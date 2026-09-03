@@ -243,11 +243,6 @@ export const adminNavigation: NavigationItem[] = [
             href: "/admin/healthcare/appointments/pending",
             badge: "8",
           },
-          {
-            id: "admin-appointment-schedule",
-            label: "Schedule",
-            href: "/admin/healthcare/appointments/schedule",
-          },
         ],
       },
       {

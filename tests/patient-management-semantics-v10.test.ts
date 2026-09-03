@@ -58,3 +58,15 @@ test("vitals linkage clearly supports general observations and only attended app
   assert.match(clinicalService, /Vitals can be linked only after patient check-in/);
   assert.match(clinicalService, /Use an unlinked measurement for a general observation/);
 });
+
+
+test("patient management lists expose explicit Open actions for discoverable row navigation", () => {
+  assert.match(patientList, /<th>Action<\/th>/);
+  assert.match(patientList, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
+
+  assert.match(visitHistory, /<th>Action<\/th>/);
+  assert.match(visitHistory, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/appointments\/\$\{visit\.id\}`\}[\s\S]*Open/);
+
+  assert.match(clinicalRecords, /<th>Action<\/th>/);
+  assert.match(clinicalRecords, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
+});

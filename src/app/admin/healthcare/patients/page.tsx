@@ -107,6 +107,7 @@ export default async function PatientsPage({
                 <th>Appointments</th>
                 <th>Last clinical visit</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -145,6 +146,19 @@ export default async function PatientsPage({
                   </td>
                   <td>
                     <StatusBadge tone={patient.status === "ACTIVE" ? "success" : "neutral"}>{patient.status}</StatusBadge>
+                  </td>
+                  <td>
+                    {canViewClinical ? (
+                      <Link
+                        aria-label={`Open ${patient.name}`}
+                        className="ui-button ui-button-secondary"
+                        href={`/admin/healthcare/patients/${patient.id}`}
+                      >
+                        Open
+                      </Link>
+                    ) : (
+                      <span>—</span>
+                    )}
                   </td>
                 </tr>
               ))}

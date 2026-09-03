@@ -42,6 +42,9 @@ test("V11.27 expands Product Management entity-first structure to other manageme
   assert.match(navigation, /id: "admin-doctors"[\s\S]*label: "Doctors"[\s\S]*label: "Departments"[\s\S]*label: "Schedules"/);
   assert.doesNotMatch(navigation, /id: "admin-doctor-create"/);
 
+  assert.match(navigation, /id: "admin-appointments"[\s\S]*label: "All appointments"[\s\S]*label: "Pending requests"/);
+  assert.doesNotMatch(navigation, /id: "admin-appointment-schedule"/);
+
   assert.match(navigation, /id: "admin-prescriptions"[\s\S]*label: "Prescriptions"[\s\S]*label: "Prescription history"/);
   assert.doesNotMatch(navigation, /id: "admin-create-prescription"/);
 

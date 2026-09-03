@@ -70,6 +70,7 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
                 <th>Clinical visits</th>
                 <th>Vitals</th>
                 <th>Prescriptions</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -91,6 +92,15 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
                   <td>{patient._count.appointments}</td>
                   <td>{patient._count.vitals}</td>
                   <td>{patient._count.prescriptions}</td>
+                  <td>
+                    <Link
+                      aria-label={`Open ${patient.name} clinical record`}
+                      className="ui-button ui-button-secondary"
+                      href={`/admin/healthcare/patients/${patient.id}`}
+                    >
+                      Open
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
