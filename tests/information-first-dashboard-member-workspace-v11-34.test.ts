@@ -4,31 +4,48 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("V11.34 makes the Admin dashboard permission-aware and information-first", () => {
+test("V11.34/V11.34.2 keeps the Admin dashboard permission-aware and information-first", () => {
   const page = read("src/app/admin/page.tsx");
 
-  assert.match(page, /title="Operations dashboard"/);
+  assert.match(page, /title="Admin dashboard"/);
   assert.match(page, /commerceOrderAccessWhere\(session\.user\)/);
   assert.match(page, /learning\.enrollments\.enrollment\.view/);
   assert.match(page, /website\.cms\.content\.view/);
   assert.match(page, /system\.messaging\.campaign\.view/);
   assert.match(page, /system\.finance\.payment\.view/);
-  assert.match(page, /title="Needs attention"/);
-  assert.match(page, /title="My recent admin activity"/);
+  assert.match(page, /dashboard-summary-grid/);
+  assert.match(page, /title="Healthcare"/);
+  assert.match(page, /title="E-commerce"/);
+  assert.match(page, /title="Course & learning"/);
+  assert.match(page, /title="Website & content"/);
+  assert.match(page, /title="Communications"/);
+  assert.match(page, /title="Finance"/);
+  assert.match(page, /title="Recent admin activity"/);
   assert.match(page, /where: \{ actorId: session\.user\.id \}/);
+  assert.doesNotMatch(page, /title="Needs attention"/);
+  assert.doesNotMatch(page, /Queue clear/);
   assert.doesNotMatch(page, /Healthcare workflow/);
   assert.doesNotMatch(page, /System status/);
 });
 
-test("V11.34 replaces owner architecture prose with live status and compact access information", () => {
+test("V11.34/V11.34.2 keeps the owner overview live, compact, and summary-first", () => {
   const page = read("src/app/super-admin/page.tsx");
 
-  assert.match(page, /title="Needs attention"/);
+  assert.match(page, /title="System overview"/);
+  assert.match(page, /title="Accounts & access"/);
+  assert.match(page, /title="Healthcare"/);
+  assert.match(page, /title="E-commerce"/);
+  assert.match(page, /title="Course & learning"/);
+  assert.match(page, /title="Website & content"/);
+  assert.match(page, /title="Operations & assurance"/);
   assert.match(page, /hiddenNavigationCount/);
-  assert.match(page, /suspendedAdminCount/);
-  assert.match(page, /owner-admin-access-table/);
-  assert.match(page, /\+\$\{adminRoles\.length - 1\} more role/);
-  assert.match(page, /title="Security & continuity"/);
+  assert.match(page, /suspendedAdmins/);
+  assert.match(page, /title="Recent admin accounts"/);
+  assert.match(page, /\+\$\{adminRoles\.length - 1\} more/);
+  assert.match(page, /title="Recent audit activity"/);
+  assert.doesNotMatch(page, /title="Needs attention"/);
+  assert.doesNotMatch(page, /title="Security & continuity"/);
+  assert.doesNotMatch(page, /title="Platform surfaces"/);
   assert.doesNotMatch(page, /Architecture note/);
   assert.doesNotMatch(page, /Docker Compose is the correct current target/);
 });
