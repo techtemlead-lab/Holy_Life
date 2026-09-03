@@ -19755,3 +19755,62 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     flex-direction: column;
   }
 }
+
+/* ==========================================================================
+   V11.36.1 — Wellness create form visual alignment
+   ========================================================================== */
+
+.panel-app .wellness-create-form .wellness-create-grid {
+  column-gap: 14px;
+  row-gap: 16px;
+}
+
+.wellness-create-grid .wellness-create-coach {
+  grid-column: span 1;
+}
+
+.wellness-create-grid .wellness-create-summary,
+.wellness-create-grid .wellness-create-description {
+  grid-column: span 2;
+}
+
+.panel-app .wellness-create-form .wellness-create-summary textarea {
+  min-height: 96px;
+}
+
+.panel-app .wellness-create-form .wellness-create-description textarea {
+  min-height: 132px;
+}
+
+.panel-app .wellness-create-form .wellness-create-actions {
+  margin-top: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1180px) {
+  .wellness-create-grid .wellness-create-coach {
+    grid-column: auto;
+  }
+
+  .wellness-create-grid .wellness-create-summary,
+  .wellness-create-grid .wellness-create-description {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .panel-app .wellness-create-form .wellness-create-grid {
+    row-gap: 13px;
+  }
+
+  .wellness-create-grid .wellness-create-coach,
+  .wellness-create-grid .wellness-create-summary,
+  .wellness-create-grid .wellness-create-description {
+    grid-column: auto;
+  }
+
+  .panel-app .wellness-create-form .wellness-create-actions {
+    padding-top: 14px;
+  }
+}
