@@ -19229,3 +19229,34 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     border-bottom: 0;
   }
 }
+
+/* V11.35.6.1 — appointment create card breathing-room hotfix */
+.appointment-create-page .section-card-body {
+  padding: 20px 22px 22px;
+}
+
+.appointment-create-page .appointment-create-selector,
+.appointment-create-page .appointment-create-doctor-summary,
+.appointment-create-page .appointment-create-patient-grid,
+.appointment-create-page .appointment-create-slot-heading,
+.appointment-create-page .appointment-create-confirmation-summary,
+.appointment-create-page .appointment-create-queue-note {
+  min-width: 0;
+}
+
+.appointment-create-page .appointment-create-reason-field,
+.appointment-create-page .appointment-create-note-field {
+  margin-top: 18px;
+}
+
+@media (max-width: 820px) {
+  .appointment-create-page .section-card-body {
+    padding: 17px 16px 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .appointment-create-page .section-card-body {
+    padding: 15px 14px 16px;
+  }
+}
