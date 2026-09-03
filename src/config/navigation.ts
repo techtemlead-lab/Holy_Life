@@ -271,18 +271,6 @@ export const adminNavigation: NavigationItem[] = [
         id: "admin-prescriptions",
         label: "Prescription",
         href: "/admin/healthcare/prescriptions",
-        children: [
-          {
-            id: "admin-prescription-list",
-            label: "Prescriptions",
-            href: "/admin/healthcare/prescriptions",
-          },
-          {
-            id: "admin-prescription-history",
-            label: "Prescription history",
-            href: "/admin/healthcare/prescriptions/history",
-          },
-        ],
       },
       {
         id: "admin-wellness",
