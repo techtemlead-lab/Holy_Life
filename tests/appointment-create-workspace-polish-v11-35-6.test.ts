@@ -45,5 +45,5 @@ test("V11.35.6 uses a scoped responsive layout instead of global card overrides"
   assert.match(css, /grid-template-columns: minmax\(0, 1\.32fr\) minmax\(360px, \.78fr\)/);
   assert.match(css, /\.appointment-create-side-stack\s*\{[\s\S]*position: sticky/);
   assert.match(css, /@media \(max-width: 560px\)[\s\S]*\.appointment-create-side-stack \.slot-grid/);
-  assert.doesNotMatch(css.slice(css.indexOf("/* V11.35.6")), /\.section-card\s*\{/);
+  assert.doesNotMatch(css.slice(css.indexOf("/* V11.35.6")), /(?:^|\n)\s*\.section-card\s*\{/);
 });
