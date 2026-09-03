@@ -20104,3 +20104,235 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     grid-column: auto;
   }
 }
+
+/* ==========================================================================
+   V11.36.3 — Wellness workspace structural visual polish
+   ========================================================================== */
+
+.wellness-program-overview-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wellness-program-overview-single .wellness-program-overview-body {
+  gap: 13px;
+}
+
+.wellness-program-primary-facts {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.wellness-program-primary-facts > div {
+  min-height: 58px;
+  align-content: center;
+}
+
+.wellness-operations-inline {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.wellness-operations-inline > div {
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+
+.wellness-operations-inline strong {
+  font-size: 17px;
+}
+
+.wellness-plan-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wellness-plan-stack > .section-card {
+  overflow: hidden;
+}
+
+.wellness-milestone-add-disclosure {
+  margin: 0 12px 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.wellness-milestone-add-disclosure > summary {
+  position: relative;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+}
+
+.wellness-milestone-add-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wellness-milestone-add-disclosure > summary::after {
+  margin-left: auto;
+  content: "+";
+  color: var(--primary-strong);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.wellness-milestone-add-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.wellness-milestone-add-disclosure > summary > span {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wellness-milestone-add-disclosure > summary > small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.wellness-milestone-add-body {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.wellness-milestone-add-body .wellness-milestone-create-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 11px;
+  padding: 14px;
+}
+
+.wellness-milestone-add-body .wellness-milestone-title {
+  grid-column: span 2;
+}
+
+.wellness-milestone-add-body .wellness-milestone-meta {
+  grid-column: span 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wellness-milestone-add-body .wellness-milestone-guidance {
+  grid-column: span 3;
+}
+
+.wellness-milestone-add-body .wellness-milestone-submit {
+  grid-column: span 1;
+  min-height: 42px;
+  justify-content: center;
+}
+
+.panel-app .wellness-milestone-add-body .wellness-milestone-guidance textarea {
+  min-height: 78px;
+}
+
+.wellness-program-section {
+  margin-bottom: 14px;
+}
+
+.wellness-participant-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wellness-participant-plan-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+
+.wellness-participant-plan-goal {
+  grid-column: span 2;
+}
+
+.wellness-participant-plan-notes {
+  grid-column: span 2;
+}
+
+.wellness-participant-plan-submit {
+  grid-column: span 1;
+  min-height: 42px;
+  justify-content: center;
+}
+
+.panel-app .wellness-participant-plan-notes textarea {
+  min-height: 78px;
+}
+
+.wellness-checkin-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wellness-checkin-note {
+  grid-column: 1 / -1;
+}
+
+.panel-app .wellness-checkin-note textarea {
+  min-height: 86px;
+}
+
+@media (max-width: 1180px) {
+  .wellness-program-primary-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wellness-operations-inline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wellness-milestone-add-body .wellness-milestone-create-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wellness-milestone-add-body .wellness-milestone-title,
+  .wellness-milestone-add-body .wellness-milestone-meta,
+  .wellness-milestone-add-body .wellness-milestone-guidance,
+  .wellness-milestone-add-body .wellness-milestone-submit {
+    grid-column: auto;
+  }
+
+  .wellness-milestone-add-body .wellness-milestone-guidance,
+  .wellness-milestone-add-body .wellness-milestone-submit {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .wellness-program-primary-facts,
+  .wellness-operations-inline,
+  .wellness-participant-plan-form,
+  .wellness-milestone-add-body .wellness-milestone-create-form,
+  .wellness-milestone-add-body .wellness-milestone-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-participant-plan-goal,
+  .wellness-participant-plan-notes,
+  .wellness-participant-plan-submit,
+  .wellness-milestone-add-body .wellness-milestone-title,
+  .wellness-milestone-add-body .wellness-milestone-meta,
+  .wellness-milestone-add-body .wellness-milestone-guidance,
+  .wellness-milestone-add-body .wellness-milestone-submit {
+    grid-column: auto;
+  }
+
+  .wellness-milestone-add-disclosure {
+    margin: 0 10px 10px;
+  }
+
+  .wellness-milestone-add-disclosure > summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .wellness-milestone-add-disclosure > summary::after {
+    position: absolute;
+    right: 14px;
+  }
+}

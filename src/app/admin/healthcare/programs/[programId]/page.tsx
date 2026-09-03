@@ -148,10 +148,10 @@ export default async function WellnessProgramDetailPage({
         <article className="rbac-summary-card"><span>{locale === "bn" ? "গড় অগ্রগতি" : "Avg. progress"}</span><strong>{averageProgress}%</strong></article>
       </section>
 
-      <div className="wellness-program-overview-grid">
+      <div className="wellness-program-overview-grid wellness-program-overview-single">
         <SectionCard
           title={locale === "bn" ? "প্রোগ্রাম ওভারভিউ" : "Program overview"}
-          description={locale === "bn" ? "সদস্যকে কী দেওয়া হচ্ছে এবং কীভাবে ফলো-আপ হবে তার দ্রুত সারাংশ।" : "A quick operational summary of what members receive and how follow-up is structured."}
+          description={locale === "bn" ? "সদস্যকে কী দেওয়া হচ্ছে, কে পরিচালনা করছেন এবং ফলো-আপ কীভাবে হবে—সবকিছুর এক জায়গার সারাংশ।" : "A single operational view of the program offer, ownership, timing, participation, and follow-up."}
         >
           <div className="wellness-program-overview-body">
             <div className="wellness-program-title-row">
@@ -164,28 +164,27 @@ export default async function WellnessProgramDetailPage({
                 <span>{locale === "bn" ? "গড়" : "average"}</span>
               </div>
             </div>
-            <div className="wellness-fact-grid">
+
+            <div className="wellness-fact-grid wellness-program-primary-facts">
               <div><span>{locale === "bn" ? "কোচ" : "Coach"}</span><strong>{program.coach?.name ?? "—"}</strong></div>
               <div><span>{locale === "bn" ? "সময়কাল" : "Duration"}</span><strong>{program.durationDays} {locale === "bn" ? "দিন" : "days"}</strong></div>
+              <div><span>{locale === "bn" ? "চেক-ইন" : "Check-in"}</span><strong>{locale === "bn" ? `প্রতি ${program.checkInCadenceDays} দিন` : `Every ${program.checkInCadenceDays} days`}</strong></div>
               <div><span>{locale === "bn" ? "শুরু" : "Starts"}</span><strong>{wellnessDateInput(program.startDate) || "—"}</strong></div>
               <div><span>{locale === "bn" ? "শেষ" : "Ends"}</span><strong>{wellnessDateInput(program.endDate) || "—"}</strong></div>
-              <div><span>{locale === "bn" ? "চেক-ইন" : "Check-in"}</span><strong>{locale === "bn" ? `প্রতি ${program.checkInCadenceDays} দিন` : `Every ${program.checkInCadenceDays} days`}</strong></div>
               <div><span>{locale === "bn" ? "স্ব-নিবন্ধন" : "Self-enrollment"}</span><strong>{program.allowSelfEnrollment ? (locale === "bn" ? "চালু" : "Enabled") : (locale === "bn" ? "বন্ধ" : "Disabled")}</strong></div>
             </div>
-          </div>
-        </SectionCard>
 
-        <SectionCard title={locale === "bn" ? "অপারেশন সারাংশ" : "Operations snapshot"}>
-          <div className="wellness-operations-snapshot">
-            <div><span>{locale === "bn" ? "মোট সদস্য" : "Participants"}</span><strong>{participantCount}</strong></div>
-            <div><span>{locale === "bn" ? "সক্রিয় মাইলস্টোন" : "Active milestones"}</span><strong>{activeMilestones}</strong></div>
-            <div><span>{locale === "bn" ? "চেক-ইন রেকর্ড" : "Check-ins recorded"}</span><strong>{checkInCount}</strong></div>
-            <div><span>{locale === "bn" ? "প্রোগ্রাম স্ট্যাটাস" : "Program status"}</span><StatusBadge tone={programTone(program.status)}>{program.status}</StatusBadge></div>
+            <div className="wellness-operations-snapshot wellness-operations-inline" aria-label={locale === "bn" ? "অপারেশন সারাংশ" : "Operations snapshot"}>
+              <div><span>{locale === "bn" ? "মোট সদস্য" : "Participants"}</span><strong>{participantCount}</strong></div>
+              <div><span>{locale === "bn" ? "সক্রিয় মাইলস্টোন" : "Active milestones"}</span><strong>{activeMilestones}</strong></div>
+              <div><span>{locale === "bn" ? "চেক-ইন রেকর্ড" : "Check-ins recorded"}</span><strong>{checkInCount}</strong></div>
+              <div><span>{locale === "bn" ? "প্রোগ্রাম স্ট্যাটাস" : "Program status"}</span><StatusBadge tone={programTone(program.status)}>{program.status}</StatusBadge></div>
+            </div>
           </div>
         </SectionCard>
       </div>
 
-      <div className="wellness-plan-grid">
+      <div className="wellness-plan-grid wellness-plan-stack">
         <SectionCard
           title={locale === "bn" ? "প্রোগ্রাম মাইলস্টোন" : "Program milestones"}
           description={locale === "bn" ? "সদস্যের জন্য ধাপে ধাপে অর্জনযোগ্য ফলাফল নির্ধারণ করুন।" : "Define clear outcomes members can work through step by step."}
@@ -218,24 +217,30 @@ export default async function WellnessProgramDetailPage({
                 ) : null}
               </article>
             ))}
-            {!program.milestones.length ? <div className="wellness-empty-plan">{locale === "bn" ? "এখনো কোনো মাইলস্টোন যোগ করা হয়নি।" : "No milestones have been added yet."}</div> : null}
+            {!program.milestones.length ? <div className="wellness-empty-plan">{locale === "bn" ? "এখনো কোনো মাইলস্টোন যোগ করা হয়নি। নিচের ফর্ম থেকে প্রথম ধাপটি যোগ করুন।" : "No milestones yet. Add the first measurable step below."}</div> : null}
           </div>
-        </SectionCard>
 
-        {canManage ? (
-          <SectionCard title={locale === "bn" ? "মাইলস্টোন যোগ করুন" : "Add milestone"} description={locale === "bn" ? "একটি ছোট, পরিমাপযোগ্য ধাপ তৈরি করুন।" : "Create a concise, measurable step in the program plan."}>
-            <form action={`/api/admin/healthcare/programs/${program.id}/milestones`} className="panel-form wellness-milestone-create-form" method="post">
-              <label><span>Title (English)</span><input maxLength={160} name="title" required /></label>
-              <label><span>শিরোনাম (বাংলা)</span><input maxLength={160} name="titleBn" /></label>
-              <div className="form-grid">
-                <label><span>{locale === "bn" ? "টার্গেট দিন" : "Target day"}</span><input max={3650} min={0} name="targetDay" type="number" /></label>
-                <label><span>{locale === "bn" ? "অর্ডার" : "Order"}</span><input defaultValue={program.milestones.length} max={100000} min={0} name="displayOrder" type="number" /></label>
+          {canManage ? (
+            <details className="wellness-milestone-add-disclosure" open={!program.milestones.length}>
+              <summary>
+                <span>{locale === "bn" ? "নতুন মাইলস্টোন" : "Add milestone"}</span>
+                <small>{locale === "bn" ? "প্রোগ্রাম প্ল্যানে একটি পরিমাপযোগ্য ধাপ যোগ করুন" : "Add a measurable step to the program plan"}</small>
+              </summary>
+              <div className="wellness-milestone-add-body">
+                <form action={`/api/admin/healthcare/programs/${program.id}/milestones`} className="panel-form wellness-milestone-create-form" method="post">
+                  <label className="wellness-milestone-title"><span>Title (English)</span><input maxLength={160} name="title" required /></label>
+                  <label className="wellness-milestone-title"><span>শিরোনাম (বাংলা)</span><input maxLength={160} name="titleBn" /></label>
+                  <div className="form-grid wellness-milestone-meta">
+                    <label><span>{locale === "bn" ? "টার্গেট দিন" : "Target day"}</span><input max={3650} min={0} name="targetDay" type="number" /></label>
+                    <label><span>{locale === "bn" ? "অর্ডার" : "Order"}</span><input defaultValue={program.milestones.length} max={100000} min={0} name="displayOrder" type="number" /></label>
+                  </div>
+                  <label className="wellness-milestone-guidance"><span>{locale === "bn" ? "নির্দেশনা" : "Guidance"}</span><textarea maxLength={1000} name="description" rows={3} /></label>
+                  <button className="ui-button ui-button-primary wellness-milestone-submit" type="submit">{locale === "bn" ? "মাইলস্টোন যোগ করুন" : "Add milestone"}</button>
+                </form>
               </div>
-              <label><span>{locale === "bn" ? "নির্দেশনা" : "Guidance"}</span><textarea maxLength={1000} name="description" rows={4} /></label>
-              <button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "মাইলস্টোন যোগ করুন" : "Add milestone"}</button>
-            </form>
-          </SectionCard>
-        ) : null}
+            </details>
+          ) : null}
+        </SectionCard>
       </div>
 
       {canManage ? (

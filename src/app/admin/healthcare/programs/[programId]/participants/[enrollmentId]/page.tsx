@@ -136,14 +136,14 @@ export default async function WellnessParticipantPage({
         >
           {canManage ? (
             <form action={`/api/admin/healthcare/programs/${program.id}/enrollments/${enrollment.id}`} className="panel-form wellness-participant-plan-form" method="post">
-              <label className="span-2"><span>{locale === "bn" ? "লক্ষ্য" : "Goal"}</span><input defaultValue={enrollment.goal ?? ""} maxLength={300} name="goal" /></label>
+              <label className="wellness-participant-plan-goal"><span>{locale === "bn" ? "লক্ষ্য" : "Goal"}</span><input defaultValue={enrollment.goal ?? ""} maxLength={300} name="goal" /></label>
               <label><span>{locale === "bn" ? "অগ্রগতি %" : "Progress %"}</span><input defaultValue={enrollment.progressPercent} max={100} min={0} name="progressPercent" type="number" /></label>
               <label><span>Status</span><select defaultValue={lifecycleState} name="status"><option value="ACTIVE">ACTIVE</option><option value="PAUSED">PAUSED</option><option value="COMPLETED">COMPLETED</option><option value="CANCELLED">CANCELLED</option></select></label>
               <label><span>{locale === "bn" ? "বর্তমান মাইলস্টোন" : "Current milestone"}</span><select defaultValue={enrollment.currentMilestoneId ?? ""} name="currentMilestoneId"><option value="">—</option>{program.milestones.map((milestone) => <option key={milestone.id} value={milestone.id}>{locale === "bn" ? milestone.titleBn || milestone.title : milestone.title}</option>)}</select></label>
               <label><span>{locale === "bn" ? "টার্গেট তারিখ" : "Target date"}</span><input defaultValue={wellnessDateInput(enrollment.targetDate)} name="targetDate" type="date" /></label>
               <label><span>{locale === "bn" ? "পরবর্তী চেক-ইন" : "Next check-in"}</span><input defaultValue={wellnessDateInput(enrollment.nextCheckInAt)} name="nextCheckInAt" type="date" /></label>
-              <label className="span-2"><span>{locale === "bn" ? "কোচ নোট" : "Coach notes"}</span><textarea defaultValue={enrollment.notes ?? ""} maxLength={2000} name="notes" rows={5} /></label>
-              <button className="ui-button ui-button-primary span-2" type="submit">{locale === "bn" ? "পরিকল্পনা সেভ" : "Save participation plan"}</button>
+              <label className="wellness-participant-plan-notes"><span>{locale === "bn" ? "কোচ নোট" : "Coach notes"}</span><textarea defaultValue={enrollment.notes ?? ""} maxLength={2000} name="notes" rows={4} /></label>
+              <button className="ui-button ui-button-primary wellness-participant-plan-submit" type="submit">{locale === "bn" ? "পরিকল্পনা সেভ" : "Save participation plan"}</button>
             </form>
           ) : (
             <div className="wellness-readonly-note">{locale === "bn" ? "আপনার কাছে এই অংশগ্রহণকারীর পরিকল্পনা পরিবর্তনের অনুমতি নেই।" : "You have view access to this participant but cannot change the participation plan."}</div>
@@ -161,7 +161,7 @@ export default async function WellnessParticipantPage({
                 <label><span>{locale === "bn" ? "প্ল্যান অনুসরণ %" : "Adherence %"}</span><input max={100} min={0} name="adherencePercent" type="number" /></label>
                 <label><span>{locale === "bn" ? "এনার্জি (১–৫)" : "Energy (1–5)"}</span><input max={5} min={1} name="energyScore" type="number" /></label>
               </div>
-              <label><span>{locale === "bn" ? "চেক-ইন নোট" : "Check-in note"}</span><textarea maxLength={1000} name="note" rows={6} /></label>
+              <label className="wellness-checkin-note"><span>{locale === "bn" ? "চেক-ইন নোট" : "Check-in note"}</span><textarea maxLength={1000} name="note" rows={4} /></label>
               <button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "চেক-ইন রেকর্ড" : "Record check-in"}</button>
             </form>
           ) : (
