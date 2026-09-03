@@ -28,7 +28,7 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
   return (
     <article className="commerce-product-card">
       <Link className="commerce-product-media" href={`/shop/${product.slug}`}>
-        {image ? <img alt={imageAlt} loading="lazy" src={image.url} /> : <span>HL</span>}
+        {image ? <img alt={imageAlt} decoding="async" loading="eager" src={image.url} /> : <span>HL</span>}
         {stock <= 0 ? <em>{uiText(locale, "commerce.outOfStock")}</em> : null}
       </Link>
       <div className="commerce-product-copy">
