@@ -33,6 +33,7 @@ test("V11.35.2 fills the third Admin dashboard row with real permission-aware mo
   assert.match(admin, /system\.audit\.audit-log\.view/);
   assert.match(admin, /system\.operations\.backup\.view/);
   assert.match(admin, /system\.operations\.launch-readiness\.view/);
-  assert.match(admin, /24h audit events/);
+  assert.match(admin, /Audit trail/);
+  assert.doesNotMatch(admin, /Date\.now\(\)/);
   assert.match(admin, /Assurance tools/);
 });

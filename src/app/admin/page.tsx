@@ -90,8 +90,6 @@ export default async function AdminPage() {
       : canViewBackup
         ? "/admin/operations/backups"
         : "/admin/launch-readiness";
-  const auditSince = new Date(Date.now() - 24 * 60 * 60 * 1000);
-
   const [
     activeDoctors,
     activePatients,
@@ -115,7 +113,6 @@ export default async function AdminPage() {
     unreadNotifications,
     actionNotifications,
     totalNotifications,
-    recentAuditEvents,
     recentActivity,
   ] = await Promise.all([
     canViewDoctors
@@ -230,9 +227,6 @@ export default async function AdminPage() {
       ? db.dashboardNotification.count({
           where: { userId: session.user.id },
         })
-      : Promise.resolve(0),
-    canViewAudit
-      ? db.auditLog.count({ where: { createdAt: { gte: auditSince } } })
       : Promise.resolve(0),
     db.auditLog.findMany({
       where: { actorId: session.user.id },
@@ -534,8 +528,8 @@ export default async function AdminPage() {
             <div className="dashboard-module-stats">
               {canViewAudit ? (
                 <div>
-                  <span>24h audit events</span>
-                  <strong>{recentAuditEvents}</strong>
+                  <span>Audit trail</span>
+                  <strong>Ready</strong>
                 </div>
               ) : null}
               {canViewAnalytics ? (
