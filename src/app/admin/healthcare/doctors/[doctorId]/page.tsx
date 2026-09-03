@@ -123,22 +123,28 @@ export default async function DoctorDetailPage({
             </div>
           </SectionCard>
 
-          <SectionCard title="Recent appointments">
+          <SectionCard
+            description="Latest appointments linked to this doctor. Open a record for full workflow details."
+            title="Recent appointments"
+          >
             {doctor.appointments.length ? (
-              <div className="compact-list doctor-profile-appointment-list">
+              <div className="doctor-profile-appointment-list">
                 {doctor.appointments.map((appointment) => (
                   <Link
-                    className="compact-list-item"
+                    aria-label={`Open appointment ${appointment.code} for ${appointment.patientName}`}
+                    className="doctor-profile-appointment-item"
                     href={`/admin/healthcare/appointments/${appointment.id}`}
                     key={appointment.id}
                   >
-                    <div>
+                    <div className="doctor-profile-appointment-copy">
                       <strong>{appointment.patientName}</strong>
                       <span>{appointment.code}</span>
                     </div>
-                    <div>
-                      <strong>{formatDisplayDate(appointment.appointmentDate)}</strong>
-                      <span>{appointment.status}</span>
+                    <div className="doctor-profile-appointment-footer">
+                      <span>{formatDisplayDate(appointment.appointmentDate)}</span>
+                      <span aria-hidden="true">·</span>
+                      <strong>{appointment.status}</strong>
+                      <span className="doctor-profile-appointment-open">Open</span>
                     </div>
                   </Link>
                 ))}

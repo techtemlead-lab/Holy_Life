@@ -18450,14 +18450,79 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   overflow-wrap: anywhere;
 }
 
-.doctor-profile-appointment-list .compact-list-item {
-  gap: 12px;
-  padding: 10px 11px;
+.doctor-profile-appointment-list {
+  display: grid;
+  gap: 8px;
 }
 
-.doctor-profile-appointment-list .compact-list-item > div:last-child {
-  min-width: 88px;
-  text-align: right;
+.doctor-profile-appointment-item {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.doctor-profile-appointment-item:hover,
+.doctor-profile-appointment-item:focus-visible {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 24%, var(--surface));
+}
+
+.doctor-profile-appointment-item:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 28%, transparent);
+  outline-offset: 2px;
+}
+
+.doctor-profile-appointment-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.doctor-profile-appointment-copy strong {
+  min-width: 0;
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.doctor-profile-appointment-copy span {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.doctor-profile-appointment-footer {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+.doctor-profile-appointment-footer strong {
+  color: var(--text-soft);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.doctor-profile-appointment-open {
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 9.5px;
+  font-weight: 850;
+  white-space: nowrap;
 }
 
 .doctor-profile-archive-action {
