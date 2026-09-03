@@ -59,8 +59,38 @@ export default async function AdminPage() {
     session.user,
     "system.finance.payment.view",
   );
+  const canManageNotifications = hasPermission(
+    session.user,
+    "system.notifications.notification.manage",
+  );
+  const canViewAnalytics = hasPermission(
+    session.user,
+    "system.analytics.platform.view",
+  );
+  const canViewAudit = hasPermission(
+    session.user,
+    "system.audit.audit-log.view",
+  );
+  const canViewBackup = hasPermission(
+    session.user,
+    "system.operations.backup.view",
+  );
+  const canViewLaunchReadiness = hasPermission(
+    session.user,
+    "system.operations.launch-readiness.view",
+  );
 
   const blogAccessWhere = blogPostAccessWhere(session.user);
+  const hasInsights =
+    canViewAnalytics || canViewAudit || canViewBackup || canViewLaunchReadiness;
+  const insightsHref = canViewAnalytics
+    ? "/admin/analytics"
+    : canViewAudit
+      ? "/admin/audit"
+      : canViewBackup
+        ? "/admin/operations/backups"
+        : "/admin/launch-readiness";
+  const auditSince = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   const [
     activeDoctors,
@@ -82,6 +112,10 @@ export default async function AdminPage() {
     deliveries,
     pendingPayments,
     paymentTransactions,
+    unreadNotifications,
+    actionNotifications,
+    totalNotifications,
+    recentAuditEvents,
     recentActivity,
   ] = await Promise.all([
     canViewDoctors
@@ -182,6 +216,24 @@ export default async function AdminPage() {
     canViewFinance
       ? db.paymentTransaction.count()
       : Promise.resolve(0),
+    canManageNotifications
+      ? db.dashboardNotification.count({
+          where: { userId: session.user.id, isRead: false },
+        })
+      : Promise.resolve(0),
+    canManageNotifications
+      ? db.dashboardNotification.count({
+          where: { userId: session.user.id, isRead: false, kind: "ACTION" },
+        })
+      : Promise.resolve(0),
+    canManageNotifications
+      ? db.dashboardNotification.count({
+          where: { userId: session.user.id },
+        })
+      : Promise.resolve(0),
+    canViewAudit
+      ? db.auditLog.count({ where: { createdAt: { gte: auditSince } } })
+      : Promise.resolve(0),
     db.auditLog.findMany({
       where: { actorId: session.user.id },
       orderBy: { createdAt: "desc" },
@@ -221,6 +273,8 @@ export default async function AdminPage() {
     canViewWebsite,
     canViewCommunications,
     canViewFinance,
+    canManageNotifications,
+    hasInsights,
   ].filter(Boolean).length;
 
   return (
@@ -436,6 +490,66 @@ export default async function AdminPage() {
                 <span>Verified / completed</span>
                 <strong>{Math.max(0, paymentTransactions - pendingPayments)}</strong>
               </div>
+            </div>
+          </SectionCard>
+        ) : null}
+
+        {canManageNotifications ? (
+          <SectionCard
+            className="dashboard-summary-card dashboard-summary-notifications"
+            title="Notifications"
+            action={
+              <ButtonLink href="/admin/notifications" variant="secondary">
+                Open
+              </ButtonLink>
+            }
+          >
+            <div className="dashboard-module-stats">
+              <div>
+                <span>Unread</span>
+                <strong>{unreadNotifications}</strong>
+              </div>
+              <div>
+                <span>Action required</span>
+                <strong>{actionNotifications}</strong>
+              </div>
+              <div>
+                <span>Total received</span>
+                <strong>{totalNotifications}</strong>
+              </div>
+            </div>
+          </SectionCard>
+        ) : null}
+
+        {hasInsights ? (
+          <SectionCard
+            className="dashboard-summary-card dashboard-summary-operations"
+            title="Insights & operations"
+            action={
+              <ButtonLink href={insightsHref} variant="secondary">
+                Open
+              </ButtonLink>
+            }
+          >
+            <div className="dashboard-module-stats">
+              {canViewAudit ? (
+                <div>
+                  <span>24h audit events</span>
+                  <strong>{recentAuditEvents}</strong>
+                </div>
+              ) : null}
+              {canViewAnalytics ? (
+                <div>
+                  <span>Analytics</span>
+                  <strong>Ready</strong>
+                </div>
+              ) : null}
+              {canViewBackup || canViewLaunchReadiness ? (
+                <div>
+                  <span>Assurance tools</span>
+                  <strong>{Number(canViewBackup) + Number(canViewLaunchReadiness)}</strong>
+                </div>
+              ) : null}
             </div>
           </SectionCard>
         ) : null}

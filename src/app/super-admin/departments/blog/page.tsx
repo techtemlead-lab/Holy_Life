@@ -39,15 +39,31 @@ export default async function SuperAdminBlogDepartmentPage() {
         actions={<ButtonLink href="/admin/blog" icon="file">Open Blog operations</ButtonLink>}
       />
 
-      <div className="metric-grid metric-grid-four department-control-metrics">
+      <div className="metric-grid metric-grid-four department-control-metrics blog-control-metrics">
         <MetricCard icon="globe" label="Published articles" value={String(published)} helper="Public now" tone="success" />
         <MetricCard icon="clipboard" label="In review" value={String(review)} helper="Editorial queue" tone={review ? "warning" : "success"} />
         <MetricCard icon="file" label="Drafts" value={String(drafts)} helper="Editable drafts" />
         <MetricCard icon="calendar" label="Scheduled" value={String(scheduled)} helper={`${authors.length} linked author${authors.length === 1 ? "" : "s"}`} />
       </div>
 
-      <div className="two-column-grid">
-        <SectionCard title="Operational access" description="Use one Blog engine across public, Admin, Doctor authoring, and owner oversight.">
+      <div className="blog-control-relationship" aria-label="Blog and Our Expertise connection">
+        <div>
+          <strong>Our Expertise ↔ Blog</strong>
+          <span>Doctor profiles stay Healthcare-owned. When a Blog author has an ACTIVE Doctor profile, the public article links that author directly to /our-expertise/[slug].</span>
+        </div>
+        <div className="blog-control-relationship-flow" aria-hidden="true">
+          <span>Doctor profile</span>
+          <b>→</b>
+          <span>Own draft</span>
+          <b>→</b>
+          <span>Editorial review</span>
+          <b>→</b>
+          <span>Public Blog</span>
+        </div>
+      </div>
+
+      <div className="two-column-grid blog-control-main-grid">
+        <SectionCard className="blog-control-access-card" title="Operational access" description="Use one Blog engine across public, Admin, Doctor authoring, and owner oversight.">
           <div className="platform-control-grid department-action-grid">
             <ButtonLink href="/admin/blog" variant="secondary">Articles</ButtonLink>
             <ButtonLink href="/admin/blog/create" variant="secondary">Create article</ButtonLink>
@@ -58,16 +74,17 @@ export default async function SuperAdminBlogDepartmentPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Editorial boundary" description="Publishing authority is separate from Doctor authorship.">
+        <SectionCard className="blog-control-boundary-card" title="Editorial boundary" description="Publishing authority is separate from Doctor authorship.">
           <div className="settings-list">
             <div><span><strong>Doctor authors</strong><small>Create and edit their own DRAFT articles, then submit for review.</small></span><StatusBadge tone="info">Scoped</StatusBadge></div>
             <div><span><strong>Review state</strong><small>Submission locks Doctor editing until a reviewer returns the article to draft.</small></span><StatusBadge tone="success">Enforced</StatusBadge></div>
             <div><span><strong>Publishing</strong><small>Publish, schedule, archive, and taxonomy controls require dedicated Blog permissions.</small></span><StatusBadge tone="success">Protected</StatusBadge></div>
+            <div><span><strong>Our Expertise link</strong><small>Only ACTIVE Doctor authors receive a public profile link; Blog never owns or duplicates Doctor profile data.</small></span><StatusBadge tone="info">Connected</StatusBadge></div>
           </div>
         </SectionCard>
       </div>
 
-      <SectionCard title="Recent articles" description={`${recentPosts.length} most recently updated`} action={<ButtonLink href="/admin/blog" variant="quiet">Manage articles</ButtonLink>}>
+      <SectionCard className="blog-control-recent-card" title="Recent articles" description={`${recentPosts.length} most recently updated`} action={<ButtonLink href="/admin/blog" variant="quiet">Manage articles</ButtonLink>}>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead><tr><th>Article</th><th>Author</th><th>Category</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead>
