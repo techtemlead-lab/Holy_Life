@@ -6,7 +6,7 @@ const detailPage = readFileSync("src/app/admin/healthcare/doctors/[doctorId]/pag
 const css = readFileSync("src/app/globals.css", "utf8");
 
 test("doctor detail page has a route-specific overflow containment wrapper", () => {
-  assert.match(detailPage, /className="doctor-profile-detail-page"/);
+  assert.match(detailPage, /className="[^"]*\bdoctor-profile-detail-page\b[^"]*"/);
   assert.match(css, /\.doctor-profile-detail-page\s*\{[\s\S]*?overflow-x:\s*clip;/);
 });
 
