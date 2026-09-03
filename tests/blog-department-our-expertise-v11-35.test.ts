@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { PERMISSION_KEYS, ROLE_PRESETS } from "../src/lib/rbac/catalog";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -59,10 +60,12 @@ test("V11.35 defines dedicated Blog RBAC including Blog Manager and Doctor autho
     "blog.taxonomy.category.manage",
     "blog.taxonomy.tag.manage",
   ]) {
-    assert.match(catalog, new RegExp(permission.replaceAll(".", "\\.")));
+    assert.equal(PERMISSION_KEYS.has(permission), true, `Missing Blog permission: ${permission}`);
   }
 
-  assert.match(catalog, /code: "BLOG_MANAGER"[\s\S]*patterns: \["blog\.\*"\]/);
+  const blogManager = ROLE_PRESETS.find((role) => role.code === "BLOG_MANAGER");
+  assert.ok(blogManager, "BLOG_MANAGER role preset must exist.");
+  assert.deepEqual(blogManager.patterns, ["blog.*"]);
   assert.match(catalog, /code: "DOCTOR"[\s\S]*"blog\.content\.article\.edit-own"[\s\S]*"blog\.content\.article\.submit"/);
   assert.match(catalog, /code: "DOCTOR_MANAGER"[\s\S]*"blog\.content\.article\.review"/);
   assert.match(navRbac, /\["\/admin\/blog\/categories", "blog\.taxonomy\.category\.manage"\]/);
@@ -115,7 +118,7 @@ test("V11.35 connects public Blog authors to active Our Expertise profiles", () 
   assert.match(listing, /\/our-expertise\/\$\{post\.author\.doctorProfile\.slug\}/);
   assert.match(article, /\/our-expertise\/\$\{post\.author\.doctorProfile\.slug\}/);
   assert.match(detail, /\/our-expertise\/\$\{post\.author\.doctorProfile\.slug\}/);
-  assert.match(listing, /doctorProfile\.status === "ACTIVE"/);
+  assert.match(listing, /post\.author\?\.doctorProfile\?\.status === "ACTIVE"/);
 });
 
 test("V11.35 keeps Blog and Website summaries separate", () => {

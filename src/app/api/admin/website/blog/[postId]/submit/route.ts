@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
-import { getCurrentSession } from "@/lib/auth/session";
+import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { canSubmitBlogPost } from "@/lib/blog/admin-access";
 import { cmsRedirect } from "@/lib/cms/api";
 import { db } from "@/lib/db";
@@ -13,7 +13,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session) return cmsRedirect(request, "/admin/blog", "error", "Sign in to access Blog operations.");
+    if (!session || !hasPermission(session.user, "blog.content.article.submit")) {
+      return cmsRedirect(request, "/admin/blog", "error", "Blog article submit permission is required.");
+    }
     const post = await db.blogPost.findUnique({ where: { id: postId }, select: { slug: true, status: true, authorId: true } });
     if (!post) return cmsRedirect(request, "/admin/blog", "error", "Article not found.");
     if (!canSubmitBlogPost(session.user, post)) {
