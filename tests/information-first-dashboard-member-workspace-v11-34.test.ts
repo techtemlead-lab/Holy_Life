@@ -40,9 +40,9 @@ test("V11.34/V11.34.2 keeps the owner overview live, compact, and summary-first"
   assert.match(page, /title="Operations & assurance"/);
   assert.match(page, /hiddenNavigationCount/);
   assert.match(page, /suspendedAdmins/);
-  assert.match(page, /title="Recent admin accounts"/);
-  assert.match(page, /\+\$\{adminRoles\.length - 1\} more/);
+  assert.doesNotMatch(page, /title="Recent admin accounts"/);
   assert.match(page, /title="Recent audit activity"/);
+  assert.match(page, /dashboard-activity-list dashboard-activity-grid/);
   assert.doesNotMatch(page, /title="Needs attention"/);
   assert.doesNotMatch(page, /title="Security & continuity"/);
   assert.doesNotMatch(page, /title="Platform surfaces"/);

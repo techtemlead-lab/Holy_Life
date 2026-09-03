@@ -175,7 +175,7 @@ export default async function AdminPage() {
     db.auditLog.findMany({
       where: { actorId: session.user.id },
       orderBy: { createdAt: "desc" },
-      take: 5,
+      take: 6,
       select: {
         id: true,
         action: true,
@@ -225,18 +225,13 @@ export default async function AdminPage() {
         }
       />
 
-      <div className="dashboard-summary-intro">
-        <strong>{visibleAreas} workspace{visibleAreas === 1 ? "" : "s"} available</strong>
-        <span>Live database totals only. Open a workspace for detailed management.</span>
-      </div>
-
       <div className="dashboard-summary-grid">
         {hasHealthcare ? (
           <SectionCard
             className="dashboard-summary-card dashboard-summary-health"
             title="Healthcare"
             action={
-              <ButtonLink href={healthcareHref} variant="quiet">
+              <ButtonLink href={healthcareHref} variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -269,7 +264,7 @@ export default async function AdminPage() {
             className="dashboard-summary-card dashboard-summary-commerce"
             title="E-commerce"
             action={
-              <ButtonLink href={commerceHref} variant="quiet">
+              <ButtonLink href={commerceHref} variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -302,7 +297,7 @@ export default async function AdminPage() {
             className="dashboard-summary-card dashboard-summary-learning"
             title="Course & learning"
             action={
-              <ButtonLink href={learningHref} variant="quiet">
+              <ButtonLink href={learningHref} variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -335,7 +330,7 @@ export default async function AdminPage() {
             className="dashboard-summary-card dashboard-summary-website"
             title="Website & content"
             action={
-              <ButtonLink href="/admin/website" variant="quiet">
+              <ButtonLink href="/admin/website" variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -362,7 +357,7 @@ export default async function AdminPage() {
             className="dashboard-summary-card dashboard-summary-communications"
             title="Communications"
             action={
-              <ButtonLink href="/admin/messages" variant="quiet">
+              <ButtonLink href="/admin/messages" variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -389,7 +384,7 @@ export default async function AdminPage() {
             className="dashboard-summary-card dashboard-summary-finance"
             title="Finance"
             action={
-              <ButtonLink href="/admin/finance/transactions" variant="quiet">
+              <ButtonLink href="/admin/finance/transactions" variant="secondary">
                 Open
               </ButtonLink>
             }
@@ -439,7 +434,7 @@ export default async function AdminPage() {
           ) : undefined
         }
       >
-        <div className="dashboard-activity-list">
+        <div className="dashboard-activity-list dashboard-activity-grid">
           {recentActivity.map((event) => (
             <article className="dashboard-activity-row" key={event.id}>
               <div>

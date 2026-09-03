@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { PasswordInput } from "@/components/auth/password-input";
-import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -88,7 +88,6 @@ export default async function SuperAdminPage({
     openSupportTickets,
     pendingPayments,
     auditCount,
-    recentAdmins,
     recentAudit,
     publicHidden,
     dashboardHidden,
@@ -135,25 +134,9 @@ export default async function SuperAdminPage({
     }),
     db.paymentTransaction.count({ where: { status: "PENDING" } }),
     db.auditLog.count(),
-    db.user.findMany({
-      where: {
-        isSuperAdmin: false,
-        status: { not: "ARCHIVED" },
-        roles: { some: { role: { isAdminRole: true } } },
-      },
-      include: {
-        roles: {
-          where: { role: { isAdminRole: true } },
-          include: { role: true },
-          orderBy: { assignedAt: "asc" },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-    }),
     db.auditLog.findMany({
       orderBy: { createdAt: "desc" },
-      take: 5,
+      take: 6,
       select: {
         id: true,
         action: true,
@@ -193,17 +176,12 @@ export default async function SuperAdminPage({
         }
       />
 
-      <div className="dashboard-summary-intro">
-        <strong>Holy Life system summary</strong>
-        <span>Current database totals across the owner-controlled platform.</span>
-      </div>
-
       <div className="dashboard-summary-grid owner-system-summary-grid">
         <SectionCard
           className="dashboard-summary-card dashboard-summary-access"
           title="Accounts & access"
           action={
-            <ButtonLink href="/super-admin/administration/admins" variant="quiet">
+            <ButtonLink href="/super-admin/administration/admins" variant="secondary">
               Open
             </ButtonLink>
           }
@@ -228,7 +206,7 @@ export default async function SuperAdminPage({
           className="dashboard-summary-card dashboard-summary-health"
           title="Healthcare"
           action={
-            <ButtonLink href="/super-admin/departments/healthcare" variant="quiet">
+            <ButtonLink href="/super-admin/departments/healthcare" variant="secondary">
               Open
             </ButtonLink>
           }
@@ -253,7 +231,7 @@ export default async function SuperAdminPage({
           className="dashboard-summary-card dashboard-summary-commerce"
           title="E-commerce"
           action={
-            <ButtonLink href="/super-admin/departments/commerce" variant="quiet">
+            <ButtonLink href="/super-admin/departments/commerce" variant="secondary">
               Open
             </ButtonLink>
           }
@@ -278,7 +256,7 @@ export default async function SuperAdminPage({
           className="dashboard-summary-card dashboard-summary-learning"
           title="Course & learning"
           action={
-            <ButtonLink href="/super-admin/departments/learning" variant="quiet">
+            <ButtonLink href="/super-admin/departments/learning" variant="secondary">
               Open
             </ButtonLink>
           }
@@ -303,7 +281,7 @@ export default async function SuperAdminPage({
           className="dashboard-summary-card dashboard-summary-website"
           title="Website & content"
           action={
-            <ButtonLink href="/admin/website" variant="quiet">
+            <ButtonLink href="/admin/website" variant="secondary">
               Open CMS
             </ButtonLink>
           }
@@ -328,7 +306,7 @@ export default async function SuperAdminPage({
           className="dashboard-summary-card dashboard-summary-operations"
           title="Operations & assurance"
           action={
-            <ButtonLink href="/admin" variant="quiet">
+            <ButtonLink href="/admin" variant="secondary">
               Open
             </ButtonLink>
           }
@@ -350,104 +328,35 @@ export default async function SuperAdminPage({
         </SectionCard>
       </div>
 
-      <div className="dashboard-detail-grid">
-        <SectionCard
-          className="dashboard-recent-card"
-          title="Recent admin accounts"
-          action={
-            <ButtonLink href="/super-admin/administration/admins" variant="quiet">
-              Open admins
-            </ButtonLink>
-          }
-        >
-          <div className="data-table-wrap">
-            <table className="data-table dashboard-compact-table">
-              <thead>
-                <tr>
-                  <th>Admin</th>
-                  <th>Primary role</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentAdmins.map((admin) => {
-                  const adminRoles = admin.roles;
-                  const primaryRole =
-                    adminRoles.find(({ role }) => role.isMasterAdmin) ??
-                    adminRoles[0];
-
-                  return (
-                    <tr key={admin.id}>
-                      <td>
-                        <strong>{admin.name}</strong>
-                        <span>{admin.email ?? admin.phone ?? "No contact"}</span>
-                      </td>
-                      <td>
-                        <strong>{primaryRole?.role.name ?? "No admin role"}</strong>
-                        <span>
-                          {adminRoles.length > 1
-                            ? `+${adminRoles.length - 1} more`
-                            : "Assigned role"}
-                        </span>
-                      </td>
-                      <td>
-                        <StatusBadge
-                          tone={
-                            admin.status === "ACTIVE"
-                              ? "success"
-                              : admin.status === "SUSPENDED"
-                                ? "danger"
-                                : "neutral"
-                          }
-                        >
-                          {admin.status}
-                        </StatusBadge>
-                      </td>
-                    </tr>
-                  );
+      <SectionCard
+        className="dashboard-recent-card owner-recent-audit-card"
+        title="Recent audit activity"
+        description={`${auditCount} recorded event${auditCount === 1 ? "" : "s"}`}
+        action={
+          <ButtonLink href="/super-admin/audit" variant="quiet">
+            Open audit
+          </ButtonLink>
+        }
+      >
+        <div className="dashboard-activity-list dashboard-activity-grid">
+          {recentAudit.map((event) => (
+            <article className="dashboard-activity-row" key={event.id}>
+              <div>
+                <strong>{event.action.replaceAll("_", " ")}</strong>
+                <span>
+                  {event.actor?.name ?? "System"} · {event.targetType}
+                  {event.department ? ` · ${event.department}` : ""}
+                </span>
+              </div>
+              <time>
+                {event.createdAt.toLocaleString("en-BD", {
+                  timeZone: "Asia/Dhaka",
                 })}
-                {!recentAdmins.length ? (
-                  <tr>
-                    <td colSpan={3}>
-                      <span>No operational admin account yet.</span>
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          className="dashboard-recent-card"
-          title="Recent audit activity"
-          description={`${auditCount} recorded event${auditCount === 1 ? "" : "s"}`}
-          action={
-            <ButtonLink href="/super-admin/audit" variant="quiet">
-              Open audit
-            </ButtonLink>
-          }
-        >
-          <div className="dashboard-activity-list">
-            {recentAudit.map((event) => (
-              <article className="dashboard-activity-row" key={event.id}>
-                <div>
-                  <strong>{event.action.replaceAll("_", " ")}</strong>
-                  <span>
-                    {event.actor?.name ?? "System"} · {event.targetType}
-                    {event.department ? ` · ${event.department}` : ""}
-                  </span>
-                </div>
-                <time>
-                  {event.createdAt.toLocaleString("en-BD", {
-                    timeZone: "Asia/Dhaka",
-                  })}
-                </time>
-              </article>
-            ))}
-          </div>
-        </SectionCard>
-      </div>
+              </time>
+            </article>
+          ))}
+        </div>
+      </SectionCard>
 
       {suspendedAdmins > 0 ? (
         <div className="dashboard-inline-notice">

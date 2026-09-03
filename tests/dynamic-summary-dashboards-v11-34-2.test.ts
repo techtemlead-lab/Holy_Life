@@ -69,17 +69,18 @@ test("V11.34.2 Super Admin overview summarizes the actual Holy Life system once"
   assert.doesNotMatch(page, /member-workspace-card/);
 });
 
-test("V11.34.2 keeps recent data compact and uses direct page actions", () => {
+test("V11.34.2/V11.34.4 keeps recent data compact and avoids duplicate owner sections", () => {
   const owner = read("src/app/super-admin/page.tsx");
   const admin = read("src/app/admin/page.tsx");
 
-  assert.match(owner, /title="Recent admin accounts"/);
+  assert.doesNotMatch(owner, /title="Recent admin accounts"/);
   assert.match(owner, /title="Recent audit activity"/);
-  assert.match(owner, /href="\/super-admin\/administration\/admins"/);
   assert.match(owner, /href="\/super-admin\/audit"/);
+  assert.match(owner, /dashboard-activity-list dashboard-activity-grid/);
 
   assert.match(admin, /title="Recent admin activity"/);
-  assert.match(admin, /take: 5/);
+  assert.match(admin, /dashboard-activity-list dashboard-activity-grid/);
+  assert.match(admin, /take: 6/);
 });
 
 test("V11.34.2 dashboard layout removes dead space with responsive summary grids", () => {
