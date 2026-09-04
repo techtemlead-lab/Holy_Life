@@ -44,7 +44,7 @@ test("V11.42 review moderation adds searchable filters, metrics and server pagin
   assert.match(page, /skip: \(currentPage - 1\) \* PAGE_SIZE/);
   assert.match(page, /Average rating/);
   assert.match(page, /commerce-review-admin-card/);
-  assert.match(page, /Save status/);
+  assert.match(page, />Save(?: status)?<\/button>/);
   assert.match(css, /\.commerce-review-admin-list \{[\s\S]*padding: 14px 18px 18px/);
   assert.match(css, /\.commerce-review-admin-list \.commerce-review-admin-card \{[\s\S]*padding: 17px 18px/);
 });

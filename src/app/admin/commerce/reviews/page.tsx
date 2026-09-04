@@ -161,14 +161,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rev
 
                 <form action={`/api/admin/commerce/reviews/${review.id}`} className="commerce-review-moderation-form" method="post">
                   <label>
-                    <span>Moderation status</span>
+                    <span>Status</span>
                     <select name="status" defaultValue={review.status}>
                       <option value="PENDING">PENDING</option>
                       <option value="PUBLISHED">PUBLISHED</option>
                       <option value="REJECTED">REJECTED</option>
                     </select>
                   </label>
-                  <button className="ui-button ui-button-primary" type="submit">Save status</button>
+                  <button className="ui-button ui-button-primary" type="submit">Save</button>
                 </form>
               </article>
             ))}
