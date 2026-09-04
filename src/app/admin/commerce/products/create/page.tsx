@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       />
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       <SectionCard title="Product information">
-        <form action="/api/admin/commerce/products" className="panel-form" method="post">
+        <form action="/api/admin/commerce/products" className="panel-form" encType="multipart/form-data" method="post">
           <div className="admin-form-section">
             <div className="admin-form-section-heading"><strong>Public catalog copy</strong><span>Bangla and English are stored separately; customers see the version matching their selected language.</span></div>
             <div className="form-grid two">
@@ -48,9 +48,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           </div>
 
           <div className="admin-form-section">
-            <div className="admin-form-section-heading"><strong>Primary product photo</strong><span>Use an approved product photograph. The URL remains editable later from the product record.</span></div>
+            <div className="admin-form-section-heading"><strong>Primary product photo</strong><span>Use either an HTTPS image URL or choose a JPG, PNG, or WEBP photo from your device. The selected image is stored in Holy Life media.</span></div>
             <div className="form-grid two">
-              <label className="span-2">Primary image URL<input maxLength={1000} name="imageUrl" placeholder="https://..." type="url" /></label>
+              <label className="span-2">Image URL (optional)<input maxLength={2000} name="imageUrl" placeholder="https://..." type="text" /></label>
+              <label className="span-2">Upload photo (optional)<input accept="image/jpeg,image/png,image/webp" name="imageFile" type="file" /><small>Choose from your gallery/device · JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small></label>
               <label>Image alt text (English)<input maxLength={200} name="imageAlt" /></label>
               <label>ছবির বিকল্প লেখা (বাংলা)<input maxLength={200} name="imageAltBn" /></label>
             </div>

@@ -71,14 +71,14 @@ export default async function Page({
                   {item.isActive ? "Active" : "Inactive"}
                 </StatusBadge>
               </summary>
-              <form action={`/api/admin/commerce/categories/${item.id}`} className="panel-form compact-top" method="post">
+              <form action={`/api/admin/commerce/categories/${item.id}`} className="panel-form compact-top" encType="multipart/form-data" method="post">
                 <div className="form-grid two">
                   <label>Name (English)<input defaultValue={item.name} maxLength={100} name="name" required /></label>
                   <label>নাম (বাংলা)<input defaultValue={item.nameBn ?? ""} maxLength={100} name="nameBn" /></label>
                   <label>Slug<input defaultValue={item.slug} maxLength={100} name="slug" required /></label>
                   <label>Display order<input defaultValue={item.displayOrder} min="0" name="displayOrder" type="number" /></label>
                   <label>Status<select defaultValue={item.isActive ? "true" : "false"} name="isActive"><option value="true">Active</option><option value="false">Inactive</option></select></label>
-                  <label>Image URL<input defaultValue={item.imageUrl ?? ""} maxLength={1000} name="imageUrl" type="url" /></label>
+                  <label className="span-2">Replacement image URL<input maxLength={2000} name="imageUrl" placeholder="https://..." type="text" /></label><label className="span-2">Upload replacement photo<input accept="image/jpeg,image/png,image/webp" name="imageFile" type="file" /><small>Leave both blank to keep the current image.</small></label>{item.imageUrl ? <label className="form-check span-2"><input name="removeImage" type="checkbox" /><span><strong>Remove current image</strong><small>{item.imageUrl}</small></span></label> : null}
                   <label className="span-2">Description (English)<textarea defaultValue={item.description ?? ""} maxLength={500} name="description" rows={2} /></label>
                   <label className="span-2">বিবরণ (বাংলা)<textarea defaultValue={item.descriptionBn ?? ""} maxLength={500} name="descriptionBn" rows={2} /></label>
                 </div>

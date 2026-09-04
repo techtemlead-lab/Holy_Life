@@ -7,11 +7,11 @@ import {
   blogExcerpt,
   normalizeBlogSlug,
   safeBlogCanonicalPath,
-  safeBlogImageUrl,
   validateBlogSlug,
 } from "@/lib/blog/content";
 import { cmsRedirect, formBoolean, formMultiline, formString } from "@/lib/cms/api";
 import { db } from "@/lib/db";
+import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -38,11 +38,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return cmsRedirect(request, "/admin/blog/create", "error", "Another article already uses this slug.");
     }
 
-    const rawCover = formString(form, "coverImageUrl", 2000);
-    const coverImageUrl = safeBlogImageUrl(rawCover);
-    if (rawCover && !coverImageUrl) {
-      return cmsRedirect(request, "/admin/blog/create", "error", "Cover image must use a valid HTTPS URL.");
-    }
+    const imageSelection = await readManagedImageSelection(form, { urlField: "coverImageUrl", fileField: "coverImageFile" });
+    const coverImageUrl = imageSelection.action === "replace" ? await persistPublicManagedImage(imageSelection.image, "blog-cover") : null;
 
     const requestedCategoryId = formString(form, "categoryId", 100);
     const category = requestedCategoryId
@@ -101,6 +98,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return cmsRedirect(request, `/admin/blog/${post.id}`, "success", "Draft article created. Preview it before submitting or publishing.");
   } catch (error) {
     console.error("Blog post creation failed", error);
+    if (error instanceof ManagedImageError) return cmsRedirect(request, "/admin/blog/create", "error", error.message);
     return cmsRedirect(request, "/admin/blog/create", "error", "Article could not be created.");
   }
 }

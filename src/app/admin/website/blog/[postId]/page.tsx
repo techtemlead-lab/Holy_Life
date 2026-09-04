@@ -100,7 +100,7 @@ export default async function EditBlogPostPage({
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
 
-      <form action={`/api/admin/blog/${post.id}`} className="blog-post-form" method="post">
+      <form action={`/api/admin/blog/${post.id}`} className="blog-post-form" encType="multipart/form-data" method="post">
         <SectionCard title="Article details" description="Metadata and article content can be updated without changing its current lifecycle state.">
           <div className="rbac-form-grid">
             <label>
@@ -137,8 +137,16 @@ export default async function EditBlogPostPage({
 
             <label>
               <span>Cover image URL</span>
-              <input disabled={!canEdit} defaultValue={post.coverImageUrl ?? ""} list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="url" />
+              <input disabled={!canEdit} list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="text" /><small>Leave blank to keep the current cover image.</small>
             </label>
+
+            <label>
+              <span>Upload replacement cover photo</span>
+              <input accept="image/jpeg,image/png,image/webp" disabled={!canEdit} name="coverImageFile" type="file" />
+              <small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small>
+            </label>
+
+            {post.coverImageUrl ? <label><span>Current cover</span><small>{post.coverImageUrl}</small><span><input disabled={!canEdit} name="removeCoverImage" type="checkbox" /> Remove current cover image</span></label> : null}
 
             <label>
               <span>Cover image alt text</span>

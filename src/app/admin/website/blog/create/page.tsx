@@ -53,7 +53,7 @@ export default async function CreateBlogPostPage({
 
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 
-      <form action="/api/admin/blog" className="blog-post-form" method="post">
+      <form action="/api/admin/blog" className="blog-post-form" encType="multipart/form-data" method="post">
         <SectionCard title="Article details" description="Keep the title, summary, cover image, and taxonomy clear and concise.">
           <div className="rbac-form-grid">
             <label>
@@ -88,7 +88,13 @@ export default async function CreateBlogPostPage({
 
             <label>
               <span>Cover image URL</span>
-              <input list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="url" />
+              <input list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="text" />
+            </label>
+
+            <label>
+              <span>Upload cover photo</span>
+              <input accept="image/jpeg,image/png,image/webp" name="coverImageFile" type="file" />
+              <small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small>
             </label>
 
             <label>

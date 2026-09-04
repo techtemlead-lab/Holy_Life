@@ -8,11 +8,11 @@ import {
   blogExcerpt,
   normalizeBlogSlug,
   safeBlogCanonicalPath,
-  safeBlogImageUrl,
   validateBlogSlug,
 } from "@/lib/blog/content";
 import { cmsRedirect, formBoolean, formMultiline, formString } from "@/lib/cms/api";
 import { db } from "@/lib/db";
+import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 
 export async function POST(
   request: NextRequest,
@@ -48,11 +48,8 @@ export async function POST(
     const duplicate = await db.blogPost.findFirst({ where: { slug, id: { not: postId } }, select: { id: true } });
     if (duplicate) return cmsRedirect(request, path, "error", "Another article already uses this slug.");
 
-    const rawCover = formString(form, "coverImageUrl", 2000);
-    const coverImageUrl = safeBlogImageUrl(rawCover);
-    if (rawCover && !coverImageUrl) {
-      return cmsRedirect(request, path, "error", "Cover image must use a valid HTTPS URL.");
-    }
+    const imageSelection = await readManagedImageSelection(form, { urlField: "coverImageUrl", fileField: "coverImageFile", removeField: "removeCoverImage" });
+    const coverImageUrl = imageSelection.action === "replace" ? await persistPublicManagedImage(imageSelection.image, `blog-${postId}`) : null;
 
     const requestedCategoryId = formString(form, "categoryId", 100);
     const category = requestedCategoryId
@@ -77,7 +74,7 @@ export async function POST(
           excerpt,
           body,
           isFeatured: formBoolean(form, "isFeatured"),
-          coverImageUrl,
+          ...(imageSelection.action === "replace" ? { coverImageUrl } : imageSelection.action === "remove" ? { coverImageUrl: null } : {}),
           coverImageAlt: formString(form, "coverImageAlt", 180) || null,
           categoryId: category?.id ?? null,
           authorName,
@@ -115,6 +112,7 @@ export async function POST(
     return cmsRedirect(request, path, "success", "Article saved.");
   } catch (error) {
     console.error("Blog post update failed", error);
+    if (error instanceof ManagedImageError) return cmsRedirect(request, path, "error", error.message);
     return cmsRedirect(request, path, "error", "Article could not be saved.");
   }
 }

@@ -14,32 +14,36 @@ test("doctor photos are modeled as PostgreSQL bytea records", () => {
   assert.match(migration, /ON DELETE CASCADE/);
 });
 
-test("doctor form uses file upload instead of external image URL input", () => {
+test("doctor form accepts either URL import or file upload while keeping database-backed delivery", () => {
   const form = read("src/components/appointments/doctor-form.tsx");
   const field = read("src/components/appointments/doctor-image-field.tsx");
   assert.match(form, /encType="multipart\/form-data"/);
   assert.match(form, /<DoctorImageField/);
-  assert.doesNotMatch(form, /Profile image URL/);
+  assert.match(field, /name="profileImageUrl"/);
   assert.match(field, /name="profileImage"/);
   assert.match(field, /accept="image\/jpeg,image\/png,image\/webp"/);
   assert.match(field, /name="removeProfileImage"/);
   assert.match(field, /Max 2 MB/);
 });
 
-test("image validation checks size, MIME type, and file signatures", () => {
-  const helper = read("src/lib/appointments/doctor-image.ts");
-  assert.match(helper, /2 \* 1024 \* 1024/);
-  assert.match(helper, /image\/jpeg/);
-  assert.match(helper, /image\/png/);
-  assert.match(helper, /image\/webp/);
-  assert.match(helper, /0xff/);
-  assert.match(helper, /RIFF/);
-  assert.match(helper, /WEBP/);
-  assert.match(helper, /data:\s*Uint8Array<ArrayBuffer>/);
-  assert.match(helper, /const arrayBuffer:\s*ArrayBuffer/);
+test("image validation checks size, MIME type, signatures, and managed URL imports", () => {
+  const doctorHelper = read("src/lib/appointments/doctor-image.ts");
+  const managedHelper = read("src/lib/media/managed-image.ts");
+  assert.match(doctorHelper, /2 \* 1024 \* 1024/);
+  assert.match(doctorHelper, /profileImageUrl/);
+  assert.match(doctorHelper, /profileImage/);
+  assert.match(managedHelper, /image\/jpeg/);
+  assert.match(managedHelper, /image\/png/);
+  assert.match(managedHelper, /image\/webp/);
+  assert.match(managedHelper, /0xff/);
+  assert.match(managedHelper, /RIFF/);
+  assert.match(managedHelper, /WEBP/);
+  assert.match(managedHelper, /Image URL must use HTTPS/);
+  assert.match(managedHelper, /Private or local image URLs are not allowed/);
+  assert.match(managedHelper, /data:\s*Uint8Array<ArrayBuffer>/);
 });
 
-test("create and update routes persist database images without accepting imageUrl form data", () => {
+test("create and update routes persist Doctor images as database bytes instead of external imageUrl values", () => {
   const create = read("src/app/api/admin/healthcare/doctors/route.ts");
   const update = read("src/app/api/admin/healthcare/doctors/[doctorId]/route.ts");
   for (const source of [create, update]) {

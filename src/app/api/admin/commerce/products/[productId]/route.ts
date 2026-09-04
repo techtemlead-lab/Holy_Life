@@ -6,6 +6,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { optionalText, requiredText, slugify } from "@/lib/commerce/validation";
 import { db } from "@/lib/db";
+import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ productId: string }> }): Promise<NextResponse> {
   const { productId } = await params;
@@ -20,8 +21,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const name = requiredText(form, "name", 160);
     const slug = slugify(requiredText(form, "slug", 100));
     const categoryId = requiredText(form, "categoryId", 100);
-    const imageUrl = optionalText(form, "imageUrl", 1000);
-    const removePrimaryImage = String(form.get("removePrimaryImage")) === "on";
+    const imageSelection = await readManagedImageSelection(form, { urlField: "imageUrl", fileField: "imageFile", removeField: "removePrimaryImage" });
+    const replacementImageUrl = imageSelection.action === "replace"
+      ? await persistPublicManagedImage(imageSelection.image, `product-${productId}`)
+      : null;
 
     const product = await db.$transaction(async (tx) => {
       const updated = await tx.product.update({
@@ -42,11 +45,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       });
 
       const currentPrimary = await tx.productImage.findFirst({ where: { productId, isPrimary: true }, orderBy: { position: "asc" } });
-      if (removePrimaryImage && currentPrimary) {
+      if (imageSelection.action === "remove" && currentPrimary) {
         await tx.productImage.delete({ where: { id: currentPrimary.id } });
-      } else if (imageUrl) {
+      } else if (replacementImageUrl) {
         const imageData = {
-          url: imageUrl,
+          url: replacementImageUrl,
           altText: optionalText(form, "imageAlt", 200) ?? name,
           altTextBn: optionalText(form, "imageAltBn", 200),
           isPrimary: true,
@@ -62,6 +65,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return commerceRedirect(request, path, "success", "Product updated.");
   } catch (error) {
     console.error("Product update failed", error);
-    return commerceRedirect(request, path, "error", "Product could not be updated. Check slug, category and image URL.");
+    if (error instanceof ManagedImageError) return commerceRedirect(request, path, "error", error.message);
+    return commerceRedirect(request, path, "error", "Product could not be updated. Check slug and category.");
   }
 }

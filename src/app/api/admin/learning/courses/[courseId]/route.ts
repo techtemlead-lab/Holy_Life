@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { assertSameOrigin, readForm } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 import { learningRedirect } from "@/lib/learning/api";
 import { decimalValue, integerValue, listValue, optionalText, requiredText, slugify } from "@/lib/learning/validation";
 
@@ -30,6 +31,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const rawLevel = String(form.get("level") ?? "ALL_LEVELS");
     const level = levels.includes(rawLevel as typeof levels[number]) ? rawLevel as typeof levels[number] : "ALL_LEVELS";
     const compareAt = optionalText(form, "compareAtPrice", 50);
+    const imageSelection = await readManagedImageSelection(form, { urlField: "thumbnailUrl", fileField: "thumbnailFile", removeField: "removeThumbnail" });
+    const thumbnailUrl = imageSelection.action === "replace" ? await persistPublicManagedImage(imageSelection.image, `course-${courseId}`) : null;
     await db.course.update({
       where: { id: courseId },
       data: {
@@ -48,7 +51,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         requirementsBn: listValue(optionalText(form, "requirementsBn", 3000)),
         level,
         language: optionalText(form, "language", 60) ?? "Bangla",
-        thumbnailUrl: optionalText(form, "thumbnailUrl", 1000),
+        ...(imageSelection.action === "replace" ? { thumbnailUrl } : imageSelection.action === "remove" ? { thumbnailUrl: null } : {}),
         trailerUrl: optionalText(form, "trailerUrl", 1000),
         price: decimalValue(form, "price"),
         compareAtPrice: compareAt ? decimalValue(form, "compareAtPrice") : null,
@@ -62,6 +65,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return learningRedirect(request, path, "success", "Course details updated.");
   } catch (error) {
     console.error(error);
+    if (error instanceof ManagedImageError) return learningRedirect(request, path, "error", error.message);
     return learningRedirect(request, path, "error", "Course could not be updated. Check slug, category and field values.");
   }
 }

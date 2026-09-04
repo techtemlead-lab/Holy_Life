@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <ManagementModeTabs addHref="/admin/learning/courses/create" addLabel="Add course" baseHref="/admin/learning/courses" dataLabel="Courses" mode="add" />
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       <SectionCard title="Course details">
-        <form action="/api/admin/learning/courses" className="panel-form" method="post">
+        <form action="/api/admin/learning/courses" className="panel-form" encType="multipart/form-data" method="post">
           <div className="admin-form-section">
             <div className="admin-form-section-heading"><strong>Identity & public copy</strong><span>English and Bangla versions are managed independently.</span></div>
             <div className="form-grid two">
@@ -36,9 +36,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           </div>
 
           <div className="admin-form-section">
-            <div className="admin-form-section-heading"><strong>Media & commercial settings</strong><span>Use approved photography or illustration URLs; all values remain editable.</span></div>
+            <div className="admin-form-section-heading"><strong>Media & commercial settings</strong><span>Use either an HTTPS thumbnail URL or upload a photo from your device. Uploaded/URL images are stored in Holy Life media.</span></div>
             <div className="form-grid two">
-              <label className="span-2">Thumbnail image URL<input maxLength={1000} name="thumbnailUrl" type="url" /></label>
+              <label className="span-2">Thumbnail image URL<input maxLength={2000} name="thumbnailUrl" placeholder="https://..." type="text" /></label>
+              <label className="span-2">Upload thumbnail photo<input accept="image/jpeg,image/png,image/webp" name="thumbnailFile" type="file" /><small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small></label>
               <label className="span-2">Trailer / intro URL<input maxLength={1000} name="trailerUrl" type="url" /></label>
               <label>Teaching language<input defaultValue="Bangla" maxLength={60} name="language" /></label>
               <label>Estimated minutes<input defaultValue="0" min="0" name="estimatedMinutes" type="number" /></label>

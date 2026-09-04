@@ -71,13 +71,13 @@ export default async function Page({
                   {item.isActive ? "Active" : "Inactive"}
                 </StatusBadge>
               </summary>
-              <form action={`/api/admin/commerce/brands/${item.id}`} className="panel-form compact-top" method="post">
+              <form action={`/api/admin/commerce/brands/${item.id}`} className="panel-form compact-top" encType="multipart/form-data" method="post">
                 <div className="form-grid two">
                   <label>Name (English)<input defaultValue={item.name} maxLength={100} name="name" required /></label>
                   <label>নাম (বাংলা)<input defaultValue={item.nameBn ?? ""} maxLength={100} name="nameBn" /></label>
                   <label>Slug<input defaultValue={item.slug} maxLength={100} name="slug" required /></label>
                   <label>Status<select defaultValue={item.isActive ? "true" : "false"} name="isActive"><option value="true">Active</option><option value="false">Inactive</option></select></label>
-                  <label className="span-2">Logo URL<input defaultValue={item.logoUrl ?? ""} maxLength={1000} name="logoUrl" type="url" /></label>
+                  <label className="span-2">Replacement logo URL<input maxLength={2000} name="logoUrl" placeholder="https://..." type="text" /></label><label className="span-2">Upload replacement logo/photo<input accept="image/jpeg,image/png,image/webp" name="logoFile" type="file" /><small>Leave both blank to keep the current logo.</small></label>{item.logoUrl ? <label className="form-check span-2"><input name="removeLogo" type="checkbox" /><span><strong>Remove current logo</strong><small>{item.logoUrl}</small></span></label> : null}
                   <label className="span-2">Description (English)<textarea defaultValue={item.description ?? ""} maxLength={500} name="description" rows={2} /></label>
                   <label className="span-2">বিবরণ (বাংলা)<textarea defaultValue={item.descriptionBn ?? ""} maxLength={500} name="descriptionBn" rows={2} /></label>
                 </div>

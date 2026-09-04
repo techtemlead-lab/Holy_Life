@@ -33,7 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="two-column-grid">
         <SectionCard title="Catalog record">
-          <form action={`/api/admin/commerce/products/${product.id}`} className="panel-form" method="post">
+          <form action={`/api/admin/commerce/products/${product.id}`} className="panel-form" encType="multipart/form-data" method="post">
             <div className="form-grid two">
               <label>Name (English)<input defaultValue={product.name} maxLength={160} name="name" required /></label>
               <label>নাম (বাংলা)<input defaultValue={product.nameBn ?? ""} maxLength={160} name="nameBn" /></label>
@@ -52,7 +52,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <div className="admin-form-section-heading"><strong>Primary photo</strong><span>Replace or remove the public catalog image without database editing.</span></div>
               {primaryImage ? <div className="admin-media-preview"><img alt={primaryImage.altText ?? product.name} src={primaryImage.url} /><span>{primaryImage.url}</span></div> : null}
               <div className="form-grid two">
-                <label className="span-2">Image URL<input defaultValue={primaryImage?.url ?? ""} maxLength={1000} name="imageUrl" type="url" /></label>
+                <label className="span-2">Replacement image URL<input maxLength={2000} name="imageUrl" placeholder="https://..." type="text" /><small>Leave blank to keep the current image. Use URL or upload, not both.</small></label>
+                <label className="span-2">Upload replacement photo<input accept="image/jpeg,image/png,image/webp" name="imageFile" type="file" /><small>Choose from your gallery/device · JPG, PNG or WEBP · Max 5 MB.</small></label>
                 <label>Alt text (English)<input defaultValue={primaryImage?.altText ?? product.name} maxLength={200} name="imageAlt" /></label>
                 <label>ছবির বিকল্প লেখা (বাংলা)<input defaultValue={primaryImage?.altTextBn ?? product.nameBn ?? ""} maxLength={200} name="imageAltBn" /></label>
                 <label className="form-check span-2"><input name="removePrimaryImage" type="checkbox" /><span><strong>Remove primary image</strong><small>Use this only when the current photo is no longer approved.</small></span></label>

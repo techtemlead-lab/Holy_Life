@@ -24,12 +24,12 @@ export default async function Page({
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
 
       <SectionCard title="Brand information">
-        <form action="/api/admin/commerce/brands" className="panel-form" method="post">
+        <form action="/api/admin/commerce/brands" className="panel-form" encType="multipart/form-data" method="post">
           <div className="form-grid two">
             <label>Name (English)<input maxLength={100} name="name" required /></label>
             <label>নাম (বাংলা)<input maxLength={100} name="nameBn" /></label>
             <label>Slug<input maxLength={100} name="slug" placeholder="optional" /></label>
-            <label>Logo URL<input maxLength={1000} name="logoUrl" type="url" /></label>
+            <label className="span-2">Logo URL<input maxLength={2000} name="logoUrl" placeholder="https://..." type="text" /></label><label className="span-2">Upload logo/photo<input accept="image/jpeg,image/png,image/webp" name="logoFile" type="file" /><small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small></label>
             <label className="span-2">Description (English)<textarea maxLength={500} name="description" rows={2} /></label>
             <label className="span-2">বিবরণ (বাংলা)<textarea maxLength={500} name="descriptionBn" rows={2} /></label>
           </div>

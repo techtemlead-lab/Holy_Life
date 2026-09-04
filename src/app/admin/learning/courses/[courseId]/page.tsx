@@ -23,7 +23,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <SectionCard title="Course content & commercial settings" description="Everything below is permission-controlled and can be updated without direct database editing.">
-        <form action={`/api/admin/learning/courses/${course.id}`} className="panel-form" method="post">
+        <form action={`/api/admin/learning/courses/${course.id}`} className="panel-form" encType="multipart/form-data" method="post">
           <input name="intent" type="hidden" value="details" />
           <div className="form-grid two">
             <label>Title (English)<input defaultValue={course.title} maxLength={160} name="title" required /></label>
@@ -36,7 +36,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <label className="span-2">সংক্ষিপ্ত বিবরণ (বাংলা)<textarea defaultValue={course.shortDescriptionBn ?? ""} maxLength={500} name="shortDescriptionBn" rows={2} /></label>
             <label className="span-2">Description (English)<textarea defaultValue={course.description ?? ""} maxLength={10000} name="description" rows={5} /></label>
             <label className="span-2">বিস্তারিত বিবরণ (বাংলা)<textarea defaultValue={course.descriptionBn ?? ""} maxLength={10000} name="descriptionBn" rows={5} /></label>
-            <label className="span-2">Thumbnail image URL<input defaultValue={course.thumbnailUrl ?? ""} maxLength={1000} name="thumbnailUrl" type="url" /></label>
+            <label className="span-2">Replacement thumbnail URL<input maxLength={2000} name="thumbnailUrl" placeholder="https://..." type="text" /><small>Leave blank to keep the current thumbnail.</small></label><label className="span-2">Upload replacement thumbnail<input accept="image/jpeg,image/png,image/webp" name="thumbnailFile" type="file" /><small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small></label>{course.thumbnailUrl ? <label className="form-check span-2"><input name="removeThumbnail" type="checkbox" /><span><strong>Remove current thumbnail</strong><small>{course.thumbnailUrl}</small></span></label> : null}
             <label className="span-2">Trailer / intro URL<input defaultValue={course.trailerUrl ?? ""} maxLength={1000} name="trailerUrl" type="url" /></label>
             <label>Teaching language<input defaultValue={course.language} maxLength={60} name="language" /></label>
             <label>Estimated minutes<input defaultValue={course.estimatedMinutes} min="0" name="estimatedMinutes" type="number" /></label>

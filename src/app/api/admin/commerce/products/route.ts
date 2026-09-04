@@ -6,6 +6,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { nonNegativeInteger, nonNegativeMoney, optionalText, requiredText, slugify } from "@/lib/commerce/validation";
 import { db } from "@/lib/db";
+import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const path = "/admin/commerce/products/create";
@@ -22,7 +23,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const sku = requiredText(form, "sku", 80).toUpperCase();
     const stock = nonNegativeInteger(form, "stockOnHand", 0);
     const lowStockAt = nonNegativeInteger(form, "lowStockAt", 5);
-    const imageUrl = optionalText(form, "imageUrl", 1000);
+    const imageSelection = await readManagedImageSelection(form, { urlField: "imageUrl", fileField: "imageFile" });
+    const imageUrl = imageSelection.action === "replace"
+      ? await persistPublicManagedImage(imageSelection.image, "product-primary")
+      : null;
 
     const product = await db.$transaction(async (tx) => {
       const created = await tx.product.create({
@@ -78,6 +82,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return commerceRedirect(request, `/admin/commerce/products/${product.id}`, "success", "Product created.");
   } catch (error) {
     console.error("Product creation failed", error);
+    if (error instanceof ManagedImageError) return commerceRedirect(request, path, "error", error.message);
     return commerceRedirect(request, path, "error", "Product could not be created. Check category, slug and SKU.");
   }
 }

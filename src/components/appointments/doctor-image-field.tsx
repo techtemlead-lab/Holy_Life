@@ -60,8 +60,14 @@ export function DoctorImageField({ currentImageUrl, doctorName }: { currentImage
           ) : <span>{initials}</span>}
         </div>
         <div className="doctor-image-upload-copy">
+          <label className="form-field doctor-image-url-field">
+            <span>Profile photo URL (optional)</span>
+            <input name="profileImageUrl" placeholder="https://..." type="text" />
+            <small>Use a public HTTPS JPG, PNG, or WEBP URL. Holy Life downloads and stores the image securely.</small>
+          </label>
+          <span className="doctor-image-source-divider">or</span>
           <label className="ui-button ui-button-secondary doctor-image-choose" htmlFor={inputId}>
-            {safeCurrentImageUrl ? "Replace photo" : "Choose photo"}
+            {safeCurrentImageUrl ? "Upload replacement photo" : "Choose photo from gallery"}
           </label>
           <input
             accept="image/jpeg,image/png,image/webp"
@@ -71,7 +77,7 @@ export function DoctorImageField({ currentImageUrl, doctorName }: { currentImage
             ref={fileInputRef}
             type="file"
           />
-          <small>{selectedName ?? "JPG, PNG or WEBP · Max 2 MB · Stored securely in the Holy Life database"}</small>
+          <small>{selectedName ?? "JPG, PNG or WEBP · Max 2 MB · Use URL or upload, not both · Stored securely in the Holy Life database"}</small>
           {safeCurrentImageUrl ? (
             <label className="doctor-image-remove">
               <input checked={removeImage} name="removeProfileImage" onChange={(event) => toggleRemove(event.currentTarget.checked)} type="checkbox" />
