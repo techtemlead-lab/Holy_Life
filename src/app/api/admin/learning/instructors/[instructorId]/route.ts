@@ -7,7 +7,7 @@ import { learningRedirect } from "@/lib/learning/api";
 import { listValue, optionalText, requiredText, slugify } from "@/lib/learning/validation";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ instructorId: string }> }): Promise<NextResponse> {
-  const path = "/admin/learning/courses/categories";
+  const path = "/admin/learning/courses/instructors";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();

@@ -331,8 +331,18 @@ export const adminNavigation: NavigationItem[] = [
             href: "/admin/learning/courses/categories",
           },
           {
+            id: "admin-course-instructors",
+            label: "Instructors",
+            href: "/admin/learning/courses/instructors",
+          },
+          {
+            id: "admin-course-lessons",
+            label: "Lessons",
+            href: "/admin/learning/courses/lessons",
+          },
+          {
             id: "admin-course-content",
-            label: "Lessons & content",
+            label: "Content",
             href: "/admin/learning/courses/content",
           },
         ],

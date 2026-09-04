@@ -15,7 +15,7 @@ const formSources = [
   "src/app/admin/commerce/products/brands/page.tsx",
   "src/app/admin/learning/courses/create/page.tsx",
   "src/app/admin/learning/courses/[courseId]/page.tsx",
-  "src/app/admin/learning/courses/categories/page.tsx",
+  "src/app/admin/learning/courses/instructors/page.tsx",
   "src/app/admin/website/blog/create/page.tsx",
   "src/app/admin/website/blog/[postId]/page.tsx",
   "src/app/admin/website/media/page.tsx",

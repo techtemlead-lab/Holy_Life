@@ -21657,3 +21657,49 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     padding: 12px 13px;
   }
 }
+
+/* Holy Life V11.45 - separated learning course workspaces */
+.managed-record-status-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.learning-content-add-module {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft, #d9e5e2);
+}
+
+.learning-course-workspace-links .section-card-body > p {
+  margin-top: 0;
+  color: var(--text-muted, #5f7471);
+}
+
+.learning-course-workspace-actions {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+
+.learning-lesson-directory .managed-record > summary,
+.learning-content-list .managed-record > summary {
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .managed-record-status-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .learning-course-workspace-actions {
+    align-items: stretch;
+  }
+
+  .learning-course-workspace-actions .ui-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
