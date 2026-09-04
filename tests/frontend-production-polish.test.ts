@@ -6,12 +6,13 @@ function read(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-test("Bangla is the default UI and shared copy stays centralized", () => {
+test("English and light are the first-visit defaults while Bangla copy stays centralized", () => {
   const config = read("src/lib/i18n/config.ts");
   const dictionary = read("src/lib/i18n/dictionary.ts");
   const renderer = read("src/components/cms/public-page-renderer.tsx");
 
-  assert.match(config, /DEFAULT_LOCALE: Locale = "bn"/);
+  assert.match(config, /DEFAULT_LOCALE: Locale = "en"/);
+  assert.match(config, /DEFAULT_THEME_PREFERENCE: ThemePreference = "light"/);
   assert.match(dictionary, /"cart\.title": "আপনার কার্ট"/);
   assert.match(dictionary, /"checkout\.title": "ডেলিভারি ও পেমেন্ট"/);
   assert.match(renderer, /bn: "চিকিৎসকের নির্দেশনা"/);

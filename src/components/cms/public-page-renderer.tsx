@@ -212,13 +212,19 @@ function GridSection({ section, locale, cards = false }: { section: PublicWebsit
             const title = localize(locale, typeof item.title === "string" ? item.title : locale === "bn" ? `আইটেম ${index + 1}` : `Item ${index + 1}`);
             const description = localize(locale, typeof item.description === "string" ? item.description : "");
             const label = localize(locale, typeof item.label === "string" ? item.label : "");
+            const meta = localize(locale, typeof item.meta === "string" ? item.meta : "");
+            const details = Array.isArray(item.details)
+              ? item.details.filter((detail): detail is string => typeof detail === "string" && detail.trim().length > 0).map((detail) => localize(locale, detail))
+              : [];
             const href = safeHref(item.href);
             const tone = typeof item.tone === "string" ? item.tone : index === 1 ? "learning" : index === 2 ? "commerce" : "health";
             return (
               <article className={`${cards ? "cms-content-card" : "public-department-card"} cms-tone-${tone}`} key={`${section.id}-${index}`}>
                 <span className={cards ? "cms-content-card-icon" : "public-department-icon"}><Icon name={iconName(item.icon)} size={23} /></span>
                 <h3>{title}</h3>
+                {meta ? <strong className="cms-content-card-meta">{meta}</strong> : null}
                 {description ? <p>{description}</p> : null}
+                {details.length ? <ul className="cms-content-card-details">{details.map((detail, detailIndex) => <li key={`${section.id}-${index}-${detailIndex}`}>{detail}</li>)}</ul> : null}
                 {label && href !== "#" ? <Link href={href}>{label}<Icon name="arrow-right" size={17} /></Link> : null}
               </article>
             );

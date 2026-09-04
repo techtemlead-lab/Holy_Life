@@ -125,6 +125,8 @@ const publicBn: Record<string, string> = {
   Doctors: "ডাক্তার",
   "Our Expertise": "আমাদের বিশেষজ্ঞরা",
   Appointment: "অ্যাপয়েন্টমেন্ট",
+  Services: "সেবাসমূহ",
+  Packages: "প্যাকেজসমূহ",
   Courses: "কোর্স",
   Shop: "শপ",
   Programs: "স্বাস্থ্য প্রোগ্রাম",

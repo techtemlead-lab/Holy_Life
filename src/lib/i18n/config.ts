@@ -1,8 +1,8 @@
 export type Locale = "bn" | "en";
 export type ThemePreference = "light" | "dark" | "system";
 
-export const DEFAULT_LOCALE: Locale = "bn";
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = "system";
+export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
 
 export const LOCALE_COOKIE = "holy_life_locale";
 export const THEME_COOKIE = "holy_life_theme";
@@ -14,7 +14,7 @@ export function normalizeLocale(value: string | null | undefined): Locale {
 }
 
 export function normalizeThemePreference(value: string | null | undefined): ThemePreference {
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "dark" || value === "system" ? value : "light";
 }
 
 export function htmlLanguage(locale: Locale): string {

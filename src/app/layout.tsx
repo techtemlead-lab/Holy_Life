@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Holy Life",
   },
   description:
-    "Holy Life health, fitness, wellness, learning, and commerce platform.",
+    "Holy Life is a doctor-led integrated health, fitness and wellness platform focused on preventive healthcare, lifestyle medicine, fitness, nutrition, and wellness coaching.",
   icons: {
     icon: [{ url: "/brand-mark.png", type: "image/png", sizes: "512x512" }],
   },
@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     siteName: "Holy Life",
     title: "Holy Life",
     description:
-      "Doctor appointments, wellness learning, and selected healthy products in one member experience.",
+      "Doctor-led preventive healthcare, lifestyle medicine, fitness, nutrition, wellness coaching, learning, and selected healthy products in one integrated member experience.",
   },
   twitter: {
     card: "summary",
     title: "Holy Life",
     description:
-      "Doctor appointments, wellness learning, and selected healthy products in one member experience.",
+      "Doctor-led preventive healthcare, lifestyle medicine, fitness, nutrition, wellness coaching, learning, and selected healthy products in one integrated member experience.",
   },
 };
 
@@ -43,7 +43,7 @@ const themeBootScript = `(() => {
     }, {});
     const storedTheme = localStorage.getItem('holy-life-theme');
     const storedLocale = localStorage.getItem('holy-life-locale');
-    const preference = ['light', 'dark', 'system'].includes(storedTheme) ? storedTheme : (cookie.holy_life_theme || root.dataset.themePreference || 'system');
+    const preference = ['light', 'dark', 'system'].includes(storedTheme) ? storedTheme : (cookie.holy_life_theme || root.dataset.themePreference || 'light');
     const locale = ['bn', 'en'].includes(storedLocale) ? storedLocale : (cookie.holy_life_locale || root.dataset.locale || 'en');
     const resolved = preference === 'system'
       ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
