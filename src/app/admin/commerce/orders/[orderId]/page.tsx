@@ -134,7 +134,7 @@ export default async function Page({
 
       <div className="commerce-order-workspace">
         <main className="commerce-order-main-stack">
-          <SectionCard title="Order items">
+          <SectionCard className="commerce-order-items-card" title="Order items">
             <div className="commerce-order-items commerce-order-items-polished">
               {order.items.map((item) => (
                 <article key={item.id}>
@@ -155,7 +155,7 @@ export default async function Page({
             </div>
           </SectionCard>
 
-          <SectionCard title="Timeline">
+          <SectionCard className="commerce-order-timeline-card" title="Timeline">
             <ol className="commerce-timeline commerce-order-timeline-list">
               {order.statusHistory.map((event) => (
                 <li key={event.id}>
@@ -171,7 +171,7 @@ export default async function Page({
           </SectionCard>
 
           {order.refundRequests.length ? (
-            <SectionCard title="Refund requests">
+            <SectionCard className="commerce-order-refunds-card" title="Refund requests">
               <div className="commerce-refund-list">
                 {order.refundRequests.map((refund) => {
                   const refundState = refund.status as RefundState;
@@ -317,7 +317,7 @@ export default async function Page({
             </div>
           </section>
 
-          <SectionCard title="Delivery">
+          <SectionCard className="commerce-order-delivery-section" title="Delivery">
             <div className="commerce-address-card commerce-delivery-card">
               <div className="commerce-delivery-recipient">
                 <strong>{order.customerName}</strong>
