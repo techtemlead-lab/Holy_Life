@@ -20699,3 +20699,511 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     --timeline-side-inset: 16px;
   }
 }
+
+/* Holy Life V11.42 - commerce management, review moderation and reporting depth */
+.commerce-management-metrics,
+.commerce-review-metrics,
+.commerce-report-primary-metrics {
+  margin-bottom: 2px;
+}
+
+.commerce-management-card .section-card-body > .management-search,
+.commerce-review-moderation-card .section-card-body > .management-search {
+  margin: 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.commerce-managed-record-list {
+  gap: 10px;
+  margin-top: 0;
+  padding: 14px 18px 18px;
+}
+
+.commerce-management-record > summary {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  padding: 14px 16px;
+}
+
+.managed-record-edit-label {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.commerce-management-record[open] .managed-record-edit-label {
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary-soft) 68%, var(--surface));
+}
+
+.managed-record-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.commerce-management-empty {
+  margin: 0;
+  padding: 20px 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.commerce-create-card .managed-record-form-footer {
+  margin-top: 4px;
+}
+
+.commerce-review-moderation-card .section-card-body {
+  min-width: 0;
+}
+
+.commerce-review-admin-list {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+
+.commerce-review-admin-list .commerce-review-admin-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 220px);
+  gap: 18px;
+  align-items: start;
+  padding: 17px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 5px 16px rgb(20 47 36 / 3%);
+}
+
+.commerce-review-admin-list .commerce-review-admin-card:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.commerce-review-copy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.commerce-review-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.commerce-review-stars {
+  color: var(--warning);
+  font-size: 15px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.commerce-review-stars strong {
+  color: inherit;
+}
+
+.commerce-review-product {
+  color: var(--text-soft);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.commerce-review-admin-list .commerce-review-copy h3 {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.commerce-review-admin-list .commerce-review-copy p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.commerce-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 4px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.commerce-review-meta > * {
+  position: relative;
+}
+
+.commerce-review-meta > * + *::before {
+  content: "•";
+  position: absolute;
+  left: -8px;
+  color: var(--border-strong);
+}
+
+.commerce-review-moderation-form {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.commerce-review-moderation-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.commerce-review-moderation-form select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.commerce-review-moderation-form .ui-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.commerce-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.commerce-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.commerce-report-filter-bar {
+  min-width: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.commerce-report-filter-bar label {
+  min-width: 220px;
+  display: grid;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.commerce-report-filter-bar select {
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 0 34px 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.commerce-report-filter-context {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.commerce-report-finance-card {
+  margin-bottom: 18px;
+}
+
+.commerce-report-finance-metrics {
+  padding: 18px;
+}
+
+.commerce-report-insight-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.commerce-report-main-grid,
+.commerce-report-secondary-grid {
+  margin-bottom: 18px;
+}
+
+.commerce-report-list-card .commerce-ranked-list {
+  margin: 0;
+  padding: 5px 18px 8px;
+  list-style-position: outside;
+}
+
+.commerce-report-list-card .commerce-ranked-list li {
+  padding: 12px 2px 12px 20px;
+}
+
+.commerce-report-list-card .settings-list > div {
+  padding-inline: 18px;
+}
+
+.commerce-report-value-list,
+.commerce-report-status-list {
+  display: grid;
+  padding: 5px 18px 8px;
+}
+
+.commerce-report-value-list > div,
+.commerce-report-status-list > div {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.commerce-report-value-list > div:last-child,
+.commerce-report-status-list > div:last-child {
+  border-bottom: 0;
+}
+
+.commerce-report-value-list > div > span,
+.commerce-report-status-list > div > span {
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.commerce-report-value-list > div > strong,
+.commerce-report-status-list > div > strong {
+  color: var(--text);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.commerce-report-value-list .is-total {
+  margin-top: 2px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 0;
+}
+
+.commerce-report-value-list .is-total > :is(span, strong) {
+  color: var(--text);
+  font-weight: 850;
+}
+
+.commerce-report-status-list > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.commerce-report-status-list > p,
+.commerce-report-value-list > p {
+  margin: 0;
+  padding: 18px 2px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.commerce-report-coupon-list > div > span {
+  display: grid;
+  gap: 3px;
+}
+
+.commerce-report-coupon-list small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.commerce-report-review-score {
+  min-height: 170px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 20px;
+  text-align: center;
+}
+
+.commerce-report-review-score > strong {
+  color: var(--text);
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1;
+}
+
+.commerce-report-review-score > span {
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.commerce-report-review-score > small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.commerce-report-empty-row {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 1120px) {
+  .commerce-report-insight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .commerce-report-insight-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .commerce-management-card .section-card-body > .management-search,
+  .commerce-review-moderation-card .section-card-body > .management-search {
+    padding: 14px 16px;
+  }
+
+  .commerce-managed-record-list,
+  .commerce-review-admin-list {
+    padding: 12px 16px 16px;
+  }
+
+  .commerce-management-record > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 13px 14px;
+  }
+
+  .commerce-management-record > summary > .status-badge,
+  .commerce-management-record > summary > .managed-record-edit-label {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .commerce-management-record > summary::after {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+
+  .managed-record-form-footer,
+  .commerce-pagination,
+  .commerce-report-filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .managed-record-form-footer {
+    display: grid;
+  }
+
+  .managed-record-form-footer .ui-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .commerce-review-admin-list .commerce-review-admin-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 15px;
+  }
+
+  .commerce-pagination > div {
+    width: 100%;
+  }
+
+  .commerce-pagination .ui-button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .commerce-report-filter-bar {
+    display: grid;
+  }
+
+  .commerce-report-filter-bar label {
+    min-width: 0;
+  }
+
+  .commerce-report-insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .commerce-report-insight-grid > :last-child {
+    grid-column: auto;
+  }
+
+  .commerce-report-finance-metrics {
+    padding: 16px;
+  }
+
+  .commerce-report-list-card .commerce-ranked-list,
+  .commerce-report-value-list,
+  .commerce-report-status-list {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .commerce-review-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .commerce-review-meta {
+    display: grid;
+    gap: 3px;
+  }
+
+  .commerce-review-meta > * + *::before {
+    display: none;
+  }
+
+  .commerce-report-status-list > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 5px;
+  }
+
+  .commerce-report-status-list > div > span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
