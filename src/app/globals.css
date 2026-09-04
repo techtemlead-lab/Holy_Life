@@ -21422,3 +21422,238 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     max-height: 380px;
   }
 }
+
+/* Holy Life V11.44 - report subsection tabs */
+.commerce-report-tabs {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 var(--commerce-report-gap);
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent-soft));
+  box-shadow: var(--shadow-sm);
+}
+
+.commerce-report-tab {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.commerce-report-tab:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.commerce-report-tab.is-active {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.commerce-report-tab strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.commerce-report-tab span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.commerce-report-view {
+  min-width: 0;
+  display: grid;
+  gap: var(--commerce-report-gap);
+}
+
+.commerce-report-view .commerce-report-primary-metrics,
+.commerce-report-view .commerce-report-finance-card,
+.commerce-report-view .commerce-report-main-grid,
+.commerce-report-view .commerce-report-secondary-grid {
+  margin-bottom: 0 !important;
+}
+
+.commerce-report-section-heading {
+  min-width: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 2px 0;
+}
+
+.commerce-report-section-heading > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.commerce-report-section-heading span {
+  color: var(--accent-strong);
+  font-size: 10.5px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.commerce-report-section-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.15;
+}
+
+.commerce-report-section-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.commerce-report-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+
+.commerce-report-directory > a {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: center;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.commerce-report-directory > a:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.commerce-report-directory strong,
+.commerce-report-directory span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.commerce-report-directory strong {
+  font-size: 12.5px;
+}
+
+.commerce-report-directory span {
+  grid-column: 1;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.commerce-report-directory b {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--accent-strong);
+  font-size: 16px;
+}
+
+.commerce-report-sales-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--commerce-report-gap);
+}
+
+.commerce-report-tab-wide-card {
+  width: 100%;
+}
+
+.commerce-report-tab-medium-card {
+  width: min(100%, 760px);
+}
+
+.commerce-report-inventory-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.commerce-report-view-overview .commerce-report-overview-guide {
+  margin-top: 0;
+}
+
+@media (max-width: 1120px) {
+  .commerce-report-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .commerce-report-tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 6px;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+
+  .commerce-report-tab {
+    flex: 0 0 min(190px, 72vw);
+    scroll-snap-align: start;
+  }
+
+  .commerce-report-directory,
+  .commerce-report-sales-grid,
+  .commerce-report-inventory-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .commerce-report-directory {
+    padding: 14px 16px 16px;
+  }
+
+  .commerce-report-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .commerce-report-section-heading p {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 480px) {
+  .commerce-report-tab {
+    flex-basis: min(176px, 78vw);
+    padding: 9px 10px;
+  }
+
+  .commerce-report-directory > a {
+    padding: 12px 13px;
+  }
+}

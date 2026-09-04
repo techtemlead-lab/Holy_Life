@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CommerceOrderStatus, CommercePaymentStatus, Prisma } from "@/generated/prisma/client";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
@@ -8,12 +9,31 @@ import { db } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 type ReportPeriod = "7D" | "30D" | "90D" | "ALL";
-type ReportQuery = { period?: string };
+type ReportView = "OVERVIEW" | "SALES" | "PAYMENTS" | "INVENTORY" | "ENGAGEMENT";
+type ReportQuery = { period?: string; view?: string };
+
+const REPORT_VIEWS: Array<{ value: ReportView; label: string; hint: string }> = [
+  { value: "OVERVIEW", label: "Overview", hint: "Key commerce signals" },
+  { value: "SALES", label: "Sales & orders", hint: "Revenue, orders, products" },
+  { value: "PAYMENTS", label: "Payments", hint: "Collections and refunds" },
+  { value: "INVENTORY", label: "Inventory", hint: "Stock and movement" },
+  { value: "ENGAGEMENT", label: "Coupons & reviews", hint: "Promotion and feedback" },
+];
 
 const OPERATIONAL_ORDER_STATUSES: CommerceOrderStatus[] = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
 function reportPeriod(value?: string): ReportPeriod {
   return value === "7D" || value === "90D" || value === "ALL" ? value : "30D";
+}
+
+function reportView(value?: string): ReportView {
+  return value === "SALES" || value === "PAYMENTS" || value === "INVENTORY" || value === "ENGAGEMENT"
+    ? value
+    : "OVERVIEW";
+}
+
+function reportHref(period: ReportPeriod, view: ReportView): string {
+  return `/admin/commerce/reports?period=${period}&view=${view}`;
 }
 
 function periodStart(period: ReportPeriod): Date | undefined {
@@ -49,6 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rep
 
   const query = await searchParams;
   const period = reportPeriod(query.period);
+  const view = reportView(query.view);
   const from = periodStart(period);
   const createdAt: Prisma.DateTimeFilter | undefined = from ? { gte: from } : undefined;
   const orderPeriodWhere: Prisma.CommerceOrderWhereInput = createdAt ? { createdAt } : {};
@@ -178,11 +199,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rep
       <PageHeader
         eyebrow="Commerce analytics"
         title="Sales & inventory reports"
-        description="Order performance, verified finance ledger collections, refunds, discounts, stock movement, coupons, and customer review signals."
+        description="Focused commerce reports grouped into clear subsections so large datasets stay readable and operational signals are easier to compare."
         actions={<ButtonLink href="/admin/finance/payments?domain=COMMERCE" variant="secondary">Open commerce payments</ButtonLink>}
       />
 
       <AutoFilterForm action="/admin/commerce/reports" className="commerce-report-filter-bar">
+        <input name="view" type="hidden" value={view} />
         <label>
           <span>Reporting period</span>
           <select defaultValue={period} name="period">
@@ -195,127 +217,197 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rep
         <span className="commerce-report-filter-context">{periodLabel(period)} · live database figures</span>
       </AutoFilterForm>
 
-      <div className="metric-grid metric-grid-four commerce-report-primary-metrics">
-        <MetricCard icon="reports" label="Order revenue" value={formatMoney(orderRevenue)} helper="Confirmed through delivered" tone="success" />
-        <MetricCard icon="cart" label="Operational orders" value={String(operationalOrders)} helper={`${allOrders} total order(s) in period`} tone="commerce" />
-        <MetricCard icon="activity" label="Average order value" value={formatMoney(averageOrder)} helper="Operational order average" tone="neutral" />
-        <MetricCard icon="inventory" label="Low stock" value={String(lowStock)} helper="Current active variants" tone="warning" />
-      </div>
+      <nav aria-label="Commerce report sections" className="commerce-report-tabs">
+        {REPORT_VIEWS.map((item) => {
+          const active = item.value === view;
+          return (
+            <Link
+              aria-current={active ? "page" : undefined}
+              className={`commerce-report-tab${active ? " is-active" : ""}`}
+              href={reportHref(period, item.value)}
+              key={item.value}
+            >
+              <strong>{item.label}</strong>
+              <span>{item.hint}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
-      <SectionCard
-        action={<ButtonLink href="/admin/finance/payments?domain=COMMERCE" variant="quiet">Finance ledger</ButtonLink>}
-        className="commerce-report-finance-card"
-        description="Verified ledger amounts are shown separately from order totals so payment reality is not confused with booked sales."
-        title="Payment & finance performance"
-      >
-        <div className="metric-grid metric-grid-four commerce-report-finance-metrics">
-          <MetricCard icon="check" label="Verified payments" value={formatMoney(paid)} helper={periodLabel(period)} tone="success" />
-          <MetricCard icon="activity" label="Verified refunds" value={formatMoney(refunded)} helper={periodLabel(period)} tone="warning" />
-          <MetricCard icon="reports" label="Net collected" value={formatMoney(netCollected)} helper="Payments less refunds" tone="commerce" />
-          <MetricCard icon="file" label="Current outstanding" value={formatMoney(currentOutstanding)} helper={`${pendingVerification} pending verification`} tone="neutral" />
-        </div>
-      </SectionCard>
-
-      <div className="commerce-report-insight-grid">
-        <SectionCard className="commerce-report-list-card" title="Revenue composition" description="Operational order totals for the selected period.">
-          <div className="commerce-report-value-list">
-            <div><span>Item subtotal</span><strong>{formatMoney(subtotal)}</strong></div>
-            <div><span>Discounts</span><strong>− {formatMoney(discounts)}</strong></div>
-            <div><span>Shipping collected</span><strong>{formatMoney(shipping)}</strong></div>
-            <div><span>Tax collected</span><strong>{formatMoney(taxes)}</strong></div>
-            <div className="is-total"><span>Order revenue</span><strong>{formatMoney(orderRevenue)}</strong></div>
+      {view === "OVERVIEW" ? (
+        <section aria-label="Commerce report overview" className="commerce-report-view commerce-report-view-overview">
+          <div className="metric-grid metric-grid-four commerce-report-primary-metrics">
+            <MetricCard icon="reports" label="Order revenue" value={formatMoney(orderRevenue)} helper="Confirmed through delivered" tone="success" />
+            <MetricCard icon="cart" label="Operational orders" value={String(operationalOrders)} helper={`${allOrders} total order(s) in period`} tone="commerce" />
+            <MetricCard icon="activity" label="Average order value" value={formatMoney(averageOrder)} helper="Operational order average" tone="neutral" />
+            <MetricCard icon="inventory" label="Low stock" value={String(lowStock)} helper="Current active variants" tone="warning" />
           </div>
-        </SectionCard>
 
-        <SectionCard className="commerce-report-list-card" title="Order status" description="All orders created in the selected period.">
-          <div className="commerce-report-status-list">
-            {orderStatuses
-              .sort((a, b) => b._count._all - a._count._all)
-              .map((item) => (
-                <div key={item.status}>
-                  <StatusBadge tone={orderStatusTone(item.status)}>{item.status}</StatusBadge>
-                  <span>{item._count._all} order(s)</span>
-                  <strong>{formatMoney((item._sum.grandTotal ?? 0).toString())}</strong>
-                </div>
+          <SectionCard className="commerce-report-overview-guide" title="Report workspace" description="Open a subsection for detailed analysis without loading every long report into one continuous page.">
+            <div className="commerce-report-directory">
+              {REPORT_VIEWS.filter((item) => item.value !== "OVERVIEW").map((item) => (
+                <Link href={reportHref(period, item.value)} key={item.value}>
+                  <strong>{item.label}</strong>
+                  <span>{item.hint}</span>
+                  <b aria-hidden="true">→</b>
+                </Link>
               ))}
-            {!orderStatuses.length ? <p>No orders in this period.</p> : null}
+            </div>
+          </SectionCard>
+        </section>
+      ) : null}
+
+      {view === "SALES" ? (
+        <section aria-label="Sales and order reports" className="commerce-report-view">
+          <div className="commerce-report-section-heading">
+            <div><span>Sales & orders</span><h2>Revenue and order performance</h2></div>
+            <p>{periodLabel(period)}</p>
           </div>
-        </SectionCard>
 
-        <SectionCard className="commerce-report-list-card" title="Payment status" description="Checkout payment state for orders in this period.">
-          <div className="commerce-report-status-list">
-            {paymentStatuses
-              .sort((a, b) => b._count._all - a._count._all)
-              .map((item) => (
-                <div key={item.paymentStatus}>
-                  <StatusBadge tone={paymentStatusTone(item.paymentStatus)}>{item.paymentStatus}</StatusBadge>
-                  <span>{item._count._all} order(s)</span>
-                  <strong>{formatMoney((item._sum.grandTotal ?? 0).toString())}</strong>
-                </div>
-              ))}
-            {!paymentStatuses.length ? <p>No payment-state data in this period.</p> : null}
-          </div>
-        </SectionCard>
-      </div>
-
-      <div className="two-column-grid commerce-report-main-grid">
-        <SectionCard className="commerce-report-list-card" title="Top products" description="Ranked by line revenue, excluding cancelled and refunded orders.">
-          <ol className="commerce-ranked-list">
-            {topProducts.map((item) => (
-              <li key={item.productId}>
-                <strong>{item.productName}</strong>
-                <span>{item._sum.quantity ?? 0} sold · {formatMoney((item._sum.lineTotal ?? 0).toString())}</span>
-              </li>
-            ))}
-            {!topProducts.length ? <li className="commerce-report-empty-row">No product sales in this period.</li> : null}
-          </ol>
-        </SectionCard>
-
-        <SectionCard className="commerce-report-list-card" title="Recent stock movement" description="Latest inventory-ledger activity in the selected period.">
-          <div className="settings-list commerce-report-stock-list">
-            {movements.map((movement) => (
-              <div key={movement.id}>
-                <span>
-                  <strong>{movement.variant.product.name} · {movement.variant.sku}</strong>
-                  <small>{movement.type} {movement.quantity > 0 ? "+" : ""}{movement.quantity} · balance {movement.balanceAfter}</small>
-                </span>
-                <time>{movement.createdAt.toLocaleDateString("en-BD")}</time>
+          <div className="commerce-report-sales-grid">
+            <SectionCard className="commerce-report-list-card" title="Revenue composition" description="Operational order totals for the selected period.">
+              <div className="commerce-report-value-list">
+                <div><span>Item subtotal</span><strong>{formatMoney(subtotal)}</strong></div>
+                <div><span>Discounts</span><strong>− {formatMoney(discounts)}</strong></div>
+                <div><span>Shipping collected</span><strong>{formatMoney(shipping)}</strong></div>
+                <div><span>Tax collected</span><strong>{formatMoney(taxes)}</strong></div>
+                <div className="is-total"><span>Order revenue</span><strong>{formatMoney(orderRevenue)}</strong></div>
               </div>
-            ))}
-            {!movements.length ? <p className="commerce-management-empty">No stock movement in this period.</p> : null}
-          </div>
-        </SectionCard>
-      </div>
+            </SectionCard>
 
-      <div className="two-column-grid commerce-report-secondary-grid">
-        <SectionCard className="commerce-report-list-card" title="Coupon performance" description="Most valuable redeemed coupons in the selected period.">
-          <div className="commerce-report-value-list commerce-report-coupon-list">
-            {couponPerformanceRaw.map((item) => {
-              const coupon = couponNameMap.get(item.couponId);
-              return (
-                <div key={item.couponId}>
-                  <span><strong>{coupon?.code ?? "Coupon"}</strong><small>{coupon?.name ?? "Historical coupon"} · {item._count._all} use(s)</small></span>
-                  <strong>{formatMoney((item._sum.amount ?? 0).toString())}</strong>
+            <SectionCard className="commerce-report-list-card" title="Order status" description="All orders created in the selected period.">
+              <div className="commerce-report-status-list">
+                {orderStatuses
+                  .sort((a, b) => b._count._all - a._count._all)
+                  .map((item) => (
+                    <div key={item.status}>
+                      <StatusBadge tone={orderStatusTone(item.status)}>{item.status}</StatusBadge>
+                      <span>{item._count._all} order(s)</span>
+                      <strong>{formatMoney((item._sum.grandTotal ?? 0).toString())}</strong>
+                    </div>
+                  ))}
+                {!orderStatuses.length ? <p>No orders in this period.</p> : null}
+              </div>
+            </SectionCard>
+          </div>
+
+          <SectionCard className="commerce-report-list-card commerce-report-tab-wide-card" title="Top products" description="Ranked by line revenue, excluding cancelled and refunded orders.">
+            <ol className="commerce-ranked-list">
+              {topProducts.map((item) => (
+                <li key={item.productId}>
+                  <strong>{item.productName}</strong>
+                  <span>{item._sum.quantity ?? 0} sold · {formatMoney((item._sum.lineTotal ?? 0).toString())}</span>
+                </li>
+              ))}
+              {!topProducts.length ? <li className="commerce-report-empty-row">No product sales in this period.</li> : null}
+            </ol>
+          </SectionCard>
+        </section>
+      ) : null}
+
+      {view === "PAYMENTS" ? (
+        <section aria-label="Payment and finance reports" className="commerce-report-view">
+          <div className="commerce-report-section-heading">
+            <div><span>Payments</span><h2>Collections, refunds and payment state</h2></div>
+            <ButtonLink href="/admin/finance/payments?domain=COMMERCE" variant="quiet">Finance ledger</ButtonLink>
+          </div>
+
+          <SectionCard
+            className="commerce-report-finance-card"
+            description="Verified ledger amounts are shown separately from order totals so payment reality is not confused with booked sales."
+            title="Payment & finance performance"
+          >
+            <div className="metric-grid metric-grid-four commerce-report-finance-metrics">
+              <MetricCard icon="check" label="Verified payments" value={formatMoney(paid)} helper={periodLabel(period)} tone="success" />
+              <MetricCard icon="activity" label="Verified refunds" value={formatMoney(refunded)} helper={periodLabel(period)} tone="warning" />
+              <MetricCard icon="reports" label="Net collected" value={formatMoney(netCollected)} helper="Payments less refunds" tone="commerce" />
+              <MetricCard icon="file" label="Current outstanding" value={formatMoney(currentOutstanding)} helper={`${pendingVerification} pending verification`} tone="neutral" />
+            </div>
+          </SectionCard>
+
+          <SectionCard className="commerce-report-list-card commerce-report-tab-medium-card" title="Payment status" description="Checkout payment state for orders in this period.">
+            <div className="commerce-report-status-list">
+              {paymentStatuses
+                .sort((a, b) => b._count._all - a._count._all)
+                .map((item) => (
+                  <div key={item.paymentStatus}>
+                    <StatusBadge tone={paymentStatusTone(item.paymentStatus)}>{item.paymentStatus}</StatusBadge>
+                    <span>{item._count._all} order(s)</span>
+                    <strong>{formatMoney((item._sum.grandTotal ?? 0).toString())}</strong>
+                  </div>
+                ))}
+              {!paymentStatuses.length ? <p>No payment-state data in this period.</p> : null}
+            </div>
+          </SectionCard>
+        </section>
+      ) : null}
+
+      {view === "INVENTORY" ? (
+        <section aria-label="Inventory reports" className="commerce-report-view">
+          <div className="commerce-report-section-heading">
+            <div><span>Inventory</span><h2>Stock health and movement</h2></div>
+            <p>{lowStock} low-stock active variant(s)</p>
+          </div>
+
+          <div className="metric-grid commerce-report-inventory-metrics">
+            <MetricCard icon="inventory" label="Low stock" value={String(lowStock)} helper="Current active variants" tone="warning" />
+            <MetricCard icon="activity" label="Movement entries" value={String(movements.length)} helper={`${periodLabel(period)} · latest 20`} tone="neutral" />
+          </div>
+
+          <SectionCard className="commerce-report-list-card commerce-report-tab-wide-card" title="Recent stock movement" description="Latest inventory-ledger activity in the selected period.">
+            <div className="settings-list commerce-report-stock-list">
+              {movements.map((movement) => (
+                <div key={movement.id}>
+                  <span>
+                    <strong>{movement.variant.product.name} · {movement.variant.sku}</strong>
+                    <small>{movement.type} {movement.quantity > 0 ? "+" : ""}{movement.quantity} · balance {movement.balanceAfter}</small>
+                  </span>
+                  <time>{movement.createdAt.toLocaleDateString("en-BD")}</time>
                 </div>
-              );
-            })}
-            {!couponPerformanceRaw.length ? <p>No coupon redemption in this period.</p> : null}
-          </div>
-        </SectionCard>
+              ))}
+              {!movements.length ? <p className="commerce-management-empty">No stock movement in this period.</p> : null}
+            </div>
+          </SectionCard>
+        </section>
+      ) : null}
 
-        <SectionCard
-          action={<ButtonLink href="/admin/commerce/reviews" variant="quiet">Moderate reviews</ButtonLink>}
-          className="commerce-report-list-card commerce-report-review-signal"
-          title="Customer review signal"
-          description="Published product-review signal for the selected period."
-        >
-          <div className="commerce-report-review-score">
-            <strong>{publishedAverage}</strong>
-            <span>{publishedAverage === "—" ? "No published ratings" : "out of 5"}</span>
-            <small>{reviewSignal._count._all} published review(s)</small>
+      {view === "ENGAGEMENT" ? (
+        <section aria-label="Coupon and review reports" className="commerce-report-view">
+          <div className="commerce-report-section-heading">
+            <div><span>Coupons & reviews</span><h2>Promotion performance and customer feedback</h2></div>
+            <ButtonLink href="/admin/commerce/reviews" variant="quiet">Moderate reviews</ButtonLink>
           </div>
-        </SectionCard>
-      </div>
+
+          <div className="two-column-grid commerce-report-secondary-grid">
+            <SectionCard className="commerce-report-list-card" title="Coupon performance" description="Most valuable redeemed coupons in the selected period.">
+              <div className="commerce-report-value-list commerce-report-coupon-list">
+                {couponPerformanceRaw.map((item) => {
+                  const coupon = couponNameMap.get(item.couponId);
+                  return (
+                    <div key={item.couponId}>
+                      <span><strong>{coupon?.code ?? "Coupon"}</strong><small>{coupon?.name ?? "Historical coupon"} · {item._count._all} use(s)</small></span>
+                      <strong>{formatMoney((item._sum.amount ?? 0).toString())}</strong>
+                    </div>
+                  );
+                })}
+                {!couponPerformanceRaw.length ? <p>No coupon redemption in this period.</p> : null}
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              className="commerce-report-list-card commerce-report-review-signal"
+              title="Customer review signal"
+              description="Published product-review signal for the selected period."
+            >
+              <div className="commerce-report-review-score">
+                <strong>{publishedAverage}</strong>
+                <span>{publishedAverage === "—" ? "No published ratings" : "out of 5"}</span>
+                <small>{reviewSignal._count._all} published review(s)</small>
+              </div>
+            </SectionCard>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
