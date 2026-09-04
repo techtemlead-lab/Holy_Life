@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PublicPageRenderer } from "@/components/cms/public-page-renderer";
 import { PublicShell } from "@/components/layout/public-shell";
 import { blogReadingMinutes } from "@/lib/blog/content";
@@ -58,7 +59,7 @@ export default async function BlogIndexPage({
           <span className="information-first-stat"><strong>{result.total}</strong> published</span>
         </div>
 
-        <form action="/blog" className="blog-public-filter" method="get">
+        <AutoFilterForm action="/blog" className="blog-public-filter">
           <label>
             <span className="sr-only">Search articles</span>
             <input defaultValue={q} maxLength={120} name="q" placeholder="Search articles" type="search" />
@@ -74,9 +75,8 @@ export default async function BlogIndexPage({
             </select>
           </label>
 
-          <button className="public-primary-button" type="submit">Search</button>
           {q || category ? <Link className="public-secondary-button" href="/blog">Clear</Link> : null}
-        </form>
+        </AutoFilterForm>
 
         {result.items.length ? (
           <div className="blog-card-grid">

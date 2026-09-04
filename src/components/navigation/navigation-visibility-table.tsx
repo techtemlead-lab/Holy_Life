@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { StatusBadge } from "@/components/ui/panel-ui";
 import type { ConfigurableNavigationSurface } from "@/lib/navigation/runtime";
 
@@ -101,7 +102,7 @@ export function NavigationVisibilityTable({
         </div>
       </div>
 
-      <form action={baseHref} className="navigation-control-toolbar" method="get">
+      <AutoFilterForm action={baseHref} className="navigation-control-toolbar">
         <label className="navigation-search-field">
           <span className="sr-only">Search navigation items</span>
           <input
@@ -123,10 +124,6 @@ export function NavigationVisibilityTable({
           </select>
         </label>
 
-        <button className="ui-button ui-button-secondary" type="submit">
-          Filter
-        </button>
-
         {hasFilters ? (
           <Link className="ui-button ui-button-quiet" href={baseHref}>
             Clear
@@ -136,7 +133,7 @@ export function NavigationVisibilityTable({
         <span className="navigation-result-count">
           {filteredRows.length} shown
         </span>
-      </form>
+      </AutoFilterForm>
 
       <div className="data-table-wrap navigation-control-table">
         <table className="data-table">

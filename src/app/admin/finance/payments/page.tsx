@@ -1,3 +1,4 @@
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import type { PaymentAccountStatus, PaymentDomain } from "@/generated/prisma/client";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -44,7 +45,7 @@ export default async function FinancePaymentsPage({
       {query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
 
       <SectionCard title="Filters">
-        <form className="finance-filter-form" method="get">
+        <AutoFilterForm className="finance-filter-form">
           <input defaultValue={query.search ?? ""} name="search" placeholder="Reference, user, email or phone" />
           <select defaultValue={domain ?? ""} name="domain">
             <option value="">All departments</option>
@@ -61,8 +62,7 @@ export default async function FinancePaymentsPage({
             <option value="FAILED">Failed</option>
             <option value="REFUNDED">Refunded</option>
           </select>
-          <button className="ui-button ui-button-secondary" type="submit">Apply filters</button>
-        </form>
+        </AutoFilterForm>
       </SectionCard>
 
       <div className="content-stack">

@@ -31,8 +31,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
-      <div className="two-column-grid">
-        <SectionCard title="Catalog record">
+      <div className="commerce-product-editor-stack">
+        <SectionCard className="commerce-product-catalog-card" title="Catalog record">
           <form action={`/api/admin/commerce/products/${product.id}`} className="panel-form" encType="multipart/form-data" method="post">
             <div className="form-grid two">
               <label>Name (English)<input defaultValue={product.name} maxLength={160} name="name" required /></label>
@@ -63,7 +63,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </form>
         </SectionCard>
 
-        <SectionCard title="Variants">
+        <SectionCard className="commerce-product-variants-card" title="Variants">
           <div className="settings-list">
             {product.variants.map((variant) => (
               <details className="managed-record" key={variant.id}>

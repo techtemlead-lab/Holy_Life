@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
@@ -33,11 +34,10 @@ export default async function ReportsPage({
       />
 
       <SectionCard title="Report period">
-        <form className="finance-filter-form" method="get">
+        <AutoFilterForm className="finance-filter-form">
           <label className="form-field"><span>From</span><input defaultValue={query.from ?? ""} name="from" type="date" /></label>
           <label className="form-field"><span>To</span><input defaultValue={query.to ?? ""} name="to" type="date" /></label>
-          <button className="ui-button ui-button-secondary" type="submit">Apply date range</button>
-        </form>
+        </AutoFilterForm>
       </SectionCard>
 
       <div className="metric-grid metric-grid-four">

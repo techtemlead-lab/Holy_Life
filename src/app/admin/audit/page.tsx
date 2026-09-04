@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireGlobalPermission } from "@/lib/auth/authorization";
 import { hasGlobalPermission } from "@/lib/auth/session";
@@ -52,7 +53,7 @@ export default async function AuditPage({
       />
 
       <SectionCard title="Audit filters">
-        <form className="finance-filter-form" method="get">
+        <AutoFilterForm className="finance-filter-form">
           <label className="form-field"><span>From</span><input defaultValue={query.from ?? ""} name="from" type="date" /></label>
           <label className="form-field"><span>To</span><input defaultValue={query.to ?? ""} name="to" type="date" /></label>
           <label className="form-field">
@@ -70,8 +71,7 @@ export default async function AuditPage({
             </select>
           </label>
           <label className="form-field"><span>Actor / target</span><input defaultValue={query.search ?? ""} maxLength={120} name="search" placeholder="Name, email, target type or ID" /></label>
-          <button className="ui-button ui-button-secondary" type="submit">Apply filters</button>
-        </form>
+        </AutoFilterForm>
       </SectionCard>
 
       <div className="metric-grid metric-grid-four">

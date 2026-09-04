@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireGlobalPermission } from "@/lib/auth/authorization";
 import { hasGlobalPermission } from "@/lib/auth/session";
@@ -36,11 +37,10 @@ export default async function AnalyticsPage({
       />
 
       <SectionCard title="Analytics period" description="Date filters are evaluated in Asia/Dhaka and limited to 366 days.">
-        <form className="finance-filter-form" method="get">
+        <AutoFilterForm className="finance-filter-form">
           <label className="form-field"><span>From</span><input defaultValue={query.from ?? ""} name="from" type="date" /></label>
           <label className="form-field"><span>To</span><input defaultValue={query.to ?? ""} name="to" type="date" /></label>
-          <button className="ui-button ui-button-secondary" type="submit">Apply range</button>
-        </form>
+        </AutoFilterForm>
       </SectionCard>
 
       <div className="metric-grid metric-grid-four">

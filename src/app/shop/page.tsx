@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/commerce/product-card";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PublicShell } from "@/components/layout/public-shell";
 import { db } from "@/lib/db";
 import { listStoreProducts } from "@/lib/commerce/queries";
@@ -32,11 +33,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
       <section className="public-container commerce-store-section">
-        <form className="commerce-filter-bar" method="get">
+        <AutoFilterForm className="commerce-filter-bar">
           <input aria-label={uiText(locale, "commerce.searchProducts")} name="q" placeholder={uiText(locale, "commerce.searchProductPlaceholder")} defaultValue={query.q ?? ""}/>
           <select aria-label={uiText(locale, "commerce.category")} name="category" defaultValue={query.category ?? ""}><option value="">{uiText(locale, "commerce.allCategories")}</option>{categories.map((item)=><option key={item.id} value={item.slug}>{localizedText(locale, item.name, item.nameBn)}</option>)}</select>
-          <button className="public-primary-button" type="submit">{uiText(locale, "common.search")}</button>
-        </form>
+          {query.q || query.category ? <Link className="public-secondary-button" href="/shop">{uiText(locale, "commerce.resetFilters")}</Link> : null}
+        </AutoFilterForm>
         <div className="commerce-section-heading"><div><span>{uiText(locale, "commerce.catalog")}</span><h2>{new Intl.NumberFormat(numberLocale).format(products.length)} {uiText(locale, products.length === 1 ? "commerce.product" : "commerce.products")}</h2></div><Link href="/cart">{uiText(locale, "commerce.cart")} →</Link></div>
         {products.length ? <div className="commerce-product-grid">{products.map((product)=><ProductCard key={product.id} locale={locale} product={product}/>)}</div> : <div className="commerce-empty-public"><h2>{uiText(locale, "commerce.noProducts")}</h2><p>{uiText(locale, "commerce.trySearch")}</p><Link className="public-primary-button" href="/shop">{uiText(locale, "commerce.resetFilters")}</Link></div>}
       </section>

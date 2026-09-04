@@ -1,3 +1,4 @@
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
@@ -23,11 +24,10 @@ export default async function FinanceTransactionsPage({
     <div className="admin-page">
       <PageHeader eyebrow="Finance ledger" title="Transaction history" description="Every recorded payment, refund, verification, and rejection remains in the auditable finance ledger." />
       <SectionCard title="Date filter">
-        <form className="finance-filter-form" method="get">
+        <AutoFilterForm className="finance-filter-form">
           <input defaultValue={query.from ?? ""} name="from" type="date" />
           <input defaultValue={query.to ?? ""} name="to" type="date" />
-          <button className="ui-button ui-button-secondary" type="submit">Filter</button>
-        </form>
+        </AutoFilterForm>
       </SectionCard>
       <SectionCard title="Transactions" description={`${transactions.length} record${transactions.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">

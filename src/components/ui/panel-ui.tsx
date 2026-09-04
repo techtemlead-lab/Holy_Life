@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 
 export function PageHeader({
   eyebrow,
@@ -202,7 +203,7 @@ export function ManagementSearch({
   ].filter(Boolean).join(" ");
 
   return (
-    <form action={action} className={className} method="get">
+    <AutoFilterForm action={action} className={className}>
       <label className="management-search-field">
         <span className="sr-only">Search</span>
         <Icon name="search" size={17} />
@@ -216,16 +217,13 @@ export function ManagementSearch({
         />
       </label>
       {children ? <div className="management-search-filters">{children}</div> : null}
-      <button className="ui-button ui-button-secondary" type="submit">
-        Search
-      </button>
       {query || hasActiveFilters ? (
         <Link className="ui-button ui-button-quiet" href={action}>
           Clear
         </Link>
       ) : null}
       {resultLabel ? <span className="management-search-result">{resultLabel}</span> : null}
-    </form>
+    </AutoFilterForm>
   );
 }
 
