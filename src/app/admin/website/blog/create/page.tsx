@@ -37,7 +37,7 @@ export default async function CreateBlogPostPage({
   ]);
 
   return (
-    <div className="admin-page management-mode-stack">
+    <div className="admin-page management-mode-stack blog-editor-page">
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
@@ -54,24 +54,24 @@ export default async function CreateBlogPostPage({
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
 
       <form action="/api/admin/blog" className="blog-post-form" encType="multipart/form-data" method="post">
-        <SectionCard title="Article details" description="Keep the title, summary, cover image, and taxonomy clear and concise.">
-          <div className="rbac-form-grid">
-            <label>
+        <SectionCard className="blog-editor-section blog-editor-details-card" title="Article details" description="Keep the title, summary, cover image, and taxonomy clear and concise.">
+          <div className="rbac-form-grid blog-editor-details-grid">
+            <label className="blog-field-title">
               <span>Title</span>
               <input maxLength={140} name="title" required />
             </label>
 
-            <label>
+            <label className="blog-field-slug">
               <span>URL slug</span>
               <input maxLength={100} name="slug" placeholder="Leave blank to generate from title" />
             </label>
 
-            <label>
+            <label className="blog-field-author">
               <span>Author</span>
               <input defaultValue={session.user.name} maxLength={100} name="authorName" readOnly required />
             </label>
 
-            <label>
+            <label className="blog-field-category">
               <span>Category</span>
               <select defaultValue="" name="categoryId">
                 <option value="">Uncategorized</option>
@@ -81,23 +81,23 @@ export default async function CreateBlogPostPage({
               </select>
             </label>
 
-            <label className="rbac-form-span">
+            <label className="rbac-form-span blog-field-excerpt">
               <span>Short excerpt</span>
               <textarea maxLength={320} name="excerpt" placeholder="Optional. If blank, a summary is generated from the article body." rows={3} />
             </label>
 
-            <label>
+            <label className="blog-field-cover-url">
               <span>Cover image URL</span>
               <input list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="text" />
             </label>
 
-            <label>
+            <label className="blog-field-cover-upload">
               <span>Upload cover photo</span>
               <input accept="image/jpeg,image/png,image/webp" name="coverImageFile" type="file" />
               <small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small>
             </label>
 
-            <label>
+            <label className="blog-field-cover-alt">
               <span>Cover image alt text</span>
               <input maxLength={180} name="coverImageAlt" placeholder="Describe the image for accessibility" />
             </label>
@@ -132,12 +132,12 @@ export default async function CreateBlogPostPage({
           </fieldset>
         </SectionCard>
 
-        <SectionCard title="Article content" description="Use the formatting toolbar or type safe Markdown directly. Raw HTML is not rendered.">
+        <SectionCard className="blog-editor-section blog-editor-content-card" title="Article content" description="Use the formatting toolbar or type safe Markdown directly. Raw HTML is not rendered.">
           <BlogEditor />
         </SectionCard>
 
-        <SectionCard title="SEO" description="Optional fields fall back to the article title, excerpt, and public URL.">
-          <div className="rbac-form-grid">
+        <SectionCard className="blog-editor-section blog-editor-seo-card" title="SEO" description="Optional fields fall back to the article title, excerpt, and public URL.">
+          <div className="rbac-form-grid blog-editor-seo-grid">
             <label>
               <span>SEO title</span>
               <input maxLength={70} name="seoTitle" />

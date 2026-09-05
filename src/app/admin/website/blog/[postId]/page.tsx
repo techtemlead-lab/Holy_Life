@@ -70,7 +70,7 @@ export default async function EditBlogPostPage({
   const isPublicNow = Boolean(publicPost);
 
   return (
-    <div className="admin-page management-mode-stack">
+    <div className="admin-page management-mode-stack blog-editor-page">
       <PageHeader
         actions={
           <div className="page-header-actions">
@@ -101,24 +101,24 @@ export default async function EditBlogPostPage({
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
 
       <form action={`/api/admin/blog/${post.id}`} className="blog-post-form" encType="multipart/form-data" method="post">
-        <SectionCard title="Article details" description="Metadata and article content can be updated without changing its current lifecycle state.">
-          <div className="rbac-form-grid">
-            <label>
+        <SectionCard className="blog-editor-section blog-editor-details-card" title="Article details" description="Metadata and article content can be updated without changing its current lifecycle state.">
+          <div className="rbac-form-grid blog-editor-details-grid">
+            <label className="blog-field-title">
               <span>Title</span>
               <input disabled={!canEdit} defaultValue={post.title} maxLength={140} name="title" required />
             </label>
 
-            <label>
+            <label className="blog-field-slug">
               <span>URL slug</span>
               <input disabled={!canEdit} defaultValue={post.slug} maxLength={100} name="slug" required />
             </label>
 
-            <label>
+            <label className="blog-field-author">
               <span>Author</span>
               <input disabled={!canEdit} defaultValue={post.authorName} maxLength={100} name="authorName" readOnly={!canEditAny} required />
             </label>
 
-            <label>
+            <label className="blog-field-category">
               <span>Category</span>
               <select disabled={!canEdit} defaultValue={post.categoryId ?? ""} name="categoryId">
                 <option value="">Uncategorized</option>
@@ -130,25 +130,25 @@ export default async function EditBlogPostPage({
               </select>
             </label>
 
-            <label className="rbac-form-span">
+            <label className="rbac-form-span blog-field-excerpt">
               <span>Short excerpt</span>
               <textarea disabled={!canEdit} defaultValue={post.excerpt ?? ""} maxLength={320} name="excerpt" rows={3} />
             </label>
 
-            <label>
+            <label className="blog-field-cover-url">
               <span>Cover image URL</span>
               <input disabled={!canEdit} list="blog-media-urls" maxLength={2000} name="coverImageUrl" placeholder="https://..." type="text" /><small>Leave blank to keep the current cover image.</small>
             </label>
 
-            <label>
+            <label className="blog-field-cover-upload">
               <span>Upload replacement cover photo</span>
               <input accept="image/jpeg,image/png,image/webp" disabled={!canEdit} name="coverImageFile" type="file" />
               <small>JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both.</small>
             </label>
 
-            {post.coverImageUrl ? <label><span>Current cover</span><small>{post.coverImageUrl}</small><span><input disabled={!canEdit} name="removeCoverImage" type="checkbox" /> Remove current cover image</span></label> : null}
+            {post.coverImageUrl ? <label className="blog-current-cover-field"><span>Current cover</span><small>{post.coverImageUrl}</small><span><input disabled={!canEdit} name="removeCoverImage" type="checkbox" /> Remove current cover image</span></label> : null}
 
-            <label>
+            <label className="blog-field-cover-alt">
               <span>Cover image alt text</span>
               <input disabled={!canEdit} defaultValue={post.coverImageAlt ?? ""} maxLength={180} name="coverImageAlt" />
             </label>
@@ -179,7 +179,7 @@ export default async function EditBlogPostPage({
           </fieldset>
         </SectionCard>
 
-        <SectionCard title="Article content" description="Safe Markdown is rendered as headings, paragraphs, lists, quotes, emphasis, code, and safe links.">
+        <SectionCard className="blog-editor-section blog-editor-content-card" title="Article content" description="Safe Markdown is rendered as headings, paragraphs, lists, quotes, emphasis, code, and safe links.">
           {canEdit ? (
             <BlogEditor initialValue={post.body} />
           ) : (
@@ -189,8 +189,8 @@ export default async function EditBlogPostPage({
           )}
         </SectionCard>
 
-        <SectionCard title="SEO" description="Search and social metadata fall back to the article title, excerpt, and cover image.">
-          <div className="rbac-form-grid">
+        <SectionCard className="blog-editor-section blog-editor-seo-card" title="SEO" description="Search and social metadata fall back to the article title, excerpt, and cover image.">
+          <div className="rbac-form-grid blog-editor-seo-grid">
             <label>
               <span>SEO title</span>
               <input disabled={!canEdit} defaultValue={post.seoTitle ?? ""} maxLength={70} name="seoTitle" />
@@ -217,7 +217,7 @@ export default async function EditBlogPostPage({
         </div>
       </form>
 
-      <SectionCard title="Publishing & lifecycle" description="Submission and publishing are permission-gated server-side. Doctor-authored drafts lock for editorial review after submission.">
+      <SectionCard className="blog-editor-section blog-editor-lifecycle-card" title="Publishing & lifecycle" description="Submission and publishing are permission-gated server-side. Doctor-authored drafts lock for editorial review after submission.">
         <div className="blog-lifecycle-grid">
           {canSubmit ? (
             <form action={`/api/admin/blog/${post.id}/submit`} method="post">
