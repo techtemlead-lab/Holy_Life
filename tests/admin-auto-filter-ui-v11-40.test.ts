@@ -10,7 +10,7 @@ const automaticFilterSurfaces = [
   "src/app/shop/page.tsx",
   "src/app/courses/page.tsx",
   "src/app/blog/page.tsx",
-  "src/app/admin/finance/payments/page.tsx",
+  "src/components/finance/department-payment-workspace.tsx",
   "src/app/admin/finance/transactions/page.tsx",
   "src/app/admin/audit/page.tsx",
   "src/app/admin/analytics/page.tsx",

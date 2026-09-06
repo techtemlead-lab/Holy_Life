@@ -1,3 +1,4 @@
+import type { PaymentDomain } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 export async function listUserGatewayAttempts(userId: string, take = 30) {
@@ -16,8 +17,9 @@ export async function getUserGatewayAttemptByCode(userId: string, code: string) 
   });
 }
 
-export async function listAdminGatewayAttempts(take = 100) {
+export async function listAdminGatewayAttempts(take = 100, domain?: PaymentDomain | null) {
   return db.paymentGatewayAttempt.findMany({
+    where: domain ? { account: { is: { domain } } } : undefined,
     include: {
       account: { select: { referenceCode: true, description: true, domain: true } },
       user: { select: { name: true, email: true, phone: true } },

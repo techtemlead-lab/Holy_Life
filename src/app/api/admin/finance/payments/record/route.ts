@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
-import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { financeRedirect } from "@/lib/finance/api";
+import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { recordVerifiedTransaction } from "@/lib/finance/service";
 import {
   manualPaymentMethod,
@@ -12,20 +14,29 @@ import {
 } from "@/lib/finance/validation";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const path = "/admin/finance/payments";
+  let path = "/admin/finance";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session || !hasPermission(session.user, "system.finance.payment.record")) {
-      return financeRedirect(request, path, "error", "Finance payment record permission is required.");
+    if (!session) {
+      return financeRedirect(request, path, "error", "Admin session is required.");
     }
 
     const form = await readForm(request);
     const accountId = requiredFinanceText(form.get("accountId"), 120, "Payment account");
+    const account = await db.paymentAccount.findUnique({
+      where: { id: accountId },
+      select: { domain: true },
+    });
+    if (!account) {
+      return financeRedirect(request, path, "error", "Payment account was not found.");
+    }
+    path = paymentWorkspacePath(account.domain, "manual");
+
     const type = String(form.get("type") ?? "PAYMENT") === "REFUND" ? "REFUND" : "PAYMENT";
-    const permission = type === "REFUND" ? "system.finance.payment.refund" : "system.finance.payment.record";
-    if (!hasPermission(session.user, permission)) {
-      return financeRedirect(request, path, "error", "You do not have permission for this transaction.");
+    const action = type === "REFUND" ? "refund" : "record";
+    if (!canFinanceDomainAction(session.user, account.domain, action)) {
+      return financeRedirect(request, path, "error", "You do not have permission for this department payment action.");
     }
 
     const amount = positiveMoney(form.get("amount"), type === "REFUND" ? "Refund amount" : "Payment amount");
@@ -46,7 +57,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
-      department: "SYSTEM",
+      department: account.domain,
       targetType: type === "REFUND" ? "PaymentRefund" : "PaymentTransaction",
       targetId: result.transaction.id,
       metadata: {

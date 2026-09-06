@@ -243,6 +243,16 @@ export const adminNavigation: NavigationItem[] = [
             href: "/admin/healthcare/appointments/pending",
             badge: "8",
           },
+          {
+            id: "admin-appointment-payments",
+            label: "Payments",
+            href: "/admin/healthcare/appointments/payments",
+            children: [
+              { id: "admin-appointment-online-payments", label: "Online payments", href: "/admin/healthcare/appointments/payments/online" },
+              { id: "admin-appointment-manual-payments", label: "Manual payments", href: "/admin/healthcare/appointments/payments/manual" },
+              { id: "admin-appointment-payment-transactions", label: "Transactions", href: "/admin/healthcare/appointments/payments/transactions" },
+            ],
+          },
         ],
       },
       {
@@ -303,7 +313,16 @@ export const adminNavigation: NavigationItem[] = [
           { id: "admin-returns", label: "Returns & refunds", href: "/admin/commerce/orders/returns" },
         ],
       },
-      { id: "admin-commerce-payments", label: "Payments", href: "/admin/commerce/payments" },
+      {
+        id: "admin-commerce-payments",
+        label: "Payments",
+        href: "/admin/commerce/payments",
+        children: [
+          { id: "admin-commerce-online-payments", label: "Online payments", href: "/admin/commerce/payments/online" },
+          { id: "admin-commerce-manual-payments", label: "Manual payments", href: "/admin/commerce/payments/manual" },
+          { id: "admin-commerce-payment-transactions", label: "Transactions", href: "/admin/commerce/payments/transactions" },
+        ],
+      },
       { id: "admin-coupons", label: "Coupons", href: "/admin/commerce/coupons" },
       { id: "admin-commerce-settings", label: "Shipping settings", href: "/admin/commerce/settings" },
       { id: "admin-reviews", label: "Reviews", href: "/admin/commerce/reviews" },
@@ -384,6 +403,16 @@ export const adminNavigation: NavigationItem[] = [
         label: "Certificates",
         href: "/admin/learning/certificates",
       },
+      {
+        id: "admin-learning-payments",
+        label: "Payments",
+        href: "/admin/learning/payments",
+        children: [
+          { id: "admin-learning-online-payments", label: "Online payments", href: "/admin/learning/payments/online" },
+          { id: "admin-learning-manual-payments", label: "Manual payments", href: "/admin/learning/payments/manual" },
+          { id: "admin-learning-payment-transactions", label: "Transactions", href: "/admin/learning/payments/transactions" },
+        ],
+      },
     ],
   },
   {
@@ -420,18 +449,13 @@ export const adminNavigation: NavigationItem[] = [
     icon: "reports",
     children: [
       {
-        id: "admin-finance-gateways",
-        label: "Online gateway",
-        href: "/admin/finance/gateways",
-      },
-      {
-        id: "admin-finance-payments",
-        label: "Manual payments",
-        href: "/admin/finance/payments",
+        id: "admin-finance-overview",
+        label: "Financial overview",
+        href: "/admin/finance",
       },
       {
         id: "admin-finance-transactions",
-        label: "Transactions",
+        label: "Overall transactions",
         href: "/admin/finance/transactions",
       },
       {

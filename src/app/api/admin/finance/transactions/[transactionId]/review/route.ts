@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
-import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { financeRedirect } from "@/lib/finance/api";
+import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { reviewPendingTransaction } from "@/lib/finance/service";
 import { optionalFinanceText } from "@/lib/finance/validation";
 
@@ -10,15 +12,27 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ transactionId: string }> },
 ): Promise<NextResponse> {
-  const path = "/admin/finance/payments";
+  let path = "/admin/finance";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session || !hasPermission(session.user, "system.finance.payment.verify")) {
-      return financeRedirect(request, path, "error", "Payment verification permission is required.");
+    if (!session) {
+      return financeRedirect(request, path, "error", "Admin session is required.");
     }
 
     const { transactionId } = await params;
+    const current = await db.paymentTransaction.findUnique({
+      where: { id: transactionId },
+      select: { account: { select: { domain: true } } },
+    });
+    if (!current) {
+      return financeRedirect(request, path, "error", "Payment transaction was not found.");
+    }
+    path = paymentWorkspacePath(current.account.domain, "manual");
+    if (!canFinanceDomainAction(session.user, current.account.domain, "verify")) {
+      return financeRedirect(request, path, "error", "Payment verification permission is required for this department.");
+    }
+
     const form = await readForm(request);
     const raw = String(form.get("status") ?? "");
     if (!["VERIFIED", "REJECTED"].includes(raw)) {
@@ -35,7 +49,7 @@ export async function POST(
     await writeAuditLog({
       actorId: session.user.id,
       action: "STATUS_CHANGE",
-      department: "SYSTEM",
+      department: current.account.domain,
       targetType: "PaymentTransaction",
       targetId: transaction.id,
       metadata: { code: transaction.code, status: transaction.status },

@@ -200,7 +200,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rep
         eyebrow="Commerce analytics"
         title="Sales & inventory reports"
         description="Focused commerce reports grouped into clear subsections so large datasets stay readable and operational signals are easier to compare."
-        actions={<ButtonLink href="/admin/finance/payments?domain=COMMERCE" variant="secondary">Open commerce payments</ButtonLink>}
+        actions={<ButtonLink href="/admin/commerce/payments/manual" variant="secondary">Open commerce payments</ButtonLink>}
       />
 
       <AutoFilterForm action="/admin/commerce/reports" className="commerce-report-filter-bar">
@@ -309,7 +309,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rep
         <section aria-label="Payment and finance reports" className="commerce-report-view">
           <div className="commerce-report-section-heading">
             <div><span>Payments</span><h2>Collections, refunds and payment state</h2></div>
-            <ButtonLink href="/admin/finance/payments?domain=COMMERCE" variant="quiet">Finance ledger</ButtonLink>
+            <ButtonLink href="/admin/commerce/payments/manual" variant="quiet">Finance ledger</ButtonLink>
           </div>
 
           <SectionCard

@@ -51,7 +51,7 @@ test("learning flow keeps enrollment, lesson progress, quiz attempts, reviews an
 test("non-paid finance and in-app notification paths remain complete without external providers", () => {
   const payment = read("src/app/api/dashboard/payments/submit/route.ts");
   const notifications = read("src/app/api/dashboard/notifications/read-all/route.ts");
-  const financeAdmin = read("src/app/admin/finance/payments/page.tsx");
+  const financeAdmin = read("src/components/finance/department-payment-workspace.tsx");
   const messagingAdmin = read("src/app/admin/messages/page.tsx");
 
   assert.match(payment, /submitManualPayment\(/);

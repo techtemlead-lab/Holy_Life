@@ -160,9 +160,16 @@ export async function financeReportSummary(range?: FinanceDateRange) {
   };
 }
 
-export async function listFinanceTransactions(range?: FinanceDateRange, take = 300) {
+export async function listFinanceTransactions(
+  range?: FinanceDateRange,
+  take = 300,
+  domain?: PaymentDomain | null,
+) {
   return db.paymentTransaction.findMany({
-    where: { createdAt: createdAtWhere(range) },
+    where: {
+      createdAt: createdAtWhere(range),
+      ...(domain ? { account: { is: { domain } } } : {}),
+    },
     include: {
       account: { include: { user: { select: { name: true, email: true, phone: true } } } },
       submittedBy: { select: { name: true } },

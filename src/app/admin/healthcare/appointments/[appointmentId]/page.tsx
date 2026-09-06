@@ -10,6 +10,7 @@ import {
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
+import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { appointmentAccessWhere } from "@/lib/appointments/access";
 import { getDoctorAvailability } from "@/lib/appointments/queries";
 import { availableAppointmentTransitions, appointmentStatusLabel } from "@/lib/appointments/status";
@@ -37,7 +38,7 @@ export default async function AppointmentDetailPage({
     "healthcare.appointments.appointment.view",
     "/admin/healthcare/appointments",
   );
-  const canViewFinance = hasPermission(session.user, "system.finance.payment.view");
+  const canViewFinance = canFinanceDomainAction(session.user, "HEALTHCARE", "view");
   const canViewClinical = hasPermission(session.user, "healthcare.patients.clinical-record.view");
   const canEditClinical = hasPermission(session.user, "healthcare.patients.clinical-record.edit");
   const canCreatePrescription = hasPermission(
@@ -432,7 +433,7 @@ export default async function AppointmentDetailPage({
               <p className="muted-copy">Payment changes use the auditable manual finance ledger.</p>
               {canViewFinance ? (
                 <ButtonLink
-                  href={`/admin/finance/payments?search=${encodeURIComponent(appointment.code)}`}
+                  href={`${paymentWorkspacePath("HEALTHCARE", "manual")}?search=${encodeURIComponent(appointment.code)}`}
                   icon="file"
                   variant="secondary"
                 >

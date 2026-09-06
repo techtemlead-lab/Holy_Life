@@ -29,7 +29,7 @@ export default async function ReportsPage({
       <PageHeader
         eyebrow="Financial reporting"
         title="Finance & revenue reports"
-        description="Local verified payments, refunds, outstanding balances, and department revenue. No payment gateway or external notification service is enabled."
+        description="Cross-department verified payments, refunds, outstanding balances, and revenue reporting. Department payment confirmation and gateway operations are managed inside the owning department."
         actions={<Link className="ui-button ui-button-primary" href={`/api/admin/reports/finance.csv?${exportQuery.toString()}`}>Export CSV</Link>}
       />
 

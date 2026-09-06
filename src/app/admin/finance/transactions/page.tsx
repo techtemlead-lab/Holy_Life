@@ -22,7 +22,7 @@ export default async function FinanceTransactionsPage({
 
   return (
     <div className="admin-page">
-      <PageHeader eyebrow="Finance ledger" title="Transaction history" description="Every recorded payment, refund, verification, and rejection remains in the auditable finance ledger." />
+      <PageHeader eyebrow="Finance & reports" title="Overall transaction ledger" description="Read-only cross-department payment, refund, verification, rejection, and gateway activity. Operational actions remain inside Appointment, E-commerce, and Course payment workspaces." />
       <SectionCard title="Date filter">
         <AutoFilterForm className="finance-filter-form">
           <input defaultValue={query.from ?? ""} name="from" type="date" />

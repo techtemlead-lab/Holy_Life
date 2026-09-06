@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
-import { hasPermission } from "@/lib/auth/session";
+import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { formatMoney } from "@/lib/commerce/money";
 import {
   availableOrderTransitions,
@@ -59,7 +59,7 @@ export default async function Page({
   searchParams: Promise<{ error?: string; success?: string }>;
 }) {
   const session = await requirePermission("commerce.orders.order.view", "/admin/commerce/orders");
-  const canViewFinance = hasPermission(session.user, "system.finance.payment.view");
+  const canViewFinance = canFinanceDomainAction(session.user, "COMMERCE", "view");
   const { orderId } = await params;
   const query = await searchParams;
 
@@ -294,7 +294,7 @@ export default async function Page({
                   </div>
                   <Link
                     className="ui-button ui-button-secondary"
-                    href={`/admin/finance/payments?search=${encodeURIComponent(order.code)}`}
+                    href={`${paymentWorkspacePath("COMMERCE", "manual")}?search=${encodeURIComponent(order.code)}`}
                   >
                     Open finance ledger
                   </Link>
@@ -304,7 +304,7 @@ export default async function Page({
                   <p className="muted-copy">No linked finance account is available for this order yet.</p>
                   <Link
                     className="ui-button ui-button-secondary"
-                    href={`/admin/finance/payments?search=${encodeURIComponent(order.code)}`}
+                    href={`${paymentWorkspacePath("COMMERCE", "manual")}?search=${encodeURIComponent(order.code)}`}
                   >
                     Search finance ledger
                   </Link>

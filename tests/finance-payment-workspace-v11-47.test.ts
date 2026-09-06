@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-const page = read("src/app/admin/finance/payments/page.tsx");
+const page = read("src/components/finance/department-payment-workspace.tsx");
 const queries = read("src/lib/finance/queries.ts");
 const css = read("src/app/globals.css");
 
@@ -13,8 +13,8 @@ test("V11.47 paginates payment verification instead of rendering the historical 
   assert.match(page, /skip: \(currentPage - 1\) \* PAGE_SIZE/);
   assert.match(page, /take: PAGE_SIZE \+ 1/);
   assert.match(page, /const hasNextPage = accountBatch\.length > PAGE_SIZE/);
-  assert.match(page, /aria-label="Payment account pages"/);
-  assert.match(page, /paymentPageHref\(pageFilters, currentPage \+ 1\)/);
+  assert.match(page, /payment account pages/);
+  assert.match(page, /pageHref\(domain, pageFilters, currentPage \+ 1\)/);
 });
 
 test("V11.47 keeps account balances and pending submissions visible while collapsing manual actions", () => {
@@ -23,7 +23,7 @@ test("V11.47 keeps account balances and pending submissions visible while collap
   assert.match(page, /Pending user submissions/);
   assert.match(page, /<details className="finance-account-operations">/);
   assert.match(page, /Payment & refund actions/);
-  assert.match(page, /Open only when you need to record a verified payment or refund\./);
+  assert.match(page, /Open only when you need to record an audited action/);
   assert.match(page, /Record verified payment/);
   assert.match(page, /Record refund/);
 });

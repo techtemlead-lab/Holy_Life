@@ -1,6 +1,10 @@
 import type { NavigationItem } from "@/config/navigation";
 
-const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
+type AdminPathPermission = string | readonly string[];
+
+const ADMIN_PATH_PERMISSIONS: Array<[string, AdminPathPermission]> = [
+  ["/admin/healthcare/appointments/payments/online", ["healthcare.appointments.payment.update", "system.finance.gateway.view"]],
+  ["/admin/healthcare/appointments/payments", ["healthcare.appointments.payment.update", "system.finance.payment.view", "system.finance.gateway.view"]],
   ["/admin/healthcare/appointments", "healthcare.appointments.appointment.view"],
   ["/admin/healthcare/departments", "healthcare.doctors.department.view"],
   ["/admin/healthcare/schedules", "healthcare.doctors.schedule.manage"],
@@ -16,7 +20,8 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/commerce/products/create", "commerce.catalog.product.create"],
   ["/admin/commerce/orders/returns", "commerce.orders.refund.approve"],
   ["/admin/commerce/orders", "commerce.orders.order.view"],
-  ["/admin/commerce/payments", "commerce.orders.order.view"],
+  ["/admin/commerce/payments/online", ["commerce.orders.order.view", "system.finance.gateway.view"]],
+  ["/admin/commerce/payments", ["commerce.orders.order.view", "system.finance.payment.view", "system.finance.gateway.view"]],
   ["/admin/commerce/coupons", "commerce.catalog.coupon.manage"],
   ["/admin/commerce/settings", "commerce.shipping.shipping.manage"],
   ["/admin/commerce/reviews", "commerce.catalog.product.edit"],
@@ -30,6 +35,8 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/learning/enrollments", "learning.enrollments.enrollment.view"],
   ["/admin/learning/assessments", "learning.assessments.quiz.manage"],
   ["/admin/learning/certificates", "learning.certificates.certificate.issue"],
+  ["/admin/learning/payments/online", ["learning.enrollments.enrollment.view", "system.finance.gateway.view"]],
+  ["/admin/learning/payments", ["learning.enrollments.enrollment.view", "system.finance.payment.view", "system.finance.gateway.view"]],
   ["/admin/blog/categories", "blog.taxonomy.category.manage"],
   ["/admin/blog/tags", "blog.taxonomy.tag.manage"],
   ["/admin/blog/create", "blog.content.article.create"],
@@ -38,6 +45,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/finance/gateways", "system.finance.gateway.view"],
   ["/admin/finance/payments", "system.finance.payment.view"],
   ["/admin/finance/transactions", "system.finance.payment.view"],
+  ["/admin/finance", "system.reports.financial-report.view"],
   ["/admin/reports", "system.reports.financial-report.view"],
   ["/admin/analytics", "system.analytics.platform.view"],
   ["/admin/audit", "system.audit.audit-log.view"],
@@ -48,9 +56,14 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, string]> = [
   ["/admin/settings", "system.settings.setting.manage"],
 ];
 
-export function permissionForAdminPath(pathname: string): string | null {
+export function permissionsForAdminPath(pathname: string): string[] {
   const match = ADMIN_PATH_PERMISSIONS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-  return match?.[1] ?? null;
+  if (!match) return [];
+  return Array.isArray(match[1]) ? [...match[1]] : [match[1]];
+}
+
+export function permissionForAdminPath(pathname: string): string | null {
+  return permissionsForAdminPath(pathname)[0] ?? null;
 }
 
 export function filterNavigation(
@@ -60,8 +73,8 @@ export function filterNavigation(
   const filtered: NavigationItem[] = [];
   for (const item of items) {
     const children = item.children ? filterNavigation(item.children, can) : undefined;
-    const ownPermission = item.href ? permissionForAdminPath(item.href) : null;
-    const allowed = !ownPermission || can(ownPermission);
+    const ownPermissions = item.href ? permissionsForAdminPath(item.href) : [];
+    const allowed = ownPermissions.length === 0 || ownPermissions.some((permission) => can(permission));
     if (allowed && (!item.children || (children?.length ?? 0) > 0 || Boolean(item.href))) {
       filtered.push({ ...item, ...(children ? { children } : {}) });
     } else if (!item.href && (children?.length ?? 0) > 0) {
