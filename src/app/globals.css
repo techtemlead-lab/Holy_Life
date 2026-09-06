@@ -21950,3 +21950,248 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 }
 /* === END V11.46 BLOG EDITOR COMPACT PROFESSIONAL LAYOUT === */
+
+/* V11.47 - compact, paginated finance payment verification workspace */
+.finance-payment-page .finance-filter-card {
+  margin-bottom: 14px;
+}
+
+.finance-payment-page .finance-filter-card .section-card-header {
+  min-height: 58px;
+  padding: 12px 16px;
+}
+
+.finance-payment-page .finance-filter-card .section-card-body {
+  padding: 12px 16px 14px;
+}
+
+.finance-payment-page .finance-filter-form {
+  grid-template-columns: minmax(260px, 1.6fr) minmax(170px, .7fr) minmax(170px, .7fr);
+  gap: 9px;
+  margin-top: 0;
+}
+
+.finance-result-count {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.finance-payment-page .finance-account-list {
+  gap: 12px;
+}
+
+.finance-payment-page .finance-account-card .section-card-header {
+  min-height: 60px;
+  padding: 12px 16px;
+}
+
+.finance-payment-page .finance-account-card .section-card-header h2 {
+  font-size: 15px;
+}
+
+.finance-payment-page .finance-account-card .section-card-header p {
+  font-size: 11.5px;
+}
+
+.finance-payment-page .finance-account-card .section-card-body {
+  padding: 12px 14px 14px;
+}
+
+.finance-payment-page .finance-balance-grid {
+  gap: 8px;
+}
+
+.finance-payment-page .finance-balance-grid > div {
+  gap: 3px;
+  padding: 9px 11px;
+}
+
+.finance-payment-page .finance-balance-grid strong {
+  font-size: 16px;
+}
+
+.finance-payment-page .finance-pending-stack {
+  gap: 7px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--warning-soft);
+}
+
+.finance-payment-page .finance-review-row {
+  padding: 8px 0 0;
+}
+
+.finance-account-operations {
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.finance-account-operations > summary {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.finance-account-operations > summary::-webkit-details-marker {
+  display: none;
+}
+
+.finance-account-operations[open] > summary {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.finance-operation-summary-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.finance-operation-summary-copy strong {
+  font-size: 13px;
+}
+
+.finance-operation-summary-copy span {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.finance-operation-summary-action {
+  flex: 0 0 auto;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.finance-account-operations[open] .finance-operation-summary-action::after {
+  content: " open";
+}
+
+.finance-payment-page .finance-account-operations .finance-admin-actions {
+  gap: 10px;
+  margin-top: 0;
+  padding: 11px;
+}
+
+.finance-payment-page .finance-account-operations .finance-payment-form {
+  gap: 8px;
+  padding: 11px;
+}
+
+.finance-payment-page .finance-account-operations .finance-payment-form .ui-button {
+  min-height: 40px;
+}
+
+.finance-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.finance-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.finance-pagination .ui-button {
+  min-height: 38px;
+  padding-inline: 13px;
+  font-size: 12px;
+}
+
+.finance-empty-copy {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--text-muted);
+}
+
+@media print {
+  .finance-account-operations,
+  .finance-pagination,
+  .finance-result-count {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .finance-payment-page .finance-filter-form,
+  .finance-payment-page .finance-account-operations .finance-admin-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-account-operations > summary {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 620px) {
+  .finance-payment-page .finance-filter-card .section-card-header,
+  .finance-payment-page .finance-account-card .section-card-header {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 11px 12px;
+  }
+
+  .finance-payment-page .finance-filter-card .section-card-body,
+  .finance-payment-page .finance-account-card .section-card-body {
+    padding: 10px 11px 12px;
+  }
+
+  .finance-payment-page .finance-balance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-account-operations > summary {
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .finance-operation-summary-copy span {
+    display: none;
+  }
+
+  .finance-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .finance-pagination > div,
+  .finance-pagination .ui-button {
+    width: 100%;
+  }
+
+  .finance-pagination .ui-button {
+    justify-content: center;
+  }
+}

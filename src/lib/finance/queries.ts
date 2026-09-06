@@ -52,6 +52,7 @@ export async function listFinanceAccounts(input?: {
   status?: PaymentAccountStatus | null;
   search?: string | null;
   take?: number;
+  skip?: number;
 }) {
   const search = input?.search?.trim() || null;
   return db.paymentAccount.findMany({
@@ -82,6 +83,7 @@ export async function listFinanceAccounts(input?: {
       },
     },
     orderBy: { updatedAt: "desc" },
+    skip: Math.max(0, input?.skip ?? 0),
     take: Math.min(500, Math.max(1, input?.take ?? 150)),
   });
 }
