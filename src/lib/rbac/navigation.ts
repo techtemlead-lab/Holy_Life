@@ -59,7 +59,8 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, AdminPathPermission]> = [
 export function permissionsForAdminPath(pathname: string): string[] {
   const match = ADMIN_PATH_PERMISSIONS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   if (!match) return [];
-  return Array.isArray(match[1]) ? [...match[1]] : [match[1]];
+  const requirement = match[1];
+  return typeof requirement === "string" ? [requirement] : [...requirement];
 }
 
 export function permissionForAdminPath(pathname: string): string | null {
