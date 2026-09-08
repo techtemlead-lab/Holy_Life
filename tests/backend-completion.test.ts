@@ -65,13 +65,22 @@ test("browser-facing POST routes have CSRF origin checks or explicit provider au
 });
 
 test("admin mutations require an authenticated permission check", () => {
+  const financeDomainAccess = source(join(root, "src/lib/finance/department-access.ts"));
+  assert.match(financeDomainAccess, /export function canFinanceDomainAction/);
+  assert.match(financeDomainAccess, /hasPermission\(user, GLOBAL_ACCESS\[action\]\)/);
+  assert.match(financeDomainAccess, /hasPermission\(user, domainPermission\(domain, action\)\)/);
+
   for (const path of routes.filter((path) => routeName(path).startsWith("src/app/api/admin/"))) {
     const name = routeName(path);
     if (name === "src/app/api/admin/login/route.ts") continue;
     const text = source(path);
     if (!/export async function POST/.test(text)) continue;
     assert.match(text, /getCurrentSession/, `${name} must load the current session.`);
-    assert.match(text, /hasPermission|hasGlobalPermission|isSuperAdmin/, `${name} must enforce an admin permission.`);
+    assert.match(
+      text,
+      /hasPermission|hasGlobalPermission|isSuperAdmin|canFinanceDomainAction/,
+      `${name} must enforce an admin permission directly or through the reviewed finance-domain guard.`,
+    );
   }
 });
 
