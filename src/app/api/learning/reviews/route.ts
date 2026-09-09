@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
 import { learningRedirect } from "@/lib/learning/api";
 import { integerValue, optionalText } from "@/lib/learning/validation";
+import { getCourseEnrollmentPaymentAccess } from "@/lib/learning/access";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let returnTo = "/dashboard/learning/courses";
@@ -22,9 +23,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const courseId = String(form.get("courseId") ?? "");
     const enrollment = await db.courseEnrollment.findFirst({
       where: { courseId, userId: session.user.id, status: "COMPLETED" },
+      include: { course: { select: { price: true } } },
     });
     if (!enrollment) {
       return learningRedirect(request, returnTo, "error", "Complete the course before reviewing it.");
+    }
+    const access = await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: enrollment.course.price });
+    if (!access.allowed) {
+      return learningRedirect(request, returnTo, "error", "Verified payment is required before reviewing this paid course.");
     }
 
     await db.courseReview.upsert({

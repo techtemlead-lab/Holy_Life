@@ -6,6 +6,7 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { isSavedItem } from "@/lib/dashboard/queries";
 import { getPublishedCourse } from "@/lib/learning/queries";
+import { getCourseEnrollmentPaymentAccess } from "@/lib/learning/access";
 import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
 import { courseLevelLabel, languageLabel, localizedList, localizedOptionalText, localizedText } from "@/lib/i18n/content";
@@ -23,6 +24,10 @@ export default async function CourseDetail({ params, searchParams }: { params: P
     session ? db.courseEnrollment.findUnique({ where: { courseId_userId: { courseId: course.id, userId: session.user.id } }, select: { id: true, status: true, progressPercent: true } }) : null,
     session ? isSavedItem(session.user.id, "COURSE", course.id) : false,
   ]);
+  const enrollmentOperational = enrollment?.status === "ACTIVE" || enrollment?.status === "COMPLETED";
+  const paymentAccess = enrollment && enrollmentOperational
+    ? await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: course.price })
+    : null;
   const lessonCount = course.modules.reduce((sum, module) => sum + module.lessons.length, 0);
   const firstLesson = course.modules.flatMap((module) => module.lessons)[0];
   const courseTitle = localizedText(locale, course.title, course.titleBn);
@@ -44,7 +49,7 @@ export default async function CourseDetail({ params, searchParams }: { params: P
             <p>{instructorName}</p>
             {query.error ? <div className="form-alert error">{query.error}</div> : null}
             {query.success ? <div className="form-alert success">{query.success}</div> : null}
-            {enrollment && firstLesson ? <Link className="public-primary-button" href={`/courses/${course.slug}/learn/${firstLesson.id}`}>{uiText(locale, "learning.continue")} · {new Intl.NumberFormat(numberLocale).format(enrollment.progressPercent)}%</Link> : <form action="/api/learning/enroll" method="post"><input name="courseId" type="hidden" value={course.id} /><input name="returnTo" type="hidden" value={`/courses/${course.slug}`} /><button className="public-primary-button" type="submit">{session ? uiText(locale, "learning.enrollNow") : uiText(locale, "learning.signInEnroll")}</button></form>}
+            {enrollment && enrollmentOperational && firstLesson && paymentAccess?.allowed ? <Link className="public-primary-button" href={`/courses/${course.slug}/learn/${firstLesson.id}`}>{uiText(locale, "learning.continue")} · {new Intl.NumberFormat(numberLocale).format(enrollment.progressPercent)}%</Link> : enrollment && enrollmentOperational && paymentAccess?.requiresPayment ? paymentAccess.accountId ? <Link className="public-primary-button" href="/dashboard/payments">Complete payment</Link> : <form action="/api/learning/payments/prepare" method="post"><input name="enrollmentId" type="hidden" value={enrollment.id} /><input name="returnTo" type="hidden" value={`/courses/${course.slug}`} /><button className="public-primary-button" type="submit">Set up payment</button></form> : <form action="/api/learning/enroll" method="post"><input name="courseId" type="hidden" value={course.id} /><input name="returnTo" type="hidden" value={`/courses/${course.slug}`} /><button className="public-primary-button" type="submit">{session ? uiText(locale, "learning.enrollNow") : uiText(locale, "learning.signInEnroll")}</button></form>}
             <SaveButton className="public-secondary-button" itemType="COURSE" referenceId={course.id} returnTo={`/courses/${course.slug}`} saved={saved} />
           </aside>
         </section>

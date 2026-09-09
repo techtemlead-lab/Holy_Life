@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
 import { learningRedirect } from "@/lib/learning/api";
 import { scoreQuiz } from "@/lib/learning/quiz";
+import { getCourseEnrollmentPaymentAccess } from "@/lib/learning/access";
 
 export async function POST(
   request: NextRequest,
@@ -42,9 +43,15 @@ export async function POST(
         userId: session.user.id,
         status: { in: ["ACTIVE", "COMPLETED"] },
       },
+      include: { course: { select: { price: true } } },
     });
     if (!enrollment) {
       return learningRedirect(request, returnTo, "error", "Active enrollment is required.");
+    }
+
+    const access = await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: enrollment.course.price });
+    if (!access.allowed) {
+      return learningRedirect(request, returnTo, "error", "Verified payment is required before taking quizzes in this paid course.");
     }
 
     const previousAttempts = await db.quizAttempt.count({

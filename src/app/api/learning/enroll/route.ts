@@ -39,31 +39,39 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userId: session.user.id,
     });
 
-    await createDashboardNotification({
-      userId: session.user.id,
-      dedupeKey: `course:${enrollment.courseId}:enrollment:${enrollment.id}`,
-      kind: "SUCCESS",
-      department: "LEARNING",
-      title: "Course enrollment is active",
-      message: "Continue learning from your dashboard.",
-      href: "/dashboard/learning/courses",
-    });
-
+    let paymentRequired = false;
+    let paymentSetupFailed = false;
     try {
-      await reconcilePaymentAccountForReference({
+      const paymentAccount = await reconcilePaymentAccountForReference({
         domain: "LEARNING",
         referenceType: "CourseEnrollment",
         referenceId: enrollment.id,
       });
+      paymentRequired = Boolean(paymentAccount && paymentAccount.status !== "PAID");
     } catch (financeError) {
+      paymentSetupFailed = true;
       console.error("Course payment account sync failed", financeError);
     }
+
+    await createDashboardNotification({
+      userId: session.user.id,
+      dedupeKey: `course:${enrollment.courseId}:enrollment:${enrollment.id}`,
+      kind: paymentSetupFailed ? "WARNING" : "SUCCESS",
+      department: "LEARNING",
+      title: "Course enrollment created",
+      message: paymentSetupFailed
+        ? "Enrollment is created, but payment setup must be retried before paid content can unlock."
+        : paymentRequired
+          ? "Complete and verify payment to unlock this paid course."
+          : "Continue learning from your dashboard.",
+      href: paymentRequired || paymentSetupFailed ? "/dashboard/payments" : "/dashboard/learning/courses",
+    });
 
     return learningRedirect(
       request,
       returnTo,
       "success",
-      "Enrollment is active.",
+      paymentSetupFailed ? "Enrollment created, but payment setup needs to be retried before paid course content can unlock." : paymentRequired ? "Enrollment created. Complete payment to unlock course content." : "Enrollment is active.",
     );
   } catch (error) {
     return learningRedirect(

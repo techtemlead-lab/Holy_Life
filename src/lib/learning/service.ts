@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { createCertificateCode } from "@/lib/learning/code";
 import { calculateCourseProgress, normalizeLessonProgress } from "@/lib/learning/progress";
+import { getCourseEnrollmentPaymentAccess } from "@/lib/learning/access";
 
 export class LearningError extends Error {}
 
@@ -19,6 +20,8 @@ export async function updateLessonProgress(input: { userId: string; enrollmentId
   return db.$transaction(async (tx) => {
     const enrollment = await tx.courseEnrollment.findFirst({ where: { id: input.enrollmentId, userId: input.userId, status: "ACTIVE" }, include: { course: { include: { modules: { where: { isPublished: true }, include: { lessons: { where: { isPublished: true }, select: { id: true } } } } } } } });
     if (!enrollment) throw new LearningError("Active enrollment was not found.");
+    const access = await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: enrollment.course.price, client: tx });
+    if (!access.allowed) throw new LearningError("Verified payment is required before opening paid course content.");
     const lessonIds = enrollment.course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
     if (!lessonIds.includes(input.lessonId)) throw new LearningError("Lesson does not belong to this course.");
     const normalized = normalizeLessonProgress(input);
@@ -39,6 +42,8 @@ export async function issueCertificate(input: { enrollmentId: string; issuedById
   return db.$transaction(async (tx) => {
     const enrollment = await tx.courseEnrollment.findUnique({ where: { id: input.enrollmentId }, include: { course: true } });
     if (!enrollment || enrollment.status !== "COMPLETED" || enrollment.progressPercent < 100) throw new LearningError("Only completed enrollments can receive certificates.");
+    const access = await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: enrollment.course.price, client: tx });
+    if (!access.allowed) throw new LearningError("Verified payment is required before a paid course certificate can be issued.");
     if (!enrollment.course.certificateEnabled) throw new LearningError("Certificates are disabled for this course.");
     return tx.courseCertificate.upsert({
       where: { enrollmentId: enrollment.id },
