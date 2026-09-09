@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/panel-ui";
 import { WellnessProgramFilters } from "@/components/wellness/wellness-program-filters";
 import { requirePermission } from "@/lib/auth/authorization";
+import { formatMoney } from "@/lib/commerce/money";
 import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
@@ -215,6 +216,7 @@ export default async function WellnessProgramsPage({
                         <td>{program.coach?.name ?? "—"}</td>
                         <td>
                           <strong>{program.durationDays} {locale === "bn" ? "দিন" : "days"}</strong>
+                          <span>{Number(program.price) > 0 ? formatMoney(program.price, program.currency) : (locale === "bn" ? "ফ্রি" : "Free")}</span>
                           <span>{program._count.milestones} {locale === "bn" ? "মাইলস্টোন" : "milestones"}</span>
                         </td>
                         <td>{program._count.enrollments}</td>
@@ -248,6 +250,8 @@ export default async function WellnessProgramsPage({
                 <label><span>{locale === "bn" ? "শুরুর তারিখ" : "Start date"}</span><input name="startDate" type="date" /></label>
                 <label><span>{locale === "bn" ? "শেষ তারিখ" : "End date"}</span><input name="endDate" type="date" /></label>
                 <label><span>{locale === "bn" ? "চেক-ইন ব্যবধান (দিন)" : "Check-in cadence (days)"}</span><input defaultValue={7} max={365} min={1} name="checkInCadenceDays" type="number" /></label>
+                <label><span>{locale === "bn" ? "প্রোগ্রাম ফি" : "Program fee"}</span><input defaultValue="0.00" min="0" name="price" step="0.01" type="number" /></label>
+                <label><span>{locale === "bn" ? "মুদ্রা" : "Currency"}</span><input defaultValue="BDT" maxLength={3} name="currency" pattern="[A-Za-z]{3}" /></label>
                 <label className="wellness-create-coach"><span>{locale === "bn" ? "কোচ" : "Coach"}</span><select defaultValue="" name="coachUserId"><option value="">{locale === "bn" ? "পরে নির্বাচন করুন" : "Assign later"}</option>{coaches.map((coach) => <option key={coach.id} value={coach.id}>{coach.name}{coach.email ? ` · ${coach.email}` : ""}</option>)}</select></label>
                 <label className="wellness-create-summary"><span>Summary (English)</span><textarea maxLength={500} name="summary" rows={3} /></label>
                 <label className="wellness-create-summary"><span>সারাংশ (বাংলা)</span><textarea maxLength={500} name="summaryBn" rows={3} /></label>

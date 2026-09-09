@@ -1,5 +1,6 @@
-import { PageHeader, ProgressBar, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, PageHeader, ProgressBar, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
+import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
 
@@ -30,6 +31,20 @@ export default async function MemberWellnessProgramsPage({ searchParams }: { sea
     }),
   ]);
 
+  const enrollmentIds = enrollments.map((item) => item.id);
+  const paymentAccounts = enrollmentIds.length
+    ? await db.paymentAccount.findMany({
+        where: {
+          userId: session.user.id,
+          domain: "HEALTHCARE",
+          referenceType: "WellnessEnrollment",
+          referenceId: { in: enrollmentIds },
+        },
+        select: { referenceId: true, status: true, amountDue: true, paidAmount: true, refundedAmount: true, currency: true },
+      })
+    : [];
+  const paymentByEnrollment = new Map(paymentAccounts.map((account) => [account.referenceId, account]));
+
   return (
     <>
       <PageHeader
@@ -48,6 +63,18 @@ export default async function MemberWellnessProgramsPage({ searchParams }: { sea
               <div className="wellness-program-card-heading"><div><span className="page-eyebrow">{enrollment.program.coach?.name ?? (locale === "bn" ? "Holy Life টিম" : "Holy Life team")}</span><h3>{locale === "bn" ? enrollment.program.nameBn || enrollment.program.name : enrollment.program.name}</h3></div><StatusBadge tone={enrollment.status === "ACTIVE" ? "success" : "info"}>{enrollment.status}</StatusBadge></div>
               <p>{locale === "bn" ? enrollment.program.summaryBn || enrollment.program.summary : enrollment.program.summary}</p>
               <ProgressBar label={locale === "bn" ? "অগ্রগতি" : "Progress"} value={enrollment.progressPercent} />
+              {Number(enrollment.program.price) > 0 ? (() => {
+                const payment = paymentByEnrollment.get(enrollment.id);
+                const netPaid = payment ? Math.max(0, Number(payment.paidAmount) - Number(payment.refundedAmount)) : 0;
+                const outstanding = Math.max(0, Number(enrollment.program.price) - netPaid);
+                return (
+                  <div className="notice-box">
+                    <strong>{locale === "bn" ? "পেমেন্ট" : "Payment"}</strong>
+                    <p>{payment?.status === "PAID" && outstanding <= 0 ? (locale === "bn" ? "পরিশোধিত" : "Paid") : `${locale === "bn" ? "বাকি" : "Outstanding"}: ${formatMoney(outstanding, enrollment.program.currency)}`}</p>
+                    {payment?.status !== "PAID" || outstanding > 0 ? <ButtonLink href="/dashboard/payments" variant="secondary">{locale === "bn" ? "পেমেন্ট সম্পন্ন করুন" : "Complete payment"}</ButtonLink> : null}
+                  </div>
+                );
+              })() : <div className="notice-box"><strong>{locale === "bn" ? "ফি" : "Fee"}</strong><p>{locale === "bn" ? "ফ্রি প্রোগ্রাম" : "Free program"}</p></div>}
               {enrollment.goal ? <div className="notice-box"><strong>{locale === "bn" ? "লক্ষ্য" : "Goal"}</strong><p>{enrollment.goal}</p></div> : null}
             </article>
           ))}
@@ -63,7 +90,8 @@ export default async function MemberWellnessProgramsPage({ searchParams }: { sea
                 <span className="page-eyebrow">{program.coach?.name ?? (locale === "bn" ? "Holy Life টিম" : "Holy Life team")}</span>
                 <h3>{locale === "bn" ? program.nameBn || program.name : program.name}</h3>
                 <p>{locale === "bn" ? program.summaryBn || program.summary : program.summary}</p>
-                <form action={`/api/dashboard/healthcare/programs/${program.id}/enroll`} method="post"><button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "যোগ দিন" : "Join program"}</button></form>
+                <p><strong>{Number(program.price) > 0 ? formatMoney(program.price, program.currency) : (locale === "bn" ? "ফ্রি" : "Free")}</strong></p>
+                <form action={`/api/dashboard/healthcare/programs/${program.id}/enroll`} method="post"><button className="ui-button ui-button-primary" type="submit">{Number(program.price) > 0 ? (locale === "bn" ? "যোগ দিন ও পেমেন্ট করুন" : "Join & pay") : (locale === "bn" ? "যোগ দিন" : "Join program")}</button></form>
               </article>
             ))}
           </div>

@@ -8,7 +8,9 @@ import { appRedirectWithMessage } from "@/lib/http/redirect";
 import {
   optionalWellnessText,
   requiredWellnessText,
+  wellnessCurrency,
   wellnessInteger,
+  wellnessMoney,
   wellnessSlug,
 } from "@/lib/wellness/validation";
 import {
@@ -41,7 +43,7 @@ export async function POST(
           wellnessProgramAccessWhere(session.user, "healthcare.wellness.program.manage"),
         ],
       },
-      select: { id: true },
+      select: { id: true, price: true, currency: true, _count: { select: { enrollments: true } } },
     });
     if (!accessible) throw new Error("Wellness program was not found or is outside your assigned scope.");
 
@@ -87,6 +89,11 @@ export async function POST(
     const startDate = optionalWellnessDate(form, "startDate");
     const endDate = optionalWellnessDate(form, "endDate");
     validateWellnessDateRange(startDate, endDate);
+    const price = wellnessMoney(form, "price", 0);
+    const currency = wellnessCurrency(form);
+    if (accessible._count.enrollments > 0 && (Number(accessible.price) !== price || accessible.currency !== currency)) {
+      throw new Error("Program price and currency are locked after the first enrollment to preserve payment history.");
+    }
 
     await db.wellnessProgram.update({
       where: { id: programId },
@@ -103,6 +110,8 @@ export async function POST(
         startDate,
         endDate,
         checkInCadenceDays: requireWellnessInteger(form, "checkInCadenceDays", 1, 365, 7),
+        price,
+        currency,
         displayOrder: wellnessInteger(form, "displayOrder", 0, 100000, 0),
         allowSelfEnrollment: String(form.get("allowSelfEnrollment")) === "true",
         status: statusRaw as WellnessProgramStatus,

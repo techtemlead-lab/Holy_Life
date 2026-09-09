@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { assertSameOrigin, readForm } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
@@ -15,13 +16,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!session) return appRedirectWithMessage("/login", "error", "Sign in to join a wellness program.", { returnTo: path });
     const runtimeSettings = await applicationRuntimeSettings();
     if (!runtimeSettings.wellnessSelfEnrollmentEnabled) throw new Error("Wellness self-enrollment is currently disabled.");
-    const program = await db.wellnessProgram.findFirst({ where: { id: programId, status: "ACTIVE", allowSelfEnrollment: true }, select: { id: true } });
+    const program = await db.wellnessProgram.findFirst({ where: { id: programId, status: "ACTIVE", allowSelfEnrollment: true }, select: { id: true, price: true } });
     if (!program) throw new Error("This program is not open for self-enrollment.");
-    await db.wellnessEnrollment.upsert({
+    const enrollment = await db.wellnessEnrollment.upsert({
       where: { programId_userId: { programId, userId: session.user.id } },
       update: { status: "ACTIVE", completedAt: null },
       create: { programId, userId: session.user.id, startedAt: new Date() },
     });
+    if (Number(program.price) > 0) {
+      await reconcilePaymentAccountForReference({
+        domain: "HEALTHCARE",
+        referenceType: "WellnessEnrollment",
+        referenceId: enrollment.id,
+      });
+      return appRedirectWithMessage(path, "success", "You joined the wellness program. Complete payment from Payments.");
+    }
     return appRedirectWithMessage(path, "success", "You joined the wellness program.");
   } catch (error) {
     console.error("Member wellness enrollment failed", error);

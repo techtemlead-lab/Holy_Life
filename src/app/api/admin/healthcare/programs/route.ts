@@ -7,7 +7,9 @@ import { appRedirectWithMessage } from "@/lib/http/redirect";
 import {
   optionalWellnessText,
   requiredWellnessText,
+  wellnessCurrency,
   wellnessInteger,
+  wellnessMoney,
   wellnessSlug,
 } from "@/lib/wellness/validation";
 import {
@@ -80,6 +82,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         startDate,
         endDate,
         checkInCadenceDays: requireWellnessInteger(form, "checkInCadenceDays", 1, 365, 7),
+        price: wellnessMoney(form, "price", 0),
+        currency: wellnessCurrency(form),
         allowSelfEnrollment: String(form.get("allowSelfEnrollment")) === "true",
         createdById: session.user.id,
         updatedById: session.user.id,

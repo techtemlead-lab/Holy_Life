@@ -32,3 +32,17 @@ export function wellnessSlug(value: string): string {
 export function wellnessProgress(form: FormData): number {
   return wellnessInteger(form, "progressPercent", 0, 100, 0);
 }
+
+export function wellnessMoney(form: FormData, key: string, fallback = 0): number {
+  const raw = String(form.get(key) ?? "").trim();
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || value > 10000000) throw new Error(`${key} is invalid.`);
+  return Math.round(value * 100) / 100;
+}
+
+export function wellnessCurrency(form: FormData, key = "currency"): string {
+  const value = String(form.get(key) ?? "BDT").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(value)) throw new Error(`${key} is invalid.`);
+  return value;
+}

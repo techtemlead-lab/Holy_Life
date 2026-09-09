@@ -139,7 +139,7 @@ export default async function UnifiedPaymentsPage({
         </div>
       ) : (
         <SectionCard title="Payment accounts">
-          <EmptyState icon="file" title="No payment account yet" description="Payment accounts appear after an appointment, order, or paid course enrollment." />
+          <EmptyState icon="file" title="No payment account yet" description="Payment accounts appear after an appointment, paid wellness program, order, or paid course enrollment." />
         </SectionCard>
       )}
     </div>

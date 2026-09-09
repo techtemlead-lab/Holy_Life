@@ -2106,6 +2106,8 @@ model WellnessProgram {
   startDate           DateTime?             @db.Date
   endDate             DateTime?             @db.Date
   checkInCadenceDays  Int                   @default(7)
+  price               Decimal               @default(0) @db.Decimal(12, 2)
+  currency            String                @default("BDT")
   allowSelfEnrollment Boolean               @default(false)
   status              WellnessProgramStatus @default(DRAFT)
   displayOrder        Int                   @default(0)

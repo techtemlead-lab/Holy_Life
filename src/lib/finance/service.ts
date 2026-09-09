@@ -67,7 +67,7 @@ export async function ensurePaymentAccount(input: {
 
 export async function reconcilePaymentAccountForReference(input: {
   domain: PaymentDomain;
-  referenceType: "Appointment" | "CommerceOrder" | "CourseEnrollment";
+  referenceType: "Appointment" | "CommerceOrder" | "CourseEnrollment" | "WellnessEnrollment";
   referenceId: string;
 }) {
   if (input.referenceType === "Appointment") {
@@ -100,6 +100,26 @@ export async function reconcilePaymentAccountForReference(input: {
       description: "Holy Life shop order",
       amountDue: order.grandTotal,
       currency: order.currency,
+    });
+  }
+
+  if (input.referenceType === "WellnessEnrollment") {
+    const enrollment = await db.wellnessEnrollment.findUnique({
+      where: { id: input.referenceId },
+      include: { program: { select: { name: true, price: true, currency: true } } },
+    });
+    if (!enrollment) throw new FinanceError("Wellness enrollment was not found.");
+    if (Number(enrollment.program.price) <= 0) return null;
+
+    return ensurePaymentAccount({
+      userId: enrollment.userId,
+      domain: "HEALTHCARE",
+      referenceType: "WellnessEnrollment",
+      referenceId: enrollment.id,
+      referenceCode: enrollment.id,
+      description: `${enrollment.program.name} wellness program`,
+      amountDue: enrollment.program.price,
+      currency: enrollment.program.currency,
     });
   }
 

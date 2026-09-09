@@ -4,6 +4,7 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { db } from "@/lib/db";
+import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { optionalWellnessText, requiredWellnessText } from "@/lib/wellness/validation";
 import {
@@ -32,7 +33,7 @@ export async function POST(
           wellnessProgramAccessWhere(session.user, "healthcare.wellness.program.manage"),
         ],
       },
-      select: { id: true, status: true, checkInCadenceDays: true },
+      select: { id: true, status: true, checkInCadenceDays: true, price: true },
     });
     if (!program) throw new Error("Wellness program was not found or is outside your assigned scope.");
     if (program.status === "ARCHIVED") throw new Error("Archived programs cannot receive new assignments.");
@@ -74,6 +75,14 @@ export async function POST(
       },
     });
 
+    if (Number(program.price) > 0) {
+      await reconcilePaymentAccountForReference({
+        domain: "HEALTHCARE",
+        referenceType: "WellnessEnrollment",
+        referenceId: enrollment.id,
+      });
+    }
+
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
@@ -84,7 +93,7 @@ export async function POST(
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    return appRedirectWithMessage(path, "success", "Member assigned to the wellness program.");
+    return appRedirectWithMessage(path, "success", Number(program.price) > 0 ? "Member assigned. Program payment account is ready." : "Member assigned to the wellness program.");
   } catch (error) {
     console.error("Wellness enrollment failed", error);
     return appRedirectWithMessage(path, "error", error instanceof Error ? error.message : "Member could not be assigned.");

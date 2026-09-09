@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { WellnessProgramStatus } from "@/generated/prisma/client";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
+import { formatMoney } from "@/lib/commerce/money";
 import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
@@ -172,6 +173,7 @@ export default async function WellnessProgramDetailPage({
               <div><span>{locale === "bn" ? "শুরু" : "Starts"}</span><strong>{wellnessDateInput(program.startDate) || "—"}</strong></div>
               <div><span>{locale === "bn" ? "শেষ" : "Ends"}</span><strong>{wellnessDateInput(program.endDate) || "—"}</strong></div>
               <div><span>{locale === "bn" ? "স্ব-নিবন্ধন" : "Self-enrollment"}</span><strong>{program.allowSelfEnrollment ? (locale === "bn" ? "চালু" : "Enabled") : (locale === "bn" ? "বন্ধ" : "Disabled")}</strong></div>
+              <div><span>{locale === "bn" ? "প্রোগ্রাম ফি" : "Program fee"}</span><strong>{Number(program.price) > 0 ? formatMoney(program.price, program.currency) : (locale === "bn" ? "ফ্রি" : "Free")}</strong></div>
             </div>
 
             <div className="wellness-operations-snapshot wellness-operations-inline" aria-label={locale === "bn" ? "অপারেশন সারাংশ" : "Operations snapshot"}>
@@ -318,6 +320,10 @@ export default async function WellnessProgramDetailPage({
                 <label><span>Status</span><select defaultValue={program.status} name="status"><option value="DRAFT">DRAFT</option><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="ARCHIVED">ARCHIVED</option></select></label>
                 <label><span>{locale === "bn" ? "সময়কাল (দিন)" : "Duration (days)"}</span><input defaultValue={program.durationDays} max={3650} min={1} name="durationDays" type="number" /></label>
                 <label><span>{locale === "bn" ? "চেক-ইন ব্যবধান" : "Check-in cadence"}</span><input defaultValue={program.checkInCadenceDays} max={365} min={1} name="checkInCadenceDays" type="number" /></label>
+                <label><span>{locale === "bn" ? "প্রোগ্রাম ফি" : "Program fee"}</span><input defaultValue={Number(program.price).toFixed(2)} disabled={participantCount > 0} min="0" name="price" step="0.01" type="number" /></label>
+                <label><span>{locale === "bn" ? "মুদ্রা" : "Currency"}</span><input defaultValue={program.currency} disabled={participantCount > 0} maxLength={3} name="currency" pattern="[A-Za-z]{3}" /></label>
+                {participantCount > 0 ? <input name="price" type="hidden" value={Number(program.price).toFixed(2)} /> : null}
+                {participantCount > 0 ? <input name="currency" type="hidden" value={program.currency} /> : null}
                 <label><span>{locale === "bn" ? "শুরুর তারিখ" : "Start date"}</span><input defaultValue={wellnessDateInput(program.startDate)} name="startDate" type="date" /></label>
                 <label><span>{locale === "bn" ? "শেষ তারিখ" : "End date"}</span><input defaultValue={wellnessDateInput(program.endDate)} name="endDate" type="date" /></label>
                 <label><span>{locale === "bn" ? "অর্ডার" : "Display order"}</span><input defaultValue={program.displayOrder} max={100000} min={0} name="displayOrder" type="number" /></label>
