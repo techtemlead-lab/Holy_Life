@@ -32,6 +32,8 @@ test("backend exposes the expected full API surface", () => {
     "src/app/api/commerce/checkout/route.ts",
     "src/app/api/learning/enroll/route.ts",
     "src/app/api/payments/gateway/sslcommerz/ipn/route.ts",
+    "src/app/api/payments/gateway/bkash/callback/route.ts",
+    "src/app/api/payments/gateway/initiate/route.ts",
     "src/app/api/internal/messaging/dispatch/route.ts",
     "src/app/api/internal/operations/report/route.ts",
   ];

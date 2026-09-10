@@ -50,11 +50,11 @@ test("V11.50 exposes program fee, payment status and payment completion in the m
   assert.match(paymentsPage, /paid wellness program/);
 });
 
-test("V11.50 keeps free wellness programs free and uses the existing manual plus SSLCOMMERZ payment rails", () => {
+test("V11.50 keeps free wellness programs free and uses the unified manual plus online payment rails", () => {
   const finance = read("src/lib/finance/service.ts");
   const dashboardPayments = read("src/app/dashboard/payments/page.tsx");
   assert.match(finance, /if \(Number\(enrollment\.program\.price\) <= 0\) return null/);
-  assert.match(dashboardPayments, /api\/payments\/gateway\/sslcommerz\/initiate/);
+  assert.match(dashboardPayments, /api\/payments\/gateway\/initiate/);
   assert.match(dashboardPayments, /api\/dashboard\/payments\/submit/);
   assert.match(dashboardPayments, /BKASH/);
 });

@@ -9,7 +9,7 @@ import { optionalText, requiredText } from "@/lib/commerce/validation";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { ensurePaymentAccount, submitManualPayment } from "@/lib/finance/service";
 import { manualPaymentMethod } from "@/lib/finance/validation";
-import { paymentGatewayAvailable } from "@/lib/payments/gateway/config";
+import { paymentGatewayProviderAvailable, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
 import { createPaymentGatewayAttempt, PaymentGatewayError } from "@/lib/payments/gateway/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -34,9 +34,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return commerceRedirect(request, "/checkout", "error", "Manual payment reference is required.");
     }
 
+    let gatewayProvider: PaymentGatewayProviderCode | null = null;
     if (paymentMethod === "ONLINE_GATEWAY") {
-      if (!paymentGatewayAvailable()) {
-        return commerceRedirect(request, "/checkout", "error", "Online payment gateway is currently unavailable.");
+      const requestedProvider = requiredText(form, "gatewayProvider", 30).toUpperCase();
+      if (requestedProvider !== "SSLCOMMERZ" && requestedProvider !== "BKASH") {
+        return commerceRedirect(request, "/checkout", "error", "Online payment provider is invalid.");
+      }
+      gatewayProvider = requestedProvider;
+      if (!paymentGatewayProviderAvailable(gatewayProvider)) {
+        return commerceRedirect(request, "/checkout", "error", "Selected online payment provider is currently unavailable.");
       }
       if (
         !session.user.email ||
@@ -127,6 +133,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (paymentMethod === "ONLINE_GATEWAY" && paymentAccount) {
       try {
         const attempt = await createPaymentGatewayAttempt({
+          provider: gatewayProvider ?? "SSLCOMMERZ",
           accountId: paymentAccount.id,
           userId: session.user.id,
           amount: Number(order.grandTotal),

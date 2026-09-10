@@ -297,7 +297,7 @@ export async function DepartmentOnlinePaymentsWorkspace({
                   <td>{attempt.user.name}<span>{attempt.user.phone ?? attempt.user.email ?? ""}</span></td>
                   <td><StatusBadge tone={tone(attempt.status)}>{attempt.status.replaceAll("_", " ")}</StatusBadge><span>{attempt.reviewReason ?? attempt.failureReason ?? ""}</span></td>
                   <td>{formatMoney(attempt.amount, attempt.currency)}</td>
-                  <td><strong>{attempt.providerTransactionId}</strong><span>{attempt.bankTransactionId ?? attempt.validationId ?? "No validated bank reference yet"}</span></td>
+                  <td><strong>{attempt.provider === "BKASH" ? "bKash" : "SSLCOMMERZ"} · {attempt.providerPaymentId ?? attempt.providerTransactionId}</strong><span>{attempt.bankTransactionId ?? attempt.validationId ?? "No validated provider reference yet"}</span></td>
                   <td>
                     {attempt.status !== "SUCCEEDED" && canManage ? (
                       <form action={`/api/admin/finance/gateways/${attempt.id}/revalidate`} method="post">

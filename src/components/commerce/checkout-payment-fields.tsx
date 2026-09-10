@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
 
 type CheckoutPaymentMethod = "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY";
 
@@ -21,9 +22,11 @@ type CheckoutPaymentLabels = {
 
 export function CheckoutPaymentFields({
   canUseOnlineGateway,
+  onlineProviders,
   labels,
 }: {
   canUseOnlineGateway: boolean;
+  onlineProviders: PaymentGatewayProviderCode[];
   labels: CheckoutPaymentLabels;
 }) {
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>("CASH_ON_DELIVERY");
@@ -70,6 +73,21 @@ export function CheckoutPaymentFields({
         <label className="commerce-checkout-field">
           <span>{labels.paymentReference}</span>
           <input name="manualPaymentReference" placeholder={labels.paymentReferencePlaceholder} />
+        </label>
+      </div>
+
+      <div
+        aria-hidden={paymentMethod !== "ONLINE_GATEWAY"}
+        className="commerce-manual-payment-fields"
+        hidden={paymentMethod !== "ONLINE_GATEWAY"}
+      >
+        <label className="commerce-checkout-field">
+          <span>Online provider</span>
+          <select defaultValue={onlineProviders[0]} name="gatewayProvider" required={paymentMethod === "ONLINE_GATEWAY"}>
+            {onlineProviders.map((provider) => (
+              <option key={provider} value={provider}>{provider === "BKASH" ? "bKash" : "SSLCOMMERZ"}</option>
+            ))}
+          </select>
         </label>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { listUserPaymentAccounts } from "@/lib/finance/queries";
 import { paymentStatusLabel } from "@/lib/finance/status";
-import { paymentGatewayAvailable } from "@/lib/payments/gateway/config";
+import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,8 @@ export default async function UnifiedPaymentsPage({
   const session = await requireAuthenticatedSession("/dashboard/payments");
   const query = await searchParams;
   const accounts = await listUserPaymentAccounts(session.user.id);
-  const onlineGatewayAvailable = paymentGatewayAvailable();
+  const onlineProviders = availablePaymentGatewayProviders();
+  const onlineGatewayAvailable = onlineProviders.length > 0;
   const onlineIdentityReady = Boolean(
     session.user.email &&
       session.user.emailVerifiedAt &&
@@ -44,7 +45,7 @@ export default async function UnifiedPaymentsPage({
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Payments" }]}
         eyebrow="Unified finance"
         title="Payments & receipts"
-        description={onlineGatewayAvailable ? "Pay online through SSLCOMMERZ or submit a manual payment for finance verification." : "Manual finance remains available. Online gateway payments are currently disabled."}
+        description={onlineGatewayAvailable ? `Pay online through ${onlineProviders.map((provider) => provider === "BKASH" ? "bKash" : "SSLCOMMERZ").join(" or ")} or submit a manual payment for finance verification.` : "Manual finance remains available. Online gateway payments are currently disabled."}
       />
 
       {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
@@ -66,9 +67,17 @@ export default async function UnifiedPaymentsPage({
               </div>
 
               {onlineGatewayAvailable && onlineIdentityReady && account.balance.outstanding >= 10 && account.currency === "BDT" && account.balance.status !== "REFUNDED" ? (
-                <form action="/api/payments/gateway/sslcommerz/initiate" className="finance-payment-form" method="post">
+                <form action="/api/payments/gateway/initiate" className="finance-payment-form" method="post">
                   <input name="accountId" type="hidden" value={account.id} />
                   <input name="requestKey" type="hidden" value={`dashboard:${account.id}:${randomUUID()}`} />
+                  <label className="form-field">
+                    <span>Gateway</span>
+                    <select defaultValue={onlineProviders[0]} name="provider" required>
+                      {onlineProviders.map((provider) => (
+                        <option key={provider} value={provider}>{provider === "BKASH" ? "bKash" : "SSLCOMMERZ"}</option>
+                      ))}
+                    </select>
+                  </label>
                   <label className="form-field">
                     <span>Online amount</span>
                     <input defaultValue={account.balance.outstanding.toFixed(2)} max={account.balance.outstanding.toFixed(2)} min="10.00" name="amount" required step="0.01" type="number" />
@@ -77,7 +86,7 @@ export default async function UnifiedPaymentsPage({
                   <label className="form-field"><span>City</span><input maxLength={80} name="city" required /></label>
                   <label className="form-field"><span>District</span><input maxLength={80} name="district" /></label>
                   <label className="form-field"><span>Postal code</span><input maxLength={30} name="postalCode" /></label>
-                  <button className="ui-button ui-button-primary" type="submit">Pay online with SSLCOMMERZ</button>
+                  <button className="ui-button ui-button-primary" type="submit">Pay online</button>
                 </form>
               ) : null}
 

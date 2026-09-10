@@ -12,7 +12,7 @@ import { intlLocale } from "@/lib/i18n/config";
 import { localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
-import { paymentGatewayAvailable } from "@/lib/payments/gateway/config";
+import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +70,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const canUseOnlineGateway = paymentGatewayAvailable() && Boolean(session.user.email && session.user.emailVerifiedAt && session.user.phone && session.user.phoneVerifiedAt);
+  const onlineProviders = availablePaymentGatewayProviders();
+  const canUseOnlineGateway = onlineProviders.length > 0 && Boolean(session.user.email && session.user.emailVerifiedAt && session.user.phone && session.user.phoneVerifiedAt);
 
   return (
     <PublicShell>
@@ -146,6 +147,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   </div>
                   <CheckoutPaymentFields
                     canUseOnlineGateway={canUseOnlineGateway}
+                    onlineProviders={onlineProviders}
                     labels={{
                       paymentOption: uiText(locale, "checkout.paymentOption"),
                       cod: uiText(locale, "checkout.cod"),

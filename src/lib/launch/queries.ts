@@ -8,8 +8,8 @@ import { messagingConfig } from "@/lib/messaging/config";
 import { operationsConfig } from "@/lib/operations/config";
 import { operationsSnapshot } from "@/lib/operations/queries";
 import {
-  paymentGatewayAvailable,
   paymentGatewayConfig,
+  paymentGatewayProviderAvailable,
 } from "@/lib/payments/gateway/config";
 
 const LEGAL_PLACEHOLDER = "must be reviewed by qualified legal counsel before client production launch";
@@ -90,26 +90,20 @@ export async function launchReadinessSnapshot() {
       : warn("phone-auth-delivery", "Phone verification delivery", "Phone-only registration and recovery remain unavailable until an authenticated phone delivery webhook is configured.", "CONFIGURATION"),
   );
 
-  if (paymentGatewayConfig.mode !== "sslcommerz" || !paymentGatewayAvailable()) {
-    checks.push(
-      block(
-        "payment-gateway",
-        "Online payment gateway",
-        "SSLCOMMERZ is disabled or credentials are not configured.",
-        "CONFIGURATION",
-      ),
-    );
+  if (!paymentGatewayProviderAvailable("SSLCOMMERZ")) {
+    checks.push(block("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ is disabled or credentials are not configured.", "CONFIGURATION"));
   } else if (paymentGatewayConfig.sslCommerzEnvironment !== "live") {
-    checks.push(
-      block(
-        "payment-gateway",
-        "Online payment gateway",
-        "SSLCOMMERZ is configured but still uses sandbox mode.",
-        "CONFIGURATION",
-      ),
-    );
+    checks.push(block("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ is configured but still uses sandbox mode.", "CONFIGURATION"));
   } else {
-    checks.push(pass("payment-gateway", "Online payment gateway", "SSLCOMMERZ live mode is configured.", "CONFIGURATION"));
+    checks.push(pass("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ live mode is configured.", "CONFIGURATION"));
+  }
+
+  if (!paymentGatewayProviderAvailable("BKASH")) {
+    checks.push(block("payment-gateway-bkash", "bKash online gateway", "bKash is disabled or credentials are not configured.", "CONFIGURATION"));
+  } else if (paymentGatewayConfig.bkashEnvironment !== "live") {
+    checks.push(block("payment-gateway-bkash", "bKash online gateway", "bKash is configured but still uses sandbox mode.", "CONFIGURATION"));
+  } else {
+    checks.push(pass("payment-gateway-bkash", "bKash online gateway", "bKash live mode is configured.", "CONFIGURATION"));
   }
 
   checks.push(
@@ -205,7 +199,7 @@ export async function launchReadinessSnapshot() {
     context: {
       appOrigin: originUrl.origin,
       paymentMode: paymentGatewayConfig.mode,
-      paymentEnvironment: paymentGatewayConfig.sslCommerzEnvironment,
+      paymentEnvironment: `sslcommerz:${paymentGatewayConfig.sslCommerzEnvironment} | bkash:${paymentGatewayConfig.bkashEnvironment}`,
       messagingMode: messagingConfig.mode,
       authDeliveryMode: authConfig.deliveryMode,
     },

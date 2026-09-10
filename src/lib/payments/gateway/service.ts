@@ -3,7 +3,8 @@ import { Prisma, type PaymentGatewayAttemptStatus } from "@/generated/prisma/cli
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { recordVerifiedGatewayPaymentInTransaction } from "@/lib/finance/service";
-import { paymentGatewayConfig, requireSslCommerzConfig } from "@/lib/payments/gateway/config";
+import { paymentGatewayConfig, requireBkashConfig, requireSslCommerzConfig, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
+import { createBkashPayment, executeBkashPayment, queryBkashPayment, type BkashPaymentResponse } from "@/lib/payments/gateway/bkash";
 import {
   createSslCommerzSession,
   querySslCommerzTransaction,
@@ -64,7 +65,7 @@ function productProfile(domain: "HEALTHCARE" | "COMMERCE" | "LEARNING") {
   return { category: "healthcare", profile: "non-physical-goods" as const };
 }
 
-export async function createPaymentGatewayAttempt(input: {
+async function createSslCommerzPaymentGatewayAttempt(input: {
   accountId: string;
   userId: string;
   amount: number;
@@ -240,6 +241,166 @@ export async function createPaymentGatewayAttempt(input: {
   }
 }
 
+
+async function createBkashPaymentGatewayAttempt(input: {
+  accountId: string;
+  userId: string;
+  amount: number;
+  idempotencyKey: string;
+  billing: BillingInput;
+}) {
+  const config = requireBkashConfig();
+  const amount = gatewayAmount(input.amount);
+  const providerKey = `bkash:${input.idempotencyKey}`.slice(0, 200);
+
+  const prepareAttempt = () => serializable(async (tx) => {
+    const duplicate = await tx.paymentGatewayAttempt.findUnique({
+      where: { userId_idempotencyKey: { userId: input.userId, idempotencyKey: providerKey } },
+    });
+    if (duplicate) return { attempt: duplicate, created: false as const };
+
+    const account = await tx.paymentAccount.findFirst({
+      where: { id: input.accountId, userId: input.userId },
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true,
+            emailVerifiedAt: true,
+            phone: true,
+            phoneVerifiedAt: true,
+          },
+        },
+        transactions: { select: { amount: true, type: true, status: true } },
+      },
+    });
+    if (!account) throw new PaymentGatewayError("Payment account was not found.");
+    if (account.status === "REFUNDED") throw new PaymentGatewayError("A refunded account cannot accept payment.");
+    if (normalizedCurrency(account.currency) !== "BDT") {
+      throw new PaymentGatewayError("bKash online payments are enabled only for BDT accounts.");
+    }
+
+    const accountUser = account.user;
+    if (!accountUser) throw new PaymentGatewayError("Online payment requires a user-owned payment account.");
+    if (!accountUser.email || !accountUser.emailVerifiedAt) {
+      throw new PaymentGatewayError("A verified email address is required for online payment.");
+    }
+    if (!accountUser.phone || !accountUser.phoneVerifiedAt) {
+      throw new PaymentGatewayError("A verified phone number is required for online payment.");
+    }
+
+    let verifiedPayments = Number(account.openingPaidAmount);
+    let verifiedRefunds = Number(account.openingRefundedAmount);
+    let pendingPayments = 0;
+    for (const transaction of account.transactions) {
+      const value = Number(transaction.amount);
+      if (transaction.type === "PAYMENT" && transaction.status === "VERIFIED") verifiedPayments += value;
+      if (transaction.type === "REFUND" && transaction.status === "VERIFIED") verifiedRefunds += value;
+      if (transaction.type === "PAYMENT" && transaction.status === "PENDING") pendingPayments += value;
+    }
+    const outstanding = Math.max(0, Number(account.amountDue) - Math.max(0, verifiedPayments - verifiedRefunds));
+    const available = Math.max(0, outstanding - pendingPayments);
+    if (amount > available + 0.001) {
+      throw new PaymentGatewayError("Online payment exceeds the available outstanding balance.");
+    }
+
+    const existingActive = await tx.paymentGatewayAttempt.findFirst({
+      where: {
+        accountId: account.id,
+        status: { in: ["CREATED", "SESSION_CREATED", "VALIDATING", "REVIEW_REQUIRED"] },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    if (existingActive) {
+      throw new PaymentGatewayError(
+        existingActive.status === "REVIEW_REQUIRED"
+          ? "A previous online payment requires finance review before another payment can be started."
+          : "Another online payment attempt is still being reconciled for this account.",
+      );
+    }
+
+    const attempt = await tx.paymentGatewayAttempt.create({
+      data: {
+        code: gatewayCode(),
+        accountId: account.id,
+        userId: input.userId,
+        provider: "BKASH",
+        status: "CREATED",
+        idempotencyKey: providerKey,
+        providerTransactionId: providerTransactionId(),
+        amount: decimal(amount),
+        currency: "BDT",
+        expiresAt: new Date(Date.now() + config.attemptTtlMinutes * 60_000),
+      },
+    });
+
+    return { attempt, created: true as const };
+  });
+
+  let prepared: Awaited<ReturnType<typeof prepareAttempt>>;
+  try {
+    prepared = await prepareAttempt();
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const duplicate = await db.paymentGatewayAttempt.findUnique({
+        where: { userId_idempotencyKey: { userId: input.userId, idempotencyKey: providerKey } },
+      });
+      if (duplicate) prepared = { attempt: duplicate, created: false as const };
+      else throw error;
+    } else {
+      throw error;
+    }
+  }
+
+  if (!prepared.created) {
+    if (prepared.attempt.status === "SESSION_CREATED" && prepared.attempt.gatewayUrl) return prepared.attempt;
+    throw new PaymentGatewayError("This bKash payment request has already been used. Refresh and try again.");
+  }
+
+  try {
+    const created = await createBkashPayment({
+      merchantInvoiceNumber: prepared.attempt.providerTransactionId,
+      payerReference: input.userId,
+      amount,
+      currency: "BDT",
+    });
+
+    return await db.paymentGatewayAttempt.update({
+      where: { id: prepared.attempt.id },
+      data: {
+        status: "SESSION_CREATED",
+        providerPaymentId: created.paymentId,
+        gatewayUrl: created.gatewayUrl,
+        providerStatus: created.providerStatus,
+        failureReason: null,
+      },
+    });
+  } catch (error) {
+    await db.paymentGatewayAttempt.update({
+      where: { id: prepared.attempt.id },
+      data: {
+        status: "FAILED",
+        failureReason: error instanceof Error ? error.message.slice(0, 500) : "bKash session creation failed.",
+        completedAt: new Date(),
+        gatewayUrl: null,
+      },
+    });
+    throw new PaymentGatewayError(error instanceof Error ? error.message : "bKash payment session could not be created.");
+  }
+}
+
+export async function createPaymentGatewayAttempt(input: {
+  provider?: PaymentGatewayProviderCode;
+  accountId: string;
+  userId: string;
+  amount: number;
+  idempotencyKey: string;
+  billing: BillingInput;
+}) {
+  if (input.provider === "BKASH") return createBkashPaymentGatewayAttempt(input);
+  return createSslCommerzPaymentGatewayAttempt(input);
+}
+
 export async function applySslCommerzValidation(input: {
   providerTransactionId: string;
   validation: SslCommerzValidation;
@@ -374,6 +535,196 @@ export async function validateAndApplySslCommerz(input: { providerTransactionId:
   return applySslCommerzValidation({ providerTransactionId: input.providerTransactionId, validation });
 }
 
+
+function bkashEvidenceIssue(
+  attempt: {
+    providerPaymentId: string | null;
+    providerTransactionId: string;
+    userId: string;
+    amount: { toString(): string };
+    currency: string;
+  },
+  payment: BkashPaymentResponse,
+): string | null {
+  if (payment.statusCode !== "0000") return "BKASH_STATUS_NOT_SUCCESS";
+  if ((payment.transactionStatus ?? "").trim().toLowerCase() !== "completed") return "BKASH_TRANSACTION_NOT_COMPLETED";
+  const paymentId = payment.paymentID || payment.paymentId || "";
+  if (!attempt.providerPaymentId || paymentId !== attempt.providerPaymentId) return "BKASH_PAYMENT_ID_MISMATCH";
+  if (!payment.trxID?.trim()) return "BKASH_TRANSACTION_ID_MISSING";
+  if (!payment.merchantInvoiceNumber || payment.merchantInvoiceNumber !== attempt.providerTransactionId) {
+    return "BKASH_INVOICE_MISMATCH";
+  }
+  if (!payment.payerReference || payment.payerReference !== attempt.userId) return "BKASH_PAYER_REFERENCE_MISMATCH";
+  if (normalizedCurrency(payment.currency) !== normalizedCurrency(attempt.currency)) return "CURRENCY_MISMATCH";
+  const actualAmount = Number(payment.amount);
+  const expectedAmount = Number(attempt.amount.toString());
+  if (!Number.isFinite(actualAmount) || Math.round(actualAmount * 100) !== Math.round(expectedAmount * 100)) {
+    return "AMOUNT_MISMATCH";
+  }
+  return null;
+}
+
+export async function applyBkashPaymentResult(input: {
+  providerPaymentId: string;
+  payment: BkashPaymentResponse;
+}) {
+  const result = await serializable(async (tx) => {
+    const attempt = await tx.paymentGatewayAttempt.findUnique({
+      where: { providerPaymentId: input.providerPaymentId },
+      include: { account: true },
+    });
+    if (!attempt || attempt.provider !== "BKASH") throw new PaymentGatewayError("bKash payment attempt was not found.");
+    if (attempt.status === "SUCCEEDED") return { attempt, credited: false, alreadyComplete: true };
+
+    const mismatch = bkashEvidenceIssue(attempt, input.payment);
+    const evidence = {
+      providerStatus: input.payment.transactionStatus || input.payment.statusMessage || null,
+      bankTransactionId: input.payment.trxID?.slice(0, 120) || attempt.bankTransactionId,
+      validatedAt: new Date(),
+    } as const;
+
+    if (mismatch) {
+      const updated = await tx.paymentGatewayAttempt.update({
+        where: { id: attempt.id },
+        data: {
+          ...evidence,
+          status: "REVIEW_REQUIRED",
+          reviewReason: mismatch,
+          failureReason: null,
+          gatewayUrl: null,
+        },
+      });
+      return { attempt: updated, credited: false, alreadyComplete: false };
+    }
+
+    const finance = await recordVerifiedGatewayPaymentInTransaction(tx, {
+      accountId: attempt.accountId,
+      userId: attempt.userId,
+      gatewayAttemptId: attempt.id,
+      amount: Number(attempt.amount),
+      transactionReference: input.payment.trxID!,
+      note: `BKASH ${attempt.providerPaymentId}`,
+    });
+
+    if (finance.conflict) {
+      const updated = await tx.paymentGatewayAttempt.update({
+        where: { id: attempt.id },
+        data: {
+          ...evidence,
+          status: "REVIEW_REQUIRED",
+          reviewReason: finance.conflict,
+          gatewayUrl: null,
+        },
+      });
+      return { attempt: updated, credited: false, alreadyComplete: false };
+    }
+
+    const updated = await tx.paymentGatewayAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        ...evidence,
+        status: "SUCCEEDED",
+        reviewReason: null,
+        failureReason: null,
+        completedAt: new Date(),
+        gatewayUrl: null,
+      },
+    });
+    return { attempt: updated, credited: Boolean(finance.transaction), alreadyComplete: false };
+  });
+
+  if (result.attempt.status === "SUCCEEDED") {
+    await createDashboardNotification({
+      userId: result.attempt.userId,
+      dedupeKey: `gateway:${result.attempt.id}:succeeded`,
+      kind: "SUCCESS",
+      department: "SYSTEM",
+      title: "bKash payment verified",
+      message: `${result.attempt.code} · BDT ${Number(result.attempt.amount).toFixed(2)}`,
+      href: "/dashboard/payments",
+    });
+  } else if (result.attempt.status === "REVIEW_REQUIRED") {
+    await createDashboardNotification({
+      userId: result.attempt.userId,
+      dedupeKey: `gateway:${result.attempt.id}:review`,
+      kind: "WARNING",
+      department: "SYSTEM",
+      title: "bKash payment is under review",
+      message: "bKash returned payment evidence that requires finance review before the account can be credited.",
+      href: "/dashboard/payments",
+    });
+  }
+
+  return result;
+}
+
+export async function executeAndApplyBkash(providerPaymentId: string) {
+  const attempt = await db.paymentGatewayAttempt.findUnique({
+    where: { providerPaymentId },
+  });
+  if (!attempt || attempt.provider !== "BKASH") throw new PaymentGatewayError("bKash payment attempt was not found.");
+  if (attempt.status === "SUCCEEDED") return { attempt, credited: false, alreadyComplete: true };
+
+  await db.paymentGatewayAttempt.updateMany({
+    where: {
+      id: attempt.id,
+      status: { in: ["CREATED", "SESSION_CREATED", "VALIDATING", "REVIEW_REQUIRED"] },
+    },
+    data: { status: "VALIDATING" },
+  });
+
+  let payment: BkashPaymentResponse;
+  try {
+    payment = await executeBkashPayment(providerPaymentId);
+  } catch (executeError) {
+    try {
+      payment = await queryBkashPayment(providerPaymentId);
+    } catch {
+      throw new PaymentGatewayError(
+        executeError instanceof Error ? executeError.message : "bKash payment execution could not be confirmed.",
+      );
+    }
+  }
+
+  if (payment.statusCode !== "0000" || (payment.transactionStatus ?? "").trim().toLowerCase() !== "completed") {
+    const message = payment.statusMessage || payment.errorMessage || "bKash did not complete the payment.";
+    const updated = await db.paymentGatewayAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        status: "FAILED",
+        providerStatus: payment.transactionStatus || payment.statusMessage || payment.statusCode || null,
+        failureReason: message.slice(0, 500),
+        completedAt: new Date(),
+        gatewayUrl: null,
+      },
+    });
+    return { attempt: updated, credited: false, alreadyComplete: false };
+  }
+
+  return applyBkashPaymentResult({ providerPaymentId, payment });
+}
+
+export async function markBkashGatewayAttemptTerminal(input: {
+  providerPaymentId: string;
+  status: Extract<PaymentGatewayAttemptStatus, "FAILED" | "CANCELLED">;
+  reason: string;
+}) {
+  return db.paymentGatewayAttempt.updateMany({
+    where: {
+      provider: "BKASH",
+      providerPaymentId: input.providerPaymentId,
+      status: { notIn: ["SUCCEEDED", "REVIEW_REQUIRED"] },
+    },
+    data: {
+      status: input.status,
+      providerStatus: input.status,
+      failureReason: input.reason.slice(0, 500),
+      completedAt: new Date(),
+      gatewayUrl: null,
+    },
+  });
+}
+
 export async function markGatewayAttemptTerminal(input: {
   providerTransactionId: string;
   status: Extract<PaymentGatewayAttemptStatus, "FAILED" | "CANCELLED">;
@@ -395,10 +746,20 @@ export async function markGatewayAttemptTerminal(input: {
   });
 }
 
+
 export async function revalidateGatewayAttempt(attemptId: string) {
   const attempt = await db.paymentGatewayAttempt.findUnique({ where: { id: attemptId } });
   if (!attempt) throw new PaymentGatewayError("Gateway payment attempt was not found.");
   if (attempt.status === "SUCCEEDED") return { attempt, credited: false, alreadyComplete: true };
+
+  if (attempt.provider === "BKASH") {
+    if (!attempt.providerPaymentId) throw new PaymentGatewayError("bKash payment id is missing from this attempt.");
+    const payment = await queryBkashPayment(attempt.providerPaymentId);
+    if (payment.statusCode !== "0000" || (payment.transactionStatus ?? "").trim().toLowerCase() !== "completed") {
+      throw new PaymentGatewayError(payment.statusMessage || "bKash does not report a completed transaction yet.");
+    }
+    return applyBkashPaymentResult({ providerPaymentId: attempt.providerPaymentId, payment });
+  }
 
   let validation: SslCommerzValidation | null = null;
   if (attempt.validationId) {
@@ -410,15 +771,21 @@ export async function revalidateGatewayAttempt(attemptId: string) {
   return applySslCommerzValidation({ providerTransactionId: attempt.providerTransactionId, validation });
 }
 
+function enabledGatewayProviders(): PaymentGatewayProviderCode[] {
+  if (paymentGatewayConfig.mode === "both") return ["SSLCOMMERZ", "BKASH"];
+  if (paymentGatewayConfig.mode === "sslcommerz") return ["SSLCOMMERZ"];
+  if (paymentGatewayConfig.mode === "bkash") return ["BKASH"];
+  return [];
+}
+
 export async function reconcileGatewayAttempts() {
-  if (paymentGatewayConfig.mode !== "sslcommerz") {
-    return { scanned: 0, completed: 0, review: 0, expired: 0, failed: 0 };
-  }
+  const providers = enabledGatewayProviders();
+  if (!providers.length) return { scanned: 0, completed: 0, review: 0, expired: 0, failed: 0 };
 
   const now = new Date();
   const attempts = await db.paymentGatewayAttempt.findMany({
     where: {
-      provider: "SSLCOMMERZ",
+      provider: { in: providers },
       status: { in: ["CREATED", "SESSION_CREATED", "VALIDATING"] },
       updatedAt: { lt: new Date(now.getTime() - 60_000) },
     },
@@ -433,15 +800,30 @@ export async function reconcileGatewayAttempts() {
 
   for (const attempt of attempts) {
     try {
-      const validation = await querySslCommerzTransaction(attempt.providerTransactionId);
-      if (validation?.val_id) {
-        const result = await applySslCommerzValidation({
-          providerTransactionId: attempt.providerTransactionId,
-          validation,
-        });
-        if (result.attempt.status === "SUCCEEDED") completed += 1;
-        if (result.attempt.status === "REVIEW_REQUIRED") review += 1;
-        continue;
+      if (attempt.provider === "BKASH") {
+        if (attempt.providerPaymentId) {
+          const payment = await queryBkashPayment(attempt.providerPaymentId);
+          if (payment.statusCode === "0000" && (payment.transactionStatus ?? "").trim().toLowerCase() === "completed") {
+            const result = await applyBkashPaymentResult({
+              providerPaymentId: attempt.providerPaymentId,
+              payment,
+            });
+            if (result.attempt.status === "SUCCEEDED") completed += 1;
+            if (result.attempt.status === "REVIEW_REQUIRED") review += 1;
+            continue;
+          }
+        }
+      } else {
+        const validation = await querySslCommerzTransaction(attempt.providerTransactionId);
+        if (validation?.val_id) {
+          const result = await applySslCommerzValidation({
+            providerTransactionId: attempt.providerTransactionId,
+            validation,
+          });
+          if (result.attempt.status === "SUCCEEDED") completed += 1;
+          if (result.attempt.status === "REVIEW_REQUIRED") review += 1;
+          continue;
+        }
       }
 
       if (attempt.expiresAt <= now) {
@@ -468,3 +850,4 @@ export async function reconcileGatewayAttempts() {
 
   return { scanned: attempts.length, completed, review, expired, failed };
 }
+

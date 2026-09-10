@@ -31,13 +31,14 @@ export default async function GatewayResultPage({ searchParams }: { searchParams
         {query.return === "failed" || query.return === "cancelled" ? (
           <div className="notice-box notice-warning">
             <strong>Gateway return received</strong>
-            <p>The browser returned as {query.return}. Final payment state still comes from signed provider evidence and server-side reconciliation.</p>
+            <p>The browser returned as {query.return}. Final payment state comes from provider-side execution/validation and server-side reconciliation.</p>
           </div>
         ) : null}
         {attempt ? (
           <div className="content-stack">
             <div><StatusBadge tone={tone(attempt.status)}>{attempt.status.replaceAll("_", " ")}</StatusBadge></div>
             <div className="finance-balance-grid">
+              <div><span>Provider</span><strong>{attempt.provider === "BKASH" ? "bKash" : "SSLCOMMERZ"}</strong></div>
               <div><span>Reference</span><strong>{attempt.account.referenceCode}</strong></div>
               <div><span>Amount</span><strong>{formatMoney(attempt.amount, attempt.currency)}</strong></div>
               <div><span>Finance receipt</span><strong>{attempt.transaction?.code ?? "Not credited yet"}</strong></div>

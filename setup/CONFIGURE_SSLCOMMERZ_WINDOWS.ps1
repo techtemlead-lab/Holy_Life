@@ -35,7 +35,7 @@ if ([string]::IsNullOrWhiteSpace($StorePassword)) { throw "Store password is req
 
 $PaymentReconcileSecret = New-RandomSecret 48
 $Payload = @{
-    PAYMENT_GATEWAY_MODE = "sslcommerz"
+    PAYMENT_GATEWAY_MODE = "both"
     SSLCOMMERZ_ENVIRONMENT = $Environment
     SSLCOMMERZ_STORE_ID = $StoreId
     SSLCOMMERZ_STORE_PASSWORD = $StorePassword

@@ -389,6 +389,7 @@ enum PaymentTransactionStatus {
 
 enum PaymentGatewayProvider {
   SSLCOMMERZ
+  BKASH
 }
 
 enum PaymentGatewayAttemptStatus {
@@ -2309,6 +2310,7 @@ model PaymentGatewayAttempt {
   status                PaymentGatewayAttemptStatus @default(CREATED)
   idempotencyKey        String
   providerTransactionId String                      @unique
+  providerPaymentId     String?                     @unique
   amount                Decimal                     @db.Decimal(12, 2)
   currency              String                      @default("BDT")
   sessionKey            String?                     @unique
