@@ -126,6 +126,11 @@ enum ClinicalConditionStatus {
   CONTROLLED
 }
 
+enum PatientVitalSource {
+  CLINICAL
+  MEMBER_SELF
+}
+
 enum AppointmentStatus {
   PENDING
   CONFIRMED
@@ -1175,11 +1180,12 @@ model ClinicalEncounter {
 }
 
 model PatientVital {
-  id                String   @id @default(cuid())
+  id                String             @id @default(cuid())
   patientId         String
   appointmentId     String?
   recordedById      String?
-  recordedAt        DateTime @default(now())
+  source            PatientVitalSource @default(CLINICAL)
+  recordedAt        DateTime           @default(now())
   heightCm          Decimal? @db.Decimal(6, 2)
   weightKg          Decimal? @db.Decimal(6, 2)
   bmi               Decimal? @db.Decimal(7, 2)
@@ -1198,6 +1204,7 @@ model PatientVital {
   recordedBy        User? @relation("PatientVitalRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@index([patientId, recordedAt])
+  @@index([patientId, source, recordedAt])
   @@index([appointmentId, recordedAt])
 }
 

@@ -138,6 +138,7 @@ export async function recordPatientVital(user: AuthenticatedUser, patientId: str
       patientId,
       appointmentId: input.appointmentId,
       recordedById: user.id,
+      source: "CLINICAL",
       heightCm: input.heightCm,
       weightKg: input.weightKg,
       bmi,
