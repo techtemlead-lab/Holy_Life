@@ -14,6 +14,12 @@ export class ClinicalError extends Error {
   }
 }
 
+function calculateBmi(heightCm: number | null, weightKg: number | null): number | null {
+  if (heightCm === null || weightKg === null || heightCm <= 0 || weightKg <= 0) return null;
+  const heightM = heightCm / 100;
+  return Math.round((weightKg / (heightM * heightM)) * 100) / 100;
+}
+
 
 async function withSerializableRetry<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -112,6 +118,21 @@ export async function recordPatientVital(user: AuthenticatedUser, patientId: str
     }
   }
 
+  let bmi: number | null = null;
+  if (input.heightCm !== null || input.weightKg !== null) {
+    const [latestHeight, latestWeight] = await Promise.all([
+      input.heightCm === null
+        ? db.patientVital.findFirst({ where: { patientId, heightCm: { not: null } }, orderBy: { recordedAt: "desc" }, select: { heightCm: true } })
+        : null,
+      input.weightKg === null
+        ? db.patientVital.findFirst({ where: { patientId, weightKg: { not: null } }, orderBy: { recordedAt: "desc" }, select: { weightKg: true } })
+        : null,
+    ]);
+    const heightCm = input.heightCm ?? (latestHeight?.heightCm ? Number(latestHeight.heightCm) : null);
+    const weightKg = input.weightKg ?? (latestWeight?.weightKg ? Number(latestWeight.weightKg) : null);
+    bmi = calculateBmi(heightCm, weightKg);
+  }
+
   return db.patientVital.create({
     data: {
       patientId,
@@ -119,6 +140,7 @@ export async function recordPatientVital(user: AuthenticatedUser, patientId: str
       recordedById: user.id,
       heightCm: input.heightCm,
       weightKg: input.weightKg,
+      bmi,
       temperatureC: input.temperatureC,
       pulseBpm: input.pulseBpm,
       systolicMmHg: input.systolicMmHg,
@@ -205,6 +227,10 @@ export async function createPrescriptionDraft(user: AuthenticatedUser, input: Pr
       diagnosis: input.diagnosis,
       notes: input.clinicalNotes,
       advice: input.advice,
+      lifestyleAdvice: input.lifestyleAdvice,
+      dietAdvice: input.dietAdvice,
+      exerciseAdvice: input.exerciseAdvice,
+      investigationAdvice: input.investigationAdvice,
       followUpDate: input.followUpDate ? dateInputToUtc(input.followUpDate) : null,
       createdBy: { connect: { id: user.id } },
       items: {
@@ -255,6 +281,10 @@ export async function updatePrescriptionDraft(user: AuthenticatedUser, prescript
         diagnosis: input.diagnosis,
         notes: input.clinicalNotes,
         advice: input.advice,
+        lifestyleAdvice: input.lifestyleAdvice,
+        dietAdvice: input.dietAdvice,
+        exerciseAdvice: input.exerciseAdvice,
+        investigationAdvice: input.investigationAdvice,
         followUpDate: input.followUpDate ? dateInputToUtc(input.followUpDate) : null,
         items: { create: input.items.map((item, index) => ({ ...item, sortOrder: index })) },
       },
@@ -309,6 +339,10 @@ export async function createPrescriptionRevision(user: AuthenticatedUser, prescr
       diagnosis: current.diagnosis,
       notes: current.notes,
       advice: current.advice,
+      lifestyleAdvice: current.lifestyleAdvice,
+      dietAdvice: current.dietAdvice,
+      exerciseAdvice: current.exerciseAdvice,
+      investigationAdvice: current.investigationAdvice,
       followUpDate: current.followUpDate,
       supersedes: { connect: { id: current.id } },
       createdBy: { connect: { id: user.id } },

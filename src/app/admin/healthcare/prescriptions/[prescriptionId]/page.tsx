@@ -72,6 +72,13 @@ export default async function PrescriptionDetailPage({
             >
               Print
             </ButtonLink>
+            <ButtonLink
+              href={`/api/admin/healthcare/prescriptions/${prescription.id}/pdf`}
+              icon="file"
+              variant="secondary"
+            >
+              Download PDF
+            </ButtonLink>
             {canViewClinicalRecord ? (
               <ButtonLink href={`/admin/healthcare/patients/${prescription.patientId}`} icon="users" variant="quiet">
                 Patient record
@@ -102,6 +109,10 @@ export default async function PrescriptionDetailPage({
                 <PrescriptionFormFields
                   appointmentId={prescription.appointmentId}
                   advice={prescription.advice}
+                  lifestyleAdvice={prescription.lifestyleAdvice}
+                  dietAdvice={prescription.dietAdvice}
+                  exerciseAdvice={prescription.exerciseAdvice}
+                  investigationAdvice={prescription.investigationAdvice}
                   diagnosis={prescription.diagnosis}
                   followUpDate={prescription.followUpDate ? utcDateToInput(prescription.followUpDate) : null}
                   items={prescription.items}
@@ -125,8 +136,24 @@ export default async function PrescriptionDetailPage({
                     <p>{prescription.notes ?? "Not recorded"}</p>
                   </div>
                   <div>
-                    <span>Advice</span>
+                    <span>General advice</span>
                     <p>{prescription.advice ?? "Not recorded"}</p>
+                  </div>
+                  <div>
+                    <span>Lifestyle advice</span>
+                    <p>{prescription.lifestyleAdvice ?? "Not recorded"}</p>
+                  </div>
+                  <div>
+                    <span>Diet advice</span>
+                    <p>{prescription.dietAdvice ?? "Not recorded"}</p>
+                  </div>
+                  <div>
+                    <span>Exercise advice</span>
+                    <p>{prescription.exerciseAdvice ?? "Not recorded"}</p>
+                  </div>
+                  <div>
+                    <span>Investigation advice</span>
+                    <p>{prescription.investigationAdvice ?? "Not recorded"}</p>
                   </div>
                   <div>
                     <span>Follow-up</span>

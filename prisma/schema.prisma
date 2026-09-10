@@ -119,6 +119,13 @@ enum PatientGender {
   PREFER_NOT_TO_SAY
 }
 
+enum ClinicalConditionStatus {
+  UNKNOWN
+  NO
+  YES
+  CONTROLLED
+}
+
 enum AppointmentStatus {
   PENDING
   CONFIRMED
@@ -1130,6 +1137,8 @@ model PatientClinicalProfile {
   familyHistory       String?
   socialHistory       String?
   clinicalNotes       String?
+  diabetesStatus      ClinicalConditionStatus @default(UNKNOWN)
+  hypertensionStatus  ClinicalConditionStatus @default(UNKNOWN)
   updatedById         String?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -1173,6 +1182,7 @@ model PatientVital {
   recordedAt        DateTime @default(now())
   heightCm          Decimal? @db.Decimal(6, 2)
   weightKg          Decimal? @db.Decimal(6, 2)
+  bmi               Decimal? @db.Decimal(7, 2)
   temperatureC      Decimal? @db.Decimal(4, 1)
   pulseBpm          Int?
   systolicMmHg      Int?
@@ -1199,9 +1209,13 @@ model Prescription {
   doctorId         String
   version          Int                @default(1)
   status           PrescriptionStatus @default(DRAFT)
-  diagnosis        String?
-  notes            String?
-  advice           String?
+  diagnosis            String?
+  notes                String?
+  advice               String?
+  lifestyleAdvice      String?
+  dietAdvice           String?
+  exerciseAdvice       String?
+  investigationAdvice  String?
   followUpDate     DateTime?           @db.Date
   supersedesId     String?             @unique
   createdById      String?

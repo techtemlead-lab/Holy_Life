@@ -7,6 +7,8 @@ export class ClinicalValidationError extends Error {
   }
 }
 
+export type ClinicalConditionStatusInput = "UNKNOWN" | "NO" | "YES" | "CONTROLLED";
+
 export type ClinicalProfileInput = {
   chronicConditions: string | null;
   currentMedications: string | null;
@@ -15,6 +17,8 @@ export type ClinicalProfileInput = {
   familyHistory: string | null;
   socialHistory: string | null;
   clinicalNotes: string | null;
+  diabetesStatus: ClinicalConditionStatusInput;
+  hypertensionStatus: ClinicalConditionStatusInput;
 };
 
 export type EncounterInput = {
@@ -53,6 +57,10 @@ export type PrescriptionItemInput = {
 
 export type PrescriptionInput = EncounterInput & {
   appointmentId: string;
+  lifestyleAdvice: string | null;
+  dietAdvice: string | null;
+  exerciseAdvice: string | null;
+  investigationAdvice: string | null;
   items: PrescriptionItemInput[];
 };
 
@@ -90,6 +98,13 @@ function optionalInteger(form: FormData, key: string, min: number, max: number):
   return value;
 }
 
+function conditionStatus(form: FormData, key: string): ClinicalConditionStatusInput {
+  const value = single(form.get(key), 20).toUpperCase();
+  if (!value) return "UNKNOWN";
+  if (value === "UNKNOWN" || value === "NO" || value === "YES" || value === "CONTROLLED") return value;
+  throw new ClinicalValidationError(`${key} is invalid.`);
+}
+
 export function readClinicalProfileForm(form: FormData): ClinicalProfileInput {
   return {
     chronicConditions: optionalText(form.get("chronicConditions"), 5000),
@@ -99,6 +114,8 @@ export function readClinicalProfileForm(form: FormData): ClinicalProfileInput {
     familyHistory: optionalText(form.get("familyHistory"), 5000),
     socialHistory: optionalText(form.get("socialHistory"), 5000),
     clinicalNotes: optionalText(form.get("clinicalNotes"), 8000),
+    diabetesStatus: conditionStatus(form, "diabetesStatus"),
+    hypertensionStatus: conditionStatus(form, "hypertensionStatus"),
   };
 }
 
@@ -184,6 +201,10 @@ export function readPrescriptionForm(form: FormData): PrescriptionInput {
   return {
     appointmentId,
     ...readEncounterForm(form),
+    lifestyleAdvice: optionalText(form.get("lifestyleAdvice"), 8000),
+    dietAdvice: optionalText(form.get("dietAdvice"), 8000),
+    exerciseAdvice: optionalText(form.get("exerciseAdvice"), 8000),
+    investigationAdvice: optionalText(form.get("investigationAdvice"), 8000),
     items: readPrescriptionItems(form),
   };
 }

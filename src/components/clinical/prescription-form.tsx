@@ -53,6 +53,10 @@ export function PrescriptionFormFields({
   diagnosis,
   notes,
   advice,
+  lifestyleAdvice,
+  dietAdvice,
+  exerciseAdvice,
+  investigationAdvice,
   followUpDate,
   items = [],
 }: {
@@ -60,6 +64,10 @@ export function PrescriptionFormFields({
   diagnosis?: string | null;
   notes?: string | null;
   advice?: string | null;
+  lifestyleAdvice?: string | null;
+  dietAdvice?: string | null;
+  exerciseAdvice?: string | null;
+  investigationAdvice?: string | null;
   followUpDate?: string | null;
   items?: PrescriptionItem[];
 }) {
@@ -95,8 +103,24 @@ export function PrescriptionFormFields({
           <textarea defaultValue={notes ?? ""} maxLength={12000} name="clinicalNotes" rows={3} />
         </label>
         <label className="form-field">
-          <span>Advice</span>
+          <span>General advice</span>
           <textarea defaultValue={advice ?? ""} maxLength={8000} name="advice" rows={3} />
+        </label>
+        <label className="form-field">
+          <span>Lifestyle advice</span>
+          <textarea defaultValue={lifestyleAdvice ?? ""} maxLength={8000} name="lifestyleAdvice" rows={3} />
+        </label>
+        <label className="form-field">
+          <span>Diet advice</span>
+          <textarea defaultValue={dietAdvice ?? ""} maxLength={8000} name="dietAdvice" rows={3} />
+        </label>
+        <label className="form-field">
+          <span>Exercise advice</span>
+          <textarea defaultValue={exerciseAdvice ?? ""} maxLength={8000} name="exerciseAdvice" rows={3} />
+        </label>
+        <label className="form-field">
+          <span>Investigation advice</span>
+          <textarea defaultValue={investigationAdvice ?? ""} maxLength={8000} name="investigationAdvice" rows={3} />
         </label>
         <label className="form-field prescription-follow-up-field">
           <span>Follow-up date</span>

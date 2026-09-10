@@ -17,6 +17,14 @@ function display(value: string | null | undefined): string {
   return value?.trim() || "Not recorded";
 }
 
+function conditionLabel(value: string | null | undefined): string {
+  if (!value || value === "UNKNOWN") return "Unknown / not assessed";
+  if (value === "NO") return "No";
+  if (value === "YES") return "Yes";
+  if (value === "CONTROLLED") return "Yes · controlled";
+  return value.replaceAll("_", " ");
+}
+
 export default async function PatientClinicalPage({
   params,
   searchParams,
@@ -111,6 +119,24 @@ export default async function PatientClinicalPage({
                     />
                   </label>
                   <label className="form-field">
+                    <span>Diabetes status</span>
+                    <select defaultValue={patient.clinicalProfile?.diabetesStatus ?? "UNKNOWN"} name="diabetesStatus">
+                      <option value="UNKNOWN">Unknown / not assessed</option>
+                      <option value="NO">No</option>
+                      <option value="YES">Yes</option>
+                      <option value="CONTROLLED">Yes · controlled</option>
+                    </select>
+                  </label>
+                  <label className="form-field">
+                    <span>Hypertension status</span>
+                    <select defaultValue={patient.clinicalProfile?.hypertensionStatus ?? "UNKNOWN"} name="hypertensionStatus">
+                      <option value="UNKNOWN">Unknown / not assessed</option>
+                      <option value="NO">No</option>
+                      <option value="YES">Yes</option>
+                      <option value="CONTROLLED">Yes · controlled</option>
+                    </select>
+                  </label>
+                  <label className="form-field">
                     <span>Past medical history</span>
                     <textarea
                       defaultValue={patient.clinicalProfile?.pastMedicalHistory ?? ""}
@@ -171,6 +197,14 @@ export default async function PatientClinicalPage({
                 <div>
                   <span>Current medications</span>
                   <p>{display(patient.clinicalProfile?.currentMedications)}</p>
+                </div>
+                <div>
+                  <span>Diabetes status</span>
+                  <p>{conditionLabel(patient.clinicalProfile?.diabetesStatus)}</p>
+                </div>
+                <div>
+                  <span>Hypertension status</span>
+                  <p>{conditionLabel(patient.clinicalProfile?.hypertensionStatus)}</p>
                 </div>
                 <div>
                   <span>Past medical history</span>
@@ -301,7 +335,8 @@ export default async function PatientClinicalPage({
                       <td>
                         <span>
                           {vital.heightCm ? `${Number(vital.heightCm)} cm` : ""}{" "}
-                          {vital.weightKg ? `· ${Number(vital.weightKg)} kg` : ""}
+                          {vital.weightKg ? `· ${Number(vital.weightKg)} kg` : ""}{" "}
+                          {vital.bmi ? `· BMI ${Number(vital.bmi).toFixed(2)}` : ""}
                         </span>
                         <span>
                           {vital.temperatureC ? `${Number(vital.temperatureC)} °C` : ""}{" "}
@@ -311,7 +346,8 @@ export default async function PatientClinicalPage({
                           {vital.systolicMmHg && vital.diastolicMmHg
                             ? `BP ${vital.systolicMmHg}/${vital.diastolicMmHg}`
                             : ""}{" "}
-                          {vital.oxygenSaturation !== null ? `· SpO₂ ${vital.oxygenSaturation}%` : ""}
+                          {vital.oxygenSaturation !== null ? `· SpO₂ ${vital.oxygenSaturation}%` : ""}{" "}
+                          {vital.bloodGlucoseMgDl ? `· Glucose ${Number(vital.bloodGlucoseMgDl)} mg/dL` : ""}
                         </span>
                       </td>
                       <td>{vital.recordedBy?.name ?? "System"}</td>
