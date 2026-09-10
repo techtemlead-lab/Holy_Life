@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
@@ -58,7 +59,12 @@ export default async function UnifiedPaymentsPage({
               key={account.id}
               title={`${paymentStatusLabel(account.domain)} · ${account.referenceCode}`}
               description={account.description}
-              action={<StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>}
+              action={
+                <div className="invoice-inline-actions">
+                  <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
+                  <Link className="ui-button ui-button-quiet" href={`/dashboard/payments/${account.id}/invoice`}>Invoice</Link>
+                </div>
+              }
             >
               <div className="finance-balance-grid">
                 <div><span>Due</span><strong>{formatMoney(account.balance.amountDue, account.currency)}</strong></div>
@@ -131,7 +137,7 @@ export default async function UnifiedPaymentsPage({
                     <tbody>
                       {account.transactions.map((transaction) => (
                         <tr key={transaction.id}>
-                          <td><strong>{transaction.code}</strong><span>{transaction.transactionReference ?? "No external reference"}</span></td>
+                          <td><Link className="invoice-receipt-link" href={`/dashboard/payments/${account.id}/receipts/${transaction.id}`}>{transaction.code}</Link><span>{transaction.transactionReference ?? "No external reference"}</span></td>
                           <td>{dateFormatter.format(transaction.createdAt)}</td>
                           <td>{paymentStatusLabel(transaction.type)}</td>
                           <td>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</td>

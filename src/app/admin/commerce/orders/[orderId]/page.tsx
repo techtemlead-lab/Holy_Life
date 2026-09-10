@@ -85,6 +85,7 @@ export default async function Page({
             },
           },
           select: {
+            id: true,
             paidAmount: true,
             refundedAmount: true,
             currency: true,
@@ -126,7 +127,12 @@ export default async function Page({
         eyebrow="Order operations"
         title={order.code}
         description={`${order.customerName} · ${order.customerPhone}`}
-        actions={<Link className="ui-button ui-button-secondary" href="/admin/commerce/orders">Back</Link>}
+        actions={
+          <div className="invoice-inline-actions">
+            <Link className="ui-button ui-button-secondary" href="/admin/commerce/orders">Back</Link>
+            <Link className="ui-button ui-button-primary" href={`/admin/commerce/orders/${order.id}/invoice`}>Invoice</Link>
+          </div>
+        }
       />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
@@ -292,12 +298,15 @@ export default async function Page({
                       <strong>{formatMoney(netPaid ?? 0, paymentAccount.currency)}</strong>
                     </div>
                   </div>
-                  <Link
-                    className="ui-button ui-button-secondary"
-                    href={`${paymentWorkspacePath("COMMERCE", "manual")}?search=${encodeURIComponent(order.code)}`}
-                  >
-                    Open finance ledger
-                  </Link>
+                  <div className="invoice-inline-actions">
+                    <Link
+                      className="ui-button ui-button-secondary"
+                      href={`${paymentWorkspacePath("COMMERCE", "manual")}?search=${encodeURIComponent(order.code)}`}
+                    >
+                      Open finance ledger
+                    </Link>
+                    <Link className="ui-button ui-button-quiet" href={`/admin/finance/invoices/${paymentAccount.id}`}>Payment invoice</Link>
+                  </div>
                 </>
               ) : canViewFinance ? (
                 <>

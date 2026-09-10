@@ -164,7 +164,12 @@ export async function DepartmentManualPaymentsWorkspace({
               key={account.id}
               title={`${account.referenceCode} · ${account.user?.name ?? "Unlinked account"}`}
               description={account.description}
-              action={<StatusBadge tone={tone(account.status)}>{paymentStatusLabel(account.status)}</StatusBadge>}
+              action={
+                <div className="invoice-inline-actions">
+                  <StatusBadge tone={tone(account.status)}>{paymentStatusLabel(account.status)}</StatusBadge>
+                  <Link className="ui-button ui-button-quiet" href={`/admin/finance/invoices/${account.id}`}>Invoice</Link>
+                </div>
+              }
             >
               <div className="finance-balance-grid">
                 <div><span>Amount due</span><strong>{formatMoney(account.amountDue, account.currency)}</strong></div>
@@ -354,7 +359,7 @@ export async function DepartmentTransactionsWorkspace({
             <tbody>
               {transactions.map((transaction) => (
                 <tr key={transaction.id}>
-                  <td><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
+                  <td><Link className="invoice-receipt-link" href={`/admin/finance/receipts/${transaction.id}`}>{transaction.code}</Link><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
                   <td><strong>{transaction.account.referenceCode}</strong><span>{transaction.account.description}</span></td>
                   <td>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></td>
                   <td>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></td>
