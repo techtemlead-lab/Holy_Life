@@ -365,6 +365,77 @@ export async function createPrescriptionRevision(user: AuthenticatedUser, prescr
   });
 }
 
+export async function repeatPrescriptionDraft(
+  user: AuthenticatedUser,
+  sourcePrescriptionId: string,
+  appointmentId: string,
+) {
+  return withSerializableRetry(async (tx) => {
+    const source = await tx.prescription.findFirst({
+      where: {
+        AND: [
+          { id: sourcePrescriptionId },
+          prescriptionAccessWhere(user, "healthcare.prescriptions.prescription.create"),
+        ],
+      },
+      include: {
+        appointment: { select: { appointmentDate: true } },
+        items: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+    if (!source) throw new ClinicalError("Source prescription is not available in your data scope.");
+    if (source.status !== "SIGNED") throw new ClinicalError("Only a signed prescription can be repeated.");
+
+    const destination = await tx.appointment.findFirst({
+      where: {
+        AND: [
+          { id: appointmentId, patientId: source.patientId, appointmentDate: { gte: source.appointment.appointmentDate } },
+          clinicalAppointmentAccessWhere(user, "healthcare.prescriptions.prescription.create"),
+          { status: { in: [...CLINICAL_VISIT_STATUSES] } },
+        ],
+      },
+      include: {
+        clinicalEncounter: true,
+        prescriptions: { select: { id: true }, take: 1 },
+      },
+    });
+    if (!destination) throw new ClinicalError("The selected repeat appointment is not available in your data scope.");
+    if (destination.prescriptions.length > 0) {
+      throw new ClinicalError("The selected appointment already has a prescription.");
+    }
+
+    return createPrescriptionWithCode(tx, {
+      code: generatePrescriptionCode(),
+      appointment: { connect: { id: destination.id } },
+      patient: { connect: { id: source.patientId } },
+      doctor: { connect: { id: destination.doctorId } },
+      diagnosis: destination.clinicalEncounter?.diagnosis ?? source.diagnosis,
+      notes: destination.clinicalEncounter?.clinicalNotes ?? source.notes,
+      advice: destination.clinicalEncounter?.advice ?? source.advice,
+      lifestyleAdvice: source.lifestyleAdvice,
+      dietAdvice: source.dietAdvice,
+      exerciseAdvice: source.exerciseAdvice,
+      investigationAdvice: source.investigationAdvice,
+      followUpDate: null,
+      createdBy: { connect: { id: user.id } },
+      items: {
+        create: source.items.map((item, index) => ({
+          sortOrder: index,
+          medicineName: item.medicineName,
+          genericName: item.genericName,
+          strength: item.strength,
+          dose: item.dose,
+          route: item.route,
+          frequency: item.frequency,
+          duration: item.duration,
+          quantity: item.quantity,
+          instructions: item.instructions,
+        })),
+      },
+    });
+  });
+}
+
 export async function voidPrescription(user: AuthenticatedUser, prescriptionId: string, reason: string) {
   return withSerializableRetry(async (tx) => {
     const prescription = await tx.prescription.findFirst({

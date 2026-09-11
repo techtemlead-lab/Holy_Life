@@ -165,6 +165,13 @@ enum PrescriptionStatus {
   VOIDED
 }
 
+enum PrescriptionAdviceTemplateKind {
+  GENERAL
+  LIFESTYLE
+  DIET
+  EXERCISE
+}
+
 enum ProductStatus {
   DRAFT
   ACTIVE
@@ -1272,6 +1279,70 @@ model PrescriptionItem {
   prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
   @@index([prescriptionId, sortOrder])
+}
+
+model MedicineCatalog {
+  id                String   @id @default(cuid())
+  name              String
+  genericName       String?
+  strength          String?
+  dosageForm        String?
+  route             String?
+  notes             String?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  medicineTemplates PrescriptionMedicineTemplate[]
+
+  @@index([isActive, name])
+  @@index([genericName])
+}
+
+model PrescriptionMedicineTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  medicineId   String?
+  medicineName String
+  genericName  String?
+  strength     String?
+  dose         String
+  route        String?
+  frequency    String
+  duration     String
+  quantity     String?
+  instructions String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  medicine     MedicineCatalog? @relation(fields: [medicineId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, name])
+  @@index([medicineId])
+}
+
+model PrescriptionAdviceTemplate {
+  id        String                         @id @default(cuid())
+  name      String
+  kind      PrescriptionAdviceTemplateKind
+  content   String
+  isActive  Boolean                        @default(true)
+  createdAt DateTime                       @default(now())
+  updatedAt DateTime                       @updatedAt
+
+  @@index([kind, isActive, name])
+}
+
+model PrescriptionInvestigationTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  content   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, name])
 }
 
 model ProductCategory {

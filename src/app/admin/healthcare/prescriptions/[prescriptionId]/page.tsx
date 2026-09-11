@@ -7,7 +7,10 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatDisplayDate, utcDateToInput } from "@/lib/appointments/time";
+import { clinicalAppointmentAccessWhere } from "@/lib/clinical/access";
+import { loadPrescriptionFormLibrary } from "@/lib/clinical/prescription-library";
 import { getAdminPrescription } from "@/lib/clinical/queries";
+import { db } from "@/lib/db";
 import { prescriptionStatusLabel, prescriptionStatusTone } from "@/lib/clinical/status";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +54,29 @@ export default async function PrescriptionDetailPage({
     hasPermission(session.user, "healthcare.prescriptions.prescription.sign") &&
     prescription.status === "SIGNED" &&
     (session.user.isSuperAdmin || prescription.doctor.userId === session.user.id);
+  const canManageLibrary = hasPermission(session.user, "healthcare.prescriptions.prescription.edit");
+  const canRepeat =
+    hasPermission(session.user, "healthcare.prescriptions.prescription.create") &&
+    prescription.status === "SIGNED";
+
+  const [library, repeatAppointments] = await Promise.all([
+    canEdit ? loadPrescriptionFormLibrary() : Promise.resolve(undefined),
+    canRepeat
+      ? db.appointment.findMany({
+          where: {
+            AND: [
+              { patientId: prescription.patientId, appointmentDate: { gte: prescription.appointment.appointmentDate } },
+              clinicalAppointmentAccessWhere(session.user, "healthcare.prescriptions.prescription.create"),
+              { status: { in: ["CHECKED_IN", "IN_CONSULTATION", "COMPLETED"] } },
+              { prescriptions: { none: {} } },
+            ],
+          },
+          include: { doctor: { select: { name: true } } },
+          orderBy: [{ appointmentDate: "desc" }, { startTime: "desc" }],
+          take: 50,
+        })
+      : Promise.resolve([]),
+  ]);
 
   return (
     <div className="clinical-workflow-page prescription-detail-page">
@@ -79,6 +105,18 @@ export default async function PrescriptionDetailPage({
             >
               Download PDF
             </ButtonLink>
+            <ButtonLink
+              href={`/admin/healthcare/prescriptions/compare?source=${prescription.id}`}
+              icon="reports"
+              variant="secondary"
+            >
+              Compare history
+            </ButtonLink>
+            {canManageLibrary ? (
+              <ButtonLink href="/admin/healthcare/prescriptions/library" icon="book" variant="quiet">
+                Medicine & templates
+              </ButtonLink>
+            ) : null}
             {canViewClinicalRecord ? (
               <ButtonLink href={`/admin/healthcare/patients/${prescription.patientId}`} icon="users" variant="quiet">
                 Patient record
@@ -116,6 +154,7 @@ export default async function PrescriptionDetailPage({
                   diagnosis={prescription.diagnosis}
                   followUpDate={prescription.followUpDate ? utcDateToInput(prescription.followUpDate) : null}
                   items={prescription.items}
+                  library={library}
                   notes={prescription.notes}
                 />
                 <div className="admin-form-actions prescription-primary-actions">
@@ -259,6 +298,34 @@ export default async function PrescriptionDetailPage({
                   </div>
                 ) : null}
               </div>
+            </SectionCard>
+          ) : null}
+
+          {canRepeat ? (
+            <SectionCard
+              description="Repeat prescription creates a separate new draft for a later eligible visit. It does not change or supersede this signed history."
+              title="Repeat prescription"
+            >
+              {repeatAppointments.length ? (
+                <form action={`/api/admin/healthcare/prescriptions/${prescription.id}/repeat`} className="admin-form-stack" method="post">
+                  <label className="form-field">
+                    <span>New appointment</span>
+                    <select name="appointmentId" required defaultValue="">
+                      <option disabled value="">Select eligible visit</option>
+                      {repeatAppointments.map((appointment) => (
+                        <option key={appointment.id} value={appointment.id}>
+                          {appointment.code} · {formatDisplayDate(appointment.appointmentDate)} · {appointment.doctor.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="admin-form-actions">
+                    <button className="ui-button ui-button-secondary" type="submit">Create repeat draft</button>
+                  </div>
+                </form>
+              ) : (
+                <p className="muted-copy">No eligible later visit without a prescription is currently available for this patient.</p>
+              )}
             </SectionCard>
           ) : null}
         </div>
