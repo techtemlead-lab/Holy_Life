@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { requirePermission } from "@/lib/auth/authorization";
 import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { formatMoney } from "@/lib/commerce/money";
@@ -129,6 +130,11 @@ export default async function Page({
         description={`${order.customerName} · ${order.customerPhone}`}
         actions={
           <div className="invoice-inline-actions">
+            <WhatsAppQuickButton
+              contextId={order.id}
+              contextType="ORDER"
+              returnTo={`/admin/commerce/orders/${order.id}`}
+            />
             <Link className="ui-button ui-button-secondary" href="/admin/commerce/orders">Back</Link>
             <Link className="ui-button ui-button-primary" href={`/admin/commerce/orders/${order.id}/invoice`}>Invoice</Link>
           </div>

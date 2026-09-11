@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { WellnessProgressCharts } from "@/components/wellness/progress-charts";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
@@ -93,6 +94,11 @@ export default async function WellnessParticipantPage({
       <PageHeader
         actions={(
           <div className="button-row">
+            <WhatsAppQuickButton
+              contextId={enrollment.id}
+              contextType="PROGRAM"
+              returnTo={`/admin/healthcare/programs/${program.id}/participants/${enrollment.id}`}
+            />
             <ButtonLink href={`/admin/healthcare/programs/${program.id}`} variant="quiet">{locale === "bn" ? "প্রোগ্রামে ফিরুন" : "Back to program"}</ButtonLink>
             <ButtonLink href={`/admin/healthcare/programs/${program.id}/participants/${enrollment.id}/transformation-report`} variant="secondary">{locale === "bn" ? "রূপান্তর রিপোর্ট" : "Transformation report"}</ButtonLink>
           </div>

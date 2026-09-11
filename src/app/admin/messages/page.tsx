@@ -4,6 +4,7 @@ import { hasPermission } from "@/lib/auth/session";
 import { messagingConfig } from "@/lib/messaging/config";
 import { messagingAdminSnapshot } from "@/lib/messaging/queries";
 import { maskedTarget } from "@/lib/messaging/validation";
+import { QUICK_WHATSAPP_TEMPLATE_GUIDE } from "@/lib/messaging/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -135,8 +136,43 @@ export default async function AdminMessagesPage({
         <select aria-label="Filter communications by automation" className="management-filter-control" defaultValue={automation} name="automation"><option value="">All automations</option>{AUTOMATION_KINDS.map((kind) => <option key={kind} value={kind}>{automationLabel(kind)}</option>)}</select>
       </ManagementSearch>
 
+      {canManageTemplates ? <SectionCard title="WhatsApp quick templates" description="Optional managed templates for patient, appointment, prescription, order, and wellness click-to-chat actions. When no active matching template exists, Holy Life uses a safe built-in message.">
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Context</th><th>Exact template code</th><th>Available variables</th></tr></thead>
+            <tbody>{QUICK_WHATSAPP_TEMPLATE_GUIDE.map((item) => <tr key={item.code}><td><strong>{item.context}</strong></td><td>{item.code}</td><td>{item.variables}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </SectionCard> : null}
+
       {canViewTemplates || canManageTemplates ? <SectionCard title="Templates">
-        <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Template</th><th>Channel</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>{templates.map((template) => <tr key={template.id}><td><strong>{template.code}</strong><span>{template.name}</span></td><td>{template.channel}</td><td>{template.department ?? "SYSTEM"}</td><td><StatusBadge tone={tone(template.status)}>{template.status}</StatusBadge></td><td>{canManageTemplates ? <form action={`/api/admin/messages/templates/${template.id}/status`} method="post"><select defaultValue={template.status} name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select><button className="ui-button ui-button-quiet" type="submit">Update</button></form> : "—"}</td></tr>)}</tbody></table></div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Template</th><th>Channel</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {templates.map((template) => <tr key={template.id}>
+                <td><strong>{template.code}</strong><span>{template.name}</span></td>
+                <td>{template.channel}</td>
+                <td>{template.department ?? "SYSTEM"}</td>
+                <td><StatusBadge tone={tone(template.status)}>{template.status}</StatusBadge></td>
+                <td>{canManageTemplates ? <details>
+                  <summary className="ui-button ui-button-quiet">Edit</summary>
+                  <form action={`/api/admin/messages/templates/${template.id}`} className="admin-form-stack messaging-template-edit-form" method="post">
+                    <label className="form-field"><span>Name</span><input defaultValue={template.name} maxLength={120} name="name" required /></label>
+                    <div className="two-column-grid">
+                      <label className="form-field"><span>Channel</span><select defaultValue={template.channel} name="channel"><option value="EMAIL">Email</option><option value="SMS">SMS</option><option value="WHATSAPP">WhatsApp</option></select></label>
+                      <label className="form-field"><span>Status</span><select defaultValue={template.status} name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select></label>
+                    </div>
+                    <label className="form-field"><span>Department</span><select defaultValue={template.department ?? "SYSTEM"} name="department"><option>HEALTHCARE</option><option>COMMERCE</option><option>LEARNING</option><option>WEBSITE</option><option>SYSTEM</option></select></label>
+                    <label className="form-field"><span>Email subject</span><input defaultValue={template.subject ?? ""} maxLength={240} name="subject" /></label>
+                    <label className="form-field"><span>Body</span><textarea defaultValue={template.body} maxLength={4000} name="body" required rows={5} /></label>
+                    <button className="ui-button ui-button-primary" type="submit">Save template</button>
+                  </form>
+                </details> : "—"}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
         {!templates.length ? <p>No template matches this search.</p> : null}
       </SectionCard> : null}
 
@@ -162,7 +198,7 @@ export default async function AdminMessagesPage({
         </form>
       </SectionCard> : null}
 
-      {canManageTemplates ? <SectionCard title="Add message template">
+      {canManageTemplates ? <SectionCard title="Add message template" description="Create Email, SMS, or WhatsApp templates. Use the exact WA_* quick-template codes above to override built-in click-to-chat messages.">
         <form action="/api/admin/messages/templates" className="admin-form-stack" method="post">
           <div className="two-column-grid"><label className="form-field"><span>Code</span><input maxLength={80} name="code" placeholder="APPOINTMENT_REMINDER" required /></label><label className="form-field"><span>Name</span><input maxLength={120} name="name" required /></label></div>
           <div className="two-column-grid"><label className="form-field"><span>Channel</span><select defaultValue="EMAIL" name="channel"><option value="EMAIL">Email</option><option value="SMS">SMS</option><option value="WHATSAPP">WhatsApp</option></select></label><label className="form-field"><span>Status</span><select defaultValue="DRAFT" name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option></select></label></div>

@@ -8,6 +8,7 @@ import {
   SlotPicker,
 } from "@/components/appointments/appointment-ui";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
@@ -94,6 +95,11 @@ export default async function AppointmentDetailPage({
         title={appointment.code}
         actions={
           <div className="page-action-group">
+            <WhatsAppQuickButton
+              contextId={appointment.id}
+              contextType="APPOINTMENT"
+              returnTo={`/admin/healthcare/appointments/${appointment.id}`}
+            />
             <ButtonLink href={`/admin/healthcare/appointments/${appointment.id}/print`} icon="file">
               Print slip
             </ButtonLink>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppointmentStatusBadge } from "@/components/appointments/appointment-ui";
 import { ClinicalFlash } from "@/components/clinical/clinical-flash";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
@@ -71,6 +72,11 @@ export default async function PatientClinicalPage({
         title={patient.patientCode}
         actions={
           <div className="page-action-group">
+            <WhatsAppQuickButton
+              contextId={patient.id}
+              contextType="PATIENT"
+              returnTo={`/admin/healthcare/patients/${patient.id}`}
+            />
             <ButtonLink href="/admin/healthcare/prescriptions" icon="file" variant="secondary">
               Prescriptions
             </ButtonLink>
