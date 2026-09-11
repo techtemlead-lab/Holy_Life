@@ -303,6 +303,11 @@ enum WellnessEnrollmentStatus {
   CANCELLED
 }
 
+enum WellnessTransformationImageKind {
+  BEFORE
+  AFTER
+}
+
 enum SupportTicketStatus {
   OPEN
   IN_PROGRESS
@@ -2193,6 +2198,7 @@ model WellnessEnrollment {
   currentMilestone   WellnessMilestone?        @relation("WellnessEnrollmentCurrentMilestone", fields: [currentMilestoneId], references: [id], onDelete: SetNull)
   assignedBy         User?                    @relation("WellnessEnrollmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
   checkIns           WellnessCheckIn[]
+  transformationImages WellnessTransformationImage[]
 
   @@unique([programId, userId])
   @@index([userId, status, updatedAt])
@@ -2209,6 +2215,8 @@ model WellnessCheckIn {
   adherencePercent Int?
   energyScore      Int?
   note             String?
+  coachFeedback    String?
+  doctorFeedback   String?
   createdAt        DateTime           @default(now())
 
   enrollment       WellnessEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
@@ -2216,6 +2224,26 @@ model WellnessCheckIn {
 
   @@index([enrollmentId, createdAt])
   @@index([recordedById, createdAt])
+}
+
+model WellnessTransformationImage {
+  id           String                           @id @default(cuid())
+  enrollmentId String
+  kind         WellnessTransformationImageKind
+  data         Bytes                            @db.ByteA
+  mimeType     String
+  fileName     String
+  fileSize     Int
+  sha256       String
+  uploadedById String?
+  createdAt    DateTime                         @default(now())
+  updatedAt    DateTime                         @updatedAt
+
+  enrollment   WellnessEnrollment               @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, kind])
+  @@index([enrollmentId, updatedAt])
+  @@index([uploadedById, updatedAt])
 }
 
 model SupportTicket {

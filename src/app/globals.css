@@ -22675,3 +22675,330 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 }
 /* === END V11.52 GENERATED INVOICES / RECEIPTS === */
+
+/* ==========================================================================
+   V11.55 — Advanced Wellness Tracking
+   ========================================================================== */
+
+.wellness-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.wellness-chart-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 14px;
+}
+
+.wellness-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.wellness-chart-heading h3,
+.wellness-transformation-editor h3,
+.wellness-report-section h2 {
+  margin: 0;
+}
+
+.wellness-chart-heading p {
+  margin: 3px 0 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.wellness-chart-heading > strong {
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.wellness-line-chart {
+  display: block;
+  width: 100%;
+  min-height: 170px;
+  overflow: visible;
+  color: var(--primary-strong);
+}
+
+.wellness-chart-gridline {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wellness-chart-line {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wellness-chart-line-secondary {
+  opacity: .55;
+  stroke-dasharray: 8 5;
+}
+
+.wellness-chart-dot {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.wellness-chart-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+.wellness-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.wellness-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wellness-chart-key {
+  width: 18px;
+  border-top: 3px solid var(--primary-strong);
+}
+
+.wellness-chart-key.secondary {
+  opacity: .55;
+  border-top-style: dashed;
+}
+
+.wellness-transformation-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 16px 16px;
+}
+
+.wellness-transformation-editor,
+.wellness-transformation-pair figure {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 12px;
+}
+
+.wellness-transformation-editor img,
+.wellness-transformation-pair figure img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.wellness-transformation-pair figcaption {
+  font-weight: 800;
+}
+
+.wellness-transformation-empty {
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  text-align: center;
+  padding: 18px;
+}
+
+.wellness-transformation-editor .panel-form {
+  padding: 0;
+}
+
+.content-stack.compact {
+  gap: 5px;
+}
+
+.wellness-report-shell {
+  min-height: 100vh;
+  background: var(--surface-soft);
+  padding: 24px;
+}
+
+.wellness-report-toolbar {
+  width: min(1120px, 100%);
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wellness-transformation-report {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 28px;
+}
+
+.wellness-report-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+}
+
+.wellness-report-header h1 {
+  margin: 5px 0 4px;
+  font-size: 28px;
+}
+
+.wellness-report-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.wellness-report-status {
+  min-width: 150px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  align-content: start;
+  text-align: right;
+}
+
+.wellness-report-status span,
+.wellness-report-summary-grid span,
+.wellness-report-kpis span {
+  color: var(--text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.wellness-report-summary-grid,
+.wellness-report-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wellness-report-summary-grid > div,
+.wellness-report-kpis > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--border);
+  padding: 11px 12px;
+}
+
+.wellness-report-summary-grid .wide {
+  grid-column: span 4;
+}
+
+.wellness-report-kpis strong {
+  font-size: 18px;
+}
+
+.wellness-report-kpis small {
+  color: var(--text-muted);
+}
+
+.wellness-report-section {
+  display: grid;
+  gap: 10px;
+}
+
+.wellness-report-section > .wellness-chart-grid,
+.wellness-report-section > .wellness-transformation-pair {
+  padding: 0;
+}
+
+.wellness-report-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .wellness-chart-grid,
+  .wellness-transformation-pair,
+  .wellness-report-summary-grid,
+  .wellness-report-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wellness-report-summary-grid .wide {
+    grid-column: auto;
+  }
+
+  .wellness-report-header,
+  .wellness-report-footer {
+    flex-direction: column;
+  }
+
+  .wellness-report-status {
+    text-align: left;
+  }
+}
+
+@media (max-width: 760px) {
+  .wellness-chart-grid,
+  .wellness-transformation-pair {
+    padding: 10px 12px 12px;
+  }
+
+  .wellness-report-shell {
+    padding: 10px;
+  }
+
+  .wellness-transformation-report {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .wellness-report-shell {
+    padding: 0;
+    background: white;
+  }
+
+  .wellness-report-toolbar {
+    display: none;
+  }
+
+  .wellness-transformation-report {
+    width: 100%;
+    border: 0;
+    padding: 8mm;
+  }
+
+  .wellness-chart-card,
+  .wellness-transformation-pair figure,
+  .wellness-report-summary-grid > div,
+  .wellness-report-kpis > div {
+    break-inside: avoid;
+  }
+}

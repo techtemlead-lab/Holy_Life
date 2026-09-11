@@ -50,6 +50,8 @@ export async function POST(
     const adherencePercent = optionalWellnessInteger(form, "adherencePercent", 0, 100);
     const energyScore = optionalWellnessInteger(form, "energyScore", 1, 5);
     const note = optionalWellnessText(form, "note", 1000);
+    const coachFeedback = optionalWellnessText(form, "coachFeedback", 1500);
+    const doctorFeedback = optionalWellnessText(form, "doctorFeedback", 1500);
     const recordedAt = new Date();
     const nextCheckInAt = enrollment.status === "ACTIVE" && !enrollment.pausedAt
       ? addUtcDays(recordedAt, program.checkInCadenceDays)
@@ -64,6 +66,8 @@ export async function POST(
           adherencePercent,
           energyScore,
           note,
+          coachFeedback,
+          doctorFeedback,
         },
       }),
       db.wellnessEnrollment.update({
@@ -82,7 +86,15 @@ export async function POST(
       department: "HEALTHCARE",
       targetType: "WellnessCheckIn",
       targetId: checkIn.id,
-      metadata: { programId, enrollmentId, progressPercent, adherencePercent, energyScore },
+      metadata: {
+        programId,
+        enrollmentId,
+        progressPercent,
+        adherencePercent,
+        energyScore,
+        hasCoachFeedback: Boolean(coachFeedback),
+        hasDoctorFeedback: Boolean(doctorFeedback),
+      },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

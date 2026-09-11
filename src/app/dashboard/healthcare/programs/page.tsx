@@ -76,6 +76,10 @@ export default async function MemberWellnessProgramsPage({ searchParams }: { sea
                 );
               })() : <div className="notice-box"><strong>{locale === "bn" ? "ফি" : "Fee"}</strong><p>{locale === "bn" ? "ফ্রি প্রোগ্রাম" : "Free program"}</p></div>}
               {enrollment.goal ? <div className="notice-box"><strong>{locale === "bn" ? "লক্ষ্য" : "Goal"}</strong><p>{enrollment.goal}</p></div> : null}
+              <div className="button-row">
+                <ButtonLink href={`/dashboard/healthcare/programs/${enrollment.id}`} variant="secondary">{locale === "bn" ? "অগ্রগতি খুলুন" : "Open tracking"}</ButtonLink>
+                <ButtonLink href={`/dashboard/healthcare/programs/${enrollment.id}/transformation-report`} variant="quiet">{locale === "bn" ? "রূপান্তর রিপোর্ট" : "Transformation report"}</ButtonLink>
+              </div>
             </article>
           ))}
           {enrollments.length === 0 ? <p className="muted-copy">{locale === "bn" ? "এখনো কোনো প্রোগ্রাম আপনার অ্যাকাউন্টে যুক্ত হয়নি।" : "No wellness program is assigned to your account yet."}</p> : null}

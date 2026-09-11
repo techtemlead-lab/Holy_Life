@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { WellnessProgressCharts } from "@/components/wellness/progress-charts";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { loadWellnessTrackingSeries } from "@/lib/wellness/tracking";
 import { wellnessDateInput, wellnessProgramAccessWhere } from "@/lib/wellness/operations";
 
 export const dynamic = "force-dynamic";
@@ -71,20 +73,30 @@ export default async function WellnessParticipantPage({
         orderBy: { createdAt: "desc" },
         take: 30,
       },
+      transformationImages: { select: { kind: true } },
       _count: { select: { checkIns: true } },
     },
   });
   if (!enrollment) notFound();
 
+  const trackingSeries = await loadWellnessTrackingSeries(enrollment.userId, { from: enrollment.enrolledAt, to: enrollment.completedAt });
   const latestCheckIn = enrollment.checkIns[0] ?? null;
   const lifecycleState = participantState(enrollment.status, enrollment.pausedAt);
   const participantContact = enrollment.user.email ?? enrollment.user.phone ?? "—";
   const programName = locale === "bn" ? program.nameBn || program.name : program.name;
+  const hasBeforeImage = enrollment.transformationImages.some((image) => image.kind === "BEFORE");
+  const hasAfterImage = enrollment.transformationImages.some((image) => image.kind === "AFTER");
+  const transformationImageBase = `/api/admin/healthcare/programs/${program.id}/enrollments/${enrollment.id}/transformation-images`;
 
   return (
     <>
       <PageHeader
-        actions={<ButtonLink href={`/admin/healthcare/programs/${program.id}`} variant="quiet">{locale === "bn" ? "প্রোগ্রামে ফিরুন" : "Back to program"}</ButtonLink>}
+        actions={(
+          <div className="button-row">
+            <ButtonLink href={`/admin/healthcare/programs/${program.id}`} variant="quiet">{locale === "bn" ? "প্রোগ্রামে ফিরুন" : "Back to program"}</ButtonLink>
+            <ButtonLink href={`/admin/healthcare/programs/${program.id}/participants/${enrollment.id}/transformation-report`} variant="secondary">{locale === "bn" ? "রূপান্তর রিপোর্ট" : "Transformation report"}</ButtonLink>
+          </div>
+        )}
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: locale === "bn" ? "সুস্থতা প্রোগ্রাম" : "Wellness programs", href: "/admin/healthcare/programs" },
@@ -129,6 +141,49 @@ export default async function WellnessParticipantPage({
         </SectionCard>
       </div>
 
+      <SectionCard
+        title={locale === "bn" ? "স্বাস্থ্য অগ্রগতি" : "Health progress"}
+        description={locale === "bn" ? "ওজন, BMI, রক্তচাপ এবং ব্লাড সুগারের সময়ভিত্তিক অগ্রগতি।" : "Longitudinal weight, BMI, blood-pressure, and blood-glucose tracking from clinical and member-entered vitals."}
+      >
+        <WellnessProgressCharts series={trackingSeries} />
+      </SectionCard>
+
+      <SectionCard
+        title={locale === "bn" ? "আগে / পরে ছবি" : "Before / after transformation images"}
+        description={locale === "bn" ? "ছবিগুলো private clinical media হিসেবে সংরক্ষিত হয় এবং অনুমতি ছাড়া দেখা যায় না।" : "Images are stored as private wellness media and are served only after member ownership or healthcare permission checks."}
+      >
+        <div className="wellness-transformation-pair">
+          {(["BEFORE", "AFTER"] as const).map((kind) => {
+            const hasImage = kind === "BEFORE" ? hasBeforeImage : hasAfterImage;
+            const label = kind === "BEFORE" ? (locale === "bn" ? "আগের ছবি" : "Before") : (locale === "bn" ? "পরের ছবি" : "After");
+            return (
+              <article className="wellness-transformation-editor" key={kind}>
+                <h3>{label}</h3>
+                {hasImage ? (
+                  // Private authenticated route; Next Image optimization must not bypass the viewer session.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt={`${enrollment.user.name} ${kind.toLowerCase()} transformation`} src={`${transformationImageBase}/${kind}`} />
+                ) : <div className="wellness-transformation-empty">{locale === "bn" ? "কোনো ছবি নেই" : "No image uploaded"}</div>}
+                {canManage ? (
+                  <div className="content-stack">
+                    <form action={`${transformationImageBase}/${kind}`} className="panel-form" encType="multipart/form-data" method="post">
+                      <input accept="image/jpeg,image/png,image/webp" name="image" required type="file" />
+                      <button className="ui-button ui-button-secondary" type="submit">{hasImage ? (locale === "bn" ? "ছবি বদলান" : "Replace image") : (locale === "bn" ? "ছবি আপলোড" : "Upload image")}</button>
+                    </form>
+                    {hasImage ? (
+                      <form action={`${transformationImageBase}/${kind}`} method="post">
+                        <input name="action" type="hidden" value="remove" />
+                        <button className="ui-button ui-button-quiet" type="submit">{locale === "bn" ? "ছবি সরান" : "Remove image"}</button>
+                      </form>
+                    ) : null}
+                  </div>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      </SectionCard>
+
       <div className="wellness-participant-workspace">
         <SectionCard
           title={locale === "bn" ? "অংশগ্রহণ পরিকল্পনা" : "Participation plan"}
@@ -161,7 +216,11 @@ export default async function WellnessParticipantPage({
                 <label><span>{locale === "bn" ? "প্ল্যান অনুসরণ %" : "Adherence %"}</span><input max={100} min={0} name="adherencePercent" type="number" /></label>
                 <label><span>{locale === "bn" ? "এনার্জি (১–৫)" : "Energy (1–5)"}</span><input max={5} min={1} name="energyScore" type="number" /></label>
               </div>
-              <label className="wellness-checkin-note"><span>{locale === "bn" ? "চেক-ইন নোট" : "Check-in note"}</span><textarea maxLength={1000} name="note" rows={4} /></label>
+              <label className="wellness-checkin-note"><span>{locale === "bn" ? "সাপ্তাহিক অগ্রগতি নোট" : "Weekly progress note"}</span><textarea maxLength={1000} name="note" rows={4} /></label>
+              <div className="form-grid two">
+                <label><span>{locale === "bn" ? "কোচ ফিডব্যাক" : "Coach feedback"}</span><textarea maxLength={1500} name="coachFeedback" rows={4} /></label>
+                <label><span>{locale === "bn" ? "ডাক্তার ফিডব্যাক" : "Doctor feedback"}</span><textarea maxLength={1500} name="doctorFeedback" rows={4} /></label>
+              </div>
               <button className="ui-button ui-button-primary" type="submit">{locale === "bn" ? "চেক-ইন রেকর্ড" : "Record check-in"}</button>
             </form>
           ) : (
@@ -177,7 +236,7 @@ export default async function WellnessParticipantPage({
         <div className="data-table-wrap">
           <table className="data-table wellness-checkin-table">
             <thead>
-              <tr><th>{locale === "bn" ? "তারিখ" : "Date"}</th><th>{locale === "bn" ? "অগ্রগতি" : "Progress"}</th><th>{locale === "bn" ? "Adherence" : "Adherence"}</th><th>{locale === "bn" ? "Energy" : "Energy"}</th><th>{locale === "bn" ? "নোট" : "Note"}</th><th>{locale === "bn" ? "রেকর্ড করেছেন" : "Recorded by"}</th></tr>
+              <tr><th>{locale === "bn" ? "তারিখ" : "Date"}</th><th>{locale === "bn" ? "অগ্রগতি" : "Progress"}</th><th>{locale === "bn" ? "Adherence" : "Adherence"}</th><th>{locale === "bn" ? "Energy" : "Energy"}</th><th>{locale === "bn" ? "নোট / ফিডব্যাক" : "Note / feedback"}</th><th>{locale === "bn" ? "রেকর্ড করেছেন" : "Recorded by"}</th></tr>
             </thead>
             <tbody>
               {enrollment.checkIns.map((checkIn) => (
@@ -186,7 +245,14 @@ export default async function WellnessParticipantPage({
                   <td>{checkIn.progressPercent}%</td>
                   <td>{checkIn.adherencePercent == null ? "—" : `${checkIn.adherencePercent}%`}</td>
                   <td>{checkIn.energyScore == null ? "—" : `${checkIn.energyScore}/5`}</td>
-                  <td>{checkIn.note ?? "—"}</td>
+                  <td>
+                    <div className="content-stack compact">
+                      {checkIn.note ? <span><strong>{locale === "bn" ? "অগ্রগতি:" : "Progress:"}</strong> {checkIn.note}</span> : null}
+                      {checkIn.coachFeedback ? <span><strong>{locale === "bn" ? "কোচ:" : "Coach:"}</strong> {checkIn.coachFeedback}</span> : null}
+                      {checkIn.doctorFeedback ? <span><strong>{locale === "bn" ? "ডাক্তার:" : "Doctor:"}</strong> {checkIn.doctorFeedback}</span> : null}
+                      {!checkIn.note && !checkIn.coachFeedback && !checkIn.doctorFeedback ? "—" : null}
+                    </div>
+                  </td>
                   <td>{checkIn.recordedBy?.name ?? "—"}</td>
                 </tr>
               ))}
