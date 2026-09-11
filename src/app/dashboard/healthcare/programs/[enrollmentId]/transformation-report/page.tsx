@@ -35,7 +35,7 @@ export default async function MemberWellnessTransformationReportPage({
   const series = await loadWellnessTrackingSeries(session.user.id, { from: enrollment.enrolledAt, to: enrollment.completedAt });
   const hasBefore = enrollment.transformationImages.some((image) => image.kind === "BEFORE");
   const hasAfter = enrollment.transformationImages.some((image) => image.kind === "AFTER");
-  const baseImageUrl = `/api/dashboard/healthcare/programs/${enrollmentId}/transformation-images`;
+  const baseImageUrl = `/api/dashboard/healthcare/programs/enrollments/${enrollmentId}/transformation-images`;
 
   return (
     <WellnessTransformationReport

@@ -57,7 +57,7 @@ export default async function MemberWellnessTrackingPage({
   const lifecycleState = state(enrollment.status, enrollment.pausedAt);
   const hasBeforeImage = enrollment.transformationImages.some((image) => image.kind === "BEFORE");
   const hasAfterImage = enrollment.transformationImages.some((image) => image.kind === "AFTER");
-  const imageBase = `/api/dashboard/healthcare/programs/${enrollment.id}/transformation-images`;
+  const imageBase = `/api/dashboard/healthcare/programs/enrollments/${enrollment.id}/transformation-images`;
   const programName = locale === "bn" ? enrollment.program.nameBn || enrollment.program.name : enrollment.program.name;
 
   return (

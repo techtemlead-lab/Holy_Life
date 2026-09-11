@@ -46,7 +46,7 @@ test("V11.55 records weekly progress notes with explicit coach and doctor feedba
 test("V11.55 keeps transformation images private and validates bytes before persistence", () => {
   const helper = read("src/lib/wellness/transformation-image.ts");
   const adminRoute = read("src/app/api/admin/healthcare/programs/[programId]/enrollments/[enrollmentId]/transformation-images/[kind]/route.ts");
-  const memberRoute = read("src/app/api/dashboard/healthcare/programs/[enrollmentId]/transformation-images/[kind]/route.ts");
+  const memberRoute = read("src/app/api/dashboard/healthcare/programs/enrollments/[enrollmentId]/transformation-images/[kind]/route.ts");
   assert.match(helper, /5 \* 1024 \* 1024/);
   assert.match(helper, /image\/jpeg/);
   assert.match(helper, /image\/png/);
@@ -62,7 +62,7 @@ test("V11.55 keeps transformation images private and validates bytes before pers
 
 test("V11.55 protects image mutations with same-origin, ownership or RBAC, and audit logs", () => {
   const adminRoute = read("src/app/api/admin/healthcare/programs/[programId]/enrollments/[enrollmentId]/transformation-images/[kind]/route.ts");
-  const memberRoute = read("src/app/api/dashboard/healthcare/programs/[enrollmentId]/transformation-images/[kind]/route.ts");
+  const memberRoute = read("src/app/api/dashboard/healthcare/programs/enrollments/[enrollmentId]/transformation-images/[kind]/route.ts");
   assert.match(adminRoute, /assertSameOrigin\(request\)/);
   assert.match(adminRoute, /healthcare\.wellness\.program\.manage/);
   assert.match(adminRoute, /writeAuditLog/);
@@ -105,4 +105,19 @@ test("V11.55 preserves existing wellness completion lifecycle while surfacing co
   assert.match(memberDetail, /Completion status/);
   assert.match(report, /completedAt/);
   assert.match(report, /progressPercent/);
+});
+
+
+test("V11.55.1 keeps program enrollment actions and member transformation images on non-conflicting App Router segments", () => {
+  const legacyConflictingRoute = "src/app/api/dashboard/healthcare/programs/[enrollmentId]/transformation-images/[kind]/route.ts";
+  const memberImageRoute = "src/app/api/dashboard/healthcare/programs/enrollments/[enrollmentId]/transformation-images/[kind]/route.ts";
+  const programEnrollRoute = "src/app/api/dashboard/healthcare/programs/[programId]/enroll/route.ts";
+  const memberDetail = read("src/app/dashboard/healthcare/programs/[enrollmentId]/page.tsx");
+  const memberReport = read("src/app/dashboard/healthcare/programs/[enrollmentId]/transformation-report/page.tsx");
+
+  assert.equal(fs.existsSync(legacyConflictingRoute), false);
+  assert.equal(fs.existsSync(memberImageRoute), true);
+  assert.equal(fs.existsSync(programEnrollRoute), true);
+  assert.match(memberDetail, /\/api\/dashboard\/healthcare\/programs\/enrollments\/\$\{enrollment\.id\}\/transformation-images/);
+  assert.match(memberReport, /\/api\/dashboard\/healthcare\/programs\/enrollments\/\$\{enrollmentId\}\/transformation-images/);
 });
