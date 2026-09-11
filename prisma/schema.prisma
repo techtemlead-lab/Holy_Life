@@ -369,6 +369,16 @@ enum MessagingAudience {
   ALL_ACTIVE
 }
 
+enum MessagingAutomationKind {
+  APPOINTMENT_CONFIRMATION
+  APPOINTMENT_REMINDER
+  FOLLOW_UP_REMINDER
+  PAYMENT_CONFIRMATION
+  ORDER_STATUS
+  COURSE_ENROLLMENT_CONFIRMATION
+  PROGRAM_ENROLLMENT_CONFIRMATION
+}
+
 enum SavedItemType {
   DOCTOR
   PRODUCT
@@ -2174,6 +2184,9 @@ model MessagingDelivery {
   providerMessageId String?
   providerStatus    String?
   lastError         String?
+  automationKind    MessagingAutomationKind?
+  referenceType     String?
+  referenceId       String?
   sentAt            DateTime?
   deliveredAt       DateTime?
   failedAt          DateTime?
@@ -2188,6 +2201,8 @@ model MessagingDelivery {
   @@index([campaignId, status])
   @@index([userId, createdAt])
   @@index([providerMessageId])
+  @@index([automationKind, createdAt])
+  @@index([referenceType, referenceId])
 }
 
 model WellnessProgram {

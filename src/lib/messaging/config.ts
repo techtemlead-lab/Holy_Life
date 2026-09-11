@@ -45,4 +45,7 @@ export const messagingConfig = {
   retryBaseSeconds: integerFromEnv("MESSAGING_RETRY_BASE_SECONDS", 60, 5, 3600),
   providerTimeoutMs: integerFromEnv("MESSAGING_PROVIDER_TIMEOUT_MS", 10000, 1000, 60000),
   staleLockMinutes: integerFromEnv("MESSAGING_STALE_LOCK_MINUTES", 10, 1, 120),
+  appointmentReminderHours: integerFromEnv("MESSAGING_APPOINTMENT_REMINDER_HOURS", 24, 1, 168),
+  followUpReminderDays: integerFromEnv("MESSAGING_FOLLOW_UP_REMINDER_DAYS", 1, 0, 30),
+  automationLookaheadDays: integerFromEnv("MESSAGING_AUTOMATION_LOOKAHEAD_DAYS", 7, 1, 30),
 } as const;

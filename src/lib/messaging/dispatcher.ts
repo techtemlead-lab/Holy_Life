@@ -1,5 +1,6 @@
 import type { MessagingDeliveryStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { sweepMessagingAutomations } from "@/lib/messaging/automation";
 import { messagingConfig } from "@/lib/messaging/config";
 import { signMessagingPayload } from "@/lib/messaging/signature";
 
@@ -59,6 +60,9 @@ async function deliverWebhook(delivery: {
   subject: string | null;
   body: string;
   campaignId: string | null;
+  automationKind: string | null;
+  referenceType: string | null;
+  referenceId: string | null;
 }) {
   if (!messagingConfig.webhookSecret) throw new Error("MESSAGING_WEBHOOK_SECRET is required when messaging webhook mode is enabled.");
   const body = JSON.stringify({
@@ -69,6 +73,9 @@ async function deliverWebhook(delivery: {
     target: delivery.target,
     subject: delivery.subject,
     body: delivery.body,
+    automationKind: delivery.automationKind,
+    referenceType: delivery.referenceType,
+    referenceId: delivery.referenceId,
   });
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const response = await fetch(providerUrl(), {
@@ -107,6 +114,7 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
   if (!messagingConfig.webhookSecret) throw new Error("MESSAGING_WEBHOOK_SECRET is required when messaging webhook mode is enabled.");
   providerUrl();
 
+  const automation = await sweepMessagingAutomations();
   const staleBefore = new Date(Date.now() - messagingConfig.staleLockMinutes * 60_000);
   await db.messagingDelivery.updateMany({
     where: { status: "SENDING", lockedAt: { lt: staleBefore } },
@@ -125,6 +133,9 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
       body: true,
       attemptCount: true,
       maxAttempts: true,
+      automationKind: true,
+      referenceType: true,
+      referenceId: true,
     },
     orderBy: [{ nextAttemptAt: "asc" }, { createdAt: "asc" }],
     take: Math.min(Math.max(1, limit), messagingConfig.dispatchBatchSize),
@@ -185,7 +196,15 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
   }
 
   for (const campaignId of campaignIds) await refreshCampaign(campaignId);
-  return { disabled: false, processed: sent + delivered + failed + retried, sent, delivered, failed, retried };
+  return {
+    disabled: false,
+    processed: sent + delivered + failed + retried,
+    sent,
+    delivered,
+    failed,
+    retried,
+    automation,
+  };
 }
 
 export async function applyProviderStatus(input: {

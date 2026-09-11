@@ -4,6 +4,7 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { db } from "@/lib/db";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { optionalWellnessText, requiredWellnessText } from "@/lib/wellness/validation";
@@ -33,7 +34,7 @@ export async function POST(
           wellnessProgramAccessWhere(session.user, "healthcare.wellness.program.manage"),
         ],
       },
-      select: { id: true, status: true, checkInCadenceDays: true, price: true },
+      select: { id: true, name: true, status: true, checkInCadenceDays: true, price: true },
     });
     if (!program) throw new Error("Wellness program was not found or is outside your assigned scope.");
     if (program.status === "ARCHIVED") throw new Error("Archived programs cannot receive new assignments.");
@@ -75,13 +76,24 @@ export async function POST(
       },
     });
 
-    if (Number(program.price) > 0) {
+    const paymentRequired = Number(program.price) > 0;
+    if (paymentRequired) {
       await reconcilePaymentAccountForReference({
         domain: "HEALTHCARE",
         referenceType: "WellnessEnrollment",
         referenceId: enrollment.id,
       });
     }
+
+    await createDashboardNotification({
+      userId: user.id,
+      dedupeKey: `wellness:${enrollment.id}:enrollment`,
+      kind: "SUCCESS",
+      department: "HEALTHCARE",
+      title: "Program enrollment confirmed",
+      message: paymentRequired ? `${program.name} · complete payment to continue.` : `${program.name} · enrollment active.`,
+      href: `/dashboard/healthcare/programs/${enrollment.id}`,
+    });
 
     await writeAuditLog({
       actorId: session.user.id,
@@ -93,7 +105,7 @@ export async function POST(
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    return appRedirectWithMessage(path, "success", Number(program.price) > 0 ? "Member assigned. Program payment account is ready." : "Member assigned to the wellness program.");
+    return appRedirectWithMessage(path, "success", paymentRequired ? "Member assigned. Program payment account is ready." : "Member assigned to the wellness program.");
   } catch (error) {
     console.error("Wellness enrollment failed", error);
     return appRedirectWithMessage(path, "error", error instanceof Error ? error.message : "Member could not be assigned.");

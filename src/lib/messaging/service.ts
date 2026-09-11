@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   DepartmentCode,
   MessagingAudience,
+  MessagingAutomationKind,
   MessagingChannel,
   MessagingPurpose,
 } from "@/generated/prisma/client";
@@ -210,11 +211,15 @@ export async function queueAutomaticMessaging(input: {
   userId: string;
   dedupeKey: string;
   department?: DepartmentCode | null;
+  automationKind?: MessagingAutomationKind | null;
+  referenceType?: string | null;
+  referenceId?: string | null;
+  scheduledAt?: Date | null;
   title: string;
   message?: string | null;
   href?: string | null;
-}): Promise<void> {
-  if (!messagingConfig.autoChannels.length) return;
+}): Promise<number> {
+  if (!messagingConfig.autoChannels.length) return 0;
 
   const user = await db.user.findFirst({
     where: { id: input.userId, status: "ACTIVE" },
@@ -235,12 +240,13 @@ export async function queueAutomaticMessaging(input: {
       },
     },
   });
-  if (!user) return;
+  if (!user) return 0;
 
   const bodyParts = [input.title];
   if (input.message) bodyParts.push(input.message);
   if (input.href) bodyParts.push(`${appOrigin()}${input.href.startsWith("/") ? input.href : `/${input.href}`}`);
   const body = bodyParts.join("\n\n");
+  let eligibleDeliveries = 0;
 
   for (const channel of messagingConfig.autoChannels) {
     if (!channelAllowed(user, channel, "SERVICE")) continue;
@@ -259,9 +265,42 @@ export async function queueAutomaticMessaging(input: {
         body,
         dedupeKey: `auto:${channel}:${user.id}:${input.dedupeKey}`,
         maxAttempts: messagingConfig.maxAttempts,
+        nextAttemptAt: input.scheduledAt && input.scheduledAt.getTime() > Date.now() ? input.scheduledAt : new Date(),
+        automationKind: input.automationKind ?? null,
+        referenceType: input.referenceType?.slice(0, 120) ?? null,
+        referenceId: input.referenceId?.slice(0, 191) ?? null,
       },
     });
+    eligibleDeliveries += 1;
   }
+  return eligibleDeliveries;
+}
+
+
+export async function cancelQueuedAutomaticMessaging(input: {
+  automationKind: MessagingAutomationKind;
+  referenceType: string;
+  referenceId: string;
+  exceptDedupeSuffix?: string | null;
+}): Promise<number> {
+  const deliveries = await db.messagingDelivery.findMany({
+    where: {
+      automationKind: input.automationKind,
+      referenceType: input.referenceType,
+      referenceId: input.referenceId,
+      status: "QUEUED",
+    },
+    select: { id: true, dedupeKey: true },
+  });
+  const staleIds = deliveries
+    .filter((delivery) => !input.exceptDedupeSuffix || !delivery.dedupeKey.endsWith(input.exceptDedupeSuffix))
+    .map((delivery) => delivery.id);
+  if (!staleIds.length) return 0;
+  const result = await db.messagingDelivery.updateMany({
+    where: { id: { in: staleIds }, status: "QUEUED" },
+    data: { status: "CANCELED", lockedAt: null, lastError: "Canceled because the source schedule changed or is no longer active." },
+  });
+  return result.count;
 }
 
 export async function saveMessagingPreference(input: {
