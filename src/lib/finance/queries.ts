@@ -171,7 +171,18 @@ export async function listFinanceTransactions(
   return db.paymentTransaction.findMany({
     where: {
       createdAt: createdAtWhere(range),
-      ...(domain || referenceIds ? { account: { is: { ...(domain ? { domain } : {}), ...(referenceIds ? { referenceId: { in: referenceIds } } : {}) } } } : {}),
+      ...(referenceIds
+        ? {
+            account: {
+              is: {
+                ...(domain ? { domain } : {}),
+                referenceId: { in: referenceIds },
+              },
+            },
+          }
+        : domain
+          ? { account: { is: { domain } } }
+          : {}),
     },
     include: {
       account: { include: { user: { select: { name: true, email: true, phone: true } } } },
