@@ -292,7 +292,9 @@ export async function DepartmentOnlinePaymentsWorkspace({
   const session = await domainSession(domain, "gatewayView", path);
   const query = await searchParams;
   const courseFilter = await learningCourseFilter(domain, query.courseId);
-  const attempts = await listAdminGatewayAttempts(100, domain, courseFilter.referenceIds);
+  const attempts = courseFilter.referenceIds
+    ? await listAdminGatewayAttempts(100, domain, courseFilter.referenceIds)
+    : await listAdminGatewayAttempts(100, domain);
   const copy = copyFor(domain);
   const canManage = canFinanceDomainAction(session.user, domain, "gatewayManage");
 
