@@ -68,7 +68,7 @@ test("production app container receives dedicated Super Admin env credentials", 
 });
 test("Super Admin login redirects only to the configured public APP_URL origin", () => {
   const route = read("src/app/api/super-admin/login/route.ts");
-  assert.match(route, /import \{ appOrigin \} from "@\/lib\/auth\/config"/);
+  assert.match(route, /import \{[^}]*\bappOrigin\b[^}]*\} from "@\/lib\/auth\/config"/);
   assert.match(route, /new URL\("\/super-admin", appOrigin\(\)\)/);
   assert.match(route, /new URL\(returnTo, appOrigin\(\)\)/);
   assert.doesNotMatch(route, /new URL\(returnTo, request\.url\)/);
