@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { appOrigin, authConfig } from "@/lib/auth/config";
-import { verifyPassword } from "@/lib/auth/crypto";
+import { hashSensitiveValue, verifyPassword } from "@/lib/auth/crypto";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeMemberReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -37,9 +37,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const ip = clientIp(request);
     const throttleKey = `login:${identifier}:${ip ?? "unknown"}`;
-    const throttle = await getLoginThrottle(throttleKey);
-    if (throttle.locked) {
-      return NextResponse.redirect(loginUrl(`Too many attempts. Try again in ${Math.ceil(throttle.retryAfterSeconds / 60)} minute(s).`, returnTo), 303);
+    const ipThrottleKey = ip ? `login-ip:${ip}` : null;
+    const [throttle, ipThrottle] = await Promise.all([
+      getLoginThrottle(throttleKey),
+      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+    ]);
+    const effectiveThrottle = throttle.locked
+      ? throttle
+      : ipThrottle;
+    if (effectiveThrottle.locked) {
+      return NextResponse.redirect(loginUrl(`Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`, returnTo), 303);
     }
 
     const user = await db.user.findFirst({
@@ -49,14 +56,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const passwordValid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
 
     if (!user || !passwordValid) {
-      const result = await recordLoginFailure(throttleKey);
-      if (result.locked) {
+      const [result, ipResult] = await Promise.all([
+        recordLoginFailure(throttleKey),
+        ipThrottleKey
+          ? recordLoginFailure(ipThrottleKey, authConfig.loginIpMaxAttempts)
+          : Promise.resolve({ locked: false }),
+      ]);
+      const agent = userAgent(request);
+      const locked = result.locked || ipResult.locked;
+      await writeAuditLog({
+        action: "LOGIN_FAILED",
+        targetType: "LoginAttempt",
+        targetId: hashSensitiveValue(`MEMBER:${identifier}`),
+        metadata: { surface: "MEMBER", reason: "INVALID_CREDENTIALS", locked },
+        ipAddress: ip,
+        userAgent: agent,
+      });
+      if (locked) {
         await writeAuditLog({
           action: "ACCOUNT_LOCKED",
           targetType: "LoginIdentifier",
-          metadata: { identifierHashOnly: true },
-          ipAddress: clientIp(request),
-          userAgent: userAgent(request),
+          targetId: hashSensitiveValue(`MEMBER:${identifier}`),
+          metadata: { surface: "MEMBER", identifierHashOnly: true, ipScopeLocked: ipResult.locked },
+          ipAddress: ip,
+          userAgent: agent,
         });
       }
       return NextResponse.redirect(loginUrl("Email/phone or password is incorrect.", returnTo), 303);

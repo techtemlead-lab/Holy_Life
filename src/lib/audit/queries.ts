@@ -29,7 +29,7 @@ export async function auditSummary(filters: AuditFilters) {
   const [total, sensitiveViews, loginEvents, permissionChanges] = await Promise.all([
     db.auditLog.count({ where }),
     db.auditLog.count({ where: { AND: [where, { action: "VIEW_SENSITIVE_DATA" }] } }),
-    db.auditLog.count({ where: { AND: [where, { action: { in: ["LOGIN", "LOGOUT", "ACCOUNT_LOCKED"] } }] } }),
+    db.auditLog.count({ where: { AND: [where, { action: { in: ["LOGIN", "LOGIN_FAILED", "LOGOUT", "ACCOUNT_LOCKED"] } }] } }),
     db.auditLog.count({ where: { AND: [where, { action: { in: ["PERMISSION_CHANGE", "ROLE_ASSIGN", "ROLE_CHANGE"] } }] } }),
   ]);
 
@@ -52,3 +52,66 @@ export async function listAuditEvents(filters: AuditFilters, take = 200) {
     take: Math.min(Math.max(1, take), 1000),
   });
 }
+
+export async function securityOverview() {
+  const now = new Date();
+  const since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const activeSessionWhere = {
+    revokedAt: null,
+    expiresAt: { gt: now },
+  } as const;
+
+  const [failedLogins24h, accountLocks24h, sensitiveViews24h, activeSessions, backupRuns] = await Promise.all([
+    db.auditLog.count({ where: { action: "LOGIN_FAILED", createdAt: { gte: since } } }),
+    db.auditLog.count({ where: { action: "ACCOUNT_LOCKED", createdAt: { gte: since } } }),
+    db.auditLog.count({ where: { action: "VIEW_SENSITIVE_DATA", createdAt: { gte: since } } }),
+    db.session.count({ where: activeSessionWhere }),
+    Promise.all(
+      (["BACKUP", "RESTORE_TEST", "REPOSITORY_CHECK"] as const).map(async (kind) => ({
+        kind,
+        run: await db.operationalRun.findFirst({
+          where: { kind },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            status: true,
+            startedAt: true,
+            finishedAt: true,
+            host: true,
+            release: true,
+            snapshotId: true,
+            summary: true,
+          },
+        }),
+      })),
+    ),
+  ]);
+
+  return {
+    failedLogins24h,
+    accountLocks24h,
+    sensitiveViews24h,
+    activeSessions,
+    backupRuns,
+  };
+}
+
+export async function listAuthenticationEvents(take = 50) {
+  return db.auditLog.findMany({
+    where: {
+      action: { in: ["LOGIN", "LOGIN_FAILED", "LOGOUT", "ACCOUNT_LOCKED"] },
+    },
+    include: {
+      actor: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: Math.min(Math.max(1, take), 200),
+  });
+}
+

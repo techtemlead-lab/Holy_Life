@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { appOrigin } from "@/lib/auth/config";
+import { appOrigin, authConfig } from "@/lib/auth/config";
+import { hashSensitiveValue } from "@/lib/auth/crypto";
 import { normalizeEmail } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -55,11 +56,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const ip = clientIp(request);
     const throttleKey = `super-admin-login:${email}:${ip ?? "unknown"}`;
-    const throttle = await getLoginThrottle(throttleKey);
-    if (throttle.locked) {
+    const ipThrottleKey = ip ? `super-admin-login-ip:${ip}` : null;
+    const [throttle, ipThrottle] = await Promise.all([
+      getLoginThrottle(throttleKey),
+      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+    ]);
+    const effectiveThrottle = throttle.locked
+      ? throttle
+      : ipThrottle;
+    if (effectiveThrottle.locked) {
       return redirectToLogin(
         request,
-        `Too many attempts. Try again in ${Math.ceil(throttle.retryAfterSeconds / 60)} minute(s).`,
+        `Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`,
         returnTo,
       );
     }
@@ -68,7 +76,32 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       constantTimeEqual(email, expectedEmail) && constantTimeEqual(password, expectedPassword);
 
     if (!credentialsValid) {
-      await recordLoginFailure(throttleKey);
+      const [result, ipResult] = await Promise.all([
+        recordLoginFailure(throttleKey),
+        ipThrottleKey
+          ? recordLoginFailure(ipThrottleKey, authConfig.loginIpMaxAttempts)
+          : Promise.resolve({ locked: false }),
+      ]);
+      const agent = userAgent(request);
+      const locked = result.locked || ipResult.locked;
+      await writeAuditLog({
+        action: "LOGIN_FAILED",
+        targetType: "SuperAdminLoginAttempt",
+        targetId: hashSensitiveValue(`SUPER_ADMIN:${email}`),
+        metadata: { surface: "SUPER_ADMIN", reason: "INVALID_CREDENTIALS", locked },
+        ipAddress: ip,
+        userAgent: agent,
+      });
+      if (locked) {
+        await writeAuditLog({
+          action: "ACCOUNT_LOCKED",
+          targetType: "SuperAdminLoginIdentifier",
+          targetId: hashSensitiveValue(`SUPER_ADMIN:${email}`),
+          metadata: { surface: "SUPER_ADMIN", identifierHashOnly: true, ipScopeLocked: ipResult.locked },
+          ipAddress: ip,
+          userAgent: agent,
+        });
+      }
       return redirectToLogin(request, "Super Admin email or password is incorrect.", returnTo);
     }
 

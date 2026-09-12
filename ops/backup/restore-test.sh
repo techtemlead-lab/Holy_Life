@@ -112,7 +112,8 @@ MIGRATIONS="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T d
 TABLES="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db \
   psql -At -U "$POSTGRES_USER" -d "$TEST_DB" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public';")"
 
-for critical_table in WebsitePage PaymentAccount Appointment Prescription PatientClinicalProfile CommerceOrder CourseEnrollment; do
+for critical_table in WebsitePage PaymentAccount Appointment Prescription PatientClinicalProfile CommerceOrder CourseEnrollment \
+  StoredMediaAsset DoctorProfileImage ProductImage WellnessTransformationImage; do
   present="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db \
     psql -At -U "$POSTGRES_USER" -d "$TEST_DB" \
     -c "SELECT to_regclass('\"$critical_table\"') IS NOT NULL;")"
@@ -129,5 +130,5 @@ cleanup_db
 date -u +%Y-%m-%dT%H:%M:%SZ > "$SUCCESS_FILE"
 chmod 600 "$SUCCESS_FILE"
 FINAL_STATUS="SUCCEEDED"
-FINAL_SUMMARY="Isolated restore passed with checksum, schema, migration, and critical-table verification."
+FINAL_SUMMARY="Isolated restore passed with checksum, schema, migration, critical-table, and database-backed media verification."
 printf '[restore-test] Restore verification passed. Snapshot: %s, tables: %s, migrations: %s.\n' "$SNAPSHOT_ID" "$TABLES" "$MIGRATIONS"

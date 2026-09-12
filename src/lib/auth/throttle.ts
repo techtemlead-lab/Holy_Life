@@ -14,7 +14,10 @@ export async function getLoginThrottle(identifier: string): Promise<ThrottleStat
   return { locked: true, retryAfterSeconds: Math.ceil(remainingMs / 1000) };
 }
 
-export async function recordLoginFailure(identifier: string): Promise<{ locked: boolean }> {
+export async function recordLoginFailure(
+  identifier: string,
+  maxAttempts = authConfig.loginMaxAttempts,
+): Promise<{ locked: boolean }> {
   const identifierHash = hashSensitiveValue(identifier);
   const now = new Date();
   const windowMs = authConfig.loginWindowMinutes * 60_000;
@@ -24,7 +27,7 @@ export async function recordLoginFailure(identifier: string): Promise<{ locked: 
     const existing = await tx.loginThrottle.findUnique({ where: { identifierHash } });
     const insideWindow = existing && now.getTime() - existing.windowStartedAt.getTime() <= windowMs;
     const nextCount = insideWindow ? existing.failureCount + 1 : 1;
-    const locked = nextCount >= authConfig.loginMaxAttempts;
+    const locked = nextCount >= maxAttempts;
 
     await tx.loginThrottle.upsert({
       where: { identifierHash },

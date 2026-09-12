@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { appOrigin, authConfig } from "@/lib/auth/config";
-import { verifyPassword } from "@/lib/auth/crypto";
+import { hashSensitiveValue, verifyPassword } from "@/lib/auth/crypto";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeAdminReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -33,10 +33,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const ip = clientIp(request);
     const throttleKey = `admin-login:${identifier}:${ip ?? "unknown"}`;
-    const throttle = await getLoginThrottle(throttleKey);
-    if (throttle.locked) {
+    const ipThrottleKey = ip ? `admin-login-ip:${ip}` : null;
+    const [throttle, ipThrottle] = await Promise.all([
+      getLoginThrottle(throttleKey),
+      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+    ]);
+    const effectiveThrottle = throttle.locked
+      ? throttle
+      : ipThrottle;
+    if (effectiveThrottle.locked) {
       return NextResponse.redirect(
-        adminLoginUrl(`Too many attempts. Try again in ${Math.ceil(throttle.retryAfterSeconds / 60)} minute(s).`, returnTo),
+        adminLoginUrl(`Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`, returnTo),
         303,
       );
     }
@@ -53,14 +60,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (!user || !passwordValid || !hasAdminRole) {
-      const result = await recordLoginFailure(throttleKey);
-      if (result.locked) {
+      const [result, ipResult] = await Promise.all([
+        recordLoginFailure(throttleKey),
+        ipThrottleKey
+          ? recordLoginFailure(ipThrottleKey, authConfig.loginIpMaxAttempts)
+          : Promise.resolve({ locked: false }),
+      ]);
+      const agent = userAgent(request);
+      const locked = result.locked || ipResult.locked;
+      await writeAuditLog({
+        action: "LOGIN_FAILED",
+        targetType: "AdminLoginAttempt",
+        targetId: hashSensitiveValue(`ADMIN:${identifier}`),
+        metadata: { surface: "ADMIN", reason: "INVALID_CREDENTIALS_OR_ROLE", locked },
+        ipAddress: ip,
+        userAgent: agent,
+      });
+      if (locked) {
         await writeAuditLog({
           action: "ACCOUNT_LOCKED",
           targetType: "AdminLoginIdentifier",
-          metadata: { identifierHashOnly: true },
+          targetId: hashSensitiveValue(`ADMIN:${identifier}`),
+          metadata: { surface: "ADMIN", identifierHashOnly: true, ipScopeLocked: ipResult.locked },
           ipAddress: ip,
-          userAgent: userAgent(request),
+          userAgent: agent,
         });
       }
 

@@ -13,6 +13,7 @@ export const authConfig = {
   sessionDays: integerFromEnv("SESSION_DAYS", 14),
   maxActiveSessions: integerFromEnv("MAX_ACTIVE_SESSIONS", 8),
   loginMaxAttempts: integerFromEnv("LOGIN_MAX_ATTEMPTS", 5),
+  loginIpMaxAttempts: integerFromEnv("LOGIN_IP_MAX_ATTEMPTS", 25),
   loginWindowMinutes: integerFromEnv("LOGIN_WINDOW_MINUTES", 15),
   loginLockMinutes: integerFromEnv("LOGIN_LOCK_MINUTES", 15),
   verificationTtlMinutes: integerFromEnv("VERIFICATION_TTL_MINUTES", 15),

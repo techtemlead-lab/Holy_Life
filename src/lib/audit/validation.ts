@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = [
   "ARCHIVE",
   "VIEW_SENSITIVE_DATA",
   "EXPORT",
+  "LOGIN_FAILED",
   "ACCOUNT_LOCKED",
 ] as const satisfies readonly AuditAction[];
 
