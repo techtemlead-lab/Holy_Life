@@ -86,6 +86,7 @@ export default async function Page({
           <div className="page-header-actions learning-course-workspace-actions">
             <ButtonLink href={`/admin/learning/courses/lessons?courseId=${course.id}`} variant="secondary">Manage lessons</ButtonLink>
             <ButtonLink href={`/admin/learning/courses/content?courseId=${course.id}`} variant="secondary">Manage content</ButtonLink>
+            <ButtonLink href={`/admin/learning/assignments?courseId=${course.id}`} variant="secondary">Manage assignments</ButtonLink>
           </div>
         </SectionCard>
 

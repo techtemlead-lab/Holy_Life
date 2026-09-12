@@ -33,6 +33,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, AdminPathPermission]> = [
   ["/admin/learning/courses/content", "learning.courses.lesson.manage"],
   ["/admin/learning/courses", "learning.courses.course.view"],
   ["/admin/learning/enrollments", "learning.enrollments.enrollment.view"],
+  ["/admin/learning/assignments", "learning.assessments.assignment.manage"],
   ["/admin/learning/assessments", "learning.assessments.quiz.manage"],
   ["/admin/learning/certificates", "learning.certificates.certificate.issue"],
   ["/admin/learning/payments/online", ["learning.enrollments.enrollment.view", "system.finance.gateway.view"]],

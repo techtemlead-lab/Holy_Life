@@ -40,11 +40,41 @@ export async function updateLessonProgress(input: { userId: string; enrollmentId
 
 export async function issueCertificate(input: { enrollmentId: string; issuedById?: string | null }) {
   return db.$transaction(async (tx) => {
-    const enrollment = await tx.courseEnrollment.findUnique({ where: { id: input.enrollmentId }, include: { course: true } });
+    const enrollment = await tx.courseEnrollment.findUnique({
+      where: { id: input.enrollmentId },
+      include: {
+        course: {
+          include: {
+            assignments: {
+              where: { status: "PUBLISHED", isRequired: true },
+              select: { id: true, passingScore: true },
+            },
+          },
+        },
+      },
+    });
     if (!enrollment || enrollment.status !== "COMPLETED" || enrollment.progressPercent < 100) throw new LearningError("Only completed enrollments can receive certificates.");
     const access = await getCourseEnrollmentPaymentAccess({ enrollmentId: enrollment.id, coursePrice: enrollment.course.price, client: tx });
     if (!access.allowed) throw new LearningError("Verified payment is required before a paid course certificate can be issued.");
     if (!enrollment.course.certificateEnabled) throw new LearningError("Certificates are disabled for this course.");
+    if (enrollment.course.assignments.length) {
+      const reviewed = await tx.assignmentSubmission.findMany({
+        where: {
+          enrollmentId: enrollment.id,
+          assignmentId: { in: enrollment.course.assignments.map((assignment) => assignment.id) },
+          status: "REVIEWED",
+          score: { not: null },
+        },
+        select: { assignmentId: true, score: true },
+      });
+      const passed = new Map<string, number>();
+      for (const submission of reviewed) {
+        if (submission.score === null) continue;
+        passed.set(submission.assignmentId, Math.max(passed.get(submission.assignmentId) ?? -1, submission.score));
+      }
+      const pendingRequired = enrollment.course.assignments.some((assignment) => (passed.get(assignment.id) ?? -1) < assignment.passingScore);
+      if (pendingRequired) throw new LearningError("Complete all required assignments with passing reviews before a certificate can be issued.");
+    }
     return tx.courseCertificate.upsert({
       where: { enrollmentId: enrollment.id },
       update: { status: "ISSUED", issuedById: input.issuedById ?? null, revokedAt: null, revokeReason: null },

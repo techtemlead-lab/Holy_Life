@@ -291,6 +291,18 @@ enum CourseReviewStatus {
   REJECTED
 }
 
+enum AssignmentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AssignmentSubmissionStatus {
+  SUBMITTED
+  REVIEWED
+  NEEDS_REVISION
+}
+
 enum DashboardNotificationKind {
   INFO
   SUCCESS
@@ -520,6 +532,10 @@ model User {
   quizAttempts           QuizAttempt[]
   courseCertificates     CourseCertificate[]
   courseReviews          CourseReview[]
+  assignmentSubmissions  AssignmentSubmission[]
+  assignmentsCreated     CourseAssignment[] @relation("CourseAssignmentCreatedBy")
+  assignmentsUpdated     CourseAssignment[] @relation("CourseAssignmentUpdatedBy")
+  assignmentReviews      AssignmentSubmission[] @relation("AssignmentSubmissionReviewedBy")
   learningCoursesCreated Course[] @relation("CourseCreatedBy")
   learningCoursesUpdated Course[] @relation("CourseUpdatedBy")
   enrollmentsManaged     CourseEnrollment[] @relation("EnrollmentManagedBy")
@@ -1812,6 +1828,7 @@ model Course {
   modules            CourseModule[]
   enrollments        CourseEnrollment[]
   quizzes            Quiz[]
+  assignments        CourseAssignment[]
   certificates       CourseCertificate[]
   reviews            CourseReview[]
 
@@ -1835,6 +1852,7 @@ model CourseModule {
   course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons      CourseLesson[]
   quizzes      Quiz[]
+  assignments  CourseAssignment[]
 
   @@unique([courseId, position])
   @@index([courseId, isPublished, position])
@@ -1863,6 +1881,7 @@ model CourseLesson {
   module          CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   resources       CourseResource[]
   progress        LessonProgress[]
+  assignments     CourseAssignment[]
 
   @@unique([moduleId, slug])
   @@unique([moduleId, position])
@@ -1904,6 +1923,7 @@ model CourseEnrollment {
   managedBy       User?            @relation("EnrollmentManagedBy", fields: [managedById], references: [id], onDelete: SetNull)
   lessonProgress  LessonProgress[]
   quizAttempts    QuizAttempt[]
+  assignmentSubmissions AssignmentSubmission[]
   certificate     CourseCertificate?
   reviews         CourseReview[]
 
@@ -2025,6 +2045,84 @@ model QuizAnswer {
 
   @@unique([attemptId, questionId])
   @@index([questionId])
+}
+
+model CourseAssignment {
+  id             String           @id @default(cuid())
+  courseId       String
+  moduleId       String?
+  lessonId       String?
+  title          String
+  description    String           @db.Text
+  status         AssignmentStatus @default(DRAFT)
+  dueAt          DateTime?
+  maxScore       Int              @default(100)
+  passingScore   Int              @default(60)
+  maxAttempts    Int              @default(3)
+  allowText      Boolean          @default(true)
+  allowFile      Boolean          @default(true)
+  isRequired     Boolean          @default(true)
+  position       Int              @default(0)
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  course         Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module         CourseModule?    @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  lesson         CourseLesson?    @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdBy      User?            @relation("CourseAssignmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy      User?            @relation("CourseAssignmentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  submissions    AssignmentSubmission[]
+
+  @@index([courseId, status, position])
+  @@index([moduleId, position])
+  @@index([lessonId, position])
+  @@index([dueAt, status])
+}
+
+model AssignmentSubmission {
+  id             String                     @id @default(cuid())
+  assignmentId   String
+  enrollmentId   String
+  userId         String
+  attemptNumber  Int
+  status         AssignmentSubmissionStatus @default(SUBMITTED)
+  textContent    String?                    @db.Text
+  isLate         Boolean                    @default(false)
+  submittedAt    DateTime                   @default(now())
+  reviewedAt     DateTime?
+  score          Int?
+  feedback       String?                    @db.Text
+  reviewedById   String?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  assignment     CourseAssignment           @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  enrollment     CourseEnrollment           @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  user           User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy     User?                      @relation("AssignmentSubmissionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  file           AssignmentSubmissionFile?
+
+  @@unique([assignmentId, enrollmentId, attemptNumber])
+  @@index([assignmentId, status, submittedAt])
+  @@index([enrollmentId, submittedAt])
+  @@index([userId, submittedAt])
+}
+
+model AssignmentSubmissionFile {
+  id           String   @id @default(cuid())
+  submissionId String   @unique
+  data         Bytes    @db.ByteA
+  mimeType     String
+  fileName     String
+  fileSize     Int
+  sha256       String
+  createdAt    DateTime @default(now())
+
+  submission   AssignmentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([sha256])
 }
 
 model CourseCertificate {

@@ -88,6 +88,11 @@ export const dashboardNavigation: NavigationItem[] = [
         ],
       },
       {
+        id: "dashboard-assignments",
+        label: "Assignments",
+        href: "/dashboard/learning/assignments",
+      },
+      {
         id: "dashboard-resources",
         label: "Resources",
         href: "/dashboard/learning/resources",
@@ -397,6 +402,11 @@ export const adminNavigation: NavigationItem[] = [
         id: "admin-assessments",
         label: "Assessments",
         href: "/admin/learning/assessments",
+      },
+      {
+        id: "admin-assignments",
+        label: "Assignments",
+        href: "/admin/learning/assignments",
       },
       {
         id: "admin-certificates",

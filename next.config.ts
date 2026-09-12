@@ -10,6 +10,7 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   `connect-src 'self' https:${isDevelopment ? " http: ws: wss:" : ""}`,
   "media-src 'self' https:",
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

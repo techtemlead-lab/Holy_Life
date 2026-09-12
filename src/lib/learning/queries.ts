@@ -31,7 +31,8 @@ export async function getPublishedCourse(slug: string) {
     include: {
       category: true,
       instructor: true,
-      modules: { where: { isPublished: true }, include: { lessons: { where: { isPublished: true }, include: { resources: { orderBy: { position: "asc" } } }, orderBy: { position: "asc" } }, quizzes: { where: { status: "PUBLISHED" }, orderBy: { position: "asc" } } }, orderBy: { position: "asc" } },
+      modules: { where: { isPublished: true }, include: { lessons: { where: { isPublished: true }, include: { resources: { orderBy: { position: "asc" } } }, orderBy: { position: "asc" } }, quizzes: { where: { status: "PUBLISHED" }, orderBy: { position: "asc" } }, assignments: { where: { status: "PUBLISHED" }, orderBy: { position: "asc" } } }, orderBy: { position: "asc" } },
+      assignments: { where: { status: "PUBLISHED", moduleId: null }, orderBy: { position: "asc" } },
       reviews: { where: { status: "PUBLISHED" }, include: { user: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 20 },
       _count: { select: { enrollments: true } },
     },

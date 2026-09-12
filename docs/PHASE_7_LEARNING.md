@@ -14,9 +14,12 @@ Phase 7 adds the learning department to the Holy Life modular monolith.
 - Verified certificate issue workflow for completed enrollments
 - Course reviews and moderation-ready data model
 - Learning reports foundation, navigation, permissions and audit-ready APIs
+- Advanced assignment workflow: course/module/lesson assignment, due date, attempts, text/file submission, late tracking, review, scoring and feedback
+- Private DB-backed assignment evidence with authenticated owner/reviewer download controls
 - Prisma migration, idempotent demo seed, tests and CI/CD runner
 
 ## Boundaries
-- External video hosting, live-class providers and paid gateway checkout are not enabled.
-- Course prices are stored for the future unified payment phase.
-- Assignment file submission and real-time classrooms are deferred.
+- External video content remains owned and hosted by its original publisher; Holy Life links or privacy-enhanced embeds the original source rather than re-uploading it.
+- Real-time classroom providers remain an external integration boundary.
+- Paid-course access uses the unified payment/gateway capability delivered by later platform phases.
+- Assignment file submission is complete in V11.65; students must never submit credentials, private keys, tokens or production secrets.
