@@ -17,9 +17,9 @@ export async function getUserGatewayAttemptByCode(userId: string, code: string) 
   });
 }
 
-export async function listAdminGatewayAttempts(take = 100, domain?: PaymentDomain | null) {
+export async function listAdminGatewayAttempts(take = 100, domain?: PaymentDomain | null, referenceIds?: string[] | null) {
   return db.paymentGatewayAttempt.findMany({
-    where: domain ? { account: { is: { domain } } } : undefined,
+    where: domain || referenceIds ? { account: { is: { ...(domain ? { domain } : {}), ...(referenceIds ? { referenceId: { in: referenceIds } } : {}) } } } : undefined,
     include: {
       account: { select: { referenceCode: true, description: true, domain: true } },
       user: { select: { name: true, email: true, phone: true } },

@@ -337,8 +337,10 @@ export const adminNavigation: NavigationItem[] = [
   {
     id: "admin-learning",
     label: "Course management",
+    href: "/admin/learning",
     icon: "learning",
     children: [
+      { id: "admin-learning-overview", label: "Overview", href: "/admin/learning" },
       {
         id: "admin-courses",
         label: "Courses",
@@ -413,6 +415,8 @@ export const adminNavigation: NavigationItem[] = [
         label: "Certificates",
         href: "/admin/learning/certificates",
       },
+      { id: "admin-learning-reviews", label: "Reviews", href: "/admin/learning/reviews" },
+      { id: "admin-learning-reports", label: "Reports", href: "/admin/learning/reports" },
       {
         id: "admin-learning-payments",
         label: "Payments",

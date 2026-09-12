@@ -53,12 +53,14 @@ export async function listFinanceAccounts(input?: {
   search?: string | null;
   take?: number;
   skip?: number;
+  referenceIds?: string[] | null;
 }) {
   const search = input?.search?.trim() || null;
   return db.paymentAccount.findMany({
     where: {
       ...(input?.domain ? { domain: input.domain } : {}),
       ...(input?.status ? { status: input.status } : {}),
+      ...(input?.referenceIds ? { referenceId: { in: input.referenceIds } } : {}),
       ...(search
         ? {
             OR: [
@@ -164,11 +166,12 @@ export async function listFinanceTransactions(
   range?: FinanceDateRange,
   take = 300,
   domain?: PaymentDomain | null,
+  referenceIds?: string[] | null,
 ) {
   return db.paymentTransaction.findMany({
     where: {
       createdAt: createdAtWhere(range),
-      ...(domain ? { account: { is: { domain } } } : {}),
+      ...(domain || referenceIds ? { account: { is: { ...(domain ? { domain } : {}), ...(referenceIds ? { referenceId: { in: referenceIds } } : {}) } } } : {}),
     },
     include: {
       account: { include: { user: { select: { name: true, email: true, phone: true } } } },

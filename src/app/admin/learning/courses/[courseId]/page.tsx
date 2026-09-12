@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
+import { hasPermission } from "@/lib/auth/session";
+import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +14,8 @@ export default async function Page({
   params: Promise<{ courseId: string }>;
   searchParams: Promise<{ error?: string; success?: string }>;
 }) {
-  await requirePermission("learning.courses.course.edit", "/admin/learning/courses");
+  const session = await requirePermission("learning.courses.course.edit", "/admin/learning/courses");
+  const canViewFinance = hasPermission(session.user, "system.finance.payment.view");
   const { courseId } = await params;
   const query = await searchParams;
   const [course, categories, instructors] = await Promise.all([
@@ -31,6 +34,9 @@ export default async function Page({
   if (!course) notFound();
 
   const lessonCount = course.modules.reduce((sum, module) => sum + module._count.lessons, 0);
+  const enrollmentIds = canViewFinance ? await db.courseEnrollment.findMany({ where: { courseId: course.id }, select: { id: true } }) : [];
+  const financeAccounts = canViewFinance && enrollmentIds.length ? await db.paymentAccount.findMany({ where: { domain: "LEARNING", referenceType: "CourseEnrollment", referenceId: { in: enrollmentIds.map((item) => item.id) } }, select: { amountDue: true, paidAmount: true, refundedAmount: true, status: true } }) : [];
+  const financeSummary = financeAccounts.reduce((summary, account) => { const due = Number(account.amountDue); const paid = Number(account.paidAmount); const refunded = Number(account.refundedAmount); summary.due += due; summary.paid += paid; summary.refunded += refunded; summary.outstanding += Math.max(0, due - Math.max(0, paid - refunded)); if (account.status === "PENDING_VERIFICATION") summary.pending += 1; return summary; }, { due: 0, paid: 0, refunded: 0, outstanding: 0, pending: 0 });
 
   return (
     <div className="admin-page">
@@ -79,6 +85,12 @@ export default async function Page({
           <button className="ui-button ui-button-primary" type="submit">Save course details</button>
         </form>
       </SectionCard>
+
+      {canViewFinance ? <SectionCard title="Course payment control" description="This course uses the shared audited finance ledger. Filter payment accounts, online gateway attempts, and transactions to this course without mixing other learning products.">
+        <div className="finance-balance-grid"><div><span>Amount due</span><strong>{formatMoney(financeSummary.due, course.currency)}</strong></div><div><span>Verified paid</span><strong>{formatMoney(financeSummary.paid, course.currency)}</strong></div><div><span>Refunded</span><strong>{formatMoney(financeSummary.refunded, course.currency)}</strong></div><div><span>Outstanding</span><strong>{formatMoney(financeSummary.outstanding, course.currency)}</strong></div></div>
+        <div className="page-header-actions learning-course-workspace-actions"><ButtonLink href={`/admin/learning/payments/manual?courseId=${course.id}`} variant="secondary">Manual payments</ButtonLink><ButtonLink href={`/admin/learning/payments/online?courseId=${course.id}`} variant="secondary">Online payments</ButtonLink><ButtonLink href={`/admin/learning/payments/transactions?courseId=${course.id}`} variant="secondary">Transactions</ButtonLink><ButtonLink href={`/admin/learning/enrollments?courseId=${course.id}`} variant="secondary">Students</ButtonLink></div>
+        <p>{financeSummary.pending} payment submission(s) currently await verification.</p>
+      </SectionCard> : null}
 
       <div className="admin-two-column learning-course-workspace-links">
         <SectionCard title="Curriculum workspace" description={`${course.modules.length} module(s) · ${lessonCount} lesson(s)`}>

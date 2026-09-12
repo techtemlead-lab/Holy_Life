@@ -40,7 +40,9 @@ V11.65 adds a first-class learning-assignment domain:
 
 **Course:** `Linux for DevOps & Security - Practical Bootcamp`  
 **Slug:** `linux-devops-security-practical-bootcamp`  
-**Price:** Free / BDT 0  
+**V11.65 launch price:** Free / BDT 0
+
+> V11.66 supersedes the launch price with an editable introductory paid-course example: BDT 999, compare-at BDT 1,499. Payment continues through the canonical Holy Life finance ledger.  
 **Level:** All levels  
 **Language:** English + Bangla learning guidance  
 **Certificate:** Enabled  

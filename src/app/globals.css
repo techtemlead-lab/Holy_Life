@@ -23002,3 +23002,16 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     break-inside: avoid;
   }
 }
+
+
+/* V11.66 Learning control center and real paid-course presentation */
+.learning-control-center .platform-control-grid { margin-top: .25rem; }
+.learning-control-provider-row { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin-top: 1rem; color: var(--muted); }
+.learning-price-stack { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; }
+.learning-price-stack > strong { font-size: 1.75rem; }
+.learning-price-stack del, .learning-card-price del { color: var(--muted); font-size: .88rem; }
+.learning-price-stack > span { border-radius: 999px; background: var(--surface-soft); padding: .2rem .5rem; font-size: .78rem; font-weight: 700; }
+.learning-payment-methods { display: grid; gap: .25rem; padding: .8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.learning-payment-methods small, .learning-payment-methods span { color: var(--muted); }
+.learning-card-price { display: grid; justify-items: end; gap: .1rem; }
+@media (max-width: 720px) { .learning-control-provider-row { display: grid; } .learning-card-price { justify-items: start; } }

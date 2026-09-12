@@ -11,6 +11,7 @@ import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
 import { courseLevelLabel, languageLabel, localizedList, localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,8 @@ export default async function CourseDetail({ params, searchParams }: { params: P
   const instructorBio = course.instructor ? localizedOptionalText(locale, course.instructor.bio, course.instructor.bioBn) : null;
   const learningOutcomes = localizedList(locale, course.learningOutcomes, course.learningOutcomesBn);
   const requirements = localizedList(locale, course.requirements, course.requirementsBn);
+  const onlineProviders = Number(course.price) > 0 ? availablePaymentGatewayProviders() : [];
+  const discountPercent = course.compareAtPrice && Number(course.compareAtPrice) > Number(course.price) ? Math.round((1 - Number(course.price) / Number(course.compareAtPrice)) * 100) : 0;
 
   return (
     <PublicShell>
@@ -46,8 +49,9 @@ export default async function CourseDetail({ params, searchParams }: { params: P
         <section className="learning-detail-hero">
           <div><span className="commerce-eyebrow">{categoryName}</span><h1>{courseTitle}</h1><p>{courseDescription}</p><div className="learning-course-stats"><span>{new Intl.NumberFormat(numberLocale).format(lessonCount)} {uiText(locale, "learning.lessons")}</span><span>{new Intl.NumberFormat(numberLocale).format(assignmentCount)} assignments</span><span>{courseLevelLabel(locale, course.level)}</span><span>{languageLabel(locale, course.language)}</span></div></div>
           <aside className="learning-enroll-panel">
-            <strong>{Number(course.price) === 0 ? uiText(locale, "learning.free") : `${course.currency} ${Number(course.price).toLocaleString(numberLocale)}`}</strong>
+            <div className="learning-price-stack"><strong>{Number(course.price) === 0 ? uiText(locale, "learning.free") : `${course.currency} ${Number(course.price).toLocaleString(numberLocale)}`}</strong>{course.compareAtPrice && Number(course.compareAtPrice) > Number(course.price) ? <><del>{course.currency} {Number(course.compareAtPrice).toLocaleString(numberLocale)}</del>{discountPercent > 0 ? <span>{discountPercent}% off</span> : null}</> : null}</div>
             <p>{instructorName}</p>
+            {Number(course.price) > 0 ? <div className="learning-payment-methods"><small>Payment options</small><strong>Manual verification{onlineProviders.length ? ` + ${onlineProviders.map((provider) => provider === "BKASH" ? "bKash" : "SSLCOMMERZ").join(" + ")}` : ""}</strong><span>Verified payment unlocks lessons, quizzes, assignments, resources, and certificate eligibility.</span></div> : <div className="learning-payment-methods"><small>Access</small><strong>Free enrollment</strong><span>No payment is required for this course.</span></div>}
             {query.error ? <div className="form-alert error">{query.error}</div> : null}
             {query.success ? <div className="form-alert success">{query.success}</div> : null}
             {enrollment && enrollmentOperational && firstLesson && paymentAccess?.allowed ? <Link className="public-primary-button" href={`/courses/${course.slug}/learn/${firstLesson.id}`}>{uiText(locale, "learning.continue")} · {new Intl.NumberFormat(numberLocale).format(enrollment.progressPercent)}%</Link> : enrollment && enrollmentOperational && paymentAccess?.requiresPayment ? paymentAccess.accountId ? <Link className="public-primary-button" href="/dashboard/payments">Complete payment</Link> : <form action="/api/learning/payments/prepare" method="post"><input name="enrollmentId" type="hidden" value={enrollment.id} /><input name="returnTo" type="hidden" value={`/courses/${course.slug}`} /><button className="public-primary-button" type="submit">Set up payment</button></form> : <form action="/api/learning/enroll" method="post"><input name="courseId" type="hidden" value={course.id} /><input name="returnTo" type="hidden" value={`/courses/${course.slug}`} /><button className="public-primary-button" type="submit">{session ? uiText(locale, "learning.enrollNow") : uiText(locale, "learning.signInEnroll")}</button></form>}

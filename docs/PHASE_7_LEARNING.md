@@ -23,3 +23,8 @@ Phase 7 adds the learning department to the Holy Life modular monolith.
 - Real-time classroom providers remain an external integration boundary.
 - Paid-course access uses the unified payment/gateway capability delivered by later platform phases.
 - Assignment file submission is complete in V11.65; students must never submit credentials, private keys, tokens or production secrets.
+
+
+## V11.66 department control center
+
+The learning department now has a connected `/admin/learning` control center covering catalog, curriculum, enrollments, assignments, quizzes, certificates, review moderation, learning-only payment operations, and course performance reporting. Course-specific payment screens remain backed by the shared audited finance ledger rather than a duplicate LMS payment store.

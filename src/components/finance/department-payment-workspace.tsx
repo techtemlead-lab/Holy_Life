@@ -5,6 +5,7 @@ import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
+import { db } from "@/lib/db";
 import {
   canFinanceDomainAction,
   paymentDomainLabel,
@@ -25,6 +26,7 @@ type FinanceSearchParams = {
   error?: string;
   from?: string;
   to?: string;
+  courseId?: string;
 };
 
 type WorkspaceCopy = {
@@ -74,13 +76,14 @@ function requestedPage(value?: string): number {
 
 function pageHref(
   domain: PaymentDomain,
-  filters: { status: PaymentAccountStatus | null; search?: string },
+  filters: { status: PaymentAccountStatus | null; search?: string; courseId?: string },
   page: number,
 ): string {
   const params = new URLSearchParams();
   const search = filters.search?.trim();
   if (search) params.set("search", search);
   if (filters.status) params.set("status", filters.status);
+  if (filters.courseId) params.set("courseId", filters.courseId);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   const path = paymentWorkspacePath(domain, "manual");
@@ -93,6 +96,15 @@ async function domainSession(domain: PaymentDomain, action: "view" | "gatewayVie
     redirect("/admin?error=permission-denied");
   }
   return session;
+}
+
+async function learningCourseFilter(domain: PaymentDomain, courseId?: string) {
+  if (domain !== "LEARNING") return { courses: [] as Array<{ id: string; title: string }>, selectedCourseId: "", referenceIds: null as string[] | null };
+  const courses = await db.course.findMany({ where: { status: { not: "ARCHIVED" } }, select: { id: true, title: true }, orderBy: { title: "asc" }, take: 300 });
+  const selectedCourseId = courseId && courses.some((course) => course.id === courseId) ? courseId : "";
+  if (!selectedCourseId) return { courses, selectedCourseId, referenceIds: null as string[] | null };
+  const enrollments = await db.courseEnrollment.findMany({ where: { courseId: selectedCourseId }, select: { id: true } });
+  return { courses, selectedCourseId, referenceIds: enrollments.map((item) => item.id) };
 }
 
 export async function DepartmentManualPaymentsWorkspace({
@@ -109,16 +121,18 @@ export async function DepartmentManualPaymentsWorkspace({
     ? query.status as PaymentAccountStatus
     : null;
   const currentPage = requestedPage(query.page);
+  const courseFilter = await learningCourseFilter(domain, query.courseId);
   const accountBatch = await listFinanceAccounts({
     domain,
     status,
     search: query.search,
     skip: (currentPage - 1) * PAGE_SIZE,
     take: PAGE_SIZE + 1,
+    referenceIds: courseFilter.referenceIds,
   });
   const hasNextPage = accountBatch.length > PAGE_SIZE;
   const accounts = accountBatch.slice(0, PAGE_SIZE);
-  const pageFilters = { status, search: query.search };
+  const pageFilters = { status, search: query.search, courseId: courseFilter.selectedCourseId };
   const copy = copyFor(domain);
   const canRecord = canFinanceDomainAction(session.user, domain, "record");
   const canVerify = canFinanceDomainAction(session.user, domain, "verify");
@@ -152,6 +166,7 @@ export async function DepartmentManualPaymentsWorkspace({
             <option value="FAILED">Failed</option>
             <option value="REFUNDED">Refunded</option>
           </select>
+          {domain === "LEARNING" ? <select defaultValue={courseFilter.selectedCourseId} name="courseId"><option value="">All courses</option>{courseFilter.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select> : null}
         </AutoFilterForm>
       </SectionCard>
 
@@ -276,7 +291,8 @@ export async function DepartmentOnlinePaymentsWorkspace({
   const path = paymentWorkspacePath(domain, "online");
   const session = await domainSession(domain, "gatewayView", path);
   const query = await searchParams;
-  const attempts = await listAdminGatewayAttempts(100, domain);
+  const courseFilter = await learningCourseFilter(domain, query.courseId);
+  const attempts = await listAdminGatewayAttempts(100, domain, courseFilter.referenceIds);
   const copy = copyFor(domain);
   const canManage = canFinanceDomainAction(session.user, domain, "gatewayManage");
 
@@ -290,6 +306,7 @@ export async function DepartmentOnlinePaymentsWorkspace({
       />
       {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
       {query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
+      {domain === "LEARNING" ? <SectionCard title="Course filter"><AutoFilterForm className="finance-filter-form department-payment-filter-form"><select defaultValue={courseFilter.selectedCourseId} name="courseId"><option value="">All courses</option>{courseFilter.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></AutoFilterForm></SectionCard> : null}
       <SectionCard title="Online gateway attempts" description={`${attempts.length} recent ${paymentDomainLabel(domain).toLowerCase()} record${attempts.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">
           <table className="data-table">
@@ -331,10 +348,12 @@ export async function DepartmentTransactionsWorkspace({
   const path = paymentWorkspacePath(domain, "transactions");
   await domainSession(domain, "view", path);
   const query = await searchParams;
+  const courseFilter = await learningCourseFilter(domain, query.courseId);
   const transactions = await listFinanceTransactions(
     { from: reportDate(query.from), to: reportDate(query.to, true) },
     300,
     domain,
+    courseFilter.referenceIds,
   );
   const copy = copyFor(domain);
 
@@ -350,6 +369,7 @@ export async function DepartmentTransactionsWorkspace({
         <AutoFilterForm className="finance-filter-form department-payment-filter-form">
           <input defaultValue={query.from ?? ""} name="from" type="date" />
           <input defaultValue={query.to ?? ""} name="to" type="date" />
+          {domain === "LEARNING" ? <select defaultValue={courseFilter.selectedCourseId} name="courseId"><option value="">All courses</option>{courseFilter.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select> : null}
         </AutoFilterForm>
       </SectionCard>
       <SectionCard title={`${paymentDomainLabel(domain)} transactions`} description={`${transactions.length} record${transactions.length === 1 ? "" : "s"}`}>
