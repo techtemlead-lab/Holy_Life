@@ -9,6 +9,7 @@ import type {
 import { appOrigin } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import { messagingConfig } from "@/lib/messaging/config";
+import { normalizeSmsPhone, smsAutomationTemplateCode, smsPhoneLookupCandidates } from "@/lib/messaging/sms";
 import { renderMessageTemplate } from "@/lib/messaging/template";
 
 const PUBLIC_USER_WHERE = {
@@ -34,7 +35,8 @@ type Recipient = {
 
 function targetForChannel(user: Recipient, channel: MessagingChannel): string | null {
   if (channel === "EMAIL") return user.email && user.emailVerifiedAt ? user.email : null;
-  if (channel === "SMS" || channel === "WHATSAPP") return user.phone && user.phoneVerifiedAt ? user.phone : null;
+  if (channel === "SMS") return user.phone && user.phoneVerifiedAt ? normalizeSmsPhone(user.phone) : null;
+  if (channel === "WHATSAPP") return user.phone && user.phoneVerifiedAt ? user.phone : null;
   return null;
 }
 
@@ -62,12 +64,13 @@ function campaignCode(): string {
 async function loadRecipientByIdentifier(identifier: string): Promise<Recipient | null> {
   const normalized = identifier.trim();
   if (!normalized) return null;
+  const phoneCandidates = smsPhoneLookupCandidates(normalized);
   return db.user.findFirst({
     where: {
       ...PUBLIC_USER_WHERE,
       OR: [
         { email: normalized.toLowerCase() },
-        { phone: normalized },
+        ...phoneCandidates.map((phone) => ({ phone })),
       ],
     },
     select: {
@@ -242,10 +245,28 @@ export async function queueAutomaticMessaging(input: {
   });
   if (!user) return 0;
 
+  const appUrl = appOrigin();
+  const link = input.href ? `${appUrl}${input.href.startsWith("/") ? input.href : `/${input.href}`}` : "";
   const bodyParts = [input.title];
   if (input.message) bodyParts.push(input.message);
-  if (input.href) bodyParts.push(`${appOrigin()}${input.href.startsWith("/") ? input.href : `/${input.href}`}`);
+  if (link) bodyParts.push(link);
   const body = bodyParts.join("\n\n");
+  const smsTemplateCode = smsAutomationTemplateCode(input.automationKind);
+  const smsTemplate = smsTemplateCode && messagingConfig.autoChannels.includes("SMS")
+    ? await db.messagingTemplate.findFirst({
+        where: { code: smsTemplateCode, channel: "SMS", status: "ACTIVE" },
+        select: { id: true, body: true },
+      })
+    : null;
+  const smsVariables = {
+    name: user.name,
+    title: input.title,
+    message: input.message ?? "",
+    appUrl,
+    link,
+    referenceType: input.referenceType ?? "",
+    referenceId: input.referenceId ?? "",
+  };
   let eligibleDeliveries = 0;
 
   for (const channel of messagingConfig.autoChannels) {
@@ -258,11 +279,12 @@ export async function queueAutomaticMessaging(input: {
       update: {},
       create: {
         userId: user.id,
+        templateId: channel === "SMS" ? smsTemplate?.id ?? null : null,
         channel,
         purpose: "SERVICE",
         target,
         subject: channel === "EMAIL" ? input.title : null,
-        body,
+        body: channel === "SMS" ? renderMessageTemplate(smsTemplate?.body ?? body, smsVariables) : body,
         dedupeKey: `auto:${channel}:${user.id}:${input.dedupeKey}`,
         maxAttempts: messagingConfig.maxAttempts,
         nextAttemptAt: input.scheduledAt && input.scheduledAt.getTime() > Date.now() ? input.scheduledAt : new Date(),

@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { messagingConfig } from "@/lib/messaging/config";
 import { messagingAdminSnapshot } from "@/lib/messaging/queries";
+import { SMS_AUTOMATION_TEMPLATE_GUIDE } from "@/lib/messaging/sms";
 import { maskedTarget } from "@/lib/messaging/validation";
 import { QUICK_WHATSAPP_TEMPLATE_GUIDE } from "@/lib/messaging/whatsapp";
 
@@ -136,6 +137,15 @@ export default async function AdminMessagesPage({
         <select aria-label="Filter communications by automation" className="management-filter-control" defaultValue={automation} name="automation"><option value="">All automations</option>{AUTOMATION_KINDS.map((kind) => <option key={kind} value={kind}>{automationLabel(kind)}</option>)}</select>
       </ManagementSearch>
 
+      {canManageTemplates ? <SectionCard title="SMS automation templates" description="Optional managed SMS templates for the seven transactional workflows. If an active matching SMS template is missing, the existing transactional message is used as a safe fallback.">
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Automation</th><th>Exact template code</th><th>Available variables</th></tr></thead>
+            <tbody>{SMS_AUTOMATION_TEMPLATE_GUIDE.map((item) => <tr key={item.code}><td><strong>{item.context}</strong></td><td>{item.code}</td><td>{item.variables}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </SectionCard> : null}
+
       {canManageTemplates ? <SectionCard title="WhatsApp quick templates" description="Optional managed templates for patient, appointment, prescription, order, and wellness click-to-chat actions. When no active matching template exists, Holy Life uses a safe built-in message.">
         <div className="data-table-wrap">
           <table className="data-table">
@@ -186,11 +196,11 @@ export default async function AdminMessagesPage({
         {!deliveries.length ? <p>No delivery matches this search.</p> : null}
       </SectionCard> : null}
     </> : <>
-      {canSend ? <SectionCard title="Add campaign" description="Schedule one recipient or use All active users for bulk SMS / WhatsApp / email campaigns.">
+      {canSend ? <SectionCard title="Add campaign" description="Send now or schedule a registered recipient, or use All active users for bulk SMS / WhatsApp / email campaigns.">
         <form action="/api/admin/messages/send" className="admin-form-stack" method="post">
           <div className="two-column-grid"><label className="form-field"><span>Campaign name</span><input maxLength={140} name="name" required /></label><label className="form-field"><span>Channel</span><select defaultValue="EMAIL" name="channel"><option value="EMAIL">Email</option><option value="SMS">SMS</option><option value="WHATSAPP">WhatsApp</option></select></label></div>
           <div className="two-column-grid"><label className="form-field"><span>Purpose</span><select defaultValue="SERVICE" name="purpose"><option value="SERVICE">Service / transactional</option><option value="MARKETING">Marketing (explicit opt-in only)</option></select></label><label className="form-field"><span>Department</span><select defaultValue="SYSTEM" name="department"><option>HEALTHCARE</option><option>COMMERCE</option><option>LEARNING</option><option>WEBSITE</option><option>SYSTEM</option></select></label></div>
-          <div className="two-column-grid"><label className="form-field"><span>Audience</span><select defaultValue="USER" name="audience"><option value="USER">One active user</option><option value="ALL_ACTIVE">All eligible active users (bulk)</option></select></label><label className="form-field"><span>User email or phone</span><input maxLength={320} name="recipient" placeholder="Required for one-user campaign" /></label></div>
+          <div className="two-column-grid"><label className="form-field"><span>Audience</span><select defaultValue="USER" name="audience"><option value="USER">One active user</option><option value="ALL_ACTIVE">All eligible active users (bulk)</option></select></label><label className="form-field"><span>Registered user email or phone</span><input maxLength={320} name="recipient" placeholder="Required for one-user campaign; SMS accepts 01…, 880…, or +880…" /></label></div>
           <div className="two-column-grid"><label className="form-field"><span>Active template</span><select defaultValue="" name="templateId"><option value="">No template — use message fields below</option>{activeTemplates.map((template) => <option key={template.id} value={template.id}>{template.code} · {template.channel}</option>)}</select></label><label className="form-field"><span>Schedule</span><input name="scheduledAt" type="datetime-local" /></label></div>
           <label className="form-field"><span>Email subject</span><input maxLength={240} name="subject" /></label>
           <label className="form-field"><span>Message body</span><textarea maxLength={4000} name="body" rows={5} /></label>
@@ -198,7 +208,7 @@ export default async function AdminMessagesPage({
         </form>
       </SectionCard> : null}
 
-      {canManageTemplates ? <SectionCard title="Add message template" description="Create Email, SMS, or WhatsApp templates. Use the exact WA_* quick-template codes above to override built-in click-to-chat messages.">
+      {canManageTemplates ? <SectionCard title="Add message template" description="Create Email, SMS, or WhatsApp templates. Use the exact SMS_* automation or WA_* quick-template codes above when managed workflow copy is required.">
         <form action="/api/admin/messages/templates" className="admin-form-stack" method="post">
           <div className="two-column-grid"><label className="form-field"><span>Code</span><input maxLength={80} name="code" placeholder="APPOINTMENT_REMINDER" required /></label><label className="form-field"><span>Name</span><input maxLength={120} name="name" required /></label></div>
           <div className="two-column-grid"><label className="form-field"><span>Channel</span><select defaultValue="EMAIL" name="channel"><option value="EMAIL">Email</option><option value="SMS">SMS</option><option value="WHATSAPP">WhatsApp</option></select></label><label className="form-field"><span>Status</span><select defaultValue="DRAFT" name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option></select></label></div>
