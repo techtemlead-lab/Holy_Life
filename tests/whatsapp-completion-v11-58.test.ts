@@ -93,6 +93,6 @@ test("V11.58 preserves provider-ready WhatsApp automation from V11.57", () => {
   const service = read("src/lib/messaging/service.ts");
   assert.match(dispatcher, /x-holy-life-signature/);
   assert.match(dispatcher, /channel: delivery\.channel/);
-  assert.match(service, /channel === "SMS" \|\| channel === "WHATSAPP"/);
+  assert.match(service, /if \(channel === "WHATSAPP"\) return user\.phone && user\.phoneVerifiedAt \? user\.phone : null/);
   assert.match(service, /whatsappEnabled/);
 });
