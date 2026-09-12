@@ -69,7 +69,7 @@ export function CourseCard({
 
         <h2><Link href={`/courses/${course.slug}`}>{title}</Link></h2>
 
-        <div className="learning-store-facts" aria-label="Course details">
+        <div className="learning-store-facts learning-course-stats" aria-label="Course details">
           <span>{courseLevelLabel(locale, course.level)}</span>
           <span>{new Intl.NumberFormat(numberLocale).format(lessons)} {uiText(locale, "learning.lessons")}</span>
           <span>{new Intl.NumberFormat(numberLocale).format(hours)}h</span>
@@ -84,7 +84,7 @@ export function CourseCard({
           </span>
         </div>
 
-        <div className="commerce-price-row learning-store-price">
+        <div className="commerce-price-row learning-store-price learning-course-footer">
           <strong>
             {price === 0
               ? uiText(locale, "learning.free")

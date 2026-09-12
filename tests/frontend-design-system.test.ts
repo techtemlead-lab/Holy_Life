@@ -56,14 +56,17 @@ test("mobile public navigation is truly off canvas and page-level horizontal ove
   assert.match(menu, /document\.body\.style\.overflow = "hidden"/);
 });
 
-test("doctor cards cannot overlap action buttons and single-course catalog has an intentional featured state", () => {
+test("doctor cards cannot overlap action buttons and the course catalog keeps the shop-style purchasable grid", () => {
   const css = read("src/app/globals.css");
   const courses = read("src/app/courses/page.tsx");
+  const courseCard = read("src/components/learning/course-card.tsx");
 
   assert.match(css, /\.doctor-card \{[\s\S]*grid-template-rows: auto 1fr auto/);
   assert.match(css, /\.doctor-card-actions \{[\s\S]*position: static !important;[\s\S]*grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(courses, /learning-course-grid-single/);
-  assert.match(courses, /learning-coming-card/);
+  assert.match(courses, /commerce-product-grid learning-store-grid/);
+  assert.doesNotMatch(courses, /learning-course-grid-single/);
+  assert.doesNotMatch(courses, /learning-coming-card/);
+  assert.match(courseCard, /commerce-product-card learning-store-card/);
 });
 
 test("dark mode uses semantic layered surfaces across public, auth, panels, tables and forms", () => {
