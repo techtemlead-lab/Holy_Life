@@ -4,6 +4,7 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { AssignmentError, parseAssignmentDate } from "@/lib/learning/assignment";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { integerValue, requiredText } from "@/lib/learning/validation";
 
 const statuses = new Set(["DRAFT", "PUBLISHED", "ARCHIVED"]);
@@ -15,10 +16,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "learning.assessments.assignment.manage")) {
-      return NextResponse.redirect(new URL(`/admin/learning/assignments?error=${encodeURIComponent("Assignment management permission is required.")}`, request.url), 303);
+      return appRedirectWithMessage("/admin/learning/assignments", "error", "Assignment management permission is required.");
     }
     const existing = await db.courseAssignment.findUnique({ where: { id: assignmentId }, select: { id: true, maxScore: true } });
-    if (!existing) return NextResponse.redirect(new URL(`/admin/learning/assignments?error=${encodeURIComponent("Assignment was not found.")}`, request.url), 303);
+    if (!existing) return appRedirectWithMessage("/admin/learning/assignments", "error", "Assignment was not found.");
 
     const form = await readForm(request);
     const intent = String(form.get("intent") ?? "details");
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (!statuses.has(status)) throw new AssignmentError("Assignment status is invalid.");
       await db.courseAssignment.update({ where: { id: assignmentId }, data: { status: status as "DRAFT" | "PUBLISHED" | "ARCHIVED", updatedById: session.user.id } });
       await writeAuditLog({ actorId: session.user.id, action: "STATUS_CHANGE", department: "LEARNING", targetType: "CourseAssignment", targetId: assignmentId, metadata: { status }, ipAddress: clientIp(request), userAgent: userAgent(request) });
-      return NextResponse.redirect(new URL(`${path}?success=${encodeURIComponent("Assignment status updated.")}`, request.url), 303);
+      return appRedirectWithMessage(path, "success", "Assignment status updated.");
     }
 
     const maxScore = integerValue(form, "maxScore", 1, 1000, existing.maxScore);
@@ -53,9 +54,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     });
     await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "LEARNING", targetType: "CourseAssignment", targetId: assignmentId, ipAddress: clientIp(request), userAgent: userAgent(request) });
-    return NextResponse.redirect(new URL(`${path}?success=${encodeURIComponent("Assignment updated.")}`, request.url), 303);
+    return appRedirectWithMessage(path, "success", "Assignment updated.");
   } catch (error) {
     console.error("Assignment update failed", error);
-    return NextResponse.redirect(new URL(`${path}?error=${encodeURIComponent(error instanceof AssignmentError ? error.message : "Assignment could not be updated.")}`, request.url), 303);
+    return appRedirectWithMessage(path, "error", error instanceof AssignmentError ? error.message : "Assignment could not be updated.");
   }
 }

@@ -71,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: userAgent(request),
     });
 
-    return NextResponse.redirect(new URL(`/admin/learning/assignments/${assignment.id}?success=${encodeURIComponent("Assignment created.")}`, request.url), 303);
+    return learningRedirect(request, `/admin/learning/assignments/${assignment.id}`, "success", "Assignment created.");
   } catch (error) {
     console.error("Assignment creation failed", error);
     return learningRedirect(request, path, "error", error instanceof AssignmentError ? error.message : "Assignment could not be created.");

@@ -5,6 +5,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
 import { AssignmentError, boundedAssignmentScore } from "@/lib/learning/assignment";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { optionalText } from "@/lib/learning/validation";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ submissionId: string }> }): Promise<NextResponse> {
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "learning.assessments.assignment.manage")) {
-      return NextResponse.redirect(new URL(`/admin/learning/assignments?error=${encodeURIComponent("Assignment management permission is required.")}`, request.url), 303);
+      return appRedirectWithMessage("/admin/learning/assignments", "error", "Assignment management permission is required.");
     }
     const submission = await db.assignmentSubmission.findUnique({
       where: { id: submissionId },
@@ -44,10 +45,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
     await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "LEARNING", targetType: "AssignmentSubmission", targetId: submissionId, metadata: { reviewStatus, score }, ipAddress: clientIp(request), userAgent: userAgent(request) });
 
-    return NextResponse.redirect(new URL(`/admin/learning/assignments/${assignmentId}?success=${encodeURIComponent("Submission review saved.")}`, request.url), 303);
+    return appRedirectWithMessage(`/admin/learning/assignments/${assignmentId}`, "success", "Submission review saved.");
   } catch (error) {
     console.error("Assignment review failed", error);
     const destination = assignmentId ? `/admin/learning/assignments/${assignmentId}` : "/admin/learning/assignments";
-    return NextResponse.redirect(new URL(`${destination}?error=${encodeURIComponent(error instanceof AssignmentError ? error.message : "Submission review could not be saved.")}`, request.url), 303);
+    return appRedirectWithMessage(destination, "error", error instanceof AssignmentError ? error.message : "Submission review could not be saved.");
   }
 }
