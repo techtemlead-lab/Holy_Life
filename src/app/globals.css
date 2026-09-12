@@ -23015,3 +23015,89 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 .learning-payment-methods small, .learning-payment-methods span { color: var(--muted); }
 .learning-card-price { display: grid; justify-items: end; gap: .1rem; }
 @media (max-width: 720px) { .learning-control-provider-row { display: grid; } .learning-card-price { justify-items: start; } }
+
+
+/* V11.67 - shop-style public course storefront */
+.learning-store-grid {
+  align-items: stretch;
+}
+
+.learning-store-card {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.learning-store-media {
+  aspect-ratio: 4 / 3;
+}
+
+.learning-store-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.learning-store-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.learning-store-copy h2 {
+  font-size: 1.16rem;
+  line-height: 1.35;
+}
+
+.learning-store-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.learning-store-facts span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(31, 104, 75, 0.08);
+  color: #355e4c;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.learning-store-learners {
+  margin-left: 8px;
+  color: var(--muted, #66736c);
+}
+
+.learning-store-price {
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.learning-store-buy {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.learning-store-card .commerce-product-media em {
+  background: #17684f;
+}
+
+@media (max-width: 1050px) {
+  .learning-store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .learning-store-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-store-learners {
+    display: block;
+    margin: 5px 0 0;
+  }
+}
