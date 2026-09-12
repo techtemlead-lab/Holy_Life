@@ -18,8 +18,21 @@ export async function getUserGatewayAttemptByCode(userId: string, code: string) 
 }
 
 export async function listAdminGatewayAttempts(take = 100, domain?: PaymentDomain | null, referenceIds?: string[] | null) {
+  const domainScope = {
+    where: domain ? { account: { is: { domain } } } : undefined,
+  };
+
   return db.paymentGatewayAttempt.findMany({
-    where: domain || referenceIds ? { account: { is: { ...(domain ? { domain } : {}), ...(referenceIds ? { referenceId: { in: referenceIds } } : {}) } } } : undefined,
+    where: referenceIds
+      ? {
+          account: {
+            is: {
+              ...(domain ? { domain } : {}),
+              referenceId: { in: referenceIds },
+            },
+          },
+        }
+      : domainScope.where,
     include: {
       account: { select: { referenceCode: true, description: true, domain: true } },
       user: { select: { name: true, email: true, phone: true } },
