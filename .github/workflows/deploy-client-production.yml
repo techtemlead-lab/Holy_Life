@@ -13,6 +13,8 @@ on:
         type: string
 
 permissions:
+  actions: read
+  checks: read
   contents: read
   packages: write
 
@@ -31,8 +33,56 @@ jobs:
     outputs:
       migrator_image: ${{ steps.migrator.outputs.image }}
     steps:
-      - name: Validate explicit confirmation
-        run: test '${{ inputs.confirmation }}' = 'DEPLOY_PRODUCTION'
+      - name: Validate explicit confirmation and immutable release SHA
+        shell: bash
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -Eeuo pipefail
+          test '${{ inputs.confirmation }}' = 'DEPLOY_PRODUCTION'
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "release_sha must be a full 40-character Git commit SHA." >&2
+            exit 64
+          }
+      - name: Verify successful exact-SHA CI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -Eeuo pipefail
+          checks_json="$(gh api \
+            -H 'Accept: application/vnd.github+json' \
+            "repos/${GITHUB_REPOSITORY}/commits/${RELEASE_SHA}/check-runs?per_page=100")"
+          CHECKS_JSON="$checks_json" python3 - "$RELEASE_SHA" <<'PY'
+          import json
+          import os
+          import sys
+
+          release_sha = sys.argv[1]
+          payload = json.loads(os.environ["CHECKS_JSON"])
+          runs = payload.get("check_runs", [])
+          required = {
+              "quality",
+              "terraform-check",
+              "publish-app",
+              "publish-migrator",
+              "security-image",
+              "deploy-demo",
+          }
+          successful = {
+              run.get("name")
+              for run in runs
+              if run.get("conclusion") == "success"
+          }
+          missing = sorted(required - successful)
+          if missing:
+              raise SystemExit(
+                  f"{release_sha} is not a fully successful Holy Life CI release; "
+                  f"missing successful checks: {', '.join(missing)}"
+              )
+          print(f"Exact-SHA CI evidence verified for {release_sha}: 6/6 required checks passed.")
+          PY
       - name: Check out exact release
         uses: actions/checkout@v5
         with:
@@ -69,7 +119,7 @@ jobs:
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$HOME/.docker:/root/.docker:ro" \
-            aquasec/trivy:0.69.2 image \
+            aquasec/trivy:0.69.3 image \
             --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
             "${APP_IMAGE}:${{ inputs.release_sha }}"
 
@@ -102,6 +152,16 @@ jobs:
           tar -czf - compose.production.yml deploy ops | \
             ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
               'sudo mkdir -p /opt/holy-life && sudo tar -xzf - -C /opt/holy-life && sudo find /opt/holy-life/deploy /opt/holy-life/ops -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +'
+      - name: Verify remote production preflight
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+          APP_IMAGE: ${{ env.APP_IMAGE }}:${{ inputs.release_sha }}
+          MIGRATOR_IMAGE: ${{ needs.validate.outputs.migrator_image }}
+        run: |
+          ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "sudo /opt/holy-life/deploy/production-preflight.sh '$APP_IMAGE' '$MIGRATOR_IMAGE' '${{ inputs.release_sha }}'"
       - name: Create off-site pre-production backup
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -124,3 +184,18 @@ jobs:
         env:
           APP_DOMAIN: ${{ vars.APP_DOMAIN }}
         run: curl --fail --silent --show-error --retry 12 --retry-delay 5 "https://${APP_DOMAIN}/api/health"
+      - name: Capture non-secret production release evidence
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "sudo /opt/holy-life/deploy/release-evidence.sh '${{ inputs.release_sha }}'" \
+            | tee holy-life-production-evidence.txt
+      - name: Upload production release evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: holy-life-production-evidence-${{ inputs.release_sha }}
+          path: holy-life-production-evidence.txt
+          retention-days: 90

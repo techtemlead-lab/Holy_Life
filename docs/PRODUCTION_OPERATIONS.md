@@ -2,7 +2,23 @@
 
 ## Backup policy
 
-A custom-format PostgreSQL dump and the minimum release recovery bundle are encrypted by restic and stored in an S3-compatible off-site repository such as Cloudflare R2. Default retention is seven daily, four weekly, and six monthly snapshots. A weekly automated restore creates an isolated temporary database, restores the latest snapshot, verifies Prisma migrations and the Phase 4 CMS tables, then deletes the temporary database.
+A custom-format PostgreSQL dump and the minimum release recovery bundle are encrypted by restic and stored in an S3-compatible off-site repository such as Cloudflare R2.
+
+Default retention is:
+
+- seven daily snapshots;
+- four weekly snapshots;
+- six monthly snapshots;
+- two yearly snapshots;
+- at least two recent snapshots.
+
+A weekly automated restore creates an isolated temporary database, restores the latest snapshot, verifies Prisma migration history and critical application tables, verifies the database-backed media tables used by managed media/doctor/product/transformation images, then deletes the temporary database.
+
+A separate repository-integrity timer checks restic metadata and a rotating subset of stored data. These three evidence streams are intentionally independent:
+
+- backup creation;
+- restore verification;
+- repository integrity.
 
 ## Monitoring
 
@@ -14,7 +30,8 @@ A systemd timer checks every five minutes:
 - CPU load;
 - TLS certificate expiry;
 - backup freshness;
-- restore-test freshness.
+- restore-test freshness;
+- repository-integrity freshness.
 
 Telegram and SMTP alerts are optional and configured through `/etc/holy-life/ops.env`. Alerts are de-duplicated and a recovery notification is sent when health returns.
 
@@ -46,11 +63,46 @@ sudo /opt/holy-life/ops/logs/collect-diagnostics.sh
 - resource and process limits;
 - direct pinned Trivy CLI image scanning;
 - custom high-confidence repository secret scanning;
-- production dependency audit.
+- production dependency audit;
+- database-backed login throttling plus per-IP brute-force throttling;
+- durable failed-login and lockout audit visibility.
 
 ## Systemd schedule
 
-- `holy-life-offsite-backup.timer`: daily at 02:15 Asia/Dhaka.
-- `holy-life-restore-test.timer`: Sunday at 03:30 Asia/Dhaka.
-- `holy-life-monitor.timer`: every five minutes.
-- `holy-life-diagnostics.timer`: daily at 04:10 Asia/Dhaka.
+Core operations timers are:
+
+- `holy-life-offsite-backup.timer`: daily encrypted off-site backup;
+- `holy-life-restore-test.timer`: weekly isolated restore verification;
+- `holy-life-restic-check.timer`: weekly repository-integrity verification;
+- `holy-life-monitor.timer`: every five minutes;
+- `holy-life-diagnostics.timer`: daily diagnostics;
+- `holy-life-messaging-dispatch.timer`: background messaging dispatcher;
+- `holy-life-payment-reconcile.timer`: payment reconciliation worker.
+
+Use the timer definitions under `ops/systemd/` as the authoritative scheduling source if a schedule changes.
+
+## Deployment preflight
+
+Client production deployment runs `deploy/production-preflight.sh` before the release is allowed to proceed. The preflight validates immutable image references, required environment contracts, backup configuration, timer enablement, compose resolution, HTTPS origin, secret-file permissions, and deployment disk capacity without printing secret values.
+
+Provider acceptance remains separate. Disabled authentication delivery, messaging, or payment providers are surfaced as warnings because code deployment must not falsely imply provider acceptance.
+
+## Release evidence
+
+After a successful client production deployment, `deploy/release-evidence.sh` runs the production smoke suite and emits a non-secret release evidence record. GitHub Actions stores the record for 90 days.
+
+The evidence report can be handed to an operator or client without exposing:
+
+- `.env.production` contents;
+- `/etc/holy-life/ops.env` contents;
+- restic credentials;
+- provider credentials;
+- database data;
+- session/authentication secrets;
+- SSH private keys.
+
+## Launch readiness
+
+Production deployment and public business launch are separate states.
+
+Operational evidence is one input to `/admin/launch-readiness`; it does not override pending payment/provider/browser/legal acceptance gates. A deployed system can therefore remain correctly marked `LAUNCH BLOCKED`.
