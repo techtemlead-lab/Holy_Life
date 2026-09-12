@@ -30,8 +30,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!course) throw new AssignmentError("Course is unavailable.");
 
     if (moduleId) {
-      const module = await db.courseModule.findFirst({ where: { id: moduleId, courseId }, select: { id: true } });
-      if (!module) throw new AssignmentError("Selected module does not belong to the course.");
+      const courseModule = await db.courseModule.findFirst({ where: { id: moduleId, courseId }, select: { id: true } });
+      if (!courseModule) throw new AssignmentError("Selected module does not belong to the course.");
     }
     let resolvedModuleId = moduleId;
     if (lessonId) {
