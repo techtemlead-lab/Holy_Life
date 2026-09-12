@@ -90,3 +90,25 @@ A successful workflow means the requested release was deployed safely. It does *
 Final launch approval still requires `/admin/launch-readiness` to show `READY FOR LAUNCH` and the Primary Super Admin to complete the required manual acceptance gates.
 
 See `docs/V11_62_PRODUCTION_HANDOVER.md`, `docs/PHASE_14_PRODUCTION_READINESS.md`, and `docs/DISASTER_RECOVERY.md` before client handover.
+
+## Final UAT baseline evidence
+
+V11.63 adds `deploy/final-uat-evidence.sh` as the last automated acceptance layer after a successful client-production deployment.
+
+The script is intentionally **read-only** with respect to application and database state. It:
+
+- proves that `releases/current.env` still points to the exact requested 40-character release SHA;
+- reruns the production smoke suite;
+- verifies `/shop`, `/courses`, `/blog`, and `/our-expertise`;
+- verifies that anonymous access to `/admin/launch-readiness` is still protected;
+- verifies that the audit CSV export rejects anonymous access;
+- checks that required operations timers remain enabled;
+- requires backup, isolated restore-test, and repository-integrity evidence markers to exist;
+- records only provider **mode/environment names**, never provider credentials;
+- states explicitly that automated UAT evidence does not record the final launch decision.
+
+GitHub Actions stores this report for 90 days as:
+
+`holy-life-final-uat-evidence-<release-sha>`
+
+The final GO/HOLD decision remains a Primary Super Admin/client action. Before public launch, `/admin/launch-readiness` must show `READY FOR LAUNCH`, all required provider/business acceptance must be reviewed, and the client acceptance record in `docs/V11_63_FINAL_UAT_LAUNCH_CLOSURE.md` must be completed.

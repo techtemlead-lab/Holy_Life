@@ -199,3 +199,18 @@ jobs:
           name: holy-life-production-evidence-${{ inputs.release_sha }}
           path: holy-life-production-evidence.txt
           retention-days: 90
+      - name: Capture final UAT baseline evidence
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          ssh -i ~/.ssh/holy_life_production -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "sudo /opt/holy-life/deploy/final-uat-evidence.sh '${{ inputs.release_sha }}'" \
+            | tee holy-life-final-uat-evidence.txt
+      - name: Upload final UAT baseline evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: holy-life-final-uat-evidence-${{ inputs.release_sha }}
+          path: holy-life-final-uat-evidence.txt
+          retention-days: 90
