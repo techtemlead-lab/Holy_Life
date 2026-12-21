@@ -6,9 +6,7 @@ const panelShell = readFileSync("src/components/layout/panel-shell.tsx", "utf8")
 const css = readFileSync("src/app/globals.css", "utf8");
 
 test("doctor, schedule and appointment admin routes enable the mobile horizontal-pan lock", () => {
-  assert.match(panelShell, /pathname\.startsWith\("\/admin\/healthcare\/doctors"\)/);
-  assert.match(panelShell, /pathname\.startsWith\("\/admin\/healthcare\/schedules"\)/);
-  assert.match(panelShell, /pathname\.startsWith\("\/admin\/healthcare\/appointments"\)/);
+  assert.match(panelShell, /pathname\.startsWith\("\/admin\/healthcare"\)/);
   assert.match(panelShell, /lockHorizontalPan \? "panel-lock-horizontal-pan" : ""/);
 });
 

@@ -29,7 +29,8 @@ test("prescription detail and create pages both open directly in Bangladeshi A4 
   assert.match(detail, /mode=\{canEdit \? "edit" : "view"\}/);
   assert.match(detail, /submitLabel="Save Draft Changes"/);
   assert.match(detail, /PrescriptionDraftDeleteButton/);
-  assert.match(detail, /Sign &amp; lock prescription/);
+  assert.match(pad, /Save & Publish to Patient/);
+  assert.match(detail, /Create revision/);
   assert.match(detail, /className="rx-record-drawer no-print"/);
 
   assert.match(create, /<DoctorPrescriptionPad/);

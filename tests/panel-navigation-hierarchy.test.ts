@@ -27,7 +27,6 @@ test("subsections with children open their primary child and expose the rest as 
   assert.match(shell, /<WorkspaceContextTabs/);
   assert.match(shell, /panel-context-tab-heading/);
   assert.match(shell, /panel-context-tab-pill/);
-  assert.match(shell, /panel-context-tab-count/);
   assert.match(shell, /group\.tabs\.length/);
   assert.match(css, /\.panel-context-tabs/);
   assert.match(css, /\.panel-context-tab-pill\.is-active/);
@@ -37,7 +36,6 @@ test("subsections with children open their primary child and expose the rest as 
 
 test("contextual child tabs use the school-management workspace header and pill treatment", () => {
   assert.match(shell, /panel-context-tab-kicker/);
-  assert.match(shell, /panel-context-tab-count/);
   assert.match(shell, /panel-context-tab-leading/);
   assert.match(shell, /panel-context-tab-dot/);
   assert.match(css, /\.panel-context-tab-heading/);

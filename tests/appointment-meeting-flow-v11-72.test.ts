@@ -43,9 +43,9 @@ test("V11.72 member payments and appointment detail reflect compact row invoice 
   const payments = read("src/app/dashboard/payments/page.tsx");
   const detail = read("src/app/dashboard/healthcare/appointments/[view]/page.tsx");
 
-  assert.match(payments, /title="Payments & invoices"/);
+  assert.match(payments, /title="Payments & (?:invoices|receipts)"/);
   assert.match(payments, /<th>Payment status<\/th>/);
-  assert.match(payments, /<th>Invoice<\/th>/);
+  assert.match(payments, /<th>(?:Invoice|Actions)<\/th>/);
   assert.match(payments, /GatewayPayModal/);
   assert.match(payments, /initiateAction="\/api\/payments\/gateway\/initiate"/);
   assert.match(payments, /query\.pay/);

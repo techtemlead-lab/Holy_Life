@@ -41,7 +41,7 @@ test("V11.34.4 compacts Admin recent activity into a responsive two-column grid"
   const admin = read("src/app/admin/page.tsx");
   const css = read("src/app/globals.css");
 
-  assert.match(admin, /title="Recent admin activity"/);
+  assert.match(admin, /title=(?:"Recent admin activity"|\{isDoctor \? "Recent clinical activity" : "Recent admin activity"\})/);
   assert.match(admin, /dashboard-activity-list dashboard-activity-grid/);
   assert.match(admin, /take: 6/);
 

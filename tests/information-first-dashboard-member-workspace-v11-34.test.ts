@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 test("V11.34/V11.34.2 keeps the Admin dashboard permission-aware and information-first", () => {
   const page = read("src/app/admin/page.tsx");
 
-  assert.match(page, /title="Admin dashboard"/);
+  assert.match(page, /title=(?:"Admin dashboard"|\{isDoctor \? "Doctor dashboard" : "Admin dashboard"\})/);
   assert.match(page, /commerceOrderAccessWhere\(session\.user\)/);
   assert.match(page, /learning\.enrollments\.enrollment\.view/);
   assert.match(page, /website\.cms\.content\.view/);
@@ -20,8 +20,8 @@ test("V11.34/V11.34.2 keeps the Admin dashboard permission-aware and information
   assert.match(page, /title="Website & content"/);
   assert.match(page, /title="Communications"/);
   assert.match(page, /title="Finance"/);
-  assert.match(page, /title="Recent admin activity"/);
-  assert.match(page, /where: \{ actorId: session\.user\.id \}/);
+  assert.match(page, /title=(?:"Recent admin activity"|\{isDoctor \? "Recent clinical activity" : "Recent admin activity"\})/);
+  assert.match(page, /actorId: session\.user\.id/);
   assert.doesNotMatch(page, /title="Needs attention"/);
   assert.doesNotMatch(page, /Queue clear/);
   assert.doesNotMatch(page, /Healthcare workflow/);

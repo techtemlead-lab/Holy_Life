@@ -30,8 +30,8 @@ test("V11.26 Product management is entity-first with local compact Add tabs", ()
     navigation,
     /id: "admin-products"[\s\S]*label: "Products"[\s\S]*label: "Categories"[\s\S]*label: "Brands"[\s\S]*label: "Inventory"/,
   );
-  assert.match(products, /dataLabel="Products"/);
-  assert.match(products, /addLabel="Add product"/);
+  assert.match(products, /href="\/admin\/commerce\/products\/create"/);
+  assert.match(products, /Add product/);
   assert.match(categories, /dataLabel="Categories"/);
   assert.match(categories, /addLabel="Add category"/);
   assert.match(brands, /dataLabel="Brands"/);

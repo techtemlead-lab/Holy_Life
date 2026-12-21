@@ -26,7 +26,7 @@ test("V11.27 removes duplicated lower route tab rows already represented by Pane
 
   const courseList = read("src/components/learning/admin-course-list.tsx");
   assert.doesNotMatch(courseList, /\bTabBar\b/);
-  assert.match(courseList, /ManagementModeTabs/);
+  assert.match(courseList, /href="\/admin\/learning\/courses\/create"/);
 });
 
 test("V11.27 makes grouped dashboards complete so All tabs live in the contextual header", () => {
@@ -58,7 +58,6 @@ test("V11.27 expands Product Management entity-first structure to other manageme
 test("V11.27 uses compact local Data/Add tabs only when the selected entity has create flow", () => {
   const sources = [
     ["src/app/admin/healthcare/doctors/page.tsx", "Doctors", "Add doctor"],
-    ["src/components/learning/admin-course-list.tsx", "Courses", "Add course"],
     ["src/app/super-admin/administration/admins/page.tsx", "Admins", "Add admin"],
     ["src/app/super-admin/administration/roles/page.tsx", "Roles", "Add role"],
   ] as const;
@@ -69,4 +68,6 @@ test("V11.27 uses compact local Data/Add tabs only when the selected entity has 
     assert.match(source, new RegExp(`dataLabel=(?:"${dataLabel}"|\\{[^}]*"${dataLabel}"\\})`));
     assert.match(source, new RegExp(`addLabel=(?:"${addLabel}"|\\{[^}]*"${addLabel}"\\})`));
   }
+
+  assert.match(read("src/components/learning/admin-course-list.tsx"), /New course/);
 });

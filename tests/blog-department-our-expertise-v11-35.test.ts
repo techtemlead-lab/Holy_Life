@@ -14,7 +14,7 @@ test("V11.35 makes Our Expertise canonical while preserving permanent Doctors co
   const robots = read("src/app/robots.ts");
 
   assert.match(listing, /alternates:\s*\{ canonical: "\/our-expertise" \}/);
-  assert.match(listing, /listActiveDoctors\(\)/);
+  assert.match(listing, /listActiveDoctors\(/);
   assert.match(detail, /const canonical = `\/our-expertise\/\$\{slug\}`/);
   assert.match(detail, /returnTo=\{`\/our-expertise\/\$\{doctor\.slug\}`\}/);
   assert.match(legacyListing, /permanentRedirect\("\/our-expertise"\)/);

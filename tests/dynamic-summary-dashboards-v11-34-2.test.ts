@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 test("V11.34.2 Admin dashboard is a permission-aware system summary rather than a static task board", () => {
   const page = read("src/app/admin/page.tsx");
 
-  assert.match(page, /title="Admin dashboard"/);
+  assert.match(page, /title=(?:"Admin dashboard"|\{isDoctor \? "Doctor dashboard" : "Admin dashboard"\})/);
   assert.match(page, /dashboard-summary-grid/);
   assert.match(page, /title="Healthcare"/);
   assert.match(page, /title="E-commerce"/);
@@ -78,7 +78,7 @@ test("V11.34.2/V11.34.4 keeps recent data compact and avoids duplicate owner sec
   assert.match(owner, /href="\/super-admin\/audit"/);
   assert.match(owner, /dashboard-activity-list dashboard-activity-grid/);
 
-  assert.match(admin, /title="Recent admin activity"/);
+  assert.match(admin, /title=(?:"Recent admin activity"|\{isDoctor \? "Recent clinical activity" : "Recent admin activity"\})/);
   assert.match(admin, /dashboard-activity-list dashboard-activity-grid/);
   assert.match(admin, /take: 6/);
 });

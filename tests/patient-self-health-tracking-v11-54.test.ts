@@ -52,7 +52,7 @@ test("V11.54 protects the member health mutation with same-origin and authentica
 
 test("V11.54 exposes progress history latest metrics and a self-health form in the patient portal", () => {
   const page = read("src/app/dashboard/healthcare/records/page.tsx");
-  assert.match(page, /title="Update my health"/);
+  assert.match(page, /Log new health reading/);
   assert.match(page, /name="weightKg"/);
   assert.match(page, /name="systolicMmHg"/);
   assert.match(page, /name="diastolicMmHg"/);

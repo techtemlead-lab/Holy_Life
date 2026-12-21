@@ -101,7 +101,7 @@ test("public expertise directory renders only active database doctor profiles", 
   const page = read("src/app/our-expertise/page.tsx");
   const queries = read("src/lib/appointments/queries.ts");
 
-  assert.match(page, /listActiveDoctors\(\)/);
+  assert.match(page, /listActiveDoctors\(/);
   assert.match(page, /<DoctorCard/);
   assert.match(queries, /status: "ACTIVE"/);
   assert.doesNotMatch(page, /Dr\. Nusrat Jahan|Dr\. Farhan Kabir/);
