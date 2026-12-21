@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { listBlogSitemapPosts } from "@/lib/blog/queries";
 import { db } from "@/lib/db";
 
-const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+export const dynamic = "force-dynamic";
 
 const routes = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1 },
@@ -32,6 +32,7 @@ async function listExpertiseSitemapProfiles() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
   const lastModified = new Date();
   const [blogPosts, experts] = await Promise.all([listBlogSitemapPosts(), listExpertiseSitemapProfiles()]);
 
