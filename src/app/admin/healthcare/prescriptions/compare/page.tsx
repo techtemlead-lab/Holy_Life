@@ -71,7 +71,12 @@ export default async function PrescriptionComparePage({
   }
 
   if (!left) {
-    return <><PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Prescriptions", href: "/admin/healthcare/prescriptions" }, { label: "Compare" }]} eyebrow="Prescription history" title="Compare prescription history" /><SectionCard title="No prescription history"><p className="muted-copy">There are no accessible prescriptions to compare.</p></SectionCard></>;
+    return (
+      <div className="content-stack doctor-workspace-page doctor-prescription-compare">
+        <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Prescriptions", href: "/admin/healthcare/prescriptions" }, { label: "Compare" }]} eyebrow="Prescription history" title="Compare prescription history" />
+        <SectionCard title="No prescription history"><p className="muted-copy">There are no accessible prescriptions to compare.</p></SectionCard>
+      </div>
+    );
   }
 
   const history = await db.prescription.findMany({
@@ -101,7 +106,7 @@ export default async function PrescriptionComparePage({
   const removedMedicines = [...leftMedicineNames].filter((item) => !rightMedicineNames.has(item)).length;
 
   return (
-    <div className="content-stack">
+    <div className="content-stack doctor-workspace-page doctor-prescription-compare">
       <PageHeader
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Prescriptions", href: "/admin/healthcare/prescriptions" }, { label: "Compare" }]}
         description={`Side-by-side prescription history for ${left.patient.name} · ${left.patient.patientCode}`}

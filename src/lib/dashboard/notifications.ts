@@ -5,6 +5,10 @@ import type {
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { queueAutomaticMessaging } from "@/lib/messaging/service";
+import {
+  publishNotificationEvent,
+  serializeNotification,
+} from "@/lib/notifications/realtime";
 
 type AutomationContext = {
   automationKind: MessagingAutomationKind | null;
@@ -61,7 +65,7 @@ export async function createDashboardNotification(input: {
   if (!input.userId) return;
 
   try {
-    await db.dashboardNotification.upsert({
+    const saved = await db.dashboardNotification.upsert({
       where: {
         userId_dedupeKey: {
           userId: input.userId,
@@ -74,6 +78,8 @@ export async function createDashboardNotification(input: {
         title: input.title,
         message: input.message ?? null,
         href: input.href ?? null,
+        isRead: false,
+        readAt: null,
       },
       create: {
         userId: input.userId,
@@ -84,6 +90,11 @@ export async function createDashboardNotification(input: {
         message: input.message ?? null,
         href: input.href ?? null,
       },
+    });
+    publishNotificationEvent({
+      type: "notification",
+      userId: input.userId,
+      notification: serializeNotification(saved),
     });
     try {
       const inferred = inferAutomationContext(input.dedupeKey);
@@ -105,5 +116,39 @@ export async function createDashboardNotification(input: {
     // Notifications are supplemental. A failed inbox write must never undo a
     // successful appointment, order, enrollment, or certificate operation.
     console.error("Dashboard notification write failed", error);
+  }
+}
+
+export async function notifySuperAdmins(input: {
+  dedupeKey: string;
+  kind?: DashboardNotificationKind;
+  department?: DepartmentCode | null;
+  title: string;
+  message?: string | null;
+  href?: string | null;
+  excludeUserId?: string | null;
+}): Promise<void> {
+  try {
+    const owners = await db.user.findMany({
+      where: {
+        isSuperAdmin: true,
+        status: "ACTIVE",
+        ...(input.excludeUserId ? { id: { not: input.excludeUserId } } : {}),
+      },
+      select: { id: true },
+    });
+    for (const owner of owners) {
+      await createDashboardNotification({
+        userId: owner.id,
+        dedupeKey: input.dedupeKey,
+        kind: input.kind,
+        department: input.department,
+        title: input.title,
+        message: input.message,
+        href: input.href,
+      });
+    }
+  } catch (error) {
+    console.error("Super admin notification broadcast failed", error);
   }
 }

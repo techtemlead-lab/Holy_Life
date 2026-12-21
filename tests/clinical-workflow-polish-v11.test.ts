@@ -36,13 +36,13 @@ test("prescription editor is dynamic instead of rendering five permanent rows", 
   assert.doesNotMatch(source, /Array\.from\(\{ length: Math\.max\(5/);
 });
 
-test("patient detail gives clear vitals linkage guidance and compact clinical forms", () => {
+test("patient detail embeds Telemedicine DoctorPrescriptionPad with print and modal triggers", () => {
   const source = read("src/app/admin/healthcare/patients/[patientId]/page.tsx");
-  assert.match(source, /No eligible attended appointment yet/);
-  assert.match(source, /clinical-profile-form/);
-  assert.match(source, /clinical-vitals-form/);
-  assert.match(source, /rows=\{2\}/);
-  assert.match(source, /Appointment & clinical timeline/);
+  assert.match(source, /title="Write Prescription"/);
+  assert.match(source, /<DoctorPrescriptionPad/);
+  assert.match(source, /<PrescriptionPadModalTrigger/);
+  assert.match(source, /defaultPatient=\{defaultPatient\}/);
+  assert.match(source, /patient-bottom-cards-grid/);
 });
 
 test("signed prescription controls preserve immutable revision and void workflows", () => {

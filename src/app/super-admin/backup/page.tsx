@@ -45,6 +45,7 @@ export default async function SuperAdminBackupPage() {
           <div><span><strong>Telemetry only</strong><small>The panel stores bounded status, release, snapshot, and timing evidence—not backup data or encryption keys.</small></span><StatusBadge tone="success">Safe</StatusBadge></div>
           <div><span><strong>Restore execution</strong><small>Requires explicit terminal-side destructive confirmation and isolated verification.</small></span><StatusBadge tone="warning">Restricted</StatusBadge></div>
           <div><span><strong>Owner visibility</strong><small>Super Admin can review all recovery evidence without weakening the operational boundary.</small></span><StatusBadge tone="info">Read only</StatusBadge></div>
+          <div><span><strong>File backup policy</strong><small>Uploaded clinical, product, and course media stored in PostgreSQL (<code>StoredMediaAsset</code>, <code>DoctorProfileImage</code>, <code>ProductImage</code>, <code>WellnessTransformationImage</code>, <code>AssignmentSubmissionFile</code>) are included atomically in every daily encrypted dump; any optional host directory at <code>UPLOAD_BACKUP_DIR</code> is bundled into the same Restic snapshot.</small></span><StatusBadge tone="success">Covered</StatusBadge></div>
         </div>
       </SectionCard>
 

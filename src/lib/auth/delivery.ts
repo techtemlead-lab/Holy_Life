@@ -1,5 +1,14 @@
 import nodemailer from "nodemailer";
 import { authConfig, appOrigin } from "@/lib/auth/config";
+import type { WebsiteBranding } from "@/lib/cms/types";
+import {
+  isPlaceholderOrAgencyEmail,
+  isPlaceholderOrAgencyPhone,
+} from "@/lib/launch/status";
+import {
+  deliverSmsViaProvider,
+  isSmsProviderConfigured,
+} from "@/lib/messaging/providers";
 
 export type AuthDelivery = {
   channel: "EMAIL" | "PHONE";
@@ -19,7 +28,32 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#039;");
 }
 
-function emailContent(input: AuthDelivery, verificationUrl: string) {
+export type AuthEmailSupport = {
+  brandName: string;
+  address: string;
+  supportEmail: string | null;
+  supportPhone: string | null;
+};
+
+export function resolveAuthEmailSupport(branding?: Partial<WebsiteBranding> | null): AuthEmailSupport {
+  const brandName = branding?.name?.trim() || authConfig.smtpFromName || "Holy Life";
+  const address = branding?.address?.trim() || "Rangpur, Bangladesh";
+  const emailCandidate = [branding?.supportEmail, authConfig.smtpReplyTo, authConfig.smtpFromEmail].find(
+    (candidate) => !isPlaceholderOrAgencyEmail(candidate),
+  );
+  const supportEmail = emailCandidate?.trim() ?? null;
+  const supportPhone = !isPlaceholderOrAgencyPhone(branding?.supportPhone)
+    ? branding?.supportPhone?.trim() ?? null
+    : null;
+
+  return { brandName, address, supportEmail, supportPhone };
+}
+
+export function buildAuthEmailContent(
+  input: AuthDelivery,
+  verificationUrl: string,
+  support: AuthEmailSupport = resolveAuthEmailSupport(),
+) {
   const copy = input.purpose === "PASSWORD_RESET"
     ? {
         subject: "Reset your Holy Life password",
@@ -50,12 +84,19 @@ function emailContent(input: AuthDelivery, verificationUrl: string) {
     : `${authConfig.verificationTtlMinutes} minutes`;
   const safeUrl = escapeHtml(verificationUrl);
   const safeCode = escapeHtml(input.code);
+  const safeBrand = escapeHtml(support.brandName);
+  const safeAddress = escapeHtml(support.address);
+  const supportParts = [support.supportEmail, support.supportPhone].filter((part): part is string => Boolean(part));
+  const safeSupportHtml = supportParts.length > 0
+    ? `<br>Support: ${supportParts.map(escapeHtml).join(" · ")}`
+    : "";
+  const supportText = supportParts.length > 0 ? `Support: ${supportParts.join(" | ")}` : "";
 
   const html = `<!doctype html>
 <html><body style="margin:0;background:#f3f7f6;font-family:Arial,sans-serif;color:#172624">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 12px;background:#f3f7f6"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;border:1px solid #dfe9e6;border-radius:18px;overflow:hidden">
-<tr><td style="padding:28px 32px;background:#13272b;color:#fff"><div style="font-size:22px;font-weight:700">Holy Life</div><div style="margin-top:5px;color:#bfe2d9;font-size:13px">Complete Healthcare, Shopping &amp; Learning Platform</div></td></tr>
+<tr><td style="padding:28px 32px;background:#13272b;color:#fff"><div style="font-size:22px;font-weight:700">${safeBrand}</div><div style="margin-top:5px;color:#bfe2d9;font-size:13px">Complete Healthcare, Shopping &amp; Learning Platform</div></td></tr>
 <tr><td style="padding:34px 32px">
 <div style="color:#16705d;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">${copy.eyebrow}</div>
 <h1 style="margin:10px 0 12px;font-size:28px;line-height:1.25">${copy.title}</h1>
@@ -64,20 +105,19 @@ ${showCode ? `<div style="margin:0 0 22px;padding:18px;text-align:center;backgro
 <a href="${safeUrl}" style="display:block;padding:14px 18px;background:#16705d;color:#fff;text-align:center;text-decoration:none;border-radius:10px;font-weight:700">${copy.button}</a>
 <p style="margin:20px 0 0;color:#687874;font-size:13px;line-height:1.6">This secure request expires in ${expiry}. If you did not request this action, you can safely ignore this email.</p>
 </td></tr>
-<tr><td style="padding:20px 32px;border-top:1px solid #e4ecea;color:#71817e;font-size:12px;line-height:1.6">Holy Life · Rangpur, Bangladesh<br>Support: techtemlead@gmail.com · +8801790789691</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #e4ecea;color:#71817e;font-size:12px;line-height:1.6">${safeBrand} · ${safeAddress}${safeSupportHtml}</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [
-    "Holy Life",
+    support.brandName,
     copy.title,
     "",
     copy.description,
     showCode ? `Verification code: ${input.code}` : "",
     `Secure link: ${verificationUrl}`,
     `Expires in ${expiry}.`,
-    "",
-    "Support: techtemlead@gmail.com | +8801790789691",
-  ].filter(Boolean).join("\n");
+    ...(supportText ? ["", supportText] : []),
+  ].filter((line, index, arr) => line !== "" || (index > 0 && arr[index - 1] !== "")).join("\n");
 
   return { subject: copy.subject, html, text };
 }
@@ -103,7 +143,9 @@ async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Prom
     greetingTimeout: authConfig.smtpTimeoutMs,
     socketTimeout: authConfig.smtpTimeoutMs,
   });
-  const content = emailContent(input, verificationUrl);
+  const { getWebsiteBranding } = await import("@/lib/cms/queries");
+  const branding = await getWebsiteBranding().catch(() => undefined);
+  const content = buildAuthEmailContent(input, verificationUrl, resolveAuthEmailSupport(branding));
   const info = await transporter.sendMail({
     from: { name: authConfig.smtpFromName, address: authConfig.smtpFromEmail },
     to: input.target,
@@ -136,17 +178,40 @@ async function deliverPhoneByWebhook(input: AuthDelivery, verificationUrl: strin
   if (!response.ok) throw new Error(`Phone auth delivery webhook failed with status ${response.status}.`);
 }
 
+export function buildAuthSmsMessage(input: Pick<AuthDelivery, "purpose" | "code">): string {
+  const ttl = input.purpose === "PASSWORD_RESET"
+    ? authConfig.passwordResetTtlMinutes
+    : authConfig.verificationTtlMinutes;
+  const label = input.purpose === "PASSWORD_RESET"
+    ? "password reset"
+    : "verification";
+  return `Your Holy Life ${label} code is ${input.code}. It expires in ${ttl} minutes. Never share this code.`;
+}
+
+function isLocalhostOrigin(): boolean {
+  const hostname = new URL(appOrigin()).hostname;
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
 export function authDeliveryAvailable(channel: "EMAIL" | "PHONE"): boolean {
   if (channel === "PHONE") {
-    return authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl);
+    if (authConfig.phoneDeliveryMode === "webhook") {
+      return Boolean(authConfig.phoneDeliveryWebhookUrl);
+    }
+    if (authConfig.phoneDeliveryMode === "provider") {
+      return isSmsProviderConfigured();
+    }
+    if (authConfig.phoneDeliveryMode === "log") {
+      return isLocalhostOrigin();
+    }
+    return false;
   }
   if (authConfig.deliveryMode === "smtp") {
     return Boolean(authConfig.smtpHost && authConfig.smtpUser && authConfig.smtpPassword && authConfig.smtpFromEmail);
   }
   if (authConfig.deliveryMode === "webhook") return Boolean(authConfig.deliveryWebhookUrl);
   if (authConfig.deliveryMode === "log") {
-    const hostname = new URL(appOrigin()).hostname;
-    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+    return isLocalhostOrigin();
   }
   return false;
 }
@@ -159,13 +224,36 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
       : `${appOrigin()}/verify?token=${encodeURIComponent(input.token)}`;
 
   if (input.channel === "PHONE") {
-    await deliverPhoneByWebhook(input, verificationUrl);
-    return;
+    if (authConfig.phoneDeliveryMode === "webhook") {
+      await deliverPhoneByWebhook(input, verificationUrl);
+      return;
+    }
+    if (authConfig.phoneDeliveryMode === "provider") {
+      await deliverSmsViaProvider({
+        target: input.target,
+        body: buildAuthSmsMessage(input),
+        referenceId: input.purpose,
+      });
+      return;
+    }
+    if (authConfig.phoneDeliveryMode === "log") {
+      if (!isLocalhostOrigin()) {
+        throw new Error("AUTH_PHONE_DELIVERY_MODE=log is allowed only for localhost. Configure webhook or provider delivery before deployment.");
+      }
+      console.info("[Holy Life phone auth delivery]", {
+        channel: input.channel,
+        target: input.target,
+        purpose: input.purpose,
+        code: input.code,
+        message: buildAuthSmsMessage(input),
+      });
+      return;
+    }
+    throw new Error("Phone authentication delivery is disabled. Configure AUTH_PHONE_DELIVERY_MODE.");
   }
 
   if (authConfig.deliveryMode === "log") {
-    const hostname = new URL(appOrigin()).hostname;
-    if (hostname !== "localhost" && hostname !== "127.0.0.1" && hostname !== "::1") {
+    if (!isLocalhostOrigin()) {
       throw new Error("AUTH_DELIVERY_MODE=log is allowed only for localhost. Configure SMTP or webhook delivery before deployment.");
     }
     console.info("[Holy Life auth delivery]", {

@@ -1,7 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/components/ui/icon";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 
 export function PageHeader({
   eyebrow,
@@ -17,24 +22,30 @@ export function PageHeader({
   breadcrumbs?: Array<{ label: string; href?: string }>;
 }) {
   return (
-    <header className="page-header">
+    <header className="page-header mb-1">
       {breadcrumbs?.length ? (
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <nav className="breadcrumbs flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
           {breadcrumbs.map((item, index) => (
-            <span className="breadcrumb-item" key={`${item.label}-${index}`}>
-              {index > 0 ? <span className="breadcrumb-separator">/</span> : null}
-              {item.href ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
+            <span className="breadcrumb-item inline-flex items-center gap-1.5" key={`${item.label}-${index}`}>
+              {index > 0 ? <span className="breadcrumb-separator text-muted-foreground/60">/</span> : null}
+              {item.href ? (
+                <Link className="transition-colors hover:text-foreground" href={item.href}>
+                  {item.label}
+                </Link>
+              ) : (
+                <span className="font-medium text-foreground">{item.label}</span>
+              )}
             </span>
           ))}
         </nav>
       ) : null}
-      <div className="page-header-row">
+      <div className="page-header-row flex flex-wrap items-center justify-between gap-4">
         <div className="page-header-copy">
           {eyebrow ? <span className="sr-only">{eyebrow}</span> : null}
-          <h1>{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
           {description ? <p className="sr-only">{description}</p> : null}
         </div>
-        {actions ? <div className="page-header-actions">{actions}</div> : null}
+        {actions ? <div className="page-header-actions flex flex-wrap items-center gap-2.5">{actions}</div> : null}
       </div>
     </header>
   );
@@ -51,8 +62,16 @@ export function ButtonLink({
   icon?: IconName;
   variant?: "primary" | "secondary" | "quiet";
 }) {
+  const shadcnVariant =
+    variant === "primary" ? "default" : variant === "secondary" ? "outline" : "ghost";
   return (
-    <Link className={`ui-button ui-button-${variant}`} href={href}>
+    <Link
+      className={cn(
+        buttonVariants({ variant: shadcnVariant }),
+        `ui-button ui-button-${variant}`,
+      )}
+      href={href}
+    >
       {icon ? <Icon name={icon} size={17} /> : null}
       <span>{children}</span>
     </Link>
@@ -73,43 +92,85 @@ export function MetricCard({
   tone?: "neutral" | "health" | "learning" | "commerce" | "success" | "warning";
 }) {
   return (
-    <article className={`metric-card metric-tone-${tone}`}>
+    <Card className={cn(`metric-card metric-tone-${tone}`, "transition-shadow hover:shadow-sm")}>
       <div className="metric-card-top">
         <span className="metric-icon">
           <Icon name={icon} size={20} />
         </span>
         <span className="metric-helper">{helper}</span>
       </div>
-      <strong className="metric-value">{value}</strong>
+      <strong className="metric-value tabular-nums">{value}</strong>
       <span className="metric-label">{label}</span>
-    </article>
+    </Card>
   );
 }
+
+const SECTION_ICON_TONE_CLASSES = {
+  slate:
+    "border-zinc-200/80 bg-zinc-100/90 text-zinc-700 dark:border-zinc-700/70 dark:bg-zinc-800/80 dark:text-zinc-200",
+  teal:
+    "border-teal-200/80 bg-teal-50 text-teal-700 dark:border-teal-800/60 dark:bg-teal-950/60 dark:text-teal-300",
+  amber:
+    "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300",
+  violet:
+    "border-violet-200/80 bg-violet-50 text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/60 dark:text-violet-300",
+  sky:
+    "border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300",
+  cyan:
+    "border-cyan-200/80 bg-cyan-50 text-cyan-700 dark:border-cyan-800/60 dark:bg-cyan-950/60 dark:text-cyan-300",
+  emerald:
+    "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300",
+} as const;
+
+export type SectionIconTone = keyof typeof SECTION_ICON_TONE_CLASSES;
 
 export function SectionCard({
   title,
   description,
+  icon,
+  iconTone = "slate",
   action,
   children,
   className = "",
 }: {
   title: string;
   description?: string;
+  icon?: IconName;
+  iconTone?: SectionIconTone;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
+  const titleBlock = (
+    <div>
+      <h2>{title}</h2>
+      {description ? <p>{description}</p> : null}
+    </div>
+  );
+
   return (
-    <section className={`section-card ${className}`.trim()}>
-      <header className="section-card-header">
-        <div>
-          <h2>{title}</h2>
-          {description ? <p>{description}</p> : null}
-        </div>
+    <Card className={cn("section-card", className)} data-slot="section-card">
+      <CardHeader className="section-card-header flex-row flex-wrap items-start justify-between gap-3">
+        {icon ? (
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border",
+                SECTION_ICON_TONE_CLASSES[iconTone],
+              )}
+            >
+              <Icon name={icon} size={17} />
+            </span>
+            {titleBlock}
+          </div>
+        ) : (
+          titleBlock
+        )}
         {action ? <div className="section-card-action">{action}</div> : null}
-      </header>
-      <div className="section-card-body">{children}</div>
-    </section>
+      </CardHeader>
+      <CardContent className="section-card-body">{children}</CardContent>
+    </Card>
   );
 }
 
@@ -120,7 +181,17 @@ export function StatusBadge({
   children: ReactNode;
   tone?: "neutral" | "success" | "warning" | "danger" | "info";
 }) {
-  return <span className={`status-badge status-${tone}`}>{children}</span>;
+  const badgeVariant =
+    tone === "success"
+      ? "success"
+      : tone === "warning"
+        ? "warning"
+        : tone === "danger"
+          ? "destructive"
+          : tone === "info"
+            ? "info"
+            : "secondary";
+  return <Badge className={cn(`status-badge status-${tone}`)} variant={badgeVariant}>{children}</Badge>;
 }
 
 export type TabItem = {
@@ -136,7 +207,7 @@ export function TabBar({ items, ariaLabel = "Page sections" }: { items: TabItem[
       {items.map((item) => (
         <Link
           aria-current={item.active ? "page" : undefined}
-          className={`tab-link ${item.active ? "is-active" : ""}`}
+          className={cn("tab-link", item.active && "is-active")}
           href={item.href}
           key={item.href}
         >
@@ -147,7 +218,6 @@ export function TabBar({ items, ariaLabel = "Page sections" }: { items: TabItem[
     </nav>
   );
 }
-
 
 export function ManagementModeTabs({
   baseHref,
@@ -218,7 +288,7 @@ export function ManagementSearch({
       </label>
       {children ? <div className="management-search-filters">{children}</div> : null}
       {query || hasActiveFilters ? (
-        <Link className="ui-button ui-button-quiet" href={action}>
+        <Link className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "ui-button ui-button-quiet")} href={action}>
           Clear
         </Link>
       ) : null}
@@ -239,13 +309,13 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="empty-state">
-      <span className="empty-state-icon">
+    <div className="empty-state rounded-xl border border-dashed border-border bg-secondary/30 p-8 text-center">
+      <span className="empty-state-icon mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
         <Icon name={icon} size={23} />
       </span>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      {action ? <div>{action}</div> : null}
+      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }
@@ -256,11 +326,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
     <div className="progress-block">
       <div className="progress-label-row">
         <span>{label}</span>
-        <strong>{normalizedValue}%</strong>
+        <strong className="tabular-nums">{normalizedValue}%</strong>
       </div>
-      <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={normalizedValue}>
-        <span style={{ width: `${normalizedValue}%` }} />
-      </div>
+      <Progress className="progress-track" value={normalizedValue} />
     </div>
   );
 }

@@ -24,10 +24,13 @@ export type WebsitePageSeed = {
 export const DEFAULT_WEBSITE_BRANDING: WebsiteBranding = {
   name: "Holy Life",
   tagline: "An Integrated Health, Fitness & Wellness Platform",
-  supportEmail: "techtemlead@gmail.com",
-  supportPhone: "+8801790789691",
+  supportEmail: "support@holylife.example",
+  supportPhone: "+8801XXXXXXXXX",
   address: "Rangpur, Bangladesh",
   hours: "Every day, 8:00 AM–10:00 PM",
+  whatsappNumber: "",
+  mapEmbedUrl: "",
+  logoUrl: "/holy-life-logo-hd.png",
 };
 
 export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
@@ -446,7 +449,7 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     footerOrder: 80,
     isSystem: true,
     sections: [
-      { key: "contact", type: "CONTACT", title: "Contact details", position: 10, content: { eyebrow: "Contact Holy Life", title: "We are here to help.", description: "Use the details below for general questions and support.", email: "techtemlead@gmail.com", phone: "+8801790789691", address: "Rangpur, Bangladesh", hours: "Every day, 8:00 AM–10:00 PM" } },
+      { key: "contact", type: "CONTACT", title: "Contact details", position: 10, content: { eyebrow: "Contact Holy Life", title: "We are here to help.", description: "Use the details below for general questions and support.", email: "support@holylife.example", phone: "+8801XXXXXXXXX", address: "Rangpur, Bangladesh", hours: "Every day, 8:00 AM–10:00 PM" } },
       { key: "faq", type: "FAQ", title: "Contact FAQ", position: 20, content: { eyebrow: "Before you contact us", title: "Common questions", items: [{ question: "Can I manage appointments, courses, and orders from one account?", answer: "Yes. Holy Life uses one member account across all three departments." }, { question: "Where can I see my activity?", answer: "Sign in and open your member dashboard to see current and historical activity." }] } },
     ],
   },
@@ -454,21 +457,57 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
     slug: "privacy",
     title: "Privacy Policy",
     navigationLabel: "Privacy",
-    excerpt: "Holy Life privacy and data handling information.",
+    excerpt: "Holy Life privacy and data handling policy.",
     showInFooter: true,
     footerOrder: 90,
     isSystem: true,
-    sections: [{ key: "content", type: "RICH_TEXT", title: "Privacy policy", position: 10, content: { eyebrow: "Privacy", title: "Your information deserves responsible protection.", body: "This starter policy must be reviewed by qualified legal counsel before client production launch.\n\nHoly Life uses role-based access, session controls, and audit records to limit access to protected information. Business modules must apply record-level authorization before sensitive data becomes live." } }],
+    sections: [
+      {
+        key: "content",
+        type: "RICH_TEXT",
+        title: "Privacy policy",
+        position: 10,
+        content: {
+          eyebrow: "Privacy",
+          title: "Your health, learning, and personal information deserves responsible protection.",
+          body: [
+            "1. Information We Collect: When you register or use Holy Life, we collect your name, verified email or phone contact details, appointment and clinical consultation records, commerce delivery addresses, course enrollments and assignment submissions, and transaction references.",
+            "2. How We Use Information: We use your data strictly to schedule and deliver healthcare consultations, fulfill wellness shop orders, track learning progress and issue certificates, send essential verification or service notifications, and maintain platform security.",
+            "3. Clinical & Account Data Protection: Access to clinical records, prescriptions, and member profiles is enforced through role-based permissions, record-level data scopes, HttpOnly session cookies, immutable signed prescription locking, and audit logging.",
+            "4. Online Payments: Online payments processed through SSLCommerz and bKash occur on official hosted payment gateways. Holy Life does not collect or store raw debit/credit card numbers or mobile wallet PINs.",
+            "5. Retention, Correction & Support Rights: Members may review and update their profile details and delivery addresses from the Member Dashboard or contact Holy Life support for assistance with account status or data inquiries.",
+          ].join("\n\n"),
+        },
+      },
+    ],
   },
   {
     slug: "terms",
     title: "Terms of Use",
     navigationLabel: "Terms",
-    excerpt: "Holy Life terms of use.",
+    excerpt: "Holy Life terms of use across healthcare, shop, and learning services.",
     showInFooter: true,
     footerOrder: 100,
     isSystem: true,
-    sections: [{ key: "content", type: "RICH_TEXT", title: "Terms", position: 10, content: { eyebrow: "Terms", title: "Clear expectations for using Holy Life.", body: "These starter terms must be reviewed by qualified legal counsel before client production launch.\n\nMedical information shown through the platform does not replace emergency care. Users should follow instructions from qualified healthcare professionals." } }],
+    sections: [
+      {
+        key: "content",
+        type: "RICH_TEXT",
+        title: "Terms",
+        position: 10,
+        content: {
+          eyebrow: "Terms",
+          title: "Clear expectations for using Holy Life services.",
+          body: [
+            "1. Platform Scope & Accounts: Holy Life provides a unified account across Healthcare Appointments, the Wellness Shop, and the Learning Academy. Users must provide accurate, verified contact details and safeguard their login credentials.",
+            "2. Healthcare & Medical Disclaimer: Consultations, clinical notes, prescriptions, and wellness programs on Holy Life support preventive and clinical care, but do not replace emergency medical care. In any medical emergency, seek immediate in-person hospital treatment.",
+            "3. Commerce Orders, Cancellations & Refunds: Shop prices are listed in Bangladeshi Taka (BDT). Orders may be cancelled by the customer prior to shipment, and approved returns/refunds on delivered paid orders are reconciled through the Holy Life Finance ledger and payment provider.",
+            "4. Courses, Assignments & Certificates: Paid courses require verified fee settlement before accessing course lessons or submitting assignments. Certificates are issued once all required lessons and passing assignment requirements are completed.",
+            "5. Acceptable Use & Governing Law: Automated scraping, unauthorized access attempts, or misuse of clinical and member data is strictly prohibited. Use of Holy Life is governed by the applicable laws of the People's Republic of Bangladesh.",
+          ].join("\n\n"),
+        },
+      },
+    ],
   },
 ];
 

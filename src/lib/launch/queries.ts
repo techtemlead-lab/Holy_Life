@@ -3,8 +3,15 @@ import { authDeliveryAvailable } from "@/lib/auth/delivery";
 import { getWebsiteBranding } from "@/lib/cms/queries";
 import { db } from "@/lib/db";
 import { LAUNCH_ACCEPTANCE_GATES, parseLaunchAcceptance } from "@/lib/launch/validation";
-import { evidenceCheck, readinessSummary, type LaunchCheck } from "@/lib/launch/status";
+import {
+  evidenceCheck,
+  isProductionBrandingContact,
+  paymentGatewayLaunchChecks,
+  readinessSummary,
+  type LaunchCheck,
+} from "@/lib/launch/status";
 import { messagingConfig } from "@/lib/messaging/config";
+import { isMessagingProviderReady } from "@/lib/messaging/providers";
 import { operationsConfig } from "@/lib/operations/config";
 import { operationsSnapshot } from "@/lib/operations/queries";
 import {
@@ -90,25 +97,23 @@ export async function launchReadinessSnapshot() {
       : warn("phone-auth-delivery", "Phone verification delivery", "Phone-only registration and recovery remain unavailable until an authenticated phone delivery webhook is configured.", "CONFIGURATION"),
   );
 
-  if (!paymentGatewayProviderAvailable("SSLCOMMERZ")) {
-    checks.push(block("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ is disabled or credentials are not configured.", "CONFIGURATION"));
-  } else if (paymentGatewayConfig.sslCommerzEnvironment !== "live") {
-    checks.push(block("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ is configured but still uses sandbox mode.", "CONFIGURATION"));
-  } else {
-    checks.push(pass("payment-gateway-sslcommerz", "SSLCOMMERZ online gateway", "SSLCOMMERZ live mode is configured.", "CONFIGURATION"));
-  }
+  checks.push(
+    ...paymentGatewayLaunchChecks({
+      mode: paymentGatewayConfig.mode,
+      sslCommerzAvailable: paymentGatewayProviderAvailable("SSLCOMMERZ"),
+      sslCommerzEnvironment: paymentGatewayConfig.sslCommerzEnvironment,
+      bkashAvailable: paymentGatewayProviderAvailable("BKASH"),
+      bkashEnvironment: paymentGatewayConfig.bkashEnvironment,
+    }),
+  );
 
-  if (!paymentGatewayProviderAvailable("BKASH")) {
-    checks.push(block("payment-gateway-bkash", "bKash online gateway", "bKash is disabled or credentials are not configured.", "CONFIGURATION"));
-  } else if (paymentGatewayConfig.bkashEnvironment !== "live") {
-    checks.push(block("payment-gateway-bkash", "bKash online gateway", "bKash is configured but still uses sandbox mode.", "CONFIGURATION"));
-  } else {
-    checks.push(pass("payment-gateway-bkash", "bKash online gateway", "bKash live mode is configured.", "CONFIGURATION"));
-  }
+  const externalMessagingReady =
+    (messagingConfig.mode === "webhook" && Boolean(messagingConfig.webhookUrl)) ||
+    (messagingConfig.mode === "provider" && isMessagingProviderReady());
 
   checks.push(
-    messagingConfig.mode === "webhook" && Boolean(messagingConfig.webhookUrl)
-      ? pass("external-messaging", "External messaging", "Provider webhook messaging is configured.", "CONFIGURATION")
+    externalMessagingReady
+      ? pass("external-messaging", "External messaging", `External messaging (${messagingConfig.mode}) is configured.`, "CONFIGURATION")
       : warn("external-messaging", "External messaging", "External email/SMS/WhatsApp automation remains disabled.", "CONFIGURATION"),
   );
 
@@ -118,11 +123,7 @@ export async function launchReadinessSnapshot() {
       : block("operations-telemetry", "Operations telemetry", "OPERATIONS_REPORT_SECRET is not configured.", "CONFIGURATION"),
   );
 
-  const brandingLooksReal =
-    Boolean(branding.supportEmail) &&
-    !branding.supportEmail.toLowerCase().endsWith(".example") &&
-    !branding.supportEmail.toLowerCase().includes("@holylife.example") &&
-    !/[xX]{3,}/.test(branding.supportPhone);
+  const brandingLooksReal = isProductionBrandingContact(branding.supportEmail, branding.supportPhone);
 
   checks.push(
     brandingLooksReal

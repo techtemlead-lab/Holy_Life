@@ -7,21 +7,29 @@ import {
   DoctorAvatar,
   SlotPicker,
 } from "@/components/appointments/appointment-ui";
+import {
+  AppointmentStatusActions,
+  EditMeetingLinkModal,
+} from "@/components/appointments/appointment-status-actions";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { appointmentAccessWhere } from "@/lib/appointments/access";
 import { getDoctorAvailability } from "@/lib/appointments/queries";
-import { availableAppointmentTransitions, appointmentStatusLabel } from "@/lib/appointments/status";
+import {
+  availableAppointmentTransitions,
+  appointmentStatusLabel,
+  requiredPermissionForAppointmentStatus,
+} from "@/lib/appointments/status";
 import {
   formatDisplayDate,
   formatDisplayTime,
-  isDateInput,
-  todayInDhaka,
   utcDateToInput,
 } from "@/lib/appointments/time";
+import { meetingPlatformLabel } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +41,7 @@ export default async function AppointmentDetailPage({
   searchParams,
 }: {
   params: Promise<{ appointmentId: string }>;
-  searchParams: Promise<{ date?: string; success?: string; error?: string }>;
+  searchParams: Promise<{ success?: string; error?: string }>;
 }) {
   const session = await requirePermission(
     "healthcare.appointments.appointment.view",
@@ -64,26 +72,32 @@ export default async function AppointmentDetailPage({
   });
   if (!appointment) notFound();
 
-  const transitions = availableAppointmentTransitions(appointment.status);
+  const canRescheduleAppointment = hasPermission(
+    session.user,
+    "healthcare.appointments.appointment.reschedule",
+  );
+  const canEditAppointment = hasPermission(
+    session.user,
+    "healthcare.appointments.appointment.edit",
+  );
+  const transitions = availableAppointmentTransitions(appointment.status).filter((nextStatus) =>
+    hasPermission(session.user, requiredPermissionForAppointmentStatus(nextStatus)),
+  );
   const finalStatus = ["COMPLETED", "CANCELLED", "NO_SHOW"].includes(appointment.status);
   const rescheduleAllowed = appointment.status === "PENDING" || appointment.status === "CONFIRMED";
+  const isOnlineAppointment = appointment.consultationMode === "ONLINE";
+  const meetingPlatform = meetingPlatformLabel(appointment.meetingUrl);
   const clinicalVisitStarted = CLINICAL_EDITABLE_STATUSES.includes(
     appointment.status as (typeof CLINICAL_EDITABLE_STATUSES)[number],
   );
   const clinicalFormEditable = canEditClinical && clinicalVisitStarted;
-  const rescheduleDate = rescheduleAllowed
-    ? isDateInput(query.date ?? "")
-      ? query.date!
-      : utcDateToInput(appointment.appointmentDate) < todayInDhaka()
-        ? todayInDhaka()
-        : utcDateToInput(appointment.appointmentDate)
-    : utcDateToInput(appointment.appointmentDate);
+  const rescheduleDate = utcDateToInput(appointment.appointmentDate);
   const availability = rescheduleAllowed
     ? await getDoctorAvailability(appointment.doctorId, rescheduleDate)
     : null;
 
   return (
-    <div className="clinical-workflow-page clinical-appointment-detail-page">
+    <div className="clinical-workflow-page clinical-appointment-detail-page doctor-workspace-page doctor-appointment-detail">
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
@@ -100,7 +114,15 @@ export default async function AppointmentDetailPage({
               contextType="APPOINTMENT"
               returnTo={`/admin/healthcare/appointments/${appointment.id}`}
             />
-            <ButtonLink href={`/admin/healthcare/appointments/${appointment.id}/print`} icon="file">
+            {canCreatePrescription ? (
+              <ButtonLink
+                href={`/admin/healthcare/patients/${appointment.patientId}?tab=prescription`}
+                icon="clipboard"
+              >
+                Write Telemedicine Rx
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={`/admin/healthcare/appointments/${appointment.id}/print`} icon="file" variant="secondary">
               Print slip
             </ButtonLink>
             {canViewClinical ? (
@@ -130,6 +152,42 @@ export default async function AppointmentDetailPage({
       />
       <AppointmentFlash error={query.error} success={query.success} />
 
+      <ClinicalStatStrip
+        ariaLabel="Consultation overview"
+        items={[
+          {
+            label: "Visit status",
+            value: appointmentStatusLabel(appointment.status),
+            helper: appointment.serialNumber ? `Serial #${appointment.serialNumber}` : appointment.serviceType,
+            icon: "appointment",
+            tone: "health",
+          },
+          {
+            label: isOnlineAppointment ? "Booked slot" : "Chamber hours",
+            value: isOnlineAppointment
+              ? formatDisplayTime(appointment.startTime)
+              : `${formatDisplayTime(appointment.startTime)}–${formatDisplayTime(appointment.endTime)}`,
+            helper: `${formatDisplayDate(appointment.appointmentDate)} · ${isOnlineAppointment ? "Online Video" : "Offline Chamber"}`,
+            icon: "calendar",
+            tone: "info",
+          },
+          {
+            label: "Clinical encounter",
+            value: appointment.clinicalEncounter?.diagnosis ? "Recorded" : clinicalVisitStarted ? "In progress" : "Pre-visit",
+            helper: appointment.clinicalEncounter?.diagnosis ?? "Consultation notes",
+            icon: "activity",
+            tone: appointment.clinicalEncounter?.diagnosis ? "success" : "neutral",
+          },
+          {
+            label: "Prescriptions",
+            value: String(appointment.prescriptions.length),
+            helper: appointment.prescriptions[0] ? `Latest v${appointment.prescriptions[0].version}` : "None yet",
+            icon: "file",
+            tone: "warning",
+          },
+        ]}
+      />
+
       <div className="content-grid content-grid-main clinical-appointment-grid">
         <div className="content-stack clinical-appointment-main">
           <SectionCard
@@ -149,7 +207,7 @@ export default async function AppointmentDetailPage({
               <AppointmentMetaItem icon="calendar" label="Date" value={formatDisplayDate(appointment.appointmentDate)} />
               <AppointmentMetaItem
                 icon="appointment"
-                label="Time"
+                label={isOnlineAppointment ? "Time" : "Chamber hours"}
                 value={`${formatDisplayTime(appointment.startTime)}–${formatDisplayTime(appointment.endTime)}`}
               />
               <AppointmentMetaItem
@@ -157,8 +215,13 @@ export default async function AppointmentDetailPage({
                 label="Queue serial"
                 value={appointment.serialNumber ? `#${appointment.serialNumber}` : "Not assigned"}
               />
+              <AppointmentMetaItem
+                icon="activity"
+                label="Consultation mode"
+                value={isOnlineAppointment ? "Online (Video)" : "Offline (Chamber)"}
+              />
               <AppointmentMetaItem icon="activity" label="Service" value={appointment.serviceType} />
-              <AppointmentMetaItem icon="home" label="Room" value={appointment.doctor.roomLabel ?? "Holy Life"} />
+              <AppointmentMetaItem icon="home" label="Room" value={isOnlineAppointment ? meetingPlatform : appointment.doctor.roomLabel ?? "Holy Life"} />
               <AppointmentMetaItem
                 icon="doctor"
                 label="Fee"
@@ -175,92 +238,111 @@ export default async function AppointmentDetailPage({
                 <p>{appointment.notes ?? "No internal note"}</p>
               </div>
             </div>
+            {isOnlineAppointment && (appointment.meetingUrl || (!finalStatus && appointment.status !== "PENDING" && canEditAppointment)) ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 text-sm dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                <div className="min-w-0 space-y-0.5">
+                  <strong className="block font-semibold text-emerald-950 dark:text-emerald-100">
+                    {appointment.meetingUrl ? `${meetingPlatform} session ready` : "Online meeting link pending"}
+                  </strong>
+                  {appointment.meetingUrl ? (
+                    <p className="truncate font-mono text-xs text-emerald-800 dark:text-emerald-300">
+                      {appointment.meetingUrl}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Add a Zoom or Google Meet URL so the patient can join directly.
+                    </p>
+                  )}
+                  {appointment.meetingNotes ? (
+                    <p className="text-xs text-muted-foreground">{appointment.meetingNotes}</p>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {appointment.meetingUrl ? (
+                    <a
+                      className="ui-button ui-button-primary"
+                      href={appointment.meetingUrl}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Join {meetingPlatform}
+                    </a>
+                  ) : null}
+                  {!finalStatus && canEditAppointment ? (
+                    <EditMeetingLinkModal
+                      appointmentCode={appointment.code}
+                      appointmentId={appointment.id}
+                      existingMeetingNotes={appointment.meetingNotes}
+                      existingMeetingUrl={appointment.meetingUrl}
+                      label={appointment.meetingUrl ? "Edit link" : "Add meeting link"}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </SectionCard>
 
-          {!finalStatus ? (
+          {!finalStatus && transitions.length > 0 ? (
             <SectionCard
-              description="Only valid workflow transitions are accepted by the server."
+              description={
+                isOnlineAppointment
+                  ? "Confirming an online appointment opens a modal to paste the Zoom or Google Meet link; cancelling opens a reason modal."
+                  : "Confirming reserves the queue slot; cancelling opens a modal to record the reason."
+              }
               title="Update workflow status"
             >
-              <form
-                action={`/api/admin/healthcare/appointments/${appointment.id}/status`}
-                className="admin-form-stack clinical-workflow-status-form"
-                method="post"
-              >
-                <div className="admin-form-grid clinical-workflow-status-grid">
-                  <label className="form-field">
-                    <span>Next status</span>
-                    <select defaultValue="" name="status" required>
-                      <option disabled value="">
-                        Select next status
-                      </option>
-                      {transitions.map((status) => (
-                        <option key={status} value={status}>
-                          {appointmentStatusLabel(status)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="form-field">
-                    <span>Cancellation reason (required when cancelling)</span>
-                    <textarea maxLength={500} name="cancellationReason" rows={2} />
-                  </label>
-                </div>
-                <div className="admin-form-actions">
-                  <button className="ui-button ui-button-primary" disabled={transitions.length === 0} type="submit">
-                    Update status
-                  </button>
-                </div>
-              </form>
+              <AppointmentStatusActions
+                appointmentCode={appointment.code}
+                appointmentId={appointment.id}
+                consultationMode={appointment.consultationMode}
+                existingMeetingNotes={appointment.meetingNotes}
+                existingMeetingUrl={appointment.meetingUrl}
+                transitions={transitions}
+              />
             </SectionCard>
           ) : null}
 
           {rescheduleAllowed ? (
             <SectionCard
-              description="Rescheduling is available only before patient check-in. The assigned doctor remains unchanged."
-              title="Reschedule"
+              description="Rescheduling is available only before patient check-in. You can change the consultation time on the booked date."
+              title="Change appointment time"
             >
               <div className="clinical-reschedule-workspace">
-                <form className="schedule-doctor-selector clinical-reschedule-date" method="get">
-                  <label className="form-field">
-                    <span>New date</span>
-                    <input defaultValue={rescheduleDate} min={todayInDhaka()} name="date" required type="date" />
-                  </label>
-                  <button className="ui-button ui-button-secondary" type="submit">
-                    Check date
-                  </button>
-                </form>
+                <div className="mb-3 rounded-lg border border-border bg-secondary/40 px-3.5 py-2.5 text-xs text-muted-foreground">
+                  Booked date: <strong className="text-foreground">{formatDisplayDate(appointment.appointmentDate)}</strong> (date cannot be modified here — only time can be updated).
+                </div>
                 <form
                   action={`/api/admin/healthcare/appointments/${appointment.id}/reschedule`}
                   className="admin-form-stack clinical-reschedule-form"
                   method="post"
                 >
                   <input name="date" type="hidden" value={rescheduleDate} />
+                  <input name="consultationMode" type="hidden" value={appointment.consultationMode} />
+                  <div className="admin-form-grid">
+                    <label className="form-field">
+                      <span>Rewrite custom start time (optional)</span>
+                      <input name="customStartTime" type="time" />
+                    </label>
+                    <label className="form-field">
+                      <span>Rewrite custom end time (optional)</span>
+                      <input name="customEndTime" type="time" />
+                    </label>
+                  </div>
                   <div className="form-field">
-                    <span>Available time</span>
+                    <span>Available online slots (or leave unchecked if using custom rewrite / offline chamber)</span>
                     <SlotPicker
-                      selected={
-                        rescheduleDate === utcDateToInput(appointment.appointmentDate)
-                          ? appointment.startTime
-                          : null
-                      }
-                      slots={availability?.slots ?? []}
+                      required={false}
+                      selected={isOnlineAppointment ? appointment.startTime : null}
+                      slots={availability?.onlineSlots ?? availability?.slots ?? []}
                     />
                   </div>
                   <div className="admin-form-actions">
                     <button
                       className="ui-button ui-button-primary"
-                      disabled={
-                        !availability?.slots.some(
-                          (slot) =>
-                            slot.available > 0 ||
-                            (rescheduleDate === utcDateToInput(appointment.appointmentDate) &&
-                              slot.startTime === appointment.startTime),
-                        )
-                      }
+                      disabled={!canRescheduleAppointment}
                       type="submit"
                     >
-                      Reschedule appointment
+                      Save updated time
                     </button>
                   </div>
                 </form>

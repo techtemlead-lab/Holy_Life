@@ -8,14 +8,18 @@ DOTENV_READER="$APP_DIR/deploy/read-dotenv.py"
 [[ -r "$ENV_FILE" ]] || { echo "Missing $ENV_FILE" >&2; exit 2; }
 [[ -x "$DOTENV_READER" || -r "$DOTENV_READER" ]] || { echo "Missing $DOTENV_READER" >&2; exit 2; }
 
-MODE="$(python3 "$DOTENV_READER" "$ENV_FILE" MESSAGING_MODE disabled)"
-if [[ "$MODE" == "disabled" ]]; then
-  exit 0
-fi
-if [[ "$MODE" != "webhook" ]]; then
-  echo "Unsupported MESSAGING_MODE: $MODE" >&2
-  exit 2
-fi
+MODE="$(python3 "$DOTENV_READER" "$ENV_FILE" MESSAGING_MODE disabled | tr '[:upper:]' '[:lower:]')"
+case "$MODE" in
+  disabled)
+    exit 0
+    ;;
+  webhook|provider)
+    ;;
+  *)
+    echo "Unsupported MESSAGING_MODE: $MODE" >&2
+    exit 2
+    ;;
+esac
 
 SECRET="$(python3 "$DOTENV_READER" "$ENV_FILE" MESSAGING_DISPATCH_SECRET)"
 PORT="$(python3 "$DOTENV_READER" "$ENV_FILE" APP_BIND_PORT 3100)"

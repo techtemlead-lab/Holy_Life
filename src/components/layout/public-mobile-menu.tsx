@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ChevronRight, Menu, X } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
-import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import { Separator } from "@/components/ui/separator";
 import { uiText } from "@/lib/i18n/dictionary";
 import type { Locale, ThemePreference } from "@/lib/i18n/config";
 
@@ -58,7 +59,7 @@ export function PublicMobileMenu({
         onClick={() => setOpenPath((current) => (current === pathname ? null : pathname))}
         type="button"
       >
-        <Icon name={open ? "close" : "menu"} size={22} />
+        {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
 
       <button
@@ -83,9 +84,11 @@ export function PublicMobileMenu({
             <strong>Holy Life</strong>
           </div>
           <button aria-label={`${uiText(locale, "common.close")} navigation`} className="icon-button" onClick={close} type="button">
-            <Icon name="close" size={21} />
+            <X className="size-5" />
           </button>
         </div>
+
+        <Separator className="bg-slate-200 dark:bg-slate-800" />
 
         <nav className="public-mobile-links" aria-label="Mobile public navigation">
           {navigation.map((item) => {
@@ -99,11 +102,13 @@ export function PublicMobileMenu({
                 onClick={close}
               >
                 <span>{item.label}</span>
-                <Icon name="chevron-right" size={17} />
+                <ChevronRight className="size-4 opacity-60" />
               </Link>
             );
           })}
         </nav>
+
+        <Separator className="bg-slate-200 dark:bg-slate-800" />
 
         <div className="public-mobile-preferences">
           <PreferencesMenu locale={locale} placement="mobile" themePreference={themePreference} />
@@ -118,7 +123,7 @@ export function PublicMobileMenu({
               <span>
                 <strong>{userName ?? "Holy Life member"}</strong>
               </span>
-              <Icon name="chevron-right" size={18} />
+              <ChevronRight className="size-4 opacity-60" />
             </Link>
           ) : (
             <div className="public-mobile-auth-actions">

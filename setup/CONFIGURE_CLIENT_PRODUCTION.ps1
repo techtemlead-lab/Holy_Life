@@ -13,7 +13,9 @@ function Invoke-Checked {
 }
 function New-RandomSecret([int] $Bytes = 42) {
     $buffer = New-Object byte[] $Bytes
-    [Security.Cryptography.RandomNumberGenerator]::Fill($buffer)
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($buffer) }
+    finally { $rng.Dispose() }
     [Convert]::ToBase64String($buffer).TrimEnd("=").Replace("+", "-").Replace("/", "_")
 }
 function ConvertTo-DotEnvValue([string] $Value) {
@@ -55,7 +57,7 @@ if (-not (Test-Path $KeyPath)) {
 }
 $PublicKey = (Get-Content "$KeyPath.pub" -Raw).Trim()
 $PublicKeyB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($PublicKey))
-$BootstrapB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Get-Content (Join-Path $ProjectRoot "deploy\bootstrap-vps.sh") -Raw))
+$BootstrapB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Get-Content (Join-Path $ProjectRoot "deploy\bootstrap-vps.sh") -Raw)))
 $BootstrapCommand = "printf '%s' '$BootstrapB64' | base64 -d | bash -s -- '$Domain' '$PublicKeyB64'"
 
 Write-Host "The new VPS administrator password may be requested once." -ForegroundColor Yellow
@@ -72,14 +74,16 @@ $MessagingWebhookSecret = New-RandomSecret 48
 $MessagingCallbackSecret = New-RandomSecret 48
 $MessagingDispatchSecret = New-RandomSecret 48
 $PaymentReconcileSecret = New-RandomSecret 48
+$BkashIpnSecret = New-RandomSecret 48
 $OperationsReportSecret = New-RandomSecret 48
 $OwnerPassword = New-RandomSecret 24
+$RepoOwner = ($Repository.Split("/")[0]).ToLowerInvariant()
 $EnvironmentText = @"
 TZ=Asia/Dhaka
 APP_URL=https://$Domain
 APP_BIND_PORT=3100
-HOLY_LIFE_IMAGE=ghcr.io/techtemlead-lab/holy-life-app:demo-latest
-HOLY_LIFE_MIGRATOR_IMAGE=ghcr.io/techtemlead-lab/holy-life-migrator:demo-latest
+HOLY_LIFE_IMAGE=ghcr.io/$RepoOwner/holy-life-app:demo-latest
+HOLY_LIFE_MIGRATOR_IMAGE=ghcr.io/$RepoOwner/holy-life-migrator:demo-latest
 POSTGRES_DB=holy_life
 POSTGRES_USER=holy_life_app
 POSTGRES_PASSWORD=$PostgresPassword
@@ -87,6 +91,20 @@ AUTH_SECRET=$AuthSecret
 AUTH_REQUIRE_VERIFIED_CONTACT=true
 TRUST_PROXY=true
 AUTH_DELIVERY_MODE=disabled
+AUTH_DELIVERY_WEBHOOK_URL=
+AUTH_DELIVERY_WEBHOOK_SECRET=
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM_NAME=Holy Life
+SMTP_FROM_EMAIL=
+SMTP_REPLY_TO=
+SMTP_TIMEOUT_MS=10000
+AUTH_PHONE_DELIVERY_MODE=disabled
+AUTH_PHONE_DELIVERY_WEBHOOK_URL=
+AUTH_PHONE_DELIVERY_WEBHOOK_SECRET=
 MESSAGING_MODE=disabled
 MESSAGING_WEBHOOK_URL=
 MESSAGING_WEBHOOK_SECRET=$MessagingWebhookSecret
@@ -99,15 +117,40 @@ MESSAGING_CAMPAIGN_MAX_RECIPIENTS=5000
 MESSAGING_RETRY_BASE_SECONDS=60
 MESSAGING_PROVIDER_TIMEOUT_MS=10000
 MESSAGING_STALE_LOCK_MINUTES=10
+SMS_PROVIDER=disabled
+SSLWIRELESS_API_TOKEN=
+SSLWIRELESS_SID=
+SSLWIRELESS_API_URL=
+BULKSMSBD_API_KEY=
+BULKSMSBD_SENDER_ID=
+BULKSMSBD_API_URL=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
+TWILIO_API_URL=
+WHATSAPP_PROVIDER=disabled
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_API_VERSION=v21.0
+WHATSAPP_API_URL=
 OPERATIONS_REPORT_SECRET=$OperationsReportSecret
 PAYMENT_GATEWAY_MODE=disabled
 SSLCOMMERZ_ENVIRONMENT=sandbox
 SSLCOMMERZ_STORE_ID=
 SSLCOMMERZ_STORE_PASSWORD=
+BKASH_ENVIRONMENT=sandbox
+BKASH_BASE_URL=
+BKASH_APP_KEY=
+BKASH_APP_SECRET=
+BKASH_USERNAME=
+BKASH_PASSWORD=
+BKASH_IPN_SECRET=$BkashIpnSecret
 PAYMENT_RECONCILE_SECRET=$PaymentReconcileSecret
 PAYMENT_GATEWAY_TIMEOUT_MS=12000
 PAYMENT_GATEWAY_ATTEMPT_TTL_MINUTES=30
 PAYMENT_RECONCILE_BATCH_SIZE=25
+PAYMENT_GATEWAY_AUTO_REFUND=true
+PAYMENT_ABANDONED_ORDER_MINUTES=60
 SESSION_DAYS=14
 MAX_ACTIVE_SESSIONS=8
 LOGIN_MAX_ATTEMPTS=5

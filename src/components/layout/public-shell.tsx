@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
+import { ActivityTracker } from "@/components/layout/activity-tracker";
 import { PublicDesktopNav } from "@/components/layout/public-desktop-nav";
 import { PublicMobileMenu } from "@/components/layout/public-mobile-menu";
-import { Icon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getWebsiteBranding, getWebsiteNavigation } from "@/lib/cms/queries";
@@ -14,6 +17,21 @@ import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import type { Locale, ThemePreference } from "@/lib/i18n/config";
 import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
+import {
+  applicationRuntimeSettings,
+  DEFAULT_APPLICATION_SETTINGS,
+  type AnnouncementBannerTone,
+} from "@/lib/settings/runtime";
+
+function bannerToneClasses(tone: AnnouncementBannerTone): string {
+  if (tone === "warning") {
+    return "bg-amber-500 text-slate-950 border-amber-600/20";
+  }
+  if (tone === "success") {
+    return "bg-teal-700 text-white border-teal-800/30";
+  }
+  return "bg-emerald-800 text-white border-emerald-900/30";
+}
 
 function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession>>): string {
   if (!session) return "/login";
@@ -23,11 +41,12 @@ function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession
 }
 
 async function PublicHeader({ locale, themePreference }: { locale: Locale; themePreference: ThemePreference }) {
-  const [navigation, branding, session, hidden] = await Promise.all([
+  const [navigation, branding, session, hidden, runtimeSettings] = await Promise.all([
     getWebsiteNavigation(),
     getWebsiteBranding(),
     getCurrentSession(),
     hiddenNavigationHrefs("PUBLIC_SITE"),
+    applicationRuntimeSettings().catch(() => DEFAULT_APPLICATION_SETTINGS),
   ]);
   const accountHref = accountDestination(session);
   const cartQuantity = session ? await getCartQuantity(session.user.id) : 0;
@@ -35,9 +54,35 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
     ...item,
     label: localizePublicNavigationLabel(locale, item.label),
   }));
+  const showBanner =
+    runtimeSettings.announcementBannerEnabled &&
+    runtimeSettings.announcementBannerText.trim().length > 0;
+  const bannerCtaClasses =
+    runtimeSettings.announcementBannerTone === "warning"
+      ? "inline-flex items-center rounded-full bg-slate-950/90 px-3 py-0.5 text-xs font-semibold !text-white transition hover:bg-slate-950"
+      : "inline-flex items-center rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold !text-white transition hover:bg-white/30";
 
   return (
-    <header className="public-header public-header-v20">
+    <>
+      {showBanner ? (
+        <div
+          className={`w-full border-b px-4 py-2 text-center text-xs font-medium sm:text-sm ${bannerToneClasses(runtimeSettings.announcementBannerTone)}`}
+          data-public-announcement-banner="true"
+          role="region"
+          aria-label="Platform announcement"
+        >
+          <div className="public-container flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>{runtimeSettings.announcementBannerText}</span>
+            {runtimeSettings.announcementBannerCtaLabel && runtimeSettings.announcementBannerCtaHref ? (
+              <Link className={bannerCtaClasses} href={runtimeSettings.announcementBannerCtaHref}>
+                {runtimeSettings.announcementBannerCtaLabel}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <header className="public-header public-header-v20">
+      {session ? <ActivityTracker surface="public" /> : null}
       <div className="public-container public-header-row-v20">
         <Link className="public-brand public-brand-v20" href="/">
           <span className="public-brand-mark-v20" aria-hidden="true">
@@ -58,14 +103,25 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
             className="public-cart-shortcut"
             href="/cart"
           >
-            <Icon name="cart" size={17} />
+            <ShoppingBag className="size-4 shrink-0" />
             <span className="public-cart-label">{uiText(locale, "commerce.cart")}</span>
-            {cartQuantity > 0 ? <span className="public-cart-count">{cartQuantity > 99 ? "99+" : cartQuantity}</span> : null}
+            {cartQuantity > 0 ? (
+              <Badge
+                className="public-cart-count h-5 min-w-5 justify-center rounded-full border-0 bg-[#0d9488] px-1.5 text-[10px] font-bold text-white"
+              >
+                {cartQuantity > 99 ? "99+" : cartQuantity}
+              </Badge>
+            ) : null}
           </Link>
 
           <div className="public-desktop-preferences">
             <PreferencesMenu locale={locale} themePreference={themePreference} />
           </div>
+
+          <Separator
+            className="hidden h-5 bg-slate-200 xl:block dark:bg-slate-800"
+            orientation="vertical"
+          />
 
           {session ? (
             <Link className="public-account-button" href={accountHref}>
@@ -74,7 +130,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
                 <small>{uiText(locale, "public.signedIn")}</small>
                 <strong>{uiText(locale, "public.myAccount")}</strong>
               </span>
-              <Icon name="chevron-right" size={15} />
+              <ChevronRight className="size-3.5 shrink-0 text-slate-400" />
             </Link>
           ) : (
             <div className="public-auth-actions">
@@ -94,6 +150,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
         </div>
       </div>
     </header>
+    </>
   );
 }
 
@@ -131,6 +188,9 @@ async function PublicFooter({ locale }: { locale: Locale }) {
       <div className="public-container public-footer-bottom">
         <span>© {new Date().getFullYear()} {branding.name}. {uiText(locale, "public.rights")}</span>
         <div>
+          <Link href="/verify-certificate">
+            {locale === "bn" ? "সার্টিফিকেট যাচাই" : "Verify certificate"}
+          </Link>
           <Link href="/privacy">{uiText(locale, "public.privacy")}</Link>
           <Link href="/terms">{uiText(locale, "public.terms")}</Link>
         </div>

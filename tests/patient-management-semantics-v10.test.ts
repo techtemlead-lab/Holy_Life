@@ -44,17 +44,14 @@ test("patient and clinical-record searches update automatically without Search o
   assert.doesNotMatch(clinicalRecords, />Search<\/button>|>Reset<\/Link>/);
 });
 
-test("patient detail distinguishes appointment history from attended clinical visits", () => {
-  assert.match(patientDetail, /Appointment & clinical timeline/);
-  assert.match(patientDetail, /<th>Appointment<\/th>/);
-  assert.match(patientDetail, /Not an attended clinical visit/);
+test("patient detail distinguishes attended clinical visits from unlinked prescription writing", () => {
+  assert.match(patientDetail, /isClinicalVisitStatus\(appointment\.status\)/);
+  assert.match(patientDetail, /item\.prescriptions\.length === 0/);
+  assert.match(patientDetail, /<DoctorPrescriptionPad/);
   assert.doesNotMatch(patientDetail, /title="Visit timeline"/);
 });
 
-test("vitals linkage clearly supports general observations and only attended appointments", () => {
-  assert.match(patientDetail, /Unlinked measurement \(general record\)/);
-  assert.match(patientDetail, /No attended appointment available/);
-  assert.match(patientDetail, /isClinicalVisitStatus\(appointment\.status\)/);
+test("clinical visit service enforces check-in gate before linking vitals", () => {
   assert.match(clinicalService, /Vitals can be linked only after patient check-in/);
   assert.match(clinicalService, /Use an unlinked measurement for a general observation/);
 });

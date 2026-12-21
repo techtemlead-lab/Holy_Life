@@ -26,7 +26,7 @@ export default async function ProfilePage({
   });
 
   return (
-    <>
+    <div className="dashboard-page member-page-stack">
       <PageHeader
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile" }]}
         description="Maintain one reusable identity for healthcare, shopping, and learning workflows."
@@ -86,6 +86,6 @@ export default async function ProfilePage({
           </SectionCard>
         </div>
       </div>
-    </>
+    </div>
   );
 }

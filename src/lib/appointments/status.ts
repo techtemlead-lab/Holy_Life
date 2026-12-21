@@ -12,13 +12,26 @@ export type AppointmentStatusValue = (typeof APPOINTMENT_STATUSES)[number];
 
 const TRANSITIONS: Record<AppointmentStatusValue, AppointmentStatusValue[]> = {
   PENDING: ["CONFIRMED", "CANCELLED"],
-  CONFIRMED: ["CHECKED_IN", "CANCELLED", "NO_SHOW"],
-  CHECKED_IN: ["IN_CONSULTATION", "CANCELLED", "NO_SHOW"],
+  CONFIRMED: ["CHECKED_IN", "COMPLETED", "CANCELLED", "NO_SHOW"],
+  CHECKED_IN: ["IN_CONSULTATION", "COMPLETED", "CANCELLED", "NO_SHOW"],
   IN_CONSULTATION: ["COMPLETED", "CANCELLED"],
   COMPLETED: [],
   CANCELLED: [],
   NO_SHOW: [],
 };
+
+export const APPOINTMENT_STATUS_PERMISSION: Partial<Record<AppointmentStatusValue, string>> = {
+  CONFIRMED: "healthcare.appointments.appointment.confirm",
+  CHECKED_IN: "healthcare.appointments.appointment.edit",
+  IN_CONSULTATION: "healthcare.appointments.appointment.edit",
+  COMPLETED: "healthcare.appointments.appointment.complete",
+  CANCELLED: "healthcare.appointments.appointment.cancel",
+  NO_SHOW: "healthcare.appointments.appointment.edit",
+};
+
+export function requiredPermissionForAppointmentStatus(status: AppointmentStatusValue): string {
+  return APPOINTMENT_STATUS_PERMISSION[status] ?? "healthcare.appointments.appointment.edit";
+}
 
 export function canTransitionAppointment(from: AppointmentStatusValue, to: AppointmentStatusValue): boolean {
   return from === to || TRANSITIONS[from].includes(to);

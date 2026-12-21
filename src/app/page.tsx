@@ -13,5 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const page = await getPublishedWebsitePage("home");
-  return <PublicShell>{page ? <PublicPageRenderer hideFinalCta insertBeforeFinalCta={<HomeExperience />} page={page} /> : <HomeExperience />}</PublicShell>;
+  return (
+    <PublicShell>
+      <div className="home-landing-shell">
+        {page ? (
+          <PublicPageRenderer
+            excludeSectionKeys={["about", "solution", "why", "audience"]}
+            hideFinalCta
+            homeHeroMode
+            insertBeforeFinalCta={<HomeExperience />}
+            page={page}
+          />
+        ) : (
+          <HomeExperience />
+        )}
+      </div>
+    </PublicShell>
+  );
 }

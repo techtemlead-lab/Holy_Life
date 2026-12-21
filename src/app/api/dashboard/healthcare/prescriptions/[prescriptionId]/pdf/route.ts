@@ -15,8 +15,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     where: { id: prescriptionId, status: "SIGNED", patient: { userId: session.user.id } },
     include: {
       patient: true,
-      doctor: true,
-      appointment: true,
+      doctor: { include: { department: true } },
+      appointment: { include: { clinicalEncounter: { select: { symptoms: true } } } },
       items: { orderBy: { sortOrder: "asc" } },
       signedBy: { select: { name: true } },
     },

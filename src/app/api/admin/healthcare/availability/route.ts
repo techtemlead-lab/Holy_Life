@@ -5,7 +5,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { dateInputToUtc, isDateInput, isTimeValue, timeToMinutes, todayInDhaka } from "@/lib/appointments/time";
-import { formInteger, formText } from "@/lib/appointments/validation";
+import { formInteger, formText, readScheduleConsultationMode } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -25,7 +25,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const startTime = formText(form, "startTime", 5) || null;
     const endTime = formText(form, "endTime", 5) || null;
     const slotMinutes = kind === "AVAILABLE" ? formInteger(form, "slotMinutes", 30, 5, 240) : null;
-    const maxPatients = kind === "AVAILABLE" ? formInteger(form, "maxPatients", 1, 1, 20) : null;
+    const maxPatients = kind === "AVAILABLE" ? formInteger(form, "maxPatients", 1, 1, 200) : null;
+    const consultationMode = kind === "AVAILABLE" ? readScheduleConsultationMode(formText(form, "consultationMode", 20)) : "BOTH";
     const reason = formText(form, "reason", 300) || null;
     const returnPath = `/admin/healthcare/schedules?doctorId=${encodeURIComponent(doctorId)}`;
 
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       endTime,
       slotMinutes,
       maxPatients,
+      consultationMode,
       reason,
     };
 
@@ -87,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       department: "HEALTHCARE",
       targetType: "DoctorAvailabilityOverride",
       targetId: override.id,
-      metadata: { doctorId, date, kind, startTime, endTime, slotMinutes, maxPatients },
+      metadata: { doctorId, date, kind, startTime, endTime, slotMinutes, maxPatients, consultationMode },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

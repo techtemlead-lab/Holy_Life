@@ -48,7 +48,12 @@ export default async function GatewayResultPage({ searchParams }: { searchParams
             {attempt.status === "FAILED" || attempt.status === "CANCELLED" || attempt.status === "EXPIRED" ? <p>This attempt did not credit your account. You can start a new payment from Payments.</p> : null}
           </div>
         ) : <p>We could not identify a payment attempt from this return. Check Payments for the latest status before trying again.</p>}
-        <div className="page-actions"><Link className="ui-button ui-button-primary" href="/dashboard/payments">Open payments</Link></div>
+        <div className="page-actions">
+          {attempt?.account.domain === "HEALTHCARE" ? (
+            <Link className="ui-button ui-button-primary" href="/dashboard/healthcare/appointments">Back to appointments</Link>
+          ) : null}
+          <Link className={attempt?.account.domain === "HEALTHCARE" ? "ui-button ui-button-secondary" : "ui-button ui-button-primary"} href="/dashboard/payments">Open payments</Link>
+        </div>
       </SectionCard>
     </div>
   );

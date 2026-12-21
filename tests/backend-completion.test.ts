@@ -33,6 +33,7 @@ test("backend exposes the expected full API surface", () => {
     "src/app/api/learning/enroll/route.ts",
     "src/app/api/payments/gateway/sslcommerz/ipn/route.ts",
     "src/app/api/payments/gateway/bkash/callback/route.ts",
+    "src/app/api/payments/gateway/bkash/ipn/route.ts",
     "src/app/api/payments/gateway/initiate/route.ts",
     "src/app/api/internal/messaging/dispatch/route.ts",
     "src/app/api/internal/operations/report/route.ts",
@@ -48,9 +49,12 @@ test("browser-facing POST routes have CSRF origin checks or explicit provider au
     "src/app/api/internal/operations/report/route.ts": /secretMatches/,
     "src/app/api/internal/payments/reconcile/route.ts": /secretMatches/,
     "src/app/api/payments/gateway/sslcommerz/ipn/route.ts": /verifySslCommerzIpnSignature/,
+    "src/app/api/payments/gateway/bkash/ipn/route.ts": /verifyBkashIpnRequest/,
     "src/app/api/payments/gateway/sslcommerz/success/route.ts": /validateAndApplySslCommerz/,
     "src/app/api/payments/gateway/sslcommerz/fail/route.ts": /Browser redirects are not trusted payment evidence/,
     "src/app/api/payments/gateway/sslcommerz/cancel/route.ts": /Browser redirects are not trusted payment evidence/,
+    "src/app/api/payments/gateway/webhooks/[provider]/route.ts": /verifyAndSettleExternalWebhook/,
+    "src/app/api/payments/gateway/ipn/[provider]/route.ts": /verifyAndSettleExternalWebhook/,
   };
 
   for (const path of routes) {

@@ -4,7 +4,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { ManagedImageError, persistPublicManagedImage, readManagedImageSelection } from "@/lib/media/managed-image";
 import { learningRedirect } from "@/lib/learning/api";
-import { listValue, optionalText, requiredText, slugify } from "@/lib/learning/validation";
+import { listValue, optionalText, slugifyWithFallback } from "@/lib/learning/validation";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const path = "/admin/learning/courses/instructors";
@@ -13,14 +13,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "learning.courses.course.edit")) return learningRedirect(request, path, "error", "Instructor permission is required.");
     const form = await readForm(request);
-    const name = requiredText(form, "name", 120);
+    const nameEn = optionalText(form, "name", 120);
+    const nameBn = optionalText(form, "nameBn", 120);
+    const name = nameEn ?? nameBn;
+    if (!name) throw new Error("name is required.");
     const imageSelection = await readManagedImageSelection(form, { urlField: "photoUrl", fileField: "photoFile" });
     const photoUrl = imageSelection.action === "replace" ? await persistPublicManagedImage(imageSelection.image, "instructor-photo") : null;
     await db.instructorProfile.create({
       data: {
         name,
-        nameBn: optionalText(form, "nameBn", 120),
-        slug: slugify(name),
+        nameBn,
+        slug: slugifyWithFallback(name, "instructor"),
         title: optionalText(form, "title", 160),
         titleBn: optionalText(form, "titleBn", 160),
         bio: optionalText(form, "bio", 2000),

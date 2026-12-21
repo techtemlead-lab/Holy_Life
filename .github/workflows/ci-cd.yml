@@ -41,7 +41,7 @@ jobs:
       - name: Reject unreviewed destructive migrations
         run: python3 scripts/migration-safety-scan.py prisma/migrations
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --prefer-offline
+        run: npm ci --no-audit --no-fund --prefer-offline
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=critical
       - name: Generate Prisma Client
@@ -128,7 +128,7 @@ jobs:
           {
             printf '%s\0' 'holy-life-migrator-v3'
             find prisma -type f -print0 | sort -z | xargs -0 sha256sum
-            sha256sum Dockerfile package.json prisma.config.ts \
+            sha256sum Dockerfile package.json package-lock.json prisma.config.ts \
               src/lib/auth/crypto.ts \
               src/lib/auth/normalize.ts \
               src/lib/rbac/catalog.ts \

@@ -1,4 +1,5 @@
 import { AppointmentFlash, DoctorAvatar, SlotPicker } from "@/components/appointments/appointment-ui";
+import { AdminCreateModeWrapper } from "@/components/appointments/admin-create-mode-wrapper";
 import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
@@ -36,6 +37,8 @@ export default async function CreateAppointmentPage({
   const openSlotCount = availability?.slots.filter((slot) => slot.available > 0).length ?? 0;
   const remainingCapacity =
     availability?.slots.reduce((total, slot) => total + Math.max(slot.available, 0), 0) ?? 0;
+
+  const openOnlineCount = availability?.onlineSlots.filter((slot) => slot.available > 0).length ?? 0;
 
   return (
     <>
@@ -223,7 +226,13 @@ export default async function CreateAppointmentPage({
                     <span>{remainingCapacity} total seats available</span>
                   </div>
 
-                  <SlotPicker slots={availability.slots} />
+                  <AdminCreateModeWrapper
+                    nextSerial={availability.nextSerial}
+                    offlineSessions={availability.offlineSessions}
+                    onlineCount={openOnlineCount}
+                  >
+                    <SlotPicker slots={availability.slots} />
+                  </AdminCreateModeWrapper>
 
                   <div className="appointment-create-confirmation-summary">
                     <div>

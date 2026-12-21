@@ -24,10 +24,10 @@ test("owner and owner-operation pages share one dynamically configured navigatio
 
   assert.match(
     ownerLayout,
-    /const navigation = withMemberWorkspace\(\s*await configuredSuperAdminNavigation\(\),\s*preferences\.locale,\s*\);/,
+    /const navigation = await configuredSuperAdminNavigation\(\);/,
   );
   assert.match(ownerLayout, /navigation=\{navigation\}/);
-  assert.match(ownerLayout, /href: "\/dashboard"/);
+  assert.match(ownerLayout, /profileHref="\/super-admin"/);
   assert.match(runtime, /configuredNavigation\("ADMIN_PANEL", adminNavigation\)/);
   assert.match(runtime, /item\.id === "super-admin-master-operations"/);
   assert.match(runtime, /\{ \.\.\.item, children: configuredAdmin \}/);

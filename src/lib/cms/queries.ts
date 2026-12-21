@@ -15,6 +15,9 @@ function readBranding(value: unknown): WebsiteBranding {
     supportPhone: typeof value.supportPhone === "string" ? value.supportPhone : DEFAULT_WEBSITE_BRANDING.supportPhone,
     address: typeof value.address === "string" ? value.address : DEFAULT_WEBSITE_BRANDING.address,
     hours: typeof value.hours === "string" ? value.hours : DEFAULT_WEBSITE_BRANDING.hours,
+    whatsappNumber: typeof value.whatsappNumber === "string" ? value.whatsappNumber : DEFAULT_WEBSITE_BRANDING.whatsappNumber,
+    mapEmbedUrl: typeof value.mapEmbedUrl === "string" ? value.mapEmbedUrl : DEFAULT_WEBSITE_BRANDING.mapEmbedUrl,
+    logoUrl: typeof value.logoUrl === "string" && value.logoUrl.trim() ? value.logoUrl : DEFAULT_WEBSITE_BRANDING.logoUrl,
   };
 }
 

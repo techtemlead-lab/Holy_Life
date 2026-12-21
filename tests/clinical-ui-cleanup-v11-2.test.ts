@@ -33,7 +33,13 @@ test("appointment detail keeps post-check-in reschedule hidden while using compa
   assert.match(css, /\.clinical-operational-list > div\s*\{[\s\S]*min-height:\s*36px/);
 });
 
-test("patient detail keeps every clinical profile field while reducing profile and vitals density", () => {
+test("patient detail keeps all clinical profile, vitals, history, and Telemedicine Pad sections in tabs", () => {
+  assert.match(patientDetail, /<PatientChartTabs/);
+  assert.match(patientDetail, /title="Write Prescription"/);
+  assert.match(patientDetail, /<DoctorPrescriptionPad/);
+  assert.match(patientDetail, /defaultPatient=\{defaultPatient\}/);
+  assert.match(patientDetail, /<PrescriptionPadModalTrigger/);
+
   for (const field of [
     "chronicConditions",
     "currentMedications",

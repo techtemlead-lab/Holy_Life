@@ -2,8 +2,11 @@ import Link from "next/link";
 import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appointment-ui";
 import { DoctorScheduleSelector } from "@/components/appointments/doctor-schedule-selector";
 import { ScheduleOverrideFields } from "@/components/appointments/schedule-override-fields";
+import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
+import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
+import { isDoctorOnlyUser } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { formatDisplayDate, formatDisplayTime, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
@@ -15,6 +18,12 @@ function overrideLabel(kind: "LEAVE" | "BLOCKED" | "AVAILABLE"): string {
   if (kind === "LEAVE") return "Full-day leave";
   if (kind === "BLOCKED") return "Blocked period";
   return "Special availability";
+}
+
+function scheduleModeLabel(mode: "BOTH" | "OFFLINE" | "ONLINE"): string {
+  if (mode === "OFFLINE") return "Offline Chamber";
+  if (mode === "ONLINE") return "Online Video";
+  return "Offline & Online";
 }
 
 export default async function DoctorSchedulesPage({
@@ -66,17 +75,45 @@ export default async function DoctorSchedulesPage({
   const editingSchedule = selectedDoctor?.schedules.find((schedule) => schedule.id === params.editScheduleId) ?? null;
   const editingOverride = selectedDoctor?.availability.find((override) => override.id === params.editOverrideId) ?? null;
   const basePath = selectedDoctor ? `/admin/healthcare/schedules?doctorId=${encodeURIComponent(selectedDoctor.id)}` : "/admin/healthcare/schedules";
+  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const activeSchedulesCount = selectedDoctor ? selectedDoctor.schedules.filter((item) => item.isActive).length : 0;
 
   return (
-    <>
+    <div className="doctor-workspace-page space-y-5">
       <PageHeader
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Schedules" }]}
         description="Configure recurring weekly windows, capacity, breaks, leave, blocked periods, and date-specific availability."
         eyebrow="Availability management"
         title="Doctor schedules"
       />
+      <ClinicalStatStrip
+        ariaLabel="Schedule summary stats"
+        items={[
+          {
+            label: "Weekly windows",
+            value: String(selectedDoctor?.schedules.length ?? 0),
+            helper: `${activeSchedulesCount} active slots`,
+            icon: "calendar",
+            tone: "health",
+          },
+          {
+            label: "Upcoming overrides",
+            value: String(selectedDoctor?.availability.length ?? 0),
+            helper: "Leave, blocks & special hours",
+            icon: "activity",
+            tone: "warning",
+          },
+          {
+            label: "Schedule scope",
+            value: isDoctorOnly ? "Own schedule" : `${doctors.length} doctor${doctors.length === 1 ? "" : "s"}`,
+            helper: isDoctorOnly ? "Only your assigned calendar" : "All accessible profiles",
+            icon: "doctor",
+            tone: "info",
+          },
+        ]}
+      />
       <AppointmentFlash error={params.error} success={params.success} />
-      <section aria-label="Doctor selector" className="schedule-selector-card">
+      <Card aria-label="Doctor selector" className="schedule-selector-card border-border bg-card p-4 sm:p-5">
         <div className="schedule-selector-heading">
           <strong>Doctor</strong>
           <span>Select a doctor to load the schedule automatically.</span>
@@ -86,7 +123,7 @@ export default async function DoctorSchedulesPage({
           doctors={doctors.map((doctor) => ({ id: doctor.id, label: `${doctor.name} — ${doctor.department.name}` }))}
           selectedDoctorId={selectedDoctorId}
         />
-      </section>
+      </Card>
 
       {selectedDoctor ? (
         <>
@@ -134,6 +171,7 @@ export default async function DoctorSchedulesPage({
                           </StatusBadge>
                         </div>
                         <div className="schedule-record-chips">
+                          <span>{scheduleModeLabel(schedule.consultationMode)}</span>
                           <span>{schedule.slotMinutes} min slots</span>
                           <span>Capacity {schedule.maxPatients}</span>
                           <span>
@@ -196,7 +234,15 @@ export default async function DoctorSchedulesPage({
                       <input defaultValue={editingSchedule?.endTime ?? "14:00"} name="endTime" required type="time" />
                     </label>
                     <label className="form-field">
-                      <span>Slot duration</span>
+                      <span>Consultation mode</span>
+                      <select defaultValue={editingSchedule?.consultationMode ?? "BOTH"} name="consultationMode">
+                        <option value="BOTH">Both (Offline Chamber &amp; Online)</option>
+                        <option value="OFFLINE">Offline Chamber (Serial queue only)</option>
+                        <option value="ONLINE">Online Video (Time slots only)</option>
+                      </select>
+                    </label>
+                    <label className="form-field">
+                      <span>Slot duration (Online)</span>
                       <select defaultValue={String(editingSchedule?.slotMinutes ?? 30)} name="slotMinutes">
                         <option value="15">15 minutes</option>
                         <option value="20">20 minutes</option>
@@ -206,8 +252,8 @@ export default async function DoctorSchedulesPage({
                       </select>
                     </label>
                     <label className="form-field">
-                      <span>Capacity per slot</span>
-                      <input defaultValue={String(editingSchedule?.maxPatients ?? 1)} max="20" min="1" name="maxPatients" type="number" />
+                      <span>Capacity (slot / chamber)</span>
+                      <input defaultValue={String(editingSchedule?.maxPatients ?? 1)} max="200" min="1" name="maxPatients" type="number" />
                     </label>
                     <label className="form-field">
                       <span>Break start</span>
@@ -249,6 +295,7 @@ export default async function DoctorSchedulesPage({
                           </StatusBadge>
                         </div>
                         <div className="schedule-record-chips">
+                          {override.kind === "AVAILABLE" ? <span>{scheduleModeLabel(override.consultationMode)}</span> : null}
                           {override.kind === "AVAILABLE" ? <span>{override.slotMinutes ?? 30} min slots</span> : null}
                           {override.kind === "AVAILABLE" ? <span>Capacity {override.maxPatients ?? 1}</span> : null}
                           {override.kind === "BLOCKED" ? <span>{override.startTime && override.endTime ? "Time range blocked" : "Full day blocked"}</span> : null}
@@ -294,6 +341,7 @@ export default async function DoctorSchedulesPage({
                     <small>Only fields relevant to the selected override type are shown.</small>
                   </div>
                   <ScheduleOverrideFields
+                    initialConsultationMode={editingOverride?.consultationMode ?? "BOTH"}
                     initialDate={editingOverride ? utcDateToInput(editingOverride.date) : ""}
                     initialEndTime={editingOverride?.endTime ?? ""}
                     initialKind={editingOverride?.kind ?? "LEAVE"}
@@ -318,6 +366,6 @@ export default async function DoctorSchedulesPage({
       ) : (
         <SectionCard title="No doctors available"><div className="table-empty">Create a doctor profile before adding schedules.</div></SectionCard>
       )}
-    </>
+    </div>
   );
 }

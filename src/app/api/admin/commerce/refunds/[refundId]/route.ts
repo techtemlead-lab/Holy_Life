@@ -9,6 +9,10 @@ import { optionalText, requiredText } from "@/lib/commerce/validation";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { recordVerifiedTransactionInTransaction } from "@/lib/finance/service";
+import {
+  executeGatewayRefundForAccount,
+  type GatewayRefundExecutionResult,
+} from "@/lib/payments/gateway/refund";
 
 export async function POST(
   request: NextRequest,
@@ -27,6 +31,55 @@ export async function POST(
       return commerceRedirect(request, "/admin/commerce/orders/returns", "error", "Refund status is invalid.");
     }
     const resolutionNote = optionalText(form, "resolutionNote", 1000);
+    let gatewayRefund: GatewayRefundExecutionResult | null = null;
+    if (status === "COMPLETED") {
+      const preflight = await db.refundRequest.findUnique({ where: { id: refundId }, include: { order: true } });
+      if (preflight && preflight.status === "APPROVED" && preflight.order.status === "DELIVERED") {
+        const orderTotal = Number(preflight.order.grandTotal);
+        const requestAmount = Number(preflight.amount);
+        const [completedCount, account, existingRefundTx] = await Promise.all([
+          db.refundRequest.count({
+            where: { orderId: preflight.orderId, status: "COMPLETED", id: { not: preflight.id } },
+          }),
+          db.paymentAccount.findUnique({
+            where: {
+              domain_referenceType_referenceId: {
+                domain: "COMMERCE",
+                referenceType: "CommerceOrder",
+                referenceId: preflight.orderId,
+              },
+            },
+            select: { id: true, paidAmount: true, refundedAmount: true },
+          }),
+          db.paymentTransaction.findUnique({
+            where: { code: `RFD-REQUEST-${preflight.id}` },
+            select: { id: true },
+          }),
+        ]);
+        const tolerance = 0.001;
+        if (completedCount === 0 && account && !existingRefundTx && requestAmount <= orderTotal) {
+          const paidAmount = Number(account.paidAmount);
+          const refundedAmount = Number(account.refundedAmount);
+          const remaining = Math.max(0, requestAmount - refundedAmount);
+          const netPaid = Math.max(0, paidAmount - refundedAmount);
+          if (
+            paidAmount + tolerance >= orderTotal &&
+            refundedAmount <= requestAmount + tolerance &&
+            remaining > tolerance &&
+            remaining <= netPaid + tolerance
+          ) {
+            gatewayRefund = await executeGatewayRefundForAccount({
+              accountId: account.id,
+              amount: remaining,
+              reason: resolutionNote || preflight.reason || "Commerce refund request completed.",
+              sku: preflight.order.code,
+              referenceId: `RFD-REQ-${preflight.id}`,
+            });
+          }
+        }
+      }
+    }
+
     const result = await db.$transaction(async (tx) => {
       const existing = await tx.refundRequest.findUnique({ where: { id: refundId }, include: { order: true } });
       if (!existing) throw new Error("Refund request was not found.");
@@ -100,8 +153,12 @@ export async function POST(
             code: `RFD-REQUEST-${existing.id}`,
             type: "REFUND",
             amount: remainingRefundAmount,
-            transactionReference: `REFUND:${existing.id}`,
-            note: resolutionNote || "Commerce refund request completed.",
+            transactionReference: gatewayRefund?.executed
+              ? `${gatewayRefund.provider}:REFUND:${gatewayRefund.refundReference}`
+              : `REFUND:${existing.id}`,
+            note: gatewayRefund?.executed
+              ? `${resolutionNote || "Commerce refund request completed."} (${gatewayRefund.provider} refund ${gatewayRefund.refundReference})`
+              : resolutionNote || "Commerce refund request completed.",
           });
           financeTransactionId = financeResult.transaction.id;
           financeRefundRecorded = remainingRefundAmount;
@@ -172,6 +229,9 @@ export async function POST(
         financeTransactionId: result.financeTransactionId,
         financeRefundRecorded: result.financeRefundRecorded,
         financeRefundAlreadyRecorded: result.financeRefundAlreadyRecorded,
+        gatewayRefundProvider: gatewayRefund?.executed ? gatewayRefund.provider : null,
+        gatewayRefundReference: gatewayRefund?.executed ? gatewayRefund.refundReference : null,
+        gatewayRefundStatus: gatewayRefund?.executed ? gatewayRefund.status : (gatewayRefund?.skippedReason ?? null),
         changed: result.changed,
       },
       ipAddress: clientIp(request),

@@ -2,8 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
+import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authConfig } from "@/lib/auth/config";
+import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
 import { safeAdminReturnTo } from "@/lib/auth/request";
 import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -18,6 +20,7 @@ export default async function AdminLoginPage({
   const returnTo = safeAdminReturnTo(params.returnTo ?? null);
   const session = await getCurrentSession();
   const { locale } = preferences;
+  const demoAccounts = getDemoLoginCredentials("admin");
 
   if (session) {
     if (session.user.isSuperAdmin) redirect("/super-admin");
@@ -55,6 +58,7 @@ export default async function AdminLoginPage({
         </div>
         <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "auth.openAdmin")}</button>
       </AuthRedirectForm>
+      {demoAccounts.length > 0 ? <DemoLoginPanel accounts={demoAccounts} locale={locale} surface="admin" /> : null}
     </AuthShell>
   );
 }

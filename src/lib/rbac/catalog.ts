@@ -193,7 +193,7 @@ export const ROLE_PRESETS = [
   {
     code: "DOCTOR",
     name: "Doctor",
-    description: "Assigned patients, appointments, and own prescription signing.",
+    description: "Assigned patients, own schedule availability, appointments, and prescription signing.",
     defaultDataScope: "ASSIGNED" as DataScopeValue,
     isSystem: true,
     isAdminRole: true,
@@ -201,8 +201,11 @@ export const ROLE_PRESETS = [
     patterns: [
       "healthcare.appointments.appointment.view",
       "healthcare.appointments.appointment.edit",
+      "healthcare.appointments.appointment.confirm",
       "healthcare.appointments.appointment.complete",
+      "healthcare.appointments.appointment.cancel",
       "healthcare.appointments.appointment.reschedule",
+      "healthcare.doctors.schedule.manage",
       "healthcare.patients.patient.view",
       "healthcare.patients.clinical-record.*",
       "healthcare.prescriptions.*",
@@ -210,6 +213,10 @@ export const ROLE_PRESETS = [
       "blog.content.article.create",
       "blog.content.article.edit-own",
       "blog.content.article.submit",
+      "learning.courses.*",
+      "learning.enrollments.enrollment.view",
+      "learning.assessments.quiz.manage",
+      "learning.assessments.assignment.manage",
     ],
   },
   {

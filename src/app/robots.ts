@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const origin = (process.env.APP_URL ?? "https://holylife.techteamlead.com").replace(/\/+$/, "");
+const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 export default function robots(): MetadataRoute.Robots {
   return {

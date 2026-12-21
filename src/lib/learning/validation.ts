@@ -31,6 +31,13 @@ export function slugify(value: string): string {
   return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
 }
 
+export function slugifyWithFallback(value: string, prefix: string): string {
+  const base = slugify(value);
+  if (base) return base;
+  const safePrefix = slugify(prefix) || "item";
+  return `${safePrefix}-${Date.now().toString(36)}`;
+}
+
 export function listValue(value: string | null): string[] {
   return (value ?? "").split(/\r?\n|,/).map((item) => item.trim()).filter(Boolean).slice(0, 30);
 }

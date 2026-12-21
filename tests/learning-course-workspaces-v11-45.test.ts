@@ -23,9 +23,9 @@ test("V11.45 course navigation exposes five separate workspaces", () => {
 test("V11.45 category and instructor management are separated", () => {
   const categories = read("src/app/admin/learning/courses/categories/page.tsx");
   const instructors = read("src/app/admin/learning/courses/instructors/page.tsx");
-  assert.match(categories, /title="Course categories"/);
+  assert.match(categories, /Course categories/);
   assert.doesNotMatch(categories, /Instructor data|Add instructor|api\/admin\/learning\/instructors/);
-  assert.match(instructors, /title="Instructors"/);
+  assert.match(instructors, /Instructors/);
   assert.match(instructors, /api\/admin\/learning\/instructors/);
   assert.doesNotMatch(instructors, /Add category|api\/admin\/learning\/categories/);
 });

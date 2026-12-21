@@ -58,8 +58,9 @@ test("V11.34 gives every admin identity an explicit member workspace without dup
   assert.match(adminLayout, /label: locale === "bn" \? "সদস্য অ্যাকাউন্ট" : "Member account"/);
   assert.match(adminLayout, /href: "\/dashboard"/);
 
-  assert.match(ownerLayout, /label: locale === "bn" \? "সদস্য অ্যাকাউন্ট" : "Member account"/);
-  assert.match(ownerLayout, /href: "\/dashboard"/);
+  assert.match(ownerLayout, /profileHref="\/super-admin"/);
+  assert.doesNotMatch(ownerLayout, /href: "\/dashboard"/);
+  assert.doesNotMatch(ownerLayout, /Member account/);
 
   assert.match(dashboardLayout, /isAdminUser\(session\.user\)/);
   assert.match(dashboardLayout, /session\.user\.isSuperAdmin \? "\/super-admin" : "\/admin"/);

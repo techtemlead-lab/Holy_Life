@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { dashboardNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
-import { isAdminUser } from "@/lib/auth/session";
+import { isAdminUser, isDoctorOnlyUser } from "@/lib/auth/session";
 import { dashboardNavigationWithUnread, dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
@@ -39,6 +40,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     requireAuthenticatedSession("/dashboard"),
     getUiPreferences(),
   ]);
+  if (session.user.isSuperAdmin) {
+    redirect("/super-admin");
+  }
+  if (isDoctorOnlyUser(session.user)) {
+    redirect("/admin");
+  }
   const roleName = session.user.roles.find((item) => item.code === "MEMBER")?.name ?? "Member";
   const role = localizeRoleLabel(preferences.locale, roleName);
   const unread = await dashboardUnreadCount(session.user.id);
@@ -55,6 +62,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <PanelShell
+      initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
       subtitle={preferences.locale === "bn" ? "আমার Holy Life" : "My Holy Life"}

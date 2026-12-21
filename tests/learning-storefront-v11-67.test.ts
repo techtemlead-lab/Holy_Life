@@ -24,7 +24,7 @@ test("V11.67 keeps paid purchase wording connected to the existing V11.66 paymen
   const enroll = read("src/app/api/learning/enroll/route.ts");
 
   assert.match(detail, /learning\.buyCourse/);
-  assert.match(detail, /learning\.signInBuy/);
+  assert.doesNotMatch(detail, /learning\.signInBuy/);
   assert.match(detail, /action="\/api\/learning\/enroll"/);
   assert.match(detail, /Complete payment/);
   assert.match(enroll, /reconcilePaymentAccountForReference/);

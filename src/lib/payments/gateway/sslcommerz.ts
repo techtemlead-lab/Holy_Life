@@ -1,4 +1,20 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { requireSslCommerzConfig } from "@/lib/payments/gateway/config";
+
+export type SslCommerzRuntimeConfig = ReturnType<typeof requireSslCommerzConfig>;
+
+const sslCommerzConfigStore = new AsyncLocalStorage<SslCommerzRuntimeConfig>();
+
+export function runWithSslCommerzConfig<T>(
+  config: SslCommerzRuntimeConfig,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return sslCommerzConfigStore.run(config, fn);
+}
+
+function activeSslCommerzConfig(): SslCommerzRuntimeConfig {
+  return sslCommerzConfigStore.getStore() ?? requireSslCommerzConfig();
+}
 
 export type SslCommerzSessionInput = {
   transactionId: string;
@@ -54,6 +70,29 @@ type SslCommerzTransactionQueryResponse = {
   element?: SslCommerzValidation[];
 };
 
+export type SslCommerzRefundInput = {
+  bankTransactionId: string;
+  amount: number;
+  remarks: string;
+  referenceId?: string;
+};
+
+export type SslCommerzRefundResult = {
+  provider: "SSLCOMMERZ";
+  status: "success" | "processing";
+  refundReference: string;
+  bankTransactionId: string;
+};
+
+type SslCommerzRefundApiResponse = {
+  APIConnect?: string;
+  bank_tran_id?: string;
+  trans_id?: string;
+  refund_ref_id?: string;
+  status?: string;
+  errorReason?: string;
+};
+
 function endpoints(environment: "sandbox" | "live") {
   const origin = environment === "live" ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com";
   return {
@@ -63,14 +102,24 @@ function endpoints(environment: "sandbox" | "live") {
   } as const;
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: controller.signal, cache: "no-store" });
+    return await fetchImpl(url, { ...init, signal: controller.signal, cache: "no-store" });
   } finally {
     clearTimeout(timer);
   }
+}
+
+function sanitizeSslCommerzMessage(raw: string, storePassword: string): string {
+  if (!raw) return "";
+  return storePassword ? raw.split(storePassword).join("[REDACTED]") : raw;
 }
 
 function callbackUrl(origin: string, action: "success" | "fail" | "cancel" | "ipn"): string {
@@ -78,7 +127,7 @@ function callbackUrl(origin: string, action: "success" | "fail" | "cancel" | "ip
 }
 
 export async function createSslCommerzSession(input: SslCommerzSessionInput) {
-  const config = requireSslCommerzConfig();
+  const config = activeSslCommerzConfig();
   const params = new URLSearchParams({
     store_id: config.storeId,
     store_passwd: config.storePassword,
@@ -135,7 +184,7 @@ export async function createSslCommerzSession(input: SslCommerzSessionInput) {
 }
 
 export async function validateSslCommerzTransaction(validationId: string): Promise<SslCommerzValidation> {
-  const config = requireSslCommerzConfig();
+  const config = activeSslCommerzConfig();
   const url = new URL(endpoints(config.environment).validation);
   url.searchParams.set("val_id", validationId);
   url.searchParams.set("store_id", config.storeId);
@@ -149,7 +198,7 @@ export async function validateSslCommerzTransaction(validationId: string): Promi
 }
 
 export async function querySslCommerzTransaction(transactionId: string): Promise<SslCommerzValidation | null> {
-  const config = requireSslCommerzConfig();
+  const config = activeSslCommerzConfig();
   const url = new URL(endpoints(config.environment).transactionQuery);
   url.searchParams.set("tran_id", transactionId);
   url.searchParams.set("store_id", config.storeId);
@@ -162,5 +211,77 @@ export async function querySslCommerzTransaction(transactionId: string): Promise
   const data = (await response.json()) as SslCommerzTransactionQueryResponse;
   if (data.APIConnect !== "DONE" || !Array.isArray(data.element)) return null;
   return data.element.find((item) => item.status === "VALID" || item.status === "VALIDATED") ?? null;
+}
+
+/**
+ * Initiates a merchant refund through SSLCOMMERZ's transaction refund API.
+ */
+export async function refundSslCommerzTransaction(
+  input: SslCommerzRefundInput,
+  deps?: {
+    config?: ReturnType<typeof requireSslCommerzConfig>;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<SslCommerzRefundResult> {
+  const config = deps?.config ?? requireSslCommerzConfig();
+  const bankTransactionId = input.bankTransactionId.trim();
+  if (!bankTransactionId || bankTransactionId.length > 120) {
+    throw new Error("SSLCOMMERZ bank transaction id is required for online refunds.");
+  }
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error("SSLCOMMERZ refund amount must be greater than zero.");
+  }
+  const remarks = input.remarks.trim().slice(0, 200) || "Holy Life refund";
+
+  const url = new URL(endpoints(config.environment).transactionQuery);
+  url.searchParams.set("bank_tran_id", bankTransactionId);
+  url.searchParams.set("refund_amount", input.amount.toFixed(2));
+  url.searchParams.set("refund_remarks", remarks);
+  if (input.referenceId?.trim()) {
+    url.searchParams.set("refe_id", input.referenceId.trim().slice(0, 50));
+  }
+  url.searchParams.set("store_id", config.storeId);
+  url.searchParams.set("store_passwd", config.storePassword);
+  url.searchParams.set("v", "1");
+  url.searchParams.set("format", "json");
+
+  let response: Response;
+  try {
+    response = await fetchWithTimeout(url.toString(), { method: "GET" }, config.timeoutMs, deps?.fetchImpl);
+  } catch (error) {
+    const msg = error instanceof Error ? sanitizeSslCommerzMessage(error.message, config.storePassword) : "Network error";
+    throw new Error(`SSLCOMMERZ refund request failed: ${msg}`);
+  }
+
+  if (!response.ok) {
+    throw new Error(`SSLCOMMERZ refund API returned HTTP ${response.status}.`);
+  }
+
+  const data = (await response.json()) as SslCommerzRefundApiResponse;
+  if (data.APIConnect && data.APIConnect !== "DONE") {
+    throw new Error(sanitizeSslCommerzMessage(data.errorReason || "SSLCOMMERZ refund connection failed.", config.storePassword));
+  }
+
+  const normalizedStatus = (data.status ?? "").trim().toLowerCase();
+  if (normalizedStatus !== "success" && normalizedStatus !== "processing") {
+    throw new Error(
+      sanitizeSslCommerzMessage(
+        data.errorReason || `SSLCOMMERZ rejected refund (status: ${data.status || "unknown"}).`,
+        config.storePassword,
+      ),
+    );
+  }
+
+  const refundReference = data.refund_ref_id?.trim();
+  if (!refundReference) {
+    throw new Error("SSLCOMMERZ did not return a refund reference id.");
+  }
+
+  return {
+    provider: "SSLCOMMERZ",
+    status: normalizedStatus,
+    refundReference,
+    bankTransactionId: data.bank_tran_id?.trim() || bankTransactionId,
+  };
 }
 

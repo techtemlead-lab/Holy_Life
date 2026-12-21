@@ -107,13 +107,15 @@ test("public expertise directory renders only active database doctor profiles", 
   assert.doesNotMatch(page, /Dr\. Nusrat Jahan|Dr\. Farhan Kabir/);
 });
 
-test("starter catalog uses real photography and hides legacy demo clinicians", () => {
+test("starter catalog uses database-backed photography and hides legacy demo clinicians", () => {
   const seed = read("prisma/seed.ts");
 
-  assert.match(seed, /images\.unsplash\.com\/photo-1763668331599-487470fb85b2/);
-  assert.match(seed, /images\.unsplash\.com\/photo-1539279006849-35e5504ce752/);
-  assert.match(seed, /images\.unsplash\.com\/photo-1767404890803-228d5390fcd4/);
-  assert.match(seed, /images\.unsplash\.com\/photo-1767404890803-228d5390fcd4/);
+  assert.match(seed, /\/api\/media\/shop-starter-vitamin-d3\?v=11373/);
+  assert.match(seed, /\/api\/media\/shop-starter-breakfast\?v=11373/);
+  assert.match(seed, /\/api\/media\/shop-starter-resistance\?v=11373/);
+  assert.match(seed, /\/api\/media\/course-01\?v=11372/);
+  assert.doesNotMatch(seed, /(?:imageUrl|thumbnailUrl):\s*"https?:\/\//);
+  assert.doesNotMatch(seed, /photo-1\d{9,}/);
   assert.match(seed, /status: "INACTIVE", isFeatured: false/);
   assert.match(seed, /Healthy Daily Habits/);
   assert.match(seed, /Balanced Meal Basics/);

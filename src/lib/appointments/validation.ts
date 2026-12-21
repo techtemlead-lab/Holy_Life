@@ -1,9 +1,11 @@
 import { isValidBangladeshPhone, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { addDaysToDateInput, compareDateInputs, isDateInput, isTimeValue, todayInDhaka } from "@/lib/appointments/time";
+import type { ConsultationModeValue, ScheduleConsultationModeValue } from "@/lib/appointments/availability";
 
 export type AppointmentFormInput = {
   doctorId: string;
   date: string;
+  consultationMode: ConsultationModeValue;
   startTime: string;
   patientName: string;
   patientPhone: string;
@@ -20,11 +22,22 @@ function cleanMultiline(value: FormDataEntryValue | null, maxLength: number): st
   return String(value ?? "").trim().replace(/\r\n/g, "\n").slice(0, maxLength);
 }
 
+export function readConsultationMode(raw: string): ConsultationModeValue {
+  return raw.trim().toUpperCase() === "ONLINE" ? "ONLINE" : "OFFLINE";
+}
+
+export function readScheduleConsultationMode(raw: string): ScheduleConsultationModeValue {
+  const upper = raw.trim().toUpperCase();
+  if (upper === "OFFLINE" || upper === "ONLINE") return upper;
+  return "BOTH";
+}
+
 export function readAppointmentForm(form: FormData): AppointmentFormInput {
   const emailRaw = cleanSingleLine(form.get("patientEmail"), 254);
   return {
     doctorId: cleanSingleLine(form.get("doctorId"), 100),
     date: cleanSingleLine(form.get("date"), 10),
+    consultationMode: readConsultationMode(cleanSingleLine(form.get("consultationMode"), 20)),
     startTime: cleanSingleLine(form.get("startTime"), 5),
     patientName: cleanSingleLine(form.get("patientName"), 100),
     patientPhone: normalizePhone(cleanSingleLine(form.get("patientPhone"), 30)),
@@ -37,7 +50,12 @@ export function readAppointmentForm(form: FormData): AppointmentFormInput {
 export function validateAppointmentForm(input: AppointmentFormInput, options?: { allowToday?: boolean; maxAdvanceDays?: number }): string | null {
   if (!input.doctorId) return "Select a doctor.";
   if (!isDateInput(input.date)) return "Select a valid appointment date.";
-  if (!isTimeValue(input.startTime)) return "Select an available appointment time.";
+  if (input.consultationMode === "ONLINE" && !isTimeValue(input.startTime)) {
+    return "Select an available online appointment time.";
+  }
+  if (input.consultationMode === "OFFLINE" && input.startTime && !isTimeValue(input.startTime)) {
+    return "Select a valid chamber session.";
+  }
   if (input.patientName.length < 2) return "Enter the patient name.";
   if (!isValidBangladeshPhone(input.patientPhone)) return "Enter a valid Bangladesh mobile number.";
   if (input.patientEmail && !isValidEmail(input.patientEmail)) return "Enter a valid email address.";
@@ -47,6 +65,32 @@ export function validateAppointmentForm(input: AppointmentFormInput, options?: {
   const maximum = addDaysToDateInput(today, options?.maxAdvanceDays ?? 90);
   if (compareDateInputs(input.date, maximum) > 0) return `Appointments can be booked up to ${options?.maxAdvanceDays ?? 90} days ahead.`;
   return null;
+}
+
+export function validateMeetingUrl(raw: string): { valid: boolean; value: string | null; error?: string } {
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return { valid: true, value: null };
+  if (/\s/.test(trimmed)) {
+    return { valid: false, value: null, error: "Meeting link cannot contain spaces." };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" || !parsed.hostname || !parsed.hostname.includes(".")) {
+      return { valid: false, value: null, error: "Enter a valid https:// Zoom or Google Meet link." };
+    }
+    return { valid: true, value: parsed.toString() };
+  } catch {
+    return { valid: false, value: null, error: "Enter a valid https:// Zoom or Google Meet link." };
+  }
+}
+
+export function meetingPlatformLabel(url: string | null | undefined): string {
+  if (!url) return "Video Meeting";
+  const lower = url.toLowerCase();
+  if (lower.includes("zoom.us") || lower.includes("zoom.com")) return "Zoom";
+  if (lower.includes("meet.google.com")) return "Google Meet";
+  if (lower.includes("teams.microsoft.com") || lower.includes("teams.live.com")) return "Microsoft Teams";
+  return "Video Meeting";
 }
 
 export function formText(form: FormData, key: string, maxLength = 255): string {

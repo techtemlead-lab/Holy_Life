@@ -66,10 +66,14 @@ export const paymentGatewayConfig = {
   bkashUsername: process.env.BKASH_USERNAME?.trim(),
   bkashPassword: process.env.BKASH_PASSWORD?.trim(),
   bkashBaseUrl: process.env.BKASH_BASE_URL?.trim(),
+  bkashIpnSecret: process.env.BKASH_IPN_SECRET?.trim(),
   reconcileSecret: process.env.PAYMENT_RECONCILE_SECRET?.trim(),
+  autoRefundEnabled: (process.env.PAYMENT_GATEWAY_AUTO_REFUND ?? "true").trim().toLowerCase() !== "false",
   providerTimeoutMs: integerFromEnv("PAYMENT_GATEWAY_TIMEOUT_MS", 12_000, 2_000, 60_000),
   attemptTtlMinutes: integerFromEnv("PAYMENT_GATEWAY_ATTEMPT_TTL_MINUTES", 30, 5, 180),
   reconcileBatchSize: integerFromEnv("PAYMENT_RECONCILE_BATCH_SIZE", 25, 1, 100),
+  abandonedOrderMinutes: integerFromEnv("PAYMENT_ABANDONED_ORDER_MINUTES", 60, 0, 10_080),
+  abandonedOrderBatchSize: integerFromEnv("PAYMENT_ABANDONED_ORDER_BATCH_SIZE", 25, 1, 100),
 } as const;
 
 export function paymentGatewayEnabled(provider?: PaymentGatewayProviderCode): boolean {

@@ -60,6 +60,60 @@ export function calculatePaymentBalance(input: PaymentBalanceInput) {
   };
 }
 
+export function isUncompletedExternalGatewayTx(tx: {
+  method?: string | null;
+  transactionReference?: string | null;
+  note?: string | null;
+}): boolean {
+  return (
+    tx.method === "OTHER" &&
+    Boolean(tx.transactionReference?.startsWith("GW-")) &&
+    Boolean(tx.note?.startsWith("Initiated via "))
+  );
+}
+
+export function isSupersededExternalGatewayTx(tx: {
+  method?: string | null;
+  transactionReference?: string | null;
+  note?: string | null;
+}): boolean {
+  return (
+    tx.method === "OTHER" &&
+    Boolean(tx.transactionReference?.startsWith("GW-")) &&
+    tx.note === "Superseded by a new online payment session."
+  );
+}
+
+const GATEWAY_PREFIX_LABELS: Record<string, string> = {
+  EPS: "EPS Payment",
+  SP: "ShurjoPay",
+  SSL: "SSLCommerz",
+  BK: "bKash PGW",
+  STR: "Stripe",
+  AMP: "aamarPay",
+  UDP: "UddoktaPay",
+  NGD: "Nagad PGW",
+};
+
+export function gatewayDisplayLabelFromTx(tx: {
+  method?: string | null;
+  transactionReference?: string | null;
+  gatewayAttemptId?: string | null;
+  note?: string | null;
+}): string | null {
+  const ref = tx.transactionReference?.trim() ?? "";
+  if (ref.startsWith("GW-")) {
+    const shortCode = ref.split("-")[1]?.toUpperCase() ?? "";
+    if (GATEWAY_PREFIX_LABELS[shortCode]) return GATEWAY_PREFIX_LABELS[shortCode];
+  }
+  if (tx.note?.startsWith("Initiated via ")) {
+    const label = tx.note.slice("Initiated via ".length).split(" (")[0]?.trim();
+    if (label) return label;
+  }
+  if (tx.gatewayAttemptId) return "Online gateway";
+  return null;
+}
+
 export function paymentStatusLabel(status: string): string {
   return status
     .toLowerCase()

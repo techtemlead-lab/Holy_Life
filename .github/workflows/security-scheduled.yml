@@ -27,7 +27,7 @@ jobs:
         run: python3 scripts/migration-safety-scan.py prisma/migrations
       - name: Production dependency audit
         run: |
-          npm install --no-audit --no-fund --prefer-offline
+          npm ci --no-audit --no-fund --prefer-offline
           npm audit --omit=dev --audit-level=critical
       - name: Restore Trivy vulnerability database cache
         uses: actions/cache@v5

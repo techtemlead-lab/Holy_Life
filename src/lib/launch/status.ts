@@ -11,6 +11,125 @@ export type LaunchCheck = {
   group: "CONFIGURATION" | "CONTENT" | "OPERATIONS";
 };
 
+export function isPlaceholderOrAgencyEmail(email: string | null | undefined): boolean {
+  const normalized = email?.trim().toLowerCase() ?? "";
+  if (!normalized) return true;
+  return (
+    normalized.endsWith(".example") ||
+    normalized.endsWith(".local") ||
+    normalized.includes("@holylife.example") ||
+    normalized.includes("techtemlead") ||
+    normalized.includes("techteamlead")
+  );
+}
+
+export function isPlaceholderOrAgencyPhone(phone: string | null | undefined): boolean {
+  const trimmed = phone?.trim() ?? "";
+  if (!trimmed) return true;
+  if (/[xX]{3,}/.test(trimmed)) return true;
+  const digits = trimmed.replace(/\D/g, "");
+  return !digits || digits.endsWith("1790789691");
+}
+
+export function isProductionBrandingContact(
+  email: string | null | undefined,
+  phone: string | null | undefined,
+): boolean {
+  return !isPlaceholderOrAgencyEmail(email) && !isPlaceholderOrAgencyPhone(phone);
+}
+
+export type PaymentGatewayLaunchInput = {
+  mode: "disabled" | "sslcommerz" | "bkash" | "both";
+  sslCommerzAvailable: boolean;
+  sslCommerzEnvironment: "sandbox" | "live";
+  bkashAvailable: boolean;
+  bkashEnvironment: "sandbox" | "live";
+};
+
+function singleProviderLaunchCheck(input: {
+  key: string;
+  label: string;
+  mode: PaymentGatewayLaunchInput["mode"];
+  required: boolean;
+  available: boolean;
+  environment: "sandbox" | "live";
+}): LaunchCheck {
+  if (!input.required) {
+    return {
+      key: input.key,
+      label: input.label,
+      detail: `${input.label.replace(/ online gateway$/, "")} is not enabled because PAYMENT_GATEWAY_MODE=${input.mode}. Launch is not blocked, but checkout remains unavailable for this provider.`,
+      status: "WARN",
+      group: "CONFIGURATION",
+    };
+  }
+  if (!input.available) {
+    return {
+      key: input.key,
+      label: input.label,
+      detail: `${input.label.replace(/ online gateway$/, "")} is enabled in PAYMENT_GATEWAY_MODE=${input.mode}, but credentials or HTTPS APP_URL are not configured.`,
+      status: "BLOCK",
+      group: "CONFIGURATION",
+    };
+  }
+  if (input.environment !== "live") {
+    return {
+      key: input.key,
+      label: input.label,
+      detail: `${input.label.replace(/ online gateway$/, "")} is configured but still uses sandbox mode.`,
+      status: "BLOCK",
+      group: "CONFIGURATION",
+    };
+  }
+  return {
+    key: input.key,
+    label: input.label,
+    detail: `${input.label.replace(/ online gateway$/, "")} live mode is configured.`,
+    status: "PASS",
+    group: "CONFIGURATION",
+  };
+}
+
+export function paymentGatewayLaunchChecks(input: PaymentGatewayLaunchInput): LaunchCheck[] {
+  if (input.mode === "disabled") {
+    return [
+      {
+        key: "payment-gateway-sslcommerz",
+        label: "SSLCOMMERZ online gateway",
+        detail: "Online payment gateways are disabled (PAYMENT_GATEWAY_MODE=disabled). Configure sslcommerz, bkash, or both in live mode before launch.",
+        status: "BLOCK",
+        group: "CONFIGURATION",
+      },
+      {
+        key: "payment-gateway-bkash",
+        label: "bKash online gateway",
+        detail: "Online payment gateways are disabled (PAYMENT_GATEWAY_MODE=disabled). Configure sslcommerz, bkash, or both in live mode before launch.",
+        status: "BLOCK",
+        group: "CONFIGURATION",
+      },
+    ];
+  }
+
+  return [
+    singleProviderLaunchCheck({
+      key: "payment-gateway-sslcommerz",
+      label: "SSLCOMMERZ online gateway",
+      mode: input.mode,
+      required: input.mode === "sslcommerz" || input.mode === "both",
+      available: input.sslCommerzAvailable,
+      environment: input.sslCommerzEnvironment,
+    }),
+    singleProviderLaunchCheck({
+      key: "payment-gateway-bkash",
+      label: "bKash online gateway",
+      mode: input.mode,
+      required: input.mode === "bkash" || input.mode === "both",
+      available: input.bkashAvailable,
+      environment: input.bkashEnvironment,
+    }),
+  ];
+}
+
 export function readinessSummary(checks: readonly LaunchCheck[], acceptance: LaunchAcceptanceState) {
   const blockers = checks.filter((check) => check.status === "BLOCK").length;
   const warnings = checks.filter((check) => check.status === "WARN").length;

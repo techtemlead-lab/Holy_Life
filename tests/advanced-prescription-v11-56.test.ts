@@ -22,10 +22,12 @@ test("V11.56 adds a managed medicine database and reusable prescription template
 });
 
 test("V11.56 prescription library is RBAC-protected, same-origin protected and audited", () => {
-  const page = read("src/app/admin/healthcare/prescriptions/library/page.tsx");
+  const padPage = read("src/app/admin/healthcare/prescriptions/library/page.tsx");
+  const page = read("src/app/admin/healthcare/prescriptions/library/manage/page.tsx");
   const route = read("src/app/api/admin/healthcare/prescriptions/library/route.ts");
   const validation = read("src/lib/clinical/validation.ts");
 
+  assert.match(padPage, /healthcare\.prescriptions\.prescription\.edit/);
   assert.match(page, /healthcare\.prescriptions\.prescription\.edit/);
   assert.match(page, /Medicine database/);
   assert.match(page, /Common medicine template/);

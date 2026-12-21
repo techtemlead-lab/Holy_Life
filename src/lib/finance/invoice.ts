@@ -4,6 +4,8 @@ import { calculatePaymentBalance, paymentStatusLabel } from "@/lib/finance/statu
 export type InvoiceLine = {
   description: string;
   detail?: string | null;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
   quantity: number;
   unitAmount: number;
   lineTotal: number;
@@ -94,18 +96,34 @@ export function receiptNumber(transactionCode: string): string {
 function addressFromJson(value: unknown): string | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
-  const parts = [
-    record.addressLine1,
-    record.addressLine2,
-    record.area,
-    record.upazila,
-    record.city,
-    record.district,
-    record.postalCode,
-    record.country,
-  ]
+  const street = [record.addressLine1, record.addressLine2]
     .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
-    .map((part) => part.trim());
+    .map((part) => part.trim())
+    .join(", ");
+  const seen = new Set<string>();
+  const parts: string[] = [];
+
+  for (const key of [
+    "addressLine1",
+    "addressLine2",
+    "area",
+    "upazila",
+    "city",
+    "district",
+    "postalCode",
+    "country",
+  ] as const) {
+    const raw = record[key];
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const normalized = trimmed.toLowerCase();
+    if (key === "area" && street && street.toLowerCase().includes(normalized)) continue;
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    parts.push(trimmed);
+  }
+
   return parts.length ? parts.join(", ") : null;
 }
 
@@ -183,7 +201,22 @@ async function loadAccount(accountId: string) {
 async function commerceInvoiceFromOrder(orderId: string, account: NonNullable<AccountRecord> | null): Promise<FinanceInvoice | null> {
   const order = await db.commerceOrder.findUnique({
     where: { id: orderId },
-    include: { items: { orderBy: { createdAt: "asc" } } },
+    include: {
+      items: {
+        include: {
+          product: {
+            select: {
+              images: {
+                orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
+                take: 1,
+                select: { url: true, altText: true },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+    },
   });
   if (!order) return null;
 
@@ -217,6 +250,8 @@ async function commerceInvoiceFromOrder(orderId: string, account: NonNullable<Ac
     lines: order.items.map((item) => ({
       description: item.productName,
       detail: `${item.variantName} · ${item.sku}`,
+      imageUrl: item.product?.images[0]?.url ?? null,
+      imageAlt: item.product?.images[0]?.altText ?? item.productName,
       quantity: item.quantity,
       unitAmount: money(item.unitPrice),
       lineTotal: money(item.lineTotal),

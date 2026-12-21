@@ -105,7 +105,7 @@ jobs:
           {
             printf '%s\0' 'holy-life-migrator-v3'
             find prisma -type f -print0 | sort -z | xargs -0 sha256sum
-            sha256sum Dockerfile package.json prisma.config.ts \
+            sha256sum Dockerfile package.json package-lock.json prisma.config.ts \
               src/lib/auth/crypto.ts src/lib/auth/normalize.ts src/lib/rbac/catalog.ts \
               src/lib/cms/types.ts \
               src/lib/cms/defaults.ts

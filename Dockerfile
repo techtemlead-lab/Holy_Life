@@ -12,8 +12,8 @@ RUN apt-get update \
 FROM os-security AS dependencies
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
 FROM dependencies AS migrator
 WORKDIR /app
@@ -42,6 +42,7 @@ FROM dependencies AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public
+ENV NODE_OPTIONS="--max-old-space-size=3072"
 COPY . .
 RUN npm run db:generate
 RUN npm run build
@@ -65,6 +66,7 @@ RUN groupadd --system --gid 1001 nodejs \
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/harfbuzzjs/hb.wasm ./node_modules/harfbuzzjs/hb.wasm
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

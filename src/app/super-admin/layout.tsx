@@ -1,26 +1,10 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
-import type { NavigationItem } from "@/config/navigation";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
+import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { configuredSuperAdminNavigation } from "@/lib/navigation/super-admin-runtime";
-
-function withMemberWorkspace(
-  navigation: NavigationItem[],
-  locale: "en" | "bn",
-): NavigationItem[] {
-  const memberWorkspace: NavigationItem = {
-    id: "super-admin-member-workspace",
-    label: locale === "bn" ? "সদস্য অ্যাকাউন্ট" : "Member account",
-    href: "/dashboard",
-    icon: "profile",
-  };
-
-  return navigation.length
-    ? [navigation[0], memberWorkspace, ...navigation.slice(1)]
-    : [memberWorkspace];
-}
 
 export default async function SuperAdminLayout({ children }: { children: ReactNode }) {
   const [session, preferences] = await Promise.all([
@@ -38,15 +22,15 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
     );
   }
 
-  const navigation = withMemberWorkspace(
-    await configuredSuperAdminNavigation(),
-    preferences.locale,
-  );
+  const navigation = await configuredSuperAdminNavigation();
+  const unread = await dashboardUnreadCount(session.user.id);
 
   return (
     <PanelShell
+      initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
+      profileHref="/super-admin"
       subtitle={preferences.locale === "bn" ? "মালিকের নিয়ন্ত্রণ কেন্দ্র" : "Owner control center"}
       surface="super-admin"
       themePreference={preferences.themePreference}

@@ -55,6 +55,6 @@ test("V11.50 keeps free wellness programs free and uses the unified manual plus 
   const dashboardPayments = read("src/app/dashboard/payments/page.tsx");
   assert.match(finance, /if \(Number\(enrollment\.program\.price\) <= 0\) return null/);
   assert.match(dashboardPayments, /api\/payments\/gateway\/initiate/);
-  assert.match(dashboardPayments, /api\/dashboard\/payments\/submit/);
+  assert.doesNotMatch(dashboardPayments, /api\/dashboard\/payments\/submit/);
   assert.match(dashboardPayments, /BKASH/);
 });

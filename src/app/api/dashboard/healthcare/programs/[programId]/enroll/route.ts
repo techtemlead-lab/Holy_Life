@@ -12,7 +12,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const path = "/dashboard/healthcare/programs";
   try {
     assertSameOrigin(request);
-    await readForm(request);
+    const form = await readForm(request);
+    const goalRaw = String(form.get("goal") ?? "").trim().slice(0, 280);
     const session = await getCurrentSession();
     if (!session) return appRedirectWithMessage("/login", "error", "Sign in to join a wellness program.", { returnTo: path });
     const runtimeSettings = await applicationRuntimeSettings();
@@ -21,8 +22,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!program) throw new Error("This program is not open for self-enrollment.");
     const enrollment = await db.wellnessEnrollment.upsert({
       where: { programId_userId: { programId, userId: session.user.id } },
-      update: { status: "ACTIVE", completedAt: null },
-      create: { programId, userId: session.user.id, startedAt: new Date() },
+      update: { status: "ACTIVE", completedAt: null, ...(goalRaw ? { goal: goalRaw } : {}) },
+      create: { programId, userId: session.user.id, startedAt: new Date(), ...(goalRaw ? { goal: goalRaw } : {}) },
     });
     const paymentRequired = Number(program.price) > 0;
     if (paymentRequired) {

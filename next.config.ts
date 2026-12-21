@@ -4,16 +4,16 @@ const isDevelopment = process.env.NODE_ENV !== "production";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   `connect-src 'self' https:${isDevelopment ? " http: ws: wss:" : ""}`,
-  "media-src 'self' https:",
-  "frame-src 'self' https://www.youtube-nocookie.com",
+  "media-src 'self' blob: https:",
+  "frame-src 'self' https://www.youtube-nocookie.com https://maps.google.com https://www.google.com https://www.openstreetmap.org",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self' https:",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  serverExternalPackages: ["harfbuzzjs"],
   async headers() {
     return [
       {

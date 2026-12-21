@@ -9,7 +9,12 @@ import {
   ROLE_PRESETS,
   permissionKeysForPatterns,
 } from "../src/lib/rbac/catalog";
-import { resolveSeedPosition } from "./seed-utils";
+import {
+  buildExistingDoctorSeedUpdate,
+  buildExistingMemberSeedUpdate,
+  buildExistingOwnerSeedUpdate,
+  resolveSeedPosition,
+} from "./seed-utils";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -192,6 +197,130 @@ async function seedPermissionsAndRoles(): Promise<void> {
     }
   }
 
+  const doctorAppointmentStatusSeed = await prisma.systemSetting.findUnique({
+    where: { key: "doctor.appointment-status-permissions.seed-version" },
+    select: { key: true },
+  });
+  if (!doctorAppointmentStatusSeed) {
+    const doctorRole = await prisma.role.findUnique({
+      where: { code: "DOCTOR" },
+      select: { id: true },
+    });
+    if (doctorRole) {
+      for (const key of [
+        "healthcare.appointments.appointment.confirm",
+        "healthcare.appointments.appointment.cancel",
+      ]) {
+        const permissionId = permissionsByKey.get(key);
+        if (!permissionId) continue;
+        await prisma.rolePermission.upsert({
+          where: {
+            roleId_permissionId: {
+              roleId: doctorRole.id,
+              permissionId,
+            },
+          },
+          update: { allowed: true },
+          create: {
+            roleId: doctorRole.id,
+            permissionId,
+            allowed: true,
+          },
+        });
+      }
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "doctor.appointment-status-permissions.seed-version" },
+      update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+      create: {
+        key: "doctor.appointment-status-permissions.seed-version",
+        value: { version: 1, appliedAt: new Date().toISOString() },
+      },
+    });
+  }
+
+  const doctorScheduleSeed = await prisma.systemSetting.findUnique({
+    where: { key: "doctor.schedule-management-permission.seed-version" },
+    select: { key: true },
+  });
+  if (!doctorScheduleSeed) {
+    const doctorRole = await prisma.role.findUnique({
+      where: { code: "DOCTOR" },
+      select: { id: true },
+    });
+    const schedulePermissionId = permissionsByKey.get("healthcare.doctors.schedule.manage");
+    if (doctorRole && schedulePermissionId) {
+      await prisma.rolePermission.upsert({
+        where: {
+          roleId_permissionId: {
+            roleId: doctorRole.id,
+            permissionId: schedulePermissionId,
+          },
+        },
+        update: { allowed: true },
+        create: {
+          roleId: doctorRole.id,
+          permissionId: schedulePermissionId,
+          allowed: true,
+        },
+      });
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "doctor.schedule-management-permission.seed-version" },
+      update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+      create: {
+        key: "doctor.schedule-management-permission.seed-version",
+        value: { version: 1, appliedAt: new Date().toISOString() },
+      },
+    });
+  }
+
+  const doctorCourseSeed = await prisma.systemSetting.findUnique({
+    where: { key: "doctor.course-management-permission.seed-version" },
+    select: { key: true },
+  });
+  if (!doctorCourseSeed) {
+    const doctorRole = await prisma.role.findUnique({
+      where: { code: "DOCTOR" },
+      select: { id: true },
+    });
+    if (doctorRole) {
+      const doctorLearningPatterns = [
+        "learning.courses.*",
+        "learning.enrollments.enrollment.view",
+        "learning.assessments.quiz.manage",
+        "learning.assessments.assignment.manage",
+      ];
+      const learningKeys = permissionKeysForPatterns(doctorLearningPatterns);
+      for (const key of learningKeys) {
+        const permissionId = permissionsByKey.get(key);
+        if (!permissionId) continue;
+        await prisma.rolePermission.upsert({
+          where: {
+            roleId_permissionId: {
+              roleId: doctorRole.id,
+              permissionId,
+            },
+          },
+          update: { allowed: true },
+          create: {
+            roleId: doctorRole.id,
+            permissionId,
+            allowed: true,
+          },
+        });
+      }
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "doctor.course-management-permission.seed-version" },
+      update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+      create: {
+        key: "doctor.course-management-permission.seed-version",
+        value: { version: 1, appliedAt: new Date().toISOString() },
+      },
+    });
+  }
+
   await prisma.systemSetting.upsert({
     where: { key: "phase3.rbac.seed-version" },
     update: { value: { version: 1, appliedAt: new Date().toISOString() } },
@@ -350,6 +479,20 @@ async function seedPhase4WebsiteCms(): Promise<void> {
           },
         });
       }
+    } else if (pageSeed.slug === "privacy" || pageSeed.slug === "terms") {
+      const legacyMarker = "must be reviewed by qualified legal counsel";
+      for (const section of pageSeed.sections) {
+        const existingSection = await prisma.websiteSection.findUnique({
+          where: { pageId_key: { pageId: page.id, key: section.key } },
+          select: { id: true, content: true },
+        });
+        if (existingSection && JSON.stringify(existingSection.content).toLowerCase().includes(legacyMarker)) {
+          await prisma.websiteSection.update({
+            where: { id: existingSection.id },
+            data: { content: section.content as Prisma.InputJsonValue },
+          });
+        }
+      }
     }
   }
 
@@ -427,6 +570,13 @@ async function seedPhase5Healthcare(): Promise<void> {
   const ownerDepartmentId = departmentByCode.get("LIFESTYLE_MEDICINE");
   if (!ownerDepartmentId) throw new Error("Missing medical department: LIFESTYLE_MEDICINE");
 
+  const ownerQualifications =
+    process.env.INITIAL_DOCTOR_QUALIFICATIONS?.trim() || "MBBS, MPH (Lifestyle & Preventive Medicine)";
+  const ownerQualificationsBn =
+    process.env.INITIAL_DOCTOR_QUALIFICATIONS_BN?.trim() || "এমবিবিএস, এমপিএইচ (লাইফস্টাইল ও প্রিভেন্টিভ মেডিসিন)";
+  const rawExperience = Number.parseInt(process.env.INITIAL_DOCTOR_EXPERIENCE_YEARS ?? "", 10);
+  const ownerExperienceYears = Number.isInteger(rawExperience) && rawExperience > 0 ? rawExperience : 10;
+
   const ownerExisting = await prisma.doctorProfile.findUnique({ where: { code: "DOC-0001" } });
   const ownerDoctor = await prisma.doctorProfile.upsert({
     where: { code: "DOC-0001" },
@@ -438,7 +588,12 @@ async function seedPhase5Healthcare(): Promise<void> {
       nameBn: ownerExisting?.nameBn ?? "ডা. কাওসার আহমেদ",
       designationBn: ownerExisting?.designationBn ?? "কনসালট্যান্ট ফিজিশিয়ান",
       specializationBn: ownerExisting?.specializationBn ?? "লাইফস্টাইল মেডিসিন ও মেটাবলিক স্বাস্থ্য",
-      qualificationsBn: ownerExisting?.qualificationsBn ?? null,
+      qualifications: ownerExisting?.qualifications?.trim() ? ownerExisting.qualifications : ownerQualifications,
+      qualificationsBn: ownerExisting?.qualificationsBn?.trim()
+        ? ownerExisting.qualificationsBn
+        : ownerQualificationsBn,
+      experienceYears:
+        ownerExisting && ownerExisting.experienceYears > 0 ? ownerExisting.experienceYears : ownerExperienceYears,
       bioBn: ownerExisting?.bioBn ?? "প্রতিরোধমূলক স্বাস্থ্য, দৈনন্দিন অভ্যাস এবং দীর্ঘমেয়াদি সুস্থতা নিয়ে চিকিৎসক-নির্দেশিত পরামর্শ ও ফলো-আপ।",
       roomLabelBn: ownerExisting?.roomLabelBn ?? "কনসালটেশন রুম ১",
       locationBn: ownerExisting?.locationBn ?? "Holy Life, রংপুর",
@@ -458,9 +613,9 @@ async function seedPhase5Healthcare(): Promise<void> {
       designationBn: "কনসালট্যান্ট ফিজিশিয়ান",
       specialization: "Lifestyle Medicine & Metabolic Health",
       specializationBn: "লাইফস্টাইল মেডিসিন ও মেটাবলিক স্বাস্থ্য",
-      qualifications: null,
-      qualificationsBn: null,
-      experienceYears: 0,
+      qualifications: ownerQualifications,
+      qualificationsBn: ownerQualificationsBn,
+      experienceYears: ownerExperienceYears,
       bio: "Doctor-led consultation focused on prevention, daily habits, and sustainable long-term wellbeing.",
       bioBn: "প্রতিরোধমূলক স্বাস্থ্য, দৈনন্দিন অভ্যাস এবং দীর্ঘমেয়াদি সুস্থতা নিয়ে চিকিৎসক-নির্দেশিত পরামর্শ ও ফলো-আপ।",
       consultationFee: new Prisma.Decimal(1000),
@@ -501,6 +656,95 @@ async function seedPhase5Healthcare(): Promise<void> {
       update: { slotMinutes: 30, maxPatients: 1, breakStart: "11:30", breakEnd: "12:00", isActive: true },
       create: { doctorId: ownerDoctor.id, weekday, startTime: "09:00", endTime: "14:00", slotMinutes: 30, maxPatients: 1, breakStart: "11:30", breakEnd: "12:00", isActive: true },
     });
+  }
+
+  const initialDoctorEmail = process.env.INITIAL_DOCTOR_EMAIL
+    ? normalizeEmail(process.env.INITIAL_DOCTOR_EMAIL)
+    : null;
+  if (initialDoctorEmail) {
+    const seededDoctorUser = await prisma.user.findUnique({
+      where: { email: initialDoctorEmail },
+      select: { id: true, name: true, email: true, phone: true },
+    });
+    if (seededDoctorUser) {
+      const doctorExisting = await prisma.doctorProfile.findUnique({ where: { code: "DOC-0004" } });
+      const doctorName = process.env.INITIAL_DOCTOR_NAME?.trim() || seededDoctorUser.name || "Dr. Sadia Rahman";
+      const demoDoctor = await prisma.doctorProfile.upsert({
+        where: { code: "DOC-0004" },
+        update: {
+          departmentId: doctorExisting?.departmentId ?? ownerDepartmentId,
+          userId: seededDoctorUser.id,
+          email: seededDoctorUser.email ?? doctorExisting?.email ?? null,
+          phone: seededDoctorUser.phone ?? doctorExisting?.phone ?? null,
+          name: doctorExisting?.name?.trim() ? doctorExisting.name : doctorName,
+          nameBn: doctorExisting?.nameBn ?? "ডা. সাদিয়া রহমান",
+          designation: doctorExisting?.designation ?? "Lifestyle & Nutrition Physician",
+          designationBn: doctorExisting?.designationBn ?? "লাইফস্টাইল ও পুষ্টি বিশেষজ্ঞ চিকিৎসক",
+          specialization: doctorExisting?.specialization ?? "Metabolic & Clinical Nutrition",
+          specializationBn: doctorExisting?.specializationBn ?? "মেটাবলিক ও ক্লিনিক্যাল নিউট্রিশন",
+          qualifications: doctorExisting?.qualifications?.trim() ? doctorExisting.qualifications : "MBBS, FCPS (Medicine)",
+          qualificationsBn: doctorExisting?.qualificationsBn?.trim()
+            ? doctorExisting.qualificationsBn
+            : "এমবিবিএস, এফসিপিএস (মেডিসিন)",
+          experienceYears: doctorExisting && doctorExisting.experienceYears > 0 ? doctorExisting.experienceYears : 7,
+          status: doctorExisting?.status ?? "ACTIVE",
+        },
+        create: {
+          userId: seededDoctorUser.id,
+          departmentId: ownerDepartmentId,
+          code: "DOC-0004",
+          slug: "dr-sadia-rahman",
+          name: doctorName,
+          nameBn: "ডা. সাদিয়া রহমান",
+          email: seededDoctorUser.email,
+          phone: seededDoctorUser.phone,
+          designation: "Lifestyle & Nutrition Physician",
+          designationBn: "লাইফস্টাইল ও পুষ্টি বিশেষজ্ঞ চিকিৎসক",
+          specialization: "Metabolic & Clinical Nutrition",
+          specializationBn: "মেটাবলিক ও ক্লিনিক্যাল নিউট্রিশন",
+          qualifications: "MBBS, FCPS (Medicine)",
+          qualificationsBn: "এমবিবিএস, এফসিপিএস (মেডিসিন)",
+          experienceYears: 7,
+          bio: "Clinical physician focused on assigned patient care, metabolic health, and follow-up.",
+          bioBn: "নির্ধারিত রোগীদের পরামর্শ, মেটাবলিক স্বাস্থ্য ও নিয়মিত ফলো-আপ সেবা প্রদান করেন।",
+          consultationFee: new Prisma.Decimal(900),
+          followUpFee: new Prisma.Decimal(600),
+          roomLabel: "Consultation Room 2",
+          roomLabelBn: "কনসালটেশন রুম ২",
+          location: "Holy Life, Rangpur",
+          locationBn: "Holy Life, রংপুর",
+          status: "ACTIVE",
+          isFeatured: false,
+          displayOrder: 20,
+        },
+        select: { id: true },
+      });
+
+      for (const weekday of [0, 1, 2, 3, 4]) {
+        await prisma.doctorSchedule.upsert({
+          where: {
+            doctorId_weekday_startTime_endTime: {
+              doctorId: demoDoctor.id,
+              weekday,
+              startTime: "09:00",
+              endTime: "14:00",
+            },
+          },
+          update: { slotMinutes: 30, maxPatients: 1, breakStart: "11:30", breakEnd: "12:00", isActive: true },
+          create: {
+            doctorId: demoDoctor.id,
+            weekday,
+            startTime: "09:00",
+            endTime: "14:00",
+            slotMinutes: 30,
+            maxPatients: 1,
+            breakStart: "11:30",
+            breakEnd: "12:00",
+            isActive: true,
+          },
+        });
+      }
+    }
   }
 
   const initialMemberEmail = process.env.INITIAL_MEMBER_EMAIL
@@ -590,7 +834,7 @@ async function seedPhase6Commerce(): Promise<void> {
       price: 690,
       compareAtPrice: 790,
       stock: 40,
-      imageUrl: "https://images.unsplash.com/photo-1763668331599-487470fb85b2?auto=format&fit=crop&w=1600&q=80",
+      imageUrl: "/api/media/shop-starter-vitamin-d3?v=11373",
       imageAlt: "Vitamin D capsules",
       imageAltBn: "ভিটামিন D ক্যাপসুল",
       featured: true,
@@ -612,7 +856,7 @@ async function seedPhase6Commerce(): Promise<void> {
       price: 1190,
       compareAtPrice: null,
       stock: 30,
-      imageUrl: "https://images.unsplash.com/photo-1539279006849-35e5504ce752?auto=format&fit=crop&w=1600&q=80",
+      imageUrl: "/api/media/shop-starter-breakfast?v=11373",
       imageAlt: "Healthy breakfast bowl",
       imageAltBn: "স্বাস্থ্যকর ব্রেকফাস্ট বোল",
       featured: true,
@@ -634,7 +878,7 @@ async function seedPhase6Commerce(): Promise<void> {
       price: 850,
       compareAtPrice: 950,
       stock: 55,
-      imageUrl: "https://images.unsplash.com/photo-1767404890803-228d5390fcd4?auto=format&fit=crop&w=1600&q=80",
+      imageUrl: "/api/media/shop-starter-resistance?v=11373",
       imageAlt: "Resistance training bands",
       imageAltBn: "রেজিস্ট্যান্স ট্রেনিং ব্যান্ড",
       featured: true,
@@ -692,7 +936,11 @@ async function seedPhase6Commerce(): Promise<void> {
     }
 
     const existingImage = await prisma.productImage.findFirst({ where: { productId: product.id, isPrimary: true } });
-    const legacyImage = !existingImage || existingImage.url.startsWith("/commerce/") || existingImage.url === item.imageUrl;
+    const legacyImage =
+      !existingImage ||
+      existingImage.url.startsWith("/commerce/") ||
+      existingImage.url.startsWith("https://images.unsplash.com/") ||
+      existingImage.url === item.imageUrl;
     if (existingImage) {
       await prisma.productImage.update({ where: { id: existingImage.id }, data: { url: legacyImage ? item.imageUrl : existingImage.url, altText: legacyImage ? item.imageAlt : existingImage.altText, altTextBn: existingImage.altTextBn ?? item.imageAltBn, position: 0 } });
     } else {
@@ -726,6 +974,7 @@ async function seedPhase6Commerce(): Promise<void> {
 
 async function seedAuthUsers(): Promise<void> {
   const masterAdminRole = await prisma.role.findUniqueOrThrow({ where: { code: "MASTER_ADMIN" } });
+  const doctorRole = await prisma.role.findUniqueOrThrow({ where: { code: "DOCTOR" } });
   const memberRole = await prisma.role.findUniqueOrThrow({ where: { code: "MEMBER" } });
   const now = new Date();
 
@@ -733,18 +982,19 @@ async function seedAuthUsers(): Promise<void> {
   const ownerPassword = process.env.INITIAL_SUPER_ADMIN_PASSWORD;
   if (ownerEmailRaw && ownerPassword) {
     const ownerEmail = normalizeEmail(ownerEmailRaw);
-    const existing = await prisma.user.findUnique({ where: { email: ownerEmail }, select: { id: true } });
+    const existing = await prisma.user.findUnique({
+      where: { email: ownerEmail },
+      select: { id: true, name: true, emailVerifiedAt: true },
+    });
     const owner = existing
       ? await prisma.user.update({
           where: { id: existing.id },
-          data: {
-            name: process.env.INITIAL_SUPER_ADMIN_NAME ?? "Dr. Kawsar Ahmed",
-            passwordHash: await hashPassword(ownerPassword),
-            passwordChangedAt: now,
-            isSuperAdmin: true,
-            status: "ACTIVE",
-            emailVerifiedAt: now,
-          },
+          data: buildExistingOwnerSeedUpdate({
+            existingName: existing.name,
+            existingEmailVerifiedAt: existing.emailVerifiedAt,
+            configuredName: process.env.INITIAL_SUPER_ADMIN_NAME,
+            now,
+          }),
         })
       : await prisma.user.create({
           data: {
@@ -772,17 +1022,21 @@ async function seedAuthUsers(): Promise<void> {
     const memberPhone = process.env.INITIAL_MEMBER_PHONE
       ? normalizePhone(process.env.INITIAL_MEMBER_PHONE)
       : null;
-    const existing = await prisma.user.findUnique({ where: { email: memberEmail }, select: { id: true } });
+    const existing = await prisma.user.findUnique({
+      where: { email: memberEmail },
+      select: { id: true, name: true, emailVerifiedAt: true, phoneVerifiedAt: true },
+    });
     const member = existing
       ? await prisma.user.update({
           where: { id: existing.id },
-          data: {
-            name: process.env.INITIAL_MEMBER_NAME ?? "Holy Life Member",
-            status: "ACTIVE",
-            emailVerifiedAt: now,
+          data: buildExistingMemberSeedUpdate({
+            existingName: existing.name,
+            existingEmailVerifiedAt: existing.emailVerifiedAt,
+            existingPhoneVerifiedAt: existing.phoneVerifiedAt,
+            configuredName: process.env.INITIAL_MEMBER_NAME,
             phone: memberPhone,
-            phoneVerifiedAt: memberPhone ? now : null,
-          },
+            now,
+          }),
         })
       : await prisma.user.create({
           data: {
@@ -803,10 +1057,67 @@ async function seedAuthUsers(): Promise<void> {
       create: { userId: member.id, roleId: memberRole.id, dataScope: "OWN" },
     });
   }
+
+  const doctorEmailRaw = process.env.INITIAL_DOCTOR_EMAIL;
+  const doctorPassword = process.env.INITIAL_DOCTOR_PASSWORD;
+  if (doctorEmailRaw && doctorPassword) {
+    const doctorEmail = normalizeEmail(doctorEmailRaw);
+    const doctorPhone = process.env.INITIAL_DOCTOR_PHONE
+      ? normalizePhone(process.env.INITIAL_DOCTOR_PHONE)
+      : null;
+    const existing = await prisma.user.findUnique({
+      where: { email: doctorEmail },
+      select: { id: true, name: true, emailVerifiedAt: true, phoneVerifiedAt: true },
+    });
+    const doctor = existing
+      ? await prisma.user.update({
+          where: { id: existing.id },
+          data: buildExistingDoctorSeedUpdate({
+            existingName: existing.name,
+            existingEmailVerifiedAt: existing.emailVerifiedAt,
+            existingPhoneVerifiedAt: existing.phoneVerifiedAt,
+            configuredName: process.env.INITIAL_DOCTOR_NAME,
+            phone: doctorPhone,
+            now,
+          }),
+        })
+      : await prisma.user.create({
+          data: {
+            name: process.env.INITIAL_DOCTOR_NAME ?? "Dr. Sadia Rahman",
+            email: doctorEmail,
+            phone: doctorPhone,
+            passwordHash: await hashPassword(doctorPassword),
+            passwordChangedAt: now,
+            emailVerifiedAt: now,
+            phoneVerifiedAt: doctorPhone ? now : null,
+            status: "ACTIVE",
+          },
+        });
+
+    await prisma.userRole.upsert({
+      where: { userId_roleId: { userId: doctor.id, roleId: doctorRole.id } },
+      update: { dataScope: "ASSIGNED" },
+      create: { userId: doctor.id, roleId: doctorRole.id, dataScope: "ASSIGNED" },
+    });
+  }
 }
 
 
 async function seedPhase7Learning(): Promise<void> {
+  const existingLearningVersionSetting = await prisma.systemSetting.findUnique({
+    where: { key: "phase7.learning.seed-version" },
+    select: { value: true },
+  });
+  const currentLearningSeedVersion =
+    existingLearningVersionSetting &&
+    typeof existingLearningVersionSetting.value === "object" &&
+    existingLearningVersionSetting.value !== null &&
+    "version" in existingLearningVersionSetting.value &&
+    typeof (existingLearningVersionSetting.value as { version?: unknown }).version === "number"
+      ? (existingLearningVersionSetting.value as { version: number }).version
+      : 0;
+  const upgradeLearningCatalog = currentLearningSeedVersion < 3;
+
   const categoryExisting = await prisma.courseCategory.findUnique({ where: { slug: "healthy-living" } });
   const category = await prisma.courseCategory.upsert({
     where: { slug: "healthy-living" },
@@ -850,9 +1161,14 @@ async function seedPhase7Learning(): Promise<void> {
       outcomesBn: ["টেকসই দৈনন্দিন স্বাস্থ্যরুটিন তৈরি করা", "ঘুম, খাবার, চলাফেরা ও বিশ্রামের পারস্পরিক সম্পর্ক বোঝা", "সহজ সাপ্তাহিক habit plan তৈরি করা"],
       requirements: ["No prior health education required", "A notebook or simple habit tracker is helpful"],
       requirementsBn: ["আগে থেকে স্বাস্থ্যবিষয়ক পড়াশোনা প্রয়োজন নেই", "একটি নোটবুক বা সহজ habit tracker থাকলে সুবিধা হবে"],
-      thumbnailUrl: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1600&q=80",
+      thumbnailUrl: "/api/media/course-01?v=11372",
       estimatedMinutes: 75,
       displayOrder: 10,
+      assignment: {
+        title: "7-Day Daily Habit Baseline & Reflection",
+        description:
+          "Record 3 baseline days of sleep, hydration, balanced meals, and light movement, then outline one realistic 7-day habit improvement you can maintain.",
+      },
       modules: [
         {
           title: "Start with your current routine",
@@ -887,9 +1203,14 @@ async function seedPhase7Learning(): Promise<void> {
       outcomesBn: ["প্রতিদিনের জন্য সুষম plate সাজানো", "ব্যস্ত সপ্তাহের জন্য ব্যবহারিক meal plan করা", "খাবারের মৌলিক তথ্য আরও আত্মবিশ্বাসের সঙ্গে বোঝা"],
       requirements: ["No nutrition background required"],
       requirementsBn: ["পুষ্টিবিদ্যা সম্পর্কে আগে থেকে ধারণা থাকা প্রয়োজন নেই"],
-      thumbnailUrl: "https://images.unsplash.com/photo-1539279006849-35e5504ce752?auto=format&fit=crop&w=1600&q=80",
+      thumbnailUrl: "/api/media/course-04?v=11372",
       estimatedMinutes: 55,
       displayOrder: 20,
+      assignment: {
+        title: "Balanced Plate Weekly Meal & Grocery Plan",
+        description:
+          "Design a 5-day balanced plate plan (vegetables/fruit, protein, and whole-grain portions) along with a focused weekly grocery checklist.",
+      },
       modules: [
         {
           title: "Build the plate",
@@ -915,9 +1236,14 @@ async function seedPhase7Learning(): Promise<void> {
       outcomesBn: ["সহজ warm-up দিয়ে ব্যায়ামের প্রস্তুতি নেওয়া", "ধীরে ধীরে exercise volume বাড়ানো", "কখন থামতে হবে এবং পেশাদার পরামর্শ নিতে হবে তা বোঝা"],
       requirements: ["A clear, safe exercise space", "Follow clinician guidance if you have a medical condition or injury"],
       requirementsBn: ["নিরাপদ ও খালি exercise space", "কোনো শারীরিক সমস্যা বা injury থাকলে চিকিৎসকের নির্দেশনা অনুসরণ করুন"],
-      thumbnailUrl: "https://images.unsplash.com/photo-1767404890803-228d5390fcd4?auto=format&fit=crop&w=1600&q=80",
+      thumbnailUrl: "/api/media/course-06?v=11372",
       estimatedMinutes: 60,
       displayOrder: 30,
+      assignment: {
+        title: "Safe Home Warm-Up & Recovery Routine Log",
+        description:
+          "Document a safe 15-minute home warm-up and mobility routine, including how you adjust pace and stop safely for recovery.",
+      },
       modules: [
         {
           title: "Move with control",
@@ -935,6 +1261,7 @@ async function seedPhase7Learning(): Promise<void> {
 
   for (const item of courseSeeds) {
     const existing = await prisma.course.findUnique({ where: { slug: item.slug } });
+    const hasExternalThumbnail = existing?.thumbnailUrl?.startsWith("https://images.unsplash.com/") ?? false;
     const course = existing
       ? await prisma.course.update({
           where: { id: existing.id },
@@ -946,9 +1273,17 @@ async function seedPhase7Learning(): Promise<void> {
             descriptionBn: existing.descriptionBn ?? item.descriptionBn,
             learningOutcomesBn: existing.learningOutcomesBn.length ? existing.learningOutcomesBn : item.outcomesBn,
             requirementsBn: existing.requirementsBn.length ? existing.requirementsBn : item.requirementsBn,
-            thumbnailUrl: existing.thumbnailUrl ?? item.thumbnailUrl,
-            status: existing.status === "DRAFT" ? "PUBLISHED" : existing.status,
+            thumbnailUrl: !existing.thumbnailUrl || hasExternalThumbnail ? item.thumbnailUrl : existing.thumbnailUrl,
+            status:
+              existing.status === "DRAFT" || (upgradeLearningCatalog && existing.status === "ARCHIVED")
+                ? "PUBLISHED"
+                : existing.status,
+            isFeatured: upgradeLearningCatalog ? true : existing.isFeatured,
             publishedAt: existing.publishedAt ?? new Date(),
+            archivedAt:
+              existing.status === "DRAFT" || (upgradeLearningCatalog && existing.status === "ARCHIVED")
+                ? null
+                : existing.archivedAt,
           },
         })
       : await prisma.course.create({
@@ -967,15 +1302,15 @@ async function seedPhase7Learning(): Promise<void> {
             requirements: item.requirements,
             requirementsBn: item.requirementsBn,
             level: "BEGINNER",
-            status: "ARCHIVED",
+            status: "PUBLISHED",
             language: "Bangla",
             thumbnailUrl: item.thumbnailUrl,
             price: 0,
-            isFeatured: false,
+            isFeatured: true,
             certificateEnabled: true,
             estimatedMinutes: item.estimatedMinutes,
-            publishedAt: null,
-            archivedAt: new Date(),
+            publishedAt: new Date(),
+            archivedAt: null,
             displayOrder: item.displayOrder,
           },
         });
@@ -1051,12 +1386,88 @@ async function seedPhase7Learning(): Promise<void> {
         occupiedLessonPositions.add(createdLesson.position);
       }
     }
+
+    const existingAssignment = await prisma.courseAssignment.findFirst({
+      where: { courseId: course.id, title: item.assignment.title },
+      select: { id: true },
+    });
+    if (!existingAssignment) {
+      await prisma.courseAssignment.create({
+        data: {
+          courseId: course.id,
+          title: item.assignment.title,
+          description: item.assignment.description,
+          status: "PUBLISHED",
+          maxScore: 100,
+          passingScore: 70,
+          maxAttempts: 3,
+          allowText: true,
+          allowFile: true,
+          isRequired: true,
+          position: 10,
+        },
+      });
+    }
+  }
+
+  if (upgradeLearningCatalog) {
+    const linuxDemo = await prisma.course.findUnique({
+      where: { slug: "linux-devops-security-practical-bootcamp" },
+      select: { id: true, status: true },
+    });
+    if (linuxDemo && linuxDemo.status === "PUBLISHED") {
+      await prisma.course.update({
+        where: { id: linuxDemo.id },
+        data: { status: "ARCHIVED", isFeatured: false, archivedAt: new Date() },
+      });
+    }
+
+    const coreHealthSlugs = [
+      "foundations-of-healthy-eating",
+      "diabetes-lifestyle-essentials",
+      "heart-health-for-everyday-life",
+      "better-sleep-in-30-days",
+      "movement-mobility-at-home",
+    ];
+    for (const slug of coreHealthSlugs) {
+      const healthCourse = await prisma.course.findUnique({
+        where: { slug },
+        select: { id: true, title: true, publishedAt: true, _count: { select: { assignments: true } } },
+      });
+      if (!healthCourse) continue;
+      await prisma.course.update({
+        where: { id: healthCourse.id },
+        data: {
+          status: "PUBLISHED",
+          publishedAt: healthCourse.publishedAt ?? new Date(),
+          archivedAt: null,
+        },
+      });
+      if (healthCourse._count.assignments === 0) {
+        await prisma.courseAssignment.create({
+          data: {
+            courseId: healthCourse.id,
+            title: `${healthCourse.title} — Practical Action Plan`,
+            description:
+              "Summarize three key takeaways from the lessons and outline a practical 1-week personal wellness action step.",
+            status: "PUBLISHED",
+            maxScore: 100,
+            passingScore: 70,
+            maxAttempts: 3,
+            allowText: true,
+            allowFile: true,
+            isRequired: true,
+            position: 10,
+          },
+        });
+      }
+    }
   }
 
   await prisma.systemSetting.upsert({
     where: { key: "phase7.learning.seed-version" },
-    update: { value: { version: 2, checkedAt: new Date().toISOString(), courses: 3 } },
-    create: { key: "phase7.learning.seed-version", value: { version: 2, appliedAt: new Date().toISOString(), courses: 3 } },
+    update: { value: { version: 3, checkedAt: new Date().toISOString(), courses: 3 } },
+    create: { key: "phase7.learning.seed-version", value: { version: 3, appliedAt: new Date().toISOString(), courses: 3 } },
   });
 }
 
@@ -1232,6 +1643,180 @@ async function seedPhase10Messaging(): Promise<void> {
   });
 }
 
+async function seedFlagshipWellnessPrograms(): Promise<void> {
+  const leadDoctor = await prisma.doctorProfile.findFirst({
+    where: { OR: [{ code: "DOC-0001" }, { slug: "dr-kawsar-ahmed" }], userId: { not: null } },
+    select: { userId: true },
+  });
+  const fallbackCoach =
+    leadDoctor?.userId ??
+    (
+      await prisma.user.findFirst({
+        where: { status: "ACTIVE", isSuperAdmin: false },
+        orderBy: { createdAt: "asc" },
+        select: { id: true },
+      })
+    )?.id ??
+    null;
+
+  const programs = [
+    {
+      slug: "holistic-health-assessment",
+      name: "Holistic Health Assessment",
+      nameBn: "সার্বিক স্বাস্থ্য মূল্যায়ন",
+      summary: "Comprehensive doctor-led baseline screening covering BP, blood sugar, BMI, WHR, sleep, stress, and lifestyle risk.",
+      summaryBn: "রক্তচাপ, ব্লাড সুগার, BMI, WHR, ঘুম, মানসিক চাপ ও জীবনধারার ঝুঁকি নিয়ে ডাক্তার-নেতৃত্বাধীন পূর্ণাঙ্গ মূল্যায়ন।",
+      description:
+        "Start your wellness journey with a structured baseline assessment led by our clinical team. You receive a personalized health risk summary, practical nutrition and activity guidelines, and a clear 30-day action plan with doctor follow-up.",
+      descriptionBn:
+        "আমাদের ক্লিনিক্যাল টিমের তত্ত্বাবধানে পূর্ণাঙ্গ স্বাস্থ্য মূল্যায়নের মাধ্যমে সুস্থতার যাত্রা শুরু করুন। এতে থাকছে ব্যক্তিগত স্বাস্থ্য ঝুঁকির বিশ্লেষণ, বাস্তবসম্মত খাদ্য ও ব্যায়ামের নির্দেশনা এবং ৩০ দিনের কর্মপরিকল্পনা।",
+      durationDays: 30,
+      price: 1000,
+      displayOrder: 10,
+      milestones: [
+        { title: "Baseline vitals & lifestyle screening", titleBn: "প্রাথমিক ভাইটালস ও জীবনধারা মূল্যায়ন", targetDay: 1 },
+        { title: "Doctor consultation & risk plan", titleBn: "ডাক্তারের পরামর্শ ও ঝুঁকি-কমানোর পরিকল্পনা", targetDay: 7 },
+        { title: "30-day review & follow-up guidance", titleBn: "৩০ দিনের পর্যালোচনা ও ফলো-আপ নির্দেশনা", targetDay: 30 },
+      ],
+    },
+    {
+      slug: "weight-management-program",
+      name: "Weight Management Program",
+      nameBn: "ওজন নিয়ন্ত্রণ প্রোগ্রাম",
+      summary: "Sustainable fat loss and healthy weight improvement through balanced Bangladeshi meal plans, safe exercise, and weekly coaching.",
+      summaryBn: "সুষম দেশীয় খাদ্যতালিকা, নিরাপদ ব্যায়াম ও সাপ্তাহিক কোচিংয়ের মাধ্যমে স্বাস্থ্যকর ও টেকসই ওজন নিয়ন্ত্রণ।",
+      description:
+        "Designed for safe, lasting weight improvement without crash diets. Includes personalized calorie and plate-method guidance, home-friendly workout progressions, weekly coach check-ins, weight and BMI trend charts, and before/after transformation tracking.",
+      descriptionBn:
+        "অবৈজ্ঞানিক ক্র্যাশ ডায়েট ছাড়াই নিরাপদ ও দীর্ঘমেয়াদী ওজন কমানোর প্রোগ্রাম। এতে থাকছে সুষম খাদ্যতালিকা, ঘরোয়া ব্যায়াম পরিকল্পনা, সাপ্তাহিক চেক-ইন, ওজন ও BMI চার্ট এবং বিফোর/আফটার ট্র্যাকিং।",
+      durationDays: 90,
+      price: 3500,
+      displayOrder: 20,
+      milestones: [
+        { title: "Body composition & habit baseline", titleBn: "শারীরিক পরিমাপ ও খাদ্যাভ্যাস মূল্যায়ন", targetDay: 7 },
+        { title: "Mid-program metabolism check-in", titleBn: "মধ্যবর্তী মেটাবলিজম ও ওজন পর্যালোচনা", targetDay: 45 },
+        { title: "Transformation report & maintenance", titleBn: "রূপান্তর রিপোর্ট ও ওজন ধরে রাখার পরিকল্পনা", targetDay: 90 },
+      ],
+    },
+    {
+      slug: "diabetes-control-program",
+      name: "Diabetes Control Program",
+      nameBn: "ডায়াবেটিস নিয়ন্ত্রণ প্রোগ্রাম",
+      summary: "Structured blood-glucose monitoring, carbohydrate-smart meals, physical activity, and doctor-supervised follow-up.",
+      summaryBn: "নিয়মিত ব্লাড সুগার ট্র্যাকিং, স্বাস্থ্যকর খাদ্যাভ্যাস, ব্যায়াম ও ডাক্তারের তত্ত্বাবধানে ডায়াবেটিস নিয়ন্ত্রণ।",
+      description:
+        "Built to help pre-diabetic and diabetic patients maintain healthier fasting and post-meal glucose levels alongside conventional medical care. Track blood sugar trends directly in your portal with regular physician and nutritionist feedback.",
+      descriptionBn:
+        "ডায়াবেটিস ও প্রি-ডায়াবেটিস রোগীদের ফাস্টিং ও খাবার-পরবর্তী সুগার নিয়ন্ত্রণে সহায়ক প্রমাণভিত্তিক প্রোগ্রাম। পোর্টালে সুগার ট্র্যাকিংয়ের পাশাপাশি ডাক্তার ও পুষ্টিবিদের নিয়মিত ফিডব্যাক পাবেন।",
+      durationDays: 90,
+      price: 4000,
+      displayOrder: 30,
+      milestones: [
+        { title: "Glucose baseline & meal mapping", titleBn: "সুগার বেসলাইন ও খাদ্যতালিকা নির্ধারণ", targetDay: 7 },
+        { title: "Medication & lifestyle alignment", titleBn: "ওষুধ ও জীবনধারার সমন্বয় পর্যালোচনা", targetDay: 45 },
+        { title: "HbA1c & long-term control review", titleBn: "HbA1c ও দীর্ঘমেয়াদী নিয়ন্ত্রণ মূল্যায়ন", targetDay: 90 },
+      ],
+    },
+    {
+      slug: "hypertension-control-program",
+      name: "Hypertension Control Program",
+      nameBn: "উচ্চ রক্তচাপ নিয়ন্ত্রণ প্রোগ্রাম",
+      summary: "Guided blood-pressure tracking, heart-smart low-sodium nutrition, stress management, and physician review.",
+      summaryBn: "নিয়মিত রক্তচাপ ট্র্যাকিং, হৃদবান্ধব কম-লবণযুক্ত খাবার, স্ট্রেস ব্যবস্থাপনা ও চিকিৎসকের পর্যালোচনা।",
+      description:
+        "A preventive and supportive program for managing elevated blood pressure naturally alongside prescribed treatment. Combine home BP logging, heart-healthy dietary patterns, breathing/relaxation routines, and scheduled doctor reviews.",
+      descriptionBn:
+        "চিকিৎসকের ওষুধের পাশাপাশি স্বাস্থ্যকর জীবনধারার মাধ্যমে রক্তচাপ নিয়ন্ত্রণে রাখার প্রোগ্রাম। বাসায় BP লগিং, হৃদবান্ধব খাবার, স্ট্রেস কমানোর অভ্যাস ও নিয়মিত ফলো-আপ এতে অন্তর্ভুক্ত।",
+      durationDays: 60,
+      price: 3000,
+      displayOrder: 40,
+      milestones: [
+        { title: "Home BP log & sodium audit", titleBn: "হোম BP লগ ও লবণ গ্রহণের মূল্যায়ন", targetDay: 7 },
+        { title: "Stress, sleep & walking habit review", titleBn: "ঘুম, মানসিক চাপ ও হাঁটার অভ্যাস পর্যালোচনা", targetDay: 30 },
+        { title: "Cardiovascular trend summary", titleBn: "হৃদস্বাস্থ্য ও রক্তচাপ ট্রেন্ড রিপোর্ট", targetDay: 60 },
+      ],
+    },
+    {
+      slug: "fitness-wellbeing-transformation",
+      name: "Fitness & Well-being Transformation Program",
+      nameBn: "ফিটনেস ও সুস্থতা রূপান্তর প্রোগ্রাম",
+      summary: "Complete 12-week transformation uniting mobility, strength training, nutrition, sleep hygiene, and weekly coaching.",
+      summaryBn: "মোবিলিটি, স্ট্রেংথ ট্রেনিং, পুষ্টি, ঘুমের অভ্যাস ও সাপ্তাহিক কোচিং নিয়ে ১২ সপ্তাহের পূর্ণাঙ্গ রূপান্তর।",
+      description:
+        "Build stamina, strength, flexibility, and daily energy through a structured 12-week transformation program. Features progressive home/gym exercise plans, balanced nutrition guidance, sleep and stress coaching, and a downloadable transformation report.",
+      descriptionBn:
+        "১২ সপ্তাহের এই প্রোগ্রামে বাড়ান আপনার স্ট্যামিনা, শক্তি, নমনীয়তা ও দৈনন্দিন কর্মশক্তি। এতে থাকছে ধাপে ধাপে ব্যায়াম পরিকল্পনা, পুষ্টি নির্দেশনা, ঘুম ও মানসিক চাপ ব্যবস্থাপনা এবং ডাউনলোডযোগ্য রূপান্তর রিপোর্ট।",
+      durationDays: 84,
+      price: 4500,
+      displayOrder: 50,
+      milestones: [
+        { title: "Mobility, energy & goal baseline", titleBn: "মোবিলিটি, কর্মশক্তি ও লক্ষ্য নির্ধারণ", targetDay: 7 },
+        { title: "Strength & stamina progression", titleBn: "স্ট্রেংথ ও স্ট্যামিনা উন্নয়ন ধাপ", targetDay: 42 },
+        { title: "Final transformation report", titleBn: "চূড়ান্ত রূপান্তর রিপোর্ট ও পরবর্তী রুটিন", targetDay: 84 },
+      ],
+    },
+  ];
+
+  for (const item of programs) {
+    const program = await prisma.wellnessProgram.upsert({
+      where: { slug: item.slug },
+      update: {
+        name: item.name,
+        nameBn: item.nameBn,
+        summary: item.summary,
+        summaryBn: item.summaryBn,
+        description: item.description,
+        descriptionBn: item.descriptionBn,
+        durationDays: item.durationDays,
+        checkInCadenceDays: 7,
+        price: item.price,
+        currency: "BDT",
+        allowSelfEnrollment: true,
+        status: "ACTIVE",
+        displayOrder: item.displayOrder,
+        ...(fallbackCoach ? { coachUserId: fallbackCoach } : {}),
+      },
+      create: {
+        slug: item.slug,
+        name: item.name,
+        nameBn: item.nameBn,
+        summary: item.summary,
+        summaryBn: item.summaryBn,
+        description: item.description,
+        descriptionBn: item.descriptionBn,
+        durationDays: item.durationDays,
+        checkInCadenceDays: 7,
+        price: item.price,
+        currency: "BDT",
+        allowSelfEnrollment: true,
+        status: "ACTIVE",
+        displayOrder: item.displayOrder,
+        coachUserId: fallbackCoach,
+      },
+      select: { id: true },
+    });
+
+    for (let idx = 0; idx < item.milestones.length; idx += 1) {
+      const m = item.milestones[idx]!;
+      const existing = await prisma.wellnessMilestone.findFirst({
+        where: { programId: program.id, title: m.title },
+        select: { id: true },
+      });
+      if (!existing) {
+        await prisma.wellnessMilestone.create({
+          data: {
+            programId: program.id,
+            title: m.title,
+            titleBn: m.titleBn,
+            targetDay: m.targetDay,
+            displayOrder: (idx + 1) * 10,
+          },
+        });
+      }
+    }
+  }
+}
+
 async function main(): Promise<void> {
   await seedPermissionsAndRoles();
   await seedNavigation();
@@ -1244,6 +1829,7 @@ async function main(): Promise<void> {
   await seedPhase8Dashboard();
   await seedPhase9Finance();
   await seedPhase10Messaging();
+  await seedFlagshipWellnessPrograms();
 }
 
 main()

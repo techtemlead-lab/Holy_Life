@@ -1,3 +1,125 @@
+# Holy Life Platform — প্রজেক্টটি কীভাবে কাজ করে (Step-by-Step বাংলা গাইড)
+
+**Holy Life** হলো একটি সম্পূর্ণ **Doctor-led Preventive Healthcare, Telemedicine, Fitness, Nutrition, Wellness Coaching, E-Learning (LMS), এবং Healthy E-commerce** প্ল্যাটফর্ম। এটি একসাথে তিনটি আলাদা ইন্টারফেস (পাবলিক ওয়েবসাইট + মেম্বার ড্যাশবোর্ড, ডাক্তার/স্টাফ অ্যাডমিন প্যানেল, এবং ওনার সুপার অ্যাডমিন প্যানেল) এবং একটি ইউনিফাইড PostgreSQL ডেটাবেজ ব্যবহার করে চলে।
+
+---
+
+## ১. প্রজেক্টের প্রযুক্তি ও আর্কিটেকচার (Tech Stack)
+
+- **ফ্রন্টএন্ড ও ব্যাকএন্ড (Full-stack):** Next.js 16 (App Router) + React 19 + Strict TypeScript
+- **ডেটাবেজ ও ORM:** PostgreSQL 17 + Prisma 7 ORM (`prisma/schema.prisma`)
+- **ডিজাইন ও থিম:** কাস্টম CSS সিস্টেম (`src/app/globals.css`, `src/app/admin/doctor-workspace.css`, `src/app/dashboard/member-dashboard.css`, `src/components/home/home-experience.css`), বাংলা (`BN`) ও ইংরেজি (`EN`) দ্বিভাষিক সাপোর্ট এবং **Light / Dark Mode**
+- **কন্টেইনার আর্কিটেকচার (`compose.yaml`):**
+  1. **`db` সার্ভিস:** PostgreSQL 17 ডেটাবেজ চালায় এবং ডেটা `holy_life_postgres_data` ভলিউমে স্থায়ীভাবে রাখে।
+  2. **`migrate` সার্ভিস:** ডেটাবেজ হেলদি হলে স্বয়ংক্রিয়ভাবে সব Prisma মাইগ্রেশন চালায় এবং `prisma/seed.ts` দিয়ে প্রারম্ভিক ডেটা/কোর্স/ডাক্তার/পণ্য/রোল সিড করে।
+  3. **`app` সার্ভিস:** Next.js প্রোডাকশন সার্ভার (`http://localhost:3000`) চালু করে।
+
+---
+
+## ২. ইউজার রোল ও ৩টি আলাদা প্যানেল
+
+| প্যানেল | রুট | কারা ব্যবহার করে | কাজ কী |
+| --- | --- | --- | --- |
+| **পাবলিক ওয়েবসাইট** | `/` | সাধারণ ভিজিটর ও রোগী | হিরো ওভারভিউ, ডাক্তার ডিরেক্টরি (`/our-expertise`), অ্যাপয়েন্টমেন্ট বুকিং (`/appointment`), কোর্স (`/courses`), শপ (`/shop`), ব্লগ (`/blog`) |
+| **মেম্বার ড্যাশবোর্ড** | `/dashboard` | রোগী, শিক্ষার্থী ও ক্রেতা | অ্যাপয়েন্টমেন্ট দেখা ও পেমেন্ট করা, ভিডিও কনসালটেশনে যোগ দেওয়া, ডিজিটাল প্রেসক্রিপশন ডাউনলোড, কোর্স করা, অর্ডার ও ইনভয়েস/রিসিট প্রিন্ট |
+| **অ্যাডমিন / ডাক্তার প্যানেল** | `/admin` | ডাক্তার ও অপারেশনাল স্টাফ (RBAC নিয়ন্ত্রিত) | ডাক্তারের শিডিউল, রোগীর অ্যাপয়েন্টমেন্ট পরিচালনা, **Telemedicine Prescription Pad**, পণ্য/অর্ডার, কোর্স ও পেমেন্ট ভেরিফিকেশন |
+| **সুপার অ্যাডমিন প্যানেল** | `/super-admin` | প্ল্যাটফর্ম মালিক (Owner Only) | অ্যাডমিন তৈরি/সাসপেন্ড, রোল ও পারমিশন ম্যাট্রিক্স, প্যানেল ও ন্যাভিগেশন কন্ট্রোল, সিকিউরিটি সেটিংস, অডিট লগ, ব্যাকআপ |
+
+---
+
+## ৩. প্রজেক্টটি ধাপে ধাপে কীভাবে কাজ করে (Step-by-Step Flow)
+
+### ধাপ ১ — অথেনটিকেশন, সেশন ও সিকিউরিটি
+1. ইউজার `/register` বা `/login` (অথবা স্টাফ `/admin-login`, ওনার `/super-admin`) পেজ দিয়ে ইমেইল বা বাংলাদেশি মোবাইল নম্বর দিয়ে সাইন ইন করেন।
+2. পাসওয়ার্ড `scrypt` ও ইউনিক সল্ট দিয়ে হ্যাশ করা হয়; লগইনের পর ডেটাবেজে **Opaque HttpOnly Session Token** তৈরি হয় (ব্রুট-ফোর্স আটকাতে ডেটাবেজ-ভিত্তিক লগইন থ্রটলিং ও CSRF/Same-Origin প্রোটেকশন চালু থাকে)।
+3. প্রতিটি রিকোয়েস্টে সার্ভার-সাইড সেশন ও `RBAC Permission + Data Scope` (`OWN`, `ASSIGNED`, `DEPARTMENT`, `ALL`) যাচাই হয়।
+
+---
+
+### ধাপ ২ — ডাক্তার অ্যাপয়েন্টমেন্ট → পেমেন্ট → মিটিং → ডিজিটাল প্রেসক্রিপশন (Core Flow)
+1. **অ্যাপয়েন্টমেন্ট বুকিং:**
+   - রোগী `/our-expertise` বা `/appointment` পেজে গিয়ে ডাক্তার, তারিখ এবং অনলাইন/চেম্বার স্লট সিলেক্ট করে বুকিং করেন (স্লট ক্যাপাসিটি ডেটাবেজে কনকারেন্সি-সেফভাবে লক হয়)।
+   - বুকিংয়ের সাথে সাথেই ফিন্যান্স মডিউলে একটি `PaymentAccount` ও ইনভয়েস তৈরি হয়।
+2. **পেমেন্ট সম্পন্ন করা (`bKash` / `SSLCommerz` / `Manual`):**
+   - রোগী `/dashboard/healthcare/appointments` বা `/dashboard/payments` পেজে গিয়ে `Pay now` বাটনে ক্লিক করলে **Appointment Pay Modal** খোলে।
+   - সেখানে **bKash**, **SSLCommerz** (সার্ভার-সাইড ওয়েবহুক/কলব্যাক ভেরিফিকেশনসহ) অথবা ম্যানুয়াল ট্রানজ্যাকশন রেফারেন্স দিয়ে পেমেন্ট করা যায়।
+   - একই সারিতে `Invoice` বা `Receipt` বাটনে ক্লিক করলে মডালে ডকুমেন্ট ওপেন হয় এবং ১-ক্লিকে **১টি সিঙ্গেল A4 পেজে** প্রিন্ট বা PDF সেভ করা যায়।
+3. **ডাক্তারের স্ট্যাটাস ও মিটিং লিংক:**
+   - ডাক্তার `/admin/healthcare/appointments/[appointmentId]` পেজ থেকে ভিজিট `Confirm` করেন এবং অনলাইন কনসালটেশনের জন্য মিটিং লিংক/নির্দেশনা সেট করেন।
+   - রোগী ভিজিটে এলে বা যুক্ত হলে ডাক্তার ধাপে ধাপে স্ট্যাটাস `Check-in` → `In consultation` → `Completed` করেন।
+4. **Telemedicine Prescription Pad ও ১-পেজ A4 প্রিন্ট:**
+   - ডাক্তার রোগীর পেজ `/admin/healthcare/patients/[patientId]` অথবা `/admin/healthcare/prescriptions/library` থেকে **২-কলাম A4 Telemedicine Prescription Pad** ব্যবহার করে ওষুধ সার্চ, অ্যালার্জি কনফ্লিক্ট চেক, ক্লিনিক্যাল প্রিসেট ও উপদেশ লিখে **প্রেসক্রিপশন ড্রাফট সেভ** বা **১ পেজে A4 প্রিন্ট** করেন।
+   - প্রেসক্রিপশন `Sign & Lock` হয়ে গেলে সেটি অপরিবর্তনীয় (immutable) হয়ে যায়; পরবর্তীতে সংশোধন দরকার হলে অডিট ট্রেইলসহ নতুন **Revision** তৈরি হয়।
+   - রোগী তাঁর ড্যাশবোর্ডের `/dashboard/healthcare/prescriptions` থেকে সাইনড প্রেসক্রিপশন দেখতে, প্রিন্ট করতে এবং PDF ডাউনলোড করতে পারেন।
+
+---
+
+### ধাপ ৩ — হেলদি শপ (E-commerce) ও স্টক লেজার
+1. ক্রেতা `/shop` থেকে পণ্য ব্রাউজ করে কার্টে (`/cart`) যোগ করেন এবং `/checkout` পেজে শিপিং ও কুপন দিয়ে অর্ডার কনফার্ম করেন।
+2. অর্ডার হওয়ার সাথে সাথেই পণ্যের **Stock Ledger**-এ স্টক রিজার্ভ হয়।
+3. অনলাইন পেমেন্ট (bKash / SSLCommerz) অসম্পূর্ণ রেখে চলে গেলে নির্দিষ্ট সময় পর এক্সপায়ারি জব স্বয়ংক্রিয়ভাবে অর্ডার ক্যানসেল করে স্টক রিস্টক করে।
+4. ক্রেতা `/dashboard/shopping/orders` থেকে অর্ডার ট্র্যাকিং, ইনভয়েস প্রিন্ট এবং রিফান্ড অনুরোধ করতে পারেন; অ্যাডমিন `/admin/commerce/refunds` থেকে রিফান্ড প্রক্রিয়া করেন।
+
+---
+
+### ধাপ ৪ — কোর্স ও লার্নিং (LMS)
+1. ভিজিটর `/courses` থেকে হেলথ ও ওয়েলনেস কোর্স দেখে এনরোল করেন (পেইড কোর্সে ফিন্যান্স পেমেন্ট গেট পাস হওয়ার পর অ্যাক্সেস চালু হয়)।
+2. শিক্ষার্থী `/dashboard/learning/courses` থেকে ভিডিও/পাঠ সম্পন্ন করেন, কুইজ ও অ্যাসাইনমেন্ট (`/dashboard/learning/assignments`) জমা দেন এবং পাস করলে স্বয়ংক্রিয়ভাবে **Certificate** (`/dashboard/learning/certificates`) পান।
+
+---
+
+### ধাপ ৫ — ওয়েলনেস প্রোগ্রাম ও হেলথ ট্র্যাকিং
+1. মেম্বাররা `/dashboard/healthcare/programs` ও `/dashboard/healthcare/records` থেকে কোচ-নির্দেশিত ওয়েলনেস মাইলস্টোন, ওজন/BMI/BP/গ্লুকোজ লগ ও **Transformation Report** ট্র্যাক ও প্রিন্ট করতে পারেন।
+
+---
+
+### ধাপ ৬ — অ্যাডমিন ও প্রোডাকশন অপারেশন (CMS, মেসেজিং, অ্যানালিটিক্স ও লঞ্চ গেট)
+- **ওয়েবসাইট ও ব্লগ CMS:** `/admin/website` থেকে হোমপেজ, প্রাইভেসি/টার্মস ও ব্লগ পোস্ট প্রকাশ করা হয়।
+- **মেসেজিং (Email / SMS / WhatsApp):** নোটিফিকেশন ও ক্লিনিক্যাল রিমাইন্ডার ডেটাবেজ আউটবক্সের মাধ্যমে পাঠানো হয়; WhatsApp কুইক অ্যাকশন দিয়ে ডাক্তার/স্টাফ রোগীর সাথে সরাসরি যোগাযোগ করতে পারেন।
+- **অ্যানালিটিক্স, অডিট ও ব্যাকআপ:** `/admin/analytics`, `/super-admin/audit`, ও `/super-admin/backup` থেকে আয়, রোগী/কোর্স/পণ্য রিপোর্ট এবং এনক্রিপ্টেড ব্যাকআপ অবস্থা দেখা যায়।
+- **Launch Readiness Gate:** `/admin/launch-readiness` পেজে সব টেকনিক্যাল, সিকিউরিটি, লিগ্যাল ও UAT শর্ত পূর্ণ না হওয়া পর্যন্ত প্রোডাকশন লঞ্চ স্ট্যাটাস নিরাপদে **LAUNCH BLOCKED** থাকে।
+
+---
+
+## ৪. প্রজেক্ট চালানো ও যাচাই করার কমান্ডসমূহ
+
+### Docker দিয়ে চালানো ও বন্ধ করা
+```powershell
+# প্রজেক্ট বিল্ড ও চালু করা
+docker compose up -d --build
+
+# লগ দেখা
+docker compose logs -f app
+
+# ডেটাবেজ ভলিউম অক্ষুণ্ণ রেখে বন্ধ করা
+docker compose down
+```
+
+### কোড কোয়ালিটি, টেস্ট ও সিকিউরিটি যাচাই
+```powershell
+# TypeScript ও ESLint চেক
+npm run typecheck
+npm run lint
+
+# ইউনিট ও স্ট্যাটিক টেস্ট (৭৪০টি টেস্ট কেস)
+npm run test
+
+# লাইভ PostgreSQL DB + HTTP E2E ইন্টিগ্রেশন টেস্ট (Docker DB ও App চালু থাকা অবস্থায়)
+npm run test:integration
+
+# সিক্রেট স্ক্যান
+python scripts/secret-scan.py .
+```
+
+### বিস্তারিত ডকুমেন্টেশন লিংক
+- রোল ও ফিচার বিস্তারিত তালিকা: `FEATURES_AND_ROLES_GUIDE.md`
+- বাকি কাজ ও চেকলিস্ট: `REMAINING_TASKS_README.md`
+- প্রোডাকশন ভ্যালিডেশন ও হ্যান্ডওভার: `VALIDATION.md` ও `docs/` ফোল্ডার
+
+---
+
+## English Technical & Phase Reference (Legacy Archive)
+
 # Holy Life Platform — Phase 0 + Phase 1 + Phase 2
 
 This package combines the project foundation, the approved layout system, and the authentication/security foundation into one Docker-based project.

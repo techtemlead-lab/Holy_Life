@@ -2,18 +2,23 @@ import { Prisma } from "@/generated/prisma/client";
 import {
   appointmentConsumesCapacity,
   buildAppointmentSlots,
+  buildOfflineChamberSessions,
+  findOfflineChamberSession,
   findSlot,
   nextCapacitySlotNumber,
+  nextFreePositiveSlotNumber,
   nextNonCapacitySlotNumber,
+  type ConsultationModeValue,
 } from "@/lib/appointments/availability";
 import { generateAppointmentCode, generatePatientCode } from "@/lib/appointments/code";
 import { nextAppointmentSerialNumber } from "@/lib/appointments/serial";
-import { dateInputToUtc } from "@/lib/appointments/time";
+import { dateInputToUtc, nowMinutesInDhaka, todayInDhaka } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
 
 export type CreateAppointmentInput = {
   doctorId: string;
   date: string;
+  consultationMode?: ConsultationModeValue;
   startTime: string;
   patientName: string;
   patientPhone: string;
@@ -36,6 +41,7 @@ export class AppointmentBookingError extends Error {
 
 async function createWithinTransaction(tx: Prisma.TransactionClient, input: CreateAppointmentInput) {
   const appointmentDate = dateInputToUtc(input.date);
+  const consultationMode: ConsultationModeValue = input.consultationMode ?? "OFFLINE";
   const doctor = await tx.doctorProfile.findFirst({
     where: { id: input.doctorId, status: "ACTIVE", department: { isActive: true } },
     include: {
@@ -44,32 +50,78 @@ async function createWithinTransaction(tx: Prisma.TransactionClient, input: Crea
       availability: { where: { date: appointmentDate } },
       appointments: {
         where: { appointmentDate },
-        select: { startTime: true, status: true, slotNumber: true },
+        select: { startTime: true, status: true, slotNumber: true, consultationMode: true, serialNumber: true },
       },
     },
   });
   if (!doctor) throw new AppointmentBookingError("The selected doctor is not available.");
 
-  const slots = buildAppointmentSlots({
-    date: input.date,
-    schedules: doctor.schedules,
-    overrides: doctor.availability,
-    bookings: doctor.appointments,
-  });
-  const slot = findSlot(slots, input.startTime);
-  if (!slot || slot.available <= 0) throw new AppointmentBookingError("That appointment slot is no longer available.");
+  const nowDate = todayInDhaka();
+  const nowMinutes = nowMinutesInDhaka();
 
-  const appointmentsAtTime = doctor.appointments.filter((appointment) => appointment.startTime === input.startTime);
+  let resolvedStartTime: string;
+  let resolvedEndTime: string;
+  let targetCapacity: number;
+
+  if (consultationMode === "OFFLINE") {
+    const offlineSessions = buildOfflineChamberSessions({
+      date: input.date,
+      schedules: doctor.schedules,
+      overrides: doctor.availability,
+      bookings: doctor.appointments,
+      nowDate,
+      nowMinutes,
+    });
+    const chamber = findOfflineChamberSession(offlineSessions, input.startTime || null);
+    if (!chamber || chamber.remaining <= 0) {
+      throw new AppointmentBookingError("This doctor does not have an open offline chamber session for the selected date.");
+    }
+    resolvedStartTime = chamber.startTime;
+    resolvedEndTime = chamber.endTime;
+    targetCapacity = chamber.capacity;
+  } else {
+    const onlineSlots = buildAppointmentSlots({
+      date: input.date,
+      schedules: doctor.schedules,
+      overrides: doctor.availability,
+      bookings: doctor.appointments,
+      mode: "ONLINE",
+      nowDate,
+      nowMinutes,
+    });
+    const slot = findSlot(onlineSlots, input.startTime);
+    if (!slot || slot.available <= 0) {
+      throw new AppointmentBookingError("The selected online time slot is no longer available. Choose another open slot.");
+    }
+    resolvedStartTime = slot.startTime;
+    resolvedEndTime = slot.endTime;
+    targetCapacity = slot.capacity;
+  }
+
+  const appointmentsAtTime = doctor.appointments.filter((appointment) => appointment.startTime === resolvedStartTime);
   // Positive slot numbers are confirmed capacity seats. Pending/history records use negative markers so they never reserve a seat.
-  const slotNumber =
+  let slotNumber =
     input.initialStatus === "CONFIRMED"
-      ? nextCapacitySlotNumber(appointmentsAtTime, slot.capacity)
+      ? nextCapacitySlotNumber(appointmentsAtTime, targetCapacity)
       : nextNonCapacitySlotNumber(appointmentsAtTime);
+
+  if (slotNumber === null && input.initialStatus === "CONFIRMED" && consultationMode === "ONLINE") {
+    // Allow online slot seat when an offline chamber booking also starts at the same clock minute.
+    const sameModeConfirmed = appointmentsAtTime.filter(
+      (appointment) => appointment.consultationMode !== "OFFLINE" && appointmentConsumesCapacity(appointment.status),
+    ).length;
+    if (sameModeConfirmed < targetCapacity) {
+      slotNumber = nextFreePositiveSlotNumber(appointmentsAtTime);
+    }
+  }
   if (slotNumber === null) throw new AppointmentBookingError("That appointment slot is already full.");
 
   if (input.initialStatus === "CONFIRMED") {
-    const confirmedCount = appointmentsAtTime.filter((appointment) => appointmentConsumesCapacity(appointment.status)).length;
-    if (confirmedCount >= slot.capacity) throw new AppointmentBookingError("That appointment slot is already full.");
+    const confirmedCount = appointmentsAtTime.filter((appointment) => {
+      if (!appointmentConsumesCapacity(appointment.status)) return false;
+      return consultationMode === "ONLINE" ? appointment.consultationMode !== "OFFLINE" : appointment.consultationMode === "OFFLINE";
+    }).length;
+    if (confirmedCount >= targetCapacity) throw new AppointmentBookingError("That appointment slot is already full.");
   }
 
   let patient = input.userId
@@ -112,10 +164,11 @@ async function createWithinTransaction(tx: Prisma.TransactionClient, input: Crea
       doctorId: doctor.id,
       departmentId: doctor.departmentId,
       appointmentDate,
-      startTime: slot.startTime,
-      endTime: slot.endTime,
+      startTime: resolvedStartTime,
+      endTime: resolvedEndTime,
       slotNumber,
       serialNumber,
+      consultationMode,
       serviceType: input.serviceType,
       reason: input.reason,
       notes: input.notes ?? null,

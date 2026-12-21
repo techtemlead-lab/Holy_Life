@@ -57,6 +57,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, AdminPathPermission]> = [
   ["/admin/launch-readiness", "system.operations.launch-readiness.view"],
   ["/admin/messages", "system.messaging.campaign.view"],
   ["/admin/notifications", "system.notifications.notification.manage"],
+  ["/admin/payment-gateways", ["system.finance.gateway.view", "system.finance.gateway.manage", "system.settings.setting.manage", "healthcare.doctors.schedule.manage"]],
   ["/admin/settings", "system.settings.setting.manage"],
 ];
 

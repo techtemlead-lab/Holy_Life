@@ -16,11 +16,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await db.courseCategory.update({
       where: { id: categoryId },
       data: {
-        name: requiredText(form, "name", 100),
-        nameBn: optionalText(form, "nameBn", 100),
-        slug: slugify(requiredText(form, "slug", 120)),
-        description: optionalText(form, "description", 500),
-        descriptionBn: optionalText(form, "descriptionBn", 500),
+        ...(form.has("name") ? { name: requiredText(form, "name", 100) } : {}),
+        ...(form.has("nameBn") ? { nameBn: optionalText(form, "nameBn", 100) } : {}),
+        ...(form.has("slug") ? { slug: slugify(requiredText(form, "slug", 120)) } : {}),
+        ...(form.has("description") ? { description: optionalText(form, "description", 500) } : {}),
+        ...(form.has("descriptionBn") ? { descriptionBn: optionalText(form, "descriptionBn", 500) } : {}),
         displayOrder: integerValue(form, "displayOrder", 0, 100000, 0),
         isActive: String(form.get("isActive")) === "true",
       },

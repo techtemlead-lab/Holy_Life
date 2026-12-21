@@ -7,6 +7,10 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { financeRedirect } from "@/lib/finance/api";
 import { dashboardHref, optionalFinanceText, requiredFinanceText } from "@/lib/finance/validation";
 import { db } from "@/lib/db";
+import {
+  publishNotificationEvent,
+  serializeNotification,
+} from "@/lib/notifications/realtime";
 
 const KINDS = ["INFO", "SUCCESS", "WARNING", "ACTION"] as const;
 const DEPARTMENTS = ["HEALTHCARE", "COMMERCE", "LEARNING", "SYSTEM"] as const;
@@ -68,6 +72,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         href,
       })),
     });
+
+    const createdRows = await db.dashboardNotification.findMany({
+      where: { dedupeKey: { startsWith: `admin:${batch}:` } },
+    });
+    for (const row of createdRows) {
+      publishNotificationEvent({
+        type: "notification",
+        userId: row.userId,
+        notification: serializeNotification(row),
+      });
+    }
 
     await writeAuditLog({
       actorId: session.user.id,

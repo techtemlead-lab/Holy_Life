@@ -1,17 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireSslCommerzConfig } from "@/lib/payments/gateway/config";
+import { db } from "@/lib/db";
+import { resolveDoctorProfileIdForAccount, resolveSslCommerzRuntimeConfig } from "@/lib/payments/gateway/runtime";
 import { markGatewayAttemptTerminal, validateAndApplySslCommerz } from "@/lib/payments/gateway/service";
 import { verifySslCommerzIpnSignature } from "@/lib/payments/gateway/signature";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const config = requireSslCommerzConfig();
     const form = await request.formData();
+    const transactionId = String(form.get("tran_id") ?? "").trim();
+    const doctorIdParam = request.nextUrl.searchParams.get("doctorId")?.trim() || null;
+    let doctorProfileId = doctorIdParam;
+    if (!doctorProfileId && transactionId) {
+      const attempt = await db.paymentGatewayAttempt.findUnique({
+        where: { providerTransactionId: transactionId },
+        select: { accountId: true },
+      });
+      if (attempt) {
+        doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
+      }
+    }
+
+    const config = await resolveSslCommerzRuntimeConfig({ doctorProfileId });
     if (!verifySslCommerzIpnSignature(form, config.storePassword)) {
       return NextResponse.json({ success: false, message: "Invalid IPN signature." }, { status: 401 });
     }
 
-    const transactionId = String(form.get("tran_id") ?? "").trim();
     const status = String(form.get("status") ?? "").trim().toUpperCase();
     if (!transactionId || transactionId.length > 64) {
       return NextResponse.json({ success: false, message: "Transaction id is invalid." }, { status: 400 });

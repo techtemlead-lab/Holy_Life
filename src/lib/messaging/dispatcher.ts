@@ -2,6 +2,7 @@ import type { MessagingDeliveryStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { sweepMessagingAutomations } from "@/lib/messaging/automation";
 import { messagingConfig } from "@/lib/messaging/config";
+import { deliverViaConfiguredProvider } from "@/lib/messaging/providers";
 import { signMessagingPayload } from "@/lib/messaging/signature";
 
 function providerUrl(): URL {
@@ -110,9 +111,13 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
   if (messagingConfig.mode === "disabled") {
     return { disabled: true, processed: 0, sent: 0, delivered: 0, failed: 0, retried: 0 };
   }
-  if (messagingConfig.mode !== "webhook") throw new Error("Unsupported messaging mode.");
-  if (!messagingConfig.webhookSecret) throw new Error("MESSAGING_WEBHOOK_SECRET is required when messaging webhook mode is enabled.");
-  providerUrl();
+  if (messagingConfig.mode !== "webhook" && messagingConfig.mode !== "provider") {
+    throw new Error("Unsupported messaging mode.");
+  }
+  if (messagingConfig.mode === "webhook") {
+    if (!messagingConfig.webhookSecret) throw new Error("MESSAGING_WEBHOOK_SECRET is required when messaging webhook mode is enabled.");
+    providerUrl();
+  }
 
   const automation = await sweepMessagingAutomations();
   const staleBefore = new Date(Date.now() - messagingConfig.staleLockMinutes * 60_000);
@@ -157,7 +162,9 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
 
     const attempt = delivery.attemptCount + 1;
     try {
-      const result = await deliverWebhook(delivery);
+      const result = messagingConfig.mode === "provider"
+        ? await deliverViaConfiguredProvider(delivery)
+        : await deliverWebhook(delivery);
       const now = new Date();
       await db.messagingDelivery.update({
         where: { id: delivery.id },

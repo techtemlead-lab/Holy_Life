@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { generateOrderCode } from "@/lib/commerce/code";
 import { couponDiscount, lineTotal, money } from "@/lib/commerce/money";
 import { applyStockDelta, availableStock } from "@/lib/commerce/stock";
+import { notifyLowStockVariants, type LowStockAlertItem } from "@/lib/commerce/stock-alerts";
 import { assertOrderTransition, canCustomerCancel, type CommerceOrderState } from "@/lib/commerce/status";
 import { db } from "@/lib/db";
 import { gatewayAmount, GatewayValidationError } from "@/lib/payments/gateway/validation";
@@ -59,7 +60,7 @@ export type CheckoutInput = {
 
 async function checkoutTransaction(tx: Prisma.TransactionClient, input: CheckoutInput) {
   const duplicate = await tx.commerceOrder.findUnique({ where: { checkoutKey: input.checkoutKey }, include: { items: true } });
-  if (duplicate) { if (duplicate.userId !== input.userId) throw new CommerceError("Checkout key is invalid."); return duplicate; }
+  if (duplicate) { if (duplicate.userId !== input.userId) throw new CommerceError("Checkout key is invalid."); return { order: duplicate, lowStockItems: [] as LowStockAlertItem[] }; }
   const cart = await tx.commerceCart.findUnique({
     where: { userId: input.userId },
     include: { items: { include: { variant: { include: { product: true } } } } },
@@ -123,19 +124,36 @@ async function checkoutTransaction(tx: Prisma.TransactionClient, input: Checkout
     statusHistory: { create: { toStatus: "PENDING", actorId: input.userId, note: "Order submitted by customer." } },
   }, include: { items: true } });
 
+  const lowStockItems: LowStockAlertItem[] = [];
   for (const item of cart.items) {
     const balanceAfter = applyStockDelta(item.variant.stockOnHand, -item.quantity);
     await tx.productVariant.update({ where: { id: item.variantId }, data: { stockOnHand: balanceAfter } });
     await tx.stockMovement.create({ data: { variantId: item.variantId, type: "SALE", quantity: -item.quantity, balanceAfter, referenceType: "CommerceOrder", referenceId: order.id, note: `Order ${order.code}`, createdById: input.userId } });
+    if (balanceAfter <= item.variant.lowStockAt) {
+      lowStockItems.push({
+        variantId: item.variantId,
+        sku: item.variant.sku,
+        productName: item.variant.product.name,
+        variantName: item.variant.name,
+        stockOnHand: balanceAfter,
+        lowStockAt: item.variant.lowStockAt,
+      });
+    }
   }
   if (coupon) await tx.couponRedemption.create({ data: { couponId: coupon.id, userId: input.userId, orderId: order.id, amount: discountTotal } });
   await tx.commerceCartItem.deleteMany({ where: { cartId: cart.id } });
-  return order;
+  return { order, lowStockItems };
 }
 
 export async function checkout(input: CheckoutInput) {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try { return await db.$transaction((tx) => checkoutTransaction(tx, input), { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 20_000 }); }
+    try {
+      const { order, lowStockItems } = await db.$transaction((tx) => checkoutTransaction(tx, input), { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 20_000 });
+      if (lowStockItems.length > 0) {
+        await notifyLowStockVariants(lowStockItems);
+      }
+      return order;
+    }
     catch (error) {
       if (error instanceof CommerceError) throw error;
       if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code) && attempt < 3) continue;
@@ -146,14 +164,36 @@ export async function checkout(input: CheckoutInput) {
 }
 
 export async function adjustStock(input: { variantId: string; quantity: number; type: "PURCHASE" | "ADJUSTMENT_IN" | "ADJUSTMENT_OUT" | "RETURN_IN" | "DAMAGE_OUT"; note: string | null; actorId: string }) {
-  return db.$transaction(async (tx) => {
-    const variant = await tx.productVariant.findUnique({ where: { id: input.variantId } });
+  const result = await db.$transaction(async (tx) => {
+    const variant = await tx.productVariant.findUnique({
+      where: { id: input.variantId },
+      include: { product: { select: { name: true } } },
+    });
     if (!variant) throw new CommerceError("Variant not found.");
     const delta = ["ADJUSTMENT_OUT", "DAMAGE_OUT"].includes(input.type) ? -input.quantity : input.quantity;
     const balanceAfter = applyStockDelta(variant.stockOnHand, delta);
     await tx.productVariant.update({ where: { id: variant.id }, data: { stockOnHand: balanceAfter } });
-    return tx.stockMovement.create({ data: { variantId: variant.id, type: input.type, quantity: delta, balanceAfter, note: input.note, createdById: input.actorId } });
+    const movement = await tx.stockMovement.create({ data: { variantId: variant.id, type: input.type, quantity: delta, balanceAfter, note: input.note, createdById: input.actorId } });
+    return {
+      movement,
+      alert:
+        delta < 0 && balanceAfter <= variant.lowStockAt
+          ? {
+              variantId: variant.id,
+              sku: variant.sku,
+              productName: variant.product.name,
+              variantName: variant.name,
+              stockOnHand: balanceAfter,
+              lowStockAt: variant.lowStockAt,
+            }
+          : null,
+    };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+  if (result.alert) {
+    await notifyLowStockVariants([result.alert]);
+  }
+  return result.movement;
 }
 
 export async function transitionOrderStatus(input: {

@@ -1,5 +1,7 @@
-export type MessagingMode = "disabled" | "webhook";
+export type MessagingMode = "disabled" | "webhook" | "provider";
 export type ConfiguredMessagingChannel = "EMAIL" | "SMS" | "WHATSAPP";
+export type SmsProviderType = "disabled" | "sslwireless" | "bulksmsbd" | "twilio";
+export type WhatsAppProviderType = "disabled" | "meta_cloud";
 
 function integerFromEnv(name: string, fallback: number, minimum: number, maximum: number): number {
   const raw = process.env[name];
@@ -9,6 +11,22 @@ function integerFromEnv(name: string, fallback: number, minimum: number, maximum
     throw new Error(`${name} must be an integer between ${minimum} and ${maximum}.`);
   }
   return value;
+}
+
+export function parseSmsProvider(raw = process.env.SMS_PROVIDER ?? "disabled"): SmsProviderType {
+  const value = raw.trim().toLowerCase();
+  if (!["disabled", "sslwireless", "bulksmsbd", "twilio"].includes(value)) {
+    throw new Error("SMS_PROVIDER must be 'disabled', 'sslwireless', 'bulksmsbd', or 'twilio'.");
+  }
+  return value as SmsProviderType;
+}
+
+export function parseWhatsAppProvider(raw = process.env.WHATSAPP_PROVIDER ?? "disabled"): WhatsAppProviderType {
+  const value = raw.trim().toLowerCase();
+  if (!["disabled", "meta_cloud"].includes(value)) {
+    throw new Error("WHATSAPP_PROVIDER must be 'disabled' or 'meta_cloud'.");
+  }
+  return value as WhatsAppProviderType;
 }
 
 export function parseConfiguredChannels(raw = process.env.MESSAGING_AUTO_CHANNELS ?? ""): ConfiguredMessagingChannel[] {
@@ -28,8 +46,8 @@ export function parseConfiguredChannels(raw = process.env.MESSAGING_AUTO_CHANNEL
 }
 
 const mode = (process.env.MESSAGING_MODE ?? "disabled").toLowerCase();
-if (!(["disabled", "webhook"] as const).includes(mode as MessagingMode)) {
-  throw new Error("MESSAGING_MODE must be either 'disabled' or 'webhook'.");
+if (!(["disabled", "webhook", "provider"] as const).includes(mode as MessagingMode)) {
+  throw new Error("MESSAGING_MODE must be 'disabled', 'webhook', or 'provider'.");
 }
 
 export const messagingConfig = {
@@ -48,4 +66,40 @@ export const messagingConfig = {
   appointmentReminderHours: integerFromEnv("MESSAGING_APPOINTMENT_REMINDER_HOURS", 24, 1, 168),
   followUpReminderDays: integerFromEnv("MESSAGING_FOLLOW_UP_REMINDER_DAYS", 1, 0, 30),
   automationLookaheadDays: integerFromEnv("MESSAGING_AUTOMATION_LOOKAHEAD_DAYS", 7, 1, 30),
+  smsProvider: parseSmsProvider(),
+  sslWirelessApiToken: process.env.SSLWIRELESS_API_TOKEN?.trim(),
+  sslWirelessSid: process.env.SSLWIRELESS_SID?.trim(),
+  sslWirelessApiUrl: process.env.SSLWIRELESS_API_URL?.trim(),
+  bulkSmsBdApiKey: process.env.BULKSMSBD_API_KEY?.trim(),
+  bulkSmsBdSenderId: process.env.BULKSMSBD_SENDER_ID?.trim(),
+  bulkSmsBdApiUrl: process.env.BULKSMSBD_API_URL?.trim(),
+  twilioAccountSid: process.env.TWILIO_ACCOUNT_SID?.trim(),
+  twilioAuthToken: process.env.TWILIO_AUTH_TOKEN?.trim(),
+  twilioFromNumber: process.env.TWILIO_FROM_NUMBER?.trim(),
+  twilioApiUrl: process.env.TWILIO_API_URL?.trim(),
+  whatsappProvider: parseWhatsAppProvider(),
+  whatsappPhoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID?.trim(),
+  whatsappAccessToken: process.env.WHATSAPP_ACCESS_TOKEN?.trim(),
+  whatsappApiVersion: (process.env.WHATSAPP_API_VERSION?.trim() || "v21.0"),
+  whatsappApiUrl: process.env.WHATSAPP_API_URL?.trim(),
 } as const;
+
+export type MessagingProviderConfig = {
+  providerTimeoutMs: number;
+  smsProvider: SmsProviderType;
+  sslWirelessApiToken?: string;
+  sslWirelessSid?: string;
+  sslWirelessApiUrl?: string;
+  bulkSmsBdApiKey?: string;
+  bulkSmsBdSenderId?: string;
+  bulkSmsBdApiUrl?: string;
+  twilioAccountSid?: string;
+  twilioAuthToken?: string;
+  twilioFromNumber?: string;
+  twilioApiUrl?: string;
+  whatsappProvider: WhatsAppProviderType;
+  whatsappPhoneNumberId?: string;
+  whatsappAccessToken?: string;
+  whatsappApiVersion: string;
+  whatsappApiUrl?: string;
+};

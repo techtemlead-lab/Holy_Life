@@ -85,7 +85,7 @@ test("V11.51 ships safe bKash production configuration without credentials", () 
   const compose = read("compose.production.yml");
   const setup = read("setup/CONFIGURE_BKASH_WINDOWS.ps1");
   assert.match(env, /BKASH_ENVIRONMENT=sandbox/);
-  assert.match(env, /BKASH_APP_KEY=\nBKASH_APP_SECRET=\nBKASH_USERNAME=\nBKASH_PASSWORD=/);
+  assert.match(env, /BKASH_APP_KEY=\r?\nBKASH_APP_SECRET=\r?\nBKASH_USERNAME=\r?\nBKASH_PASSWORD=/);
   assert.match(compose, /BKASH_APP_SECRET: \$\{BKASH_APP_SECRET:-\}/);
   assert.match(setup, /Read-Host "bKash App Secret" -AsSecureString/);
   assert.match(setup, /PAYMENT_GATEWAY_MODE = "both"/);

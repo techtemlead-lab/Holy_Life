@@ -68,7 +68,7 @@ test("V11.27 uses compact local Data/Add tabs only when the selected entity has 
   for (const [path, dataLabel, addLabel] of sources) {
     const source = read(path);
     assert.match(source, /ManagementModeTabs/);
-    assert.match(source, new RegExp(`dataLabel="${dataLabel}"`));
-    assert.match(source, new RegExp(`addLabel="${addLabel}"`));
+    assert.match(source, new RegExp(`dataLabel=(?:"${dataLabel}"|\\{[^}]*"${dataLabel}"\\})`));
+    assert.match(source, new RegExp(`addLabel=(?:"${addLabel}"|\\{[^}]*"${addLabel}"\\})`));
   }
 });

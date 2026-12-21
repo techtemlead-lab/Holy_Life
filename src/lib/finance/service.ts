@@ -9,7 +9,12 @@ import {
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
-import { calculatePaymentBalance } from "@/lib/finance/status";
+import {
+  calculatePaymentBalance,
+  isSupersededExternalGatewayTx,
+  isUncompletedExternalGatewayTx,
+} from "@/lib/finance/status";
+import { executeGatewayRefundForAccount } from "@/lib/payments/gateway/refund";
 
 type DbClient = Prisma.TransactionClient | typeof db;
 
@@ -160,9 +165,17 @@ async function accountTotals(client: DbClient, accountId: string) {
       verifiedPayments += amount;
     } else if (transaction.status === "VERIFIED" && transaction.type === "REFUND") {
       verifiedRefunds += amount;
-    } else if (transaction.status === "PENDING" && transaction.type === "PAYMENT") {
+    } else if (
+      transaction.status === "PENDING" &&
+      transaction.type === "PAYMENT" &&
+      !isUncompletedExternalGatewayTx(transaction)
+    ) {
       pendingPayments += amount;
-    } else if (transaction.status === "REJECTED" && transaction.type === "PAYMENT") {
+    } else if (
+      transaction.status === "REJECTED" &&
+      transaction.type === "PAYMENT" &&
+      !isSupersededExternalGatewayTx(transaction)
+    ) {
       rejectedPayments += amount;
     }
   }
@@ -313,6 +326,19 @@ export async function submitManualPayment(input: {
 
     const available = Math.max(0, totals.outstanding - totals.pendingPayments);
     if (input.amount > available + 0.001) {
+      if (totals.outstanding <= 0.001) {
+        throw new FinanceError("This payment account is already settled.");
+      }
+      if (totals.pendingPayments > 0 && available <= 0.001) {
+        throw new FinanceError(
+          "A payment covering the full outstanding balance is already pending finance verification.",
+        );
+      }
+      if (totals.pendingPayments > 0) {
+        throw new FinanceError(
+          `Payment exceeds the remaining payable balance (${totals.account.currency} ${available.toFixed(2)} available while ${totals.account.currency} ${totals.pendingPayments.toFixed(2)} is pending verification).`,
+        );
+      }
       throw new FinanceError("Payment exceeds the outstanding balance.");
     }
 
@@ -447,9 +473,36 @@ export async function recordVerifiedTransaction(input: {
   method?: ManualPaymentMethod | null;
   transactionReference?: string | null;
   note?: string | null;
+  executeGatewayRefund?: boolean;
+  refundSku?: string;
 }) {
+  let effectiveReference = input.transactionReference ?? null;
+  let effectiveNote = input.note ?? null;
+
+  if (input.type === "REFUND" && input.executeGatewayRefund) {
+    const totals = await accountTotals(db, input.accountId);
+    if (input.amount > totals.netPaid + 0.001) {
+      throw new FinanceError("Refund exceeds the verified net paid amount.");
+    }
+    const gatewayRefund = await executeGatewayRefundForAccount({
+      accountId: input.accountId,
+      amount: input.amount,
+      reason: input.note || "Finance refund",
+      sku: input.refundSku || totals.account.referenceCode,
+      referenceId: totals.account.referenceCode,
+    });
+    if (gatewayRefund.executed) {
+      effectiveReference = effectiveReference || `${gatewayRefund.provider}:REFUND:${gatewayRefund.refundReference}`;
+      effectiveNote = `${input.note || "Gateway refund completed."} (${gatewayRefund.provider} refund ${gatewayRefund.refundReference})`;
+    }
+  }
+
   const result = await runFinanceTransaction((tx) =>
-    recordVerifiedTransactionInTransaction(tx, input),
+    recordVerifiedTransactionInTransaction(tx, {
+      ...input,
+      transactionReference: effectiveReference,
+      note: effectiveNote,
+    }),
   );
 
   await createDashboardNotification({

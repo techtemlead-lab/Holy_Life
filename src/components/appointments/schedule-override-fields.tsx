@@ -3,8 +3,10 @@
 import { useState } from "react";
 
 type OverrideKind = "LEAVE" | "BLOCKED" | "AVAILABLE";
+type ScheduleConsultationMode = "BOTH" | "OFFLINE" | "ONLINE";
 
 export function ScheduleOverrideFields({
+  initialConsultationMode = "BOTH",
   initialDate,
   initialEndTime,
   initialKind,
@@ -13,6 +15,7 @@ export function ScheduleOverrideFields({
   initialStartTime,
   minDate,
 }: {
+  initialConsultationMode?: ScheduleConsultationMode;
   initialDate: string;
   initialEndTime: string;
   initialKind: OverrideKind;
@@ -22,6 +25,7 @@ export function ScheduleOverrideFields({
   minDate: string;
 }) {
   const [kind, setKind] = useState<OverrideKind>(initialKind);
+  const [consultationMode, setConsultationMode] = useState<ScheduleConsultationMode>(initialConsultationMode);
   const [startTime, setStartTime] = useState(initialStartTime);
   const [endTime, setEndTime] = useState(initialEndTime);
   const [slotMinutes, setSlotMinutes] = useState(String(initialSlotMinutes));
@@ -57,7 +61,7 @@ export function ScheduleOverrideFields({
         ) : kind === "BLOCKED" ? (
           <span>Leave both times empty to block the full day, or enter a start and end time for a partial block.</span>
         ) : (
-          <span>Special availability requires a time range, slot duration, and capacity.</span>
+          <span>Special availability lets you open Offline chamber serials, Online video slots, or Both.</span>
         )}
       </div>
 
@@ -86,6 +90,18 @@ export function ScheduleOverrideFields({
           {showsCapacity ? (
             <>
               <label className="form-field">
+                <span>Consultation mode</span>
+                <select
+                  name="consultationMode"
+                  onChange={(event) => setConsultationMode(event.currentTarget.value as ScheduleConsultationMode)}
+                  value={consultationMode}
+                >
+                  <option value="BOTH">Both (Offline &amp; Online)</option>
+                  <option value="OFFLINE">Offline Chamber only</option>
+                  <option value="ONLINE">Online Video only</option>
+                </select>
+              </label>
+              <label className="form-field">
                 <span>Slot duration</span>
                 <input
                   max="240"
@@ -98,9 +114,9 @@ export function ScheduleOverrideFields({
                 />
               </label>
               <label className="form-field">
-                <span>Capacity</span>
+                <span>Capacity (slot / chamber)</span>
                 <input
-                  max="20"
+                  max="200"
                   min="1"
                   name="maxPatients"
                   onChange={(event) => setMaxPatients(event.currentTarget.value)}

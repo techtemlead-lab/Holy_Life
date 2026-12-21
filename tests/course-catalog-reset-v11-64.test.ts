@@ -29,13 +29,12 @@ test("V11.64 keeps archived courses out of the public and default admin course s
   assert.match(adminList, /status:\s*\{\s*not:\s*"ARCHIVED"\s*\}/);
 });
 
-test("V11.64 seed no longer publishes the default demo course cards", () => {
+test("V11.64 seed archives off-topic demo courses non-destructively while publishing bilingual health courses", () => {
   const seed = read("prisma/seed.ts");
 
-  assert.match(seed, /status:\s*"ARCHIVED",\s*language:\s*"Bangla"/s);
-  assert.match(seed, /isFeatured:\s*false/);
-  assert.match(seed, /publishedAt:\s*null/);
-  assert.match(seed, /archivedAt:\s*new Date\(\)/);
+  assert.match(seed, /status:\s*"PUBLISHED",\s*language:\s*"Bangla"/s);
+  assert.match(seed, /linux-devops-security-practical-bootcamp/);
+  assert.match(seed, /status:\s*"ARCHIVED",\s*isFeatured:\s*false,\s*archivedAt:\s*new Date\(\)/);
 });
 
 test("V11.64 forensic audit records the one strict proposal gap", () => {

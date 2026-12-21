@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { PatientDirectorySearch } from "@/components/clinical/patient-directory-search";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { writeAuditLog } from "@/lib/auth/audit";
@@ -49,19 +50,56 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
     metadata: { resultCount: patients.length },
   });
 
+  const recordedProfiles = patients.filter((patient) => Boolean(patient.clinicalProfile)).length;
+  const totalClinicalVisits = patients.reduce((sum, patient) => sum + patient._count.appointments, 0);
+  const totalPrescriptions = patients.reduce((sum, patient) => sum + patient._count.prescriptions, 0);
+
   return (
-    <>
+    <div className="doctor-workspace-page">
       <PageHeader
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Clinical records" }]}
         description="Permission-scoped access to sensitive patient history, attended visits, vitals, and prescriptions."
         eyebrow="Clinical records"
         title="Clinical records"
       />
+      <ClinicalStatStrip
+        ariaLabel="Clinical records summary"
+        items={[
+          {
+            label: "Accessible patients",
+            value: String(patients.length),
+            helper: "Within clinical scope",
+            icon: "users",
+            tone: "health",
+          },
+          {
+            label: "Recorded profiles",
+            value: String(recordedProfiles),
+            helper: "Medical history captured",
+            icon: "shield",
+            tone: "success",
+          },
+          {
+            label: "Clinical visits",
+            value: String(totalClinicalVisits),
+            helper: "Attended encounters",
+            icon: "calendar",
+            tone: "info",
+          },
+          {
+            label: "Prescriptions",
+            value: String(totalPrescriptions),
+            helper: "Total Rx records",
+            icon: "file",
+            tone: "warning",
+          },
+        ]}
+      />
       <section className="filter-panel">
         <PatientDirectorySearch initialQuery={query} label="Search clinical records" />
       </section>
       <SectionCard title="Accessible patients">
-        <div className="data-table-wrap">
+        <div className="data-table-wrap doctor-desktop-table">
           <table className="data-table">
             <thead>
               <tr>
@@ -107,7 +145,41 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
           </table>
           {patients.length === 0 ? <div className="table-empty">No accessible clinical records match this search.</div> : null}
         </div>
+
+        <div className="doctor-mobile-cards">
+          {patients.map((patient) => (
+            <article className="doctor-mobile-card" key={`mobile-${patient.id}`}>
+              <div className="doctor-mobile-card-head">
+                <div>
+                  <strong>{patient.name}</strong>
+                  <span>{patient.patientCode} · {patient.phone}</span>
+                </div>
+                <StatusBadge tone={patient.clinicalProfile ? "success" : "neutral"}>
+                  {patient.clinicalProfile ? "Recorded" : "Empty"}
+                </StatusBadge>
+              </div>
+              <dl className="doctor-mobile-card-meta">
+                <div>
+                  <dt>Clinical visits</dt>
+                  <dd>{patient._count.appointments}</dd>
+                </div>
+                <div>
+                  <dt>Vitals</dt>
+                  <dd>{patient._count.vitals}</dd>
+                </div>
+                <div>
+                  <dt>Prescriptions</dt>
+                  <dd>{patient._count.prescriptions}</dd>
+                </div>
+              </dl>
+              <Link className="ui-button ui-button-secondary" href={`/admin/healthcare/patients/${patient.id}`}>
+                Open clinical record
+              </Link>
+            </article>
+          ))}
+          {patients.length === 0 ? <div className="table-empty">No accessible clinical records match this search.</div> : null}
+        </div>
       </SectionCard>
-    </>
+    </div>
   );
 }

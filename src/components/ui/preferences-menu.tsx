@@ -1,8 +1,8 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/ui/icon";
 import {
   LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
@@ -103,10 +103,10 @@ export function PreferencesMenu({
         type="button"
       >
         <span className="theme-toggle-icon theme-toggle-icon-light" aria-hidden="true">
-          <Icon name="moon" size={17} />
+          <Moon className="size-4" />
         </span>
         <span className="theme-toggle-icon theme-toggle-icon-dark" aria-hidden="true">
-          <Icon name="sun" size={17} />
+          <Sun className="size-4" />
         </span>
       </button>
     </div>

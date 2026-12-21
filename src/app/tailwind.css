@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+:root {
+  --shadcn-background: #fafafa;
+  --shadcn-foreground: #09090b;
+  --shadcn-card: #ffffff;
+  --shadcn-card-foreground: #09090b;
+  --shadcn-popover: #ffffff;
+  --shadcn-popover-foreground: #09090b;
+  --shadcn-primary: #18181b;
+  --shadcn-primary-foreground: #fafafa;
+  --shadcn-secondary: #f4f4f5;
+  --shadcn-secondary-foreground: #18181b;
+  --shadcn-muted: #f4f4f5;
+  --shadcn-muted-foreground: #71717a;
+  --shadcn-accent: #f4f4f5;
+  --shadcn-accent-foreground: #18181b;
+  --shadcn-destructive: #dc2626;
+  --shadcn-destructive-foreground: #fafafa;
+  --shadcn-border: #e4e4e7;
+  --shadcn-input: #e4e4e7;
+  --shadcn-ring: #18181b;
+  --shadcn-radius: 0.625rem;
+}
+
+html[data-theme="dark"],
+.dark {
+  --shadcn-background: #09090b;
+  --shadcn-foreground: #fafafa;
+  --shadcn-card: #111113;
+  --shadcn-card-foreground: #fafafa;
+  --shadcn-popover: #111113;
+  --shadcn-popover-foreground: #fafafa;
+  --shadcn-primary: #fafafa;
+  --shadcn-primary-foreground: #18181b;
+  --shadcn-secondary: #27272a;
+  --shadcn-secondary-foreground: #fafafa;
+  --shadcn-muted: #27272a;
+  --shadcn-muted-foreground: #a1a1aa;
+  --shadcn-accent: #27272a;
+  --shadcn-accent-foreground: #fafafa;
+  --shadcn-destructive: #ef4444;
+  --shadcn-destructive-foreground: #fafafa;
+  --shadcn-border: #27272a;
+  --shadcn-input: #27272a;
+  --shadcn-ring: #d4d4d8;
+}
+
+@theme inline {
+  --color-background: var(--shadcn-background);
+  --color-foreground: var(--shadcn-foreground);
+  --color-card: var(--shadcn-card);
+  --color-card-foreground: var(--shadcn-card-foreground);
+  --color-popover: var(--shadcn-popover);
+  --color-popover-foreground: var(--shadcn-popover-foreground);
+  --color-primary: var(--shadcn-primary);
+  --color-primary-foreground: var(--shadcn-primary-foreground);
+  --color-secondary: var(--shadcn-secondary);
+  --color-secondary-foreground: var(--shadcn-secondary-foreground);
+  --color-muted: var(--shadcn-muted);
+  --color-muted-foreground: var(--shadcn-muted-foreground);
+  --color-accent: var(--shadcn-accent);
+  --color-accent-foreground: var(--shadcn-accent-foreground);
+  --color-destructive: var(--shadcn-destructive);
+  --color-destructive-foreground: var(--shadcn-destructive-foreground);
+  --color-border: var(--shadcn-border);
+  --color-input: var(--shadcn-input);
+  --color-ring: var(--shadcn-ring);
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+  --radius-sm: calc(var(--shadcn-radius) - 4px);
+  --radius-md: calc(var(--shadcn-radius) - 2px);
+  --radius-lg: var(--shadcn-radius);
+  --radius-xl: calc(var(--shadcn-radius) + 4px);
+}
+
+@media print {
+  body.is-printing-doc-modal {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body.is-printing-doc-modal > :not(.member-doc-modal-backdrop) {
+    display: none !important;
+  }
+
+  body.is-printing-doc-modal .member-doc-modal-backdrop {
+    position: static !important;
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body.is-printing-doc-modal .member-doc-modal {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.is-printing-doc-modal .member-doc-modal-toolbar {
+    display: none !important;
+  }
+
+  body.is-printing-doc-modal .member-doc-modal-body {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

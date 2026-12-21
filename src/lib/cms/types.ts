@@ -59,4 +59,7 @@ export type WebsiteBranding = {
   supportPhone: string;
   address: string;
   hours: string;
+  whatsappNumber?: string;
+  mapEmbedUrl?: string;
+  logoUrl?: string;
 };

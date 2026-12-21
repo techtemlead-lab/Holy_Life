@@ -6,25 +6,25 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { appointmentAccessWhere } from "@/lib/appointments/access";
 import {
+  appointmentConsumesCapacity,
   buildAppointmentSlots,
+  buildOfflineChamberSessions,
+  findOfflineChamberSession,
   findSlot,
   nextCapacitySlotNumber,
+  nextFreePositiveSlotNumber,
   nextNonCapacitySlotNumber,
 } from "@/lib/appointments/availability";
-import { APPOINTMENT_STATUSES, canTransitionAppointment, type AppointmentStatusValue } from "@/lib/appointments/status";
+import {
+  APPOINTMENT_STATUSES,
+  canTransitionAppointment,
+  requiredPermissionForAppointmentStatus,
+  type AppointmentStatusValue,
+} from "@/lib/appointments/status";
 import { utcDateToInput } from "@/lib/appointments/time";
-import { formLongText, formText } from "@/lib/appointments/validation";
+import { formLongText, formText, meetingPlatformLabel, validateMeetingUrl } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
-
-const PERMISSION_BY_STATUS: Partial<Record<AppointmentStatusValue, string>> = {
-  CONFIRMED: "healthcare.appointments.appointment.confirm",
-  CHECKED_IN: "healthcare.appointments.appointment.edit",
-  IN_CONSULTATION: "healthcare.appointments.appointment.edit",
-  COMPLETED: "healthcare.appointments.appointment.complete",
-  CANCELLED: "healthcare.appointments.appointment.cancel",
-  NO_SHOW: "healthcare.appointments.appointment.edit",
-};
 
 class AppointmentStatusUpdateError extends Error {
   constructor(
@@ -38,22 +38,43 @@ class AppointmentStatusUpdateError extends Error {
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ appointmentId: string }> }): Promise<NextResponse> {
   const { appointmentId } = await params;
-  const path = `/admin/healthcare/appointments/${appointmentId}`;
+  const defaultPath = `/admin/healthcare/appointments/${appointmentId}`;
+  let path = defaultPath;
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session) return appointmentRedirect(request, path, "error", "Sign in is required.");
     const form = await readForm(request);
+    const rawReturnTo = formText(form, "returnTo", 300);
+    if (rawReturnTo.startsWith("/admin/healthcare/appointments") && !rawReturnTo.startsWith("//")) {
+      path = rawReturnTo;
+    }
     const statusRaw = formText(form, "status", 30) as AppointmentStatusValue;
     if (!APPOINTMENT_STATUSES.includes(statusRaw)) return appointmentRedirect(request, path, "error", "Invalid appointment status.");
-    const permission = PERMISSION_BY_STATUS[statusRaw] ?? "healthcare.appointments.appointment.edit";
+    const permission = requiredPermissionForAppointmentStatus(statusRaw);
     if (!hasPermission(session.user, permission)) return appointmentRedirect(request, path, "error", "You do not have permission for this status change.");
     const cancellationReason = formLongText(form, "cancellationReason", 500) || null;
     if (statusRaw === "CANCELLED" && !cancellationReason) return appointmentRedirect(request, path, "error", "Enter a cancellation reason before cancelling.");
 
+    const hasMeetingField = form.has("meetingUrl");
+    const rawMeetingUrl = formText(form, "meetingUrl", 500);
+    const meetingNotes = formLongText(form, "meetingNotes", 500) || null;
+    const validatedMeeting = statusRaw === "CONFIRMED" && hasMeetingField
+      ? validateMeetingUrl(rawMeetingUrl)
+      : { valid: true, value: null as string | null };
+    if (!validatedMeeting.valid) {
+      return appointmentRedirect(request, path, "error", validatedMeeting.error ?? "Enter a valid https:// Zoom or Google Meet link.");
+    }
+
     let result:
       | {
-          appointment: { userId: string | null; code: string; status: AppointmentStatusValue };
+          appointment: {
+            userId: string | null;
+            code: string;
+            status: AppointmentStatusValue;
+            consultationMode: "OFFLINE" | "ONLINE";
+            meetingUrl: string | null;
+          };
           from: AppointmentStatusValue;
         }
       | null = null;
@@ -83,35 +104,67 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                   availability: { where: { date: current.appointmentDate } },
                   appointments: {
                     where: { appointmentDate: current.appointmentDate, id: { not: current.id } },
-                    select: { startTime: true, status: true, slotNumber: true },
+                    select: { startTime: true, status: true, slotNumber: true, consultationMode: true, serialNumber: true },
                   },
                 },
               });
               if (!doctor || doctor.status !== "ACTIVE") {
                 throw new AppointmentStatusUpdateError("SLOT_FULL", "The doctor is no longer available for this appointment.");
               }
-              const slots = buildAppointmentSlots({
-                date,
-                schedules: doctor.schedules,
-                overrides: doctor.availability,
-                bookings: doctor.appointments,
-              });
-              const slot = findSlot(slots, current.startTime);
-              if (!slot || slot.available <= 0) {
-                throw new AppointmentStatusUpdateError(
-                  "SLOT_FULL",
-                  "This slot is already full. Reschedule this request before confirming it.",
-                );
-              }
               const appointmentsAtTime = doctor.appointments.filter((appointment) => appointment.startTime === current.startTime);
-              const reservedSlotNumber = nextCapacitySlotNumber(appointmentsAtTime, slot.capacity);
-              if (reservedSlotNumber === null) {
-                throw new AppointmentStatusUpdateError(
-                  "SLOT_FULL",
-                  "This slot is already full. Reschedule this request before confirming it.",
-                );
+
+              if (current.consultationMode === "OFFLINE") {
+                const offlineSessions = buildOfflineChamberSessions({
+                  date,
+                  schedules: doctor.schedules,
+                  overrides: doctor.availability,
+                  bookings: doctor.appointments,
+                });
+                const chamber = findOfflineChamberSession(offlineSessions, current.startTime);
+                if (chamber && chamber.remaining <= 0) {
+                  throw new AppointmentStatusUpdateError(
+                    "SLOT_FULL",
+                    "This chamber session is already full. Reschedule this request before confirming it.",
+                  );
+                }
+                const targetCapacity = chamber?.capacity ?? 50;
+                const reservedSlotNumber =
+                  nextCapacitySlotNumber(appointmentsAtTime, targetCapacity) ?? nextFreePositiveSlotNumber(appointmentsAtTime);
+                slotNumber = reservedSlotNumber;
+              } else {
+                const slots = buildAppointmentSlots({
+                  date,
+                  schedules: doctor.schedules,
+                  overrides: doctor.availability,
+                  bookings: doctor.appointments,
+                  mode: "ONLINE",
+                });
+                const slot = findSlot(slots, current.startTime);
+                if (!slot) {
+                  const sameTimeOnlineConfirmed = appointmentsAtTime.filter(
+                    (appointment) => appointment.consultationMode !== "OFFLINE" && appointmentConsumesCapacity(appointment.status),
+                  ).length;
+                  if (sameTimeOnlineConfirmed > 0) {
+                    throw new AppointmentStatusUpdateError(
+                      "SLOT_FULL",
+                      "This slot is already full. Reschedule this request before confirming it.",
+                    );
+                  }
+                  slotNumber = nextFreePositiveSlotNumber(appointmentsAtTime);
+                } else {
+                  if (slot.available <= 0) {
+                    throw new AppointmentStatusUpdateError(
+                      "SLOT_FULL",
+                      "This slot is already full. Reschedule this request before confirming it.",
+                    );
+                  }
+                  let reservedSlotNumber = nextCapacitySlotNumber(appointmentsAtTime, slot.capacity);
+                  if (reservedSlotNumber === null) {
+                    reservedSlotNumber = nextFreePositiveSlotNumber(appointmentsAtTime);
+                  }
+                  slotNumber = reservedSlotNumber;
+                }
               }
-              slotNumber = reservedSlotNumber;
             } else if (statusRaw === "CANCELLED" || statusRaw === "NO_SHOW") {
               const otherAppointments = await tx.appointment.findMany({
                 where: {
@@ -125,6 +178,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
               slotNumber = nextNonCapacitySlotNumber(otherAppointments);
             }
 
+            const shouldUpdateMeeting =
+              statusRaw === "CONFIRMED" &&
+              current.consultationMode === "ONLINE" &&
+              hasMeetingField;
+
             const now = new Date();
             const updated = await tx.appointment.update({
               where: { id: appointmentId },
@@ -133,11 +191,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                 slotNumber,
                 updatedById: session.user.id,
                 ...(statusRaw === "CHECKED_IN" ? { checkedInAt: now } : {}),
-                ...(statusRaw === "IN_CONSULTATION" ? { consultationStartedAt: now } : {}),
-                ...(statusRaw === "COMPLETED" ? { completedAt: now } : {}),
+                ...(statusRaw === "IN_CONSULTATION" ? { checkedInAt: current.checkedInAt ?? now, consultationStartedAt: now } : {}),
+                ...(statusRaw === "COMPLETED"
+                  ? {
+                      checkedInAt: current.checkedInAt ?? now,
+                      consultationStartedAt: current.consultationStartedAt ?? now,
+                      completedAt: now,
+                    }
+                  : {}),
                 ...(statusRaw === "CANCELLED" ? { cancelledAt: now, cancellationReason } : {}),
+                ...(shouldUpdateMeeting
+                  ? {
+                      meetingUrl: validatedMeeting.value,
+                      meetingNotes,
+                    }
+                  : {}),
               },
-              select: { userId: true, code: true, status: true },
+              select: {
+                userId: true,
+                code: true,
+                status: true,
+                consultationMode: true,
+                meetingUrl: true,
+              },
             });
 
             return { appointment: updated, from: current.status };
@@ -161,9 +237,46 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (!result) throw new AppointmentStatusUpdateError("NOT_FOUND", "Appointment not found.");
-    await writeAuditLog({ actorId: session.user.id, action: "STATUS_CHANGE", department: "HEALTHCARE", targetType: "Appointment", targetId: appointmentId, metadata: { from: result.from, to: statusRaw, cancellationReason }, ipAddress: clientIp(request), userAgent: userAgent(request) });
-    await createDashboardNotification({ userId: result.appointment.userId, dedupeKey: `appointment:${appointmentId}:status:${statusRaw}`, kind: statusRaw === "CANCELLED" ? "WARNING" : statusRaw === "COMPLETED" ? "SUCCESS" : "INFO", department: "HEALTHCARE", title: `Appointment ${statusRaw.replaceAll("_", " ").toLowerCase()}`, message: result.appointment.code, href: `/dashboard/healthcare/appointments/${appointmentId}` });
-    return appointmentRedirect(request, path, "success", `Appointment status changed to ${statusRaw.replaceAll("_", " ").toLowerCase()}.`);
+    const attachedPlatform =
+      result.appointment.consultationMode === "ONLINE" && result.appointment.meetingUrl
+        ? meetingPlatformLabel(result.appointment.meetingUrl)
+        : null;
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: "STATUS_CHANGE",
+      department: "HEALTHCARE",
+      targetType: "Appointment",
+      targetId: appointmentId,
+      metadata: {
+        from: result.from,
+        to: statusRaw,
+        cancellationReason,
+        ...(attachedPlatform ? { meetingPlatform: attachedPlatform } : {}),
+      },
+      ipAddress: clientIp(request),
+      userAgent: userAgent(request),
+    });
+    await createDashboardNotification({
+      userId: result.appointment.userId,
+      dedupeKey: `appointment:${appointmentId}:status:${statusRaw}`,
+      kind: statusRaw === "CANCELLED" ? "WARNING" : statusRaw === "COMPLETED" ? "SUCCESS" : "INFO",
+      department: "HEALTHCARE",
+      title: `Appointment ${statusRaw.replaceAll("_", " ").toLowerCase()}`,
+      message: attachedPlatform
+        ? `${result.appointment.code} · Join via ${attachedPlatform}`
+        : result.appointment.code,
+      href: `/dashboard/healthcare/appointments/${appointmentId}`,
+    });
+    return appointmentRedirect(
+      request,
+      path,
+      "success",
+      attachedPlatform
+        ? `Appointment confirmed and ${attachedPlatform} link shared with the patient.`
+        : statusRaw === "COMPLETED"
+          ? "Patient visit marked as done and removed from the active queue."
+          : `Appointment status changed to ${statusRaw.replaceAll("_", " ").toLowerCase()}.`,
+    );
   } catch (error) {
     if (error instanceof AppointmentStatusUpdateError) {
       const destination = error.code === "NOT_FOUND" ? "/admin/healthcare/appointments" : path;

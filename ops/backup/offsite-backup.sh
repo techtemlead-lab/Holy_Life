@@ -114,6 +114,15 @@ cp --preserve=mode,timestamps "$COMPOSE_FILE" "$STAGE/release/compose.production
 [[ -f "$APP_DIR/releases/current.env" ]] && cp "$APP_DIR/releases/current.env" "$STAGE/release/current.env"
 [[ -f "$APP_DIR/releases/previous.env" ]] && cp "$APP_DIR/releases/previous.env" "$STAGE/release/previous.env"
 
+UPLOAD_BACKUP_DIR="${UPLOAD_BACKUP_DIR:-$APP_DIR/storage/uploads}"
+FILES_INCLUDED=false
+if [[ -d "$UPLOAD_BACKUP_DIR" ]] && [[ -n "$(find "$UPLOAD_BACKUP_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+  printf '[backup] Staging uploaded files from %s...\n' "$UPLOAD_BACKUP_DIR"
+  mkdir -p "$STAGE/files"
+  cp -a "$UPLOAD_BACKUP_DIR/." "$STAGE/files/"
+  FILES_INCLUDED=true
+fi
+
 cat > "$STAGE/manifest.json" <<JSON
 {
   "application": "Holy Life",
@@ -122,6 +131,7 @@ cat > "$STAGE/manifest.json" <<JSON
   "database": "$POSTGRES_DB",
   "databaseSha256": "$DB_SHA256",
   "databaseBytes": $DB_BYTES,
+  "filesIncluded": $FILES_INCLUDED,
   "release": "$RELEASE"
 }
 JSON

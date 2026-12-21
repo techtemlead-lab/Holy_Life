@@ -63,6 +63,7 @@ enum AuditAction {
   EXPORT
   LOGIN_FAILED
   ACCOUNT_LOCKED
+  PAGE_VIEW
 }
 
 enum VerificationPurpose {
@@ -158,6 +159,17 @@ enum ScheduleOverrideKind {
   AVAILABLE
   BLOCKED
   LEAVE
+}
+
+enum AppointmentConsultationMode {
+  OFFLINE
+  ONLINE
+}
+
+enum ScheduleConsultationMode {
+  BOTH
+  OFFLINE
+  ONLINE
 }
 
 enum PrescriptionStatus {
@@ -1053,39 +1065,41 @@ model DoctorProfileImage {
 }
 
 model DoctorSchedule {
-  id           String        @id @default(cuid())
-  doctorId     String
-  weekday      Int
-  startTime    String
-  endTime      String
-  slotMinutes  Int           @default(30)
-  maxPatients  Int           @default(1)
-  breakStart   String?
-  breakEnd     String?
-  isActive     Boolean       @default(true)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id               String                   @id @default(cuid())
+  doctorId         String
+  weekday          Int
+  startTime        String
+  endTime          String
+  slotMinutes      Int                      @default(30)
+  maxPatients      Int                      @default(1)
+  consultationMode ScheduleConsultationMode @default(BOTH)
+  breakStart       String?
+  breakEnd         String?
+  isActive         Boolean                  @default(true)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
 
-  doctor       DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  doctor           DoctorProfile            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   @@unique([doctorId, weekday, startTime, endTime])
   @@index([doctorId, weekday, isActive])
 }
 
 model DoctorAvailabilityOverride {
-  id           String               @id @default(cuid())
-  doctorId     String
-  date         DateTime             @db.Date
-  kind         ScheduleOverrideKind
-  startTime    String?
-  endTime      String?
-  slotMinutes  Int?
-  maxPatients  Int?
-  reason       String?
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
+  id               String                   @id @default(cuid())
+  doctorId         String
+  date             DateTime                 @db.Date
+  kind             ScheduleOverrideKind
+  startTime        String?
+  endTime          String?
+  slotMinutes      Int?
+  maxPatients      Int?
+  consultationMode ScheduleConsultationMode @default(BOTH)
+  reason           String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
 
-  doctor       DoctorProfile        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  doctor           DoctorProfile            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   @@index([doctorId, date, kind])
 }
@@ -1139,6 +1153,9 @@ model Appointment {
   patientEmail       String?
   status             AppointmentStatus        @default(PENDING)
   source             AppointmentSource        @default(PUBLIC)
+  consultationMode   AppointmentConsultationMode @default(OFFLINE)
+  meetingUrl         String?
+  meetingNotes       String?
   paymentStatus      AppointmentPaymentStatus @default(UNPAID)
   fee                Decimal                  @default(0) @db.Decimal(10, 2)
   checkedInAt        DateTime?
@@ -1812,6 +1829,8 @@ model Course {
   isFeatured         Boolean      @default(false)
   allowSelfEnrollment Boolean     @default(true)
   certificateEnabled Boolean      @default(true)
+  isFinished         Boolean      @default(false)
+  finishedAt         DateTime?
   estimatedMinutes   Int          @default(0)
   displayOrder       Int          @default(0)
   publishedAt        DateTime?

@@ -1,17 +1,29 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type PaymentGatewayAttemptStatus } from "@/generated/prisma/client";
+import { writeAuditLog } from "@/lib/auth/audit";
+import { applyStockDelta } from "@/lib/commerce/stock";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { recordVerifiedGatewayPaymentInTransaction } from "@/lib/finance/service";
-import { paymentGatewayConfig, requireBkashConfig, requireSslCommerzConfig, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
-import { createBkashPayment, executeBkashPayment, queryBkashPayment, type BkashPaymentResponse } from "@/lib/payments/gateway/bkash";
+import { isUncompletedExternalGatewayTx } from "@/lib/finance/status";
+import { paymentGatewayConfig, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
+import { createBkashPayment, executeBkashPayment, queryBkashPayment, runWithBkashConfig, type BkashPaymentResponse } from "@/lib/payments/gateway/bkash";
+import {
+  listActiveRuntimeGateways,
+  resolveBkashRuntimeConfig,
+  resolveDoctorProfileIdForAccount,
+  resolveSslCommerzRuntimeConfig,
+} from "@/lib/payments/gateway/runtime";
 import {
   createSslCommerzSession,
   querySslCommerzTransaction,
+  runWithSslCommerzConfig,
   type SslCommerzValidation,
   validateSslCommerzTransaction,
 } from "@/lib/payments/gateway/sslcommerz";
 import { gatewayAmount, gatewayEvidenceIssue, normalizedCurrency } from "@/lib/payments/gateway/validation";
+
+export { executeGatewayRefundForAccount, selectGatewayRefundTarget } from "@/lib/payments/gateway/refund";
 
 export class PaymentGatewayError extends Error {}
 
@@ -72,7 +84,8 @@ async function createSslCommerzPaymentGatewayAttempt(input: {
   idempotencyKey: string;
   billing: BillingInput;
 }) {
-  const config = requireSslCommerzConfig();
+  const doctorProfileId = await resolveDoctorProfileIdForAccount(input.accountId);
+  const config = await resolveSslCommerzRuntimeConfig({ doctorProfileId });
   const amount = gatewayAmount(input.amount);
 
   const prepareAttempt = () => serializable(async (tx) => {
@@ -93,11 +106,29 @@ async function createSslCommerzPaymentGatewayAttempt(input: {
             phoneVerifiedAt: true,
           },
         },
-        transactions: { select: { amount: true, type: true, status: true } },
+        transactions: {
+          select: {
+            amount: true,
+            type: true,
+            status: true,
+            method: true,
+            transactionReference: true,
+            note: true,
+          },
+        },
       },
     });
     if (!account) throw new PaymentGatewayError("Payment account was not found.");
     if (account.status === "REFUNDED") throw new PaymentGatewayError("A refunded account cannot accept payment.");
+    if (account.domain === "COMMERCE" && account.referenceType === "CommerceOrder") {
+      const commerceOrder = await tx.commerceOrder.findUnique({
+        where: { id: account.referenceId },
+        select: { status: true },
+      });
+      if (commerceOrder?.status === "CANCELLED") {
+        throw new PaymentGatewayError("A cancelled order cannot accept online payment.");
+      }
+    }
     if (normalizedCurrency(account.currency) !== "BDT") {
       throw new PaymentGatewayError("SSLCOMMERZ payments are enabled only for BDT accounts.");
     }
@@ -126,7 +157,13 @@ async function createSslCommerzPaymentGatewayAttempt(input: {
       const value = Number(transaction.amount);
       if (transaction.type === "PAYMENT" && transaction.status === "VERIFIED") verifiedPayments += value;
       if (transaction.type === "REFUND" && transaction.status === "VERIFIED") verifiedRefunds += value;
-      if (transaction.type === "PAYMENT" && transaction.status === "PENDING") pendingPayments += value;
+      if (
+        transaction.type === "PAYMENT" &&
+        transaction.status === "PENDING" &&
+        !isUncompletedExternalGatewayTx(transaction)
+      ) {
+        pendingPayments += value;
+      }
     }
     const outstanding = Math.max(0, Number(account.amountDue) - Math.max(0, verifiedPayments - verifiedRefunds));
     const available = Math.max(0, outstanding - pendingPayments);
@@ -198,24 +235,26 @@ async function createSslCommerzPaymentGatewayAttempt(input: {
   }
 
   try {
-    const session = await createSslCommerzSession({
-      transactionId: prepared.attempt.providerTransactionId,
-      amount,
-      currency: "BDT",
-      attemptId: prepared.attempt.id,
-      accountId: prepared.account.id,
-      customer: {
-        ...prepared.customer,
-        addressLine1: input.billing.addressLine1,
-        city: input.billing.city,
-        district: input.billing.district,
-        postalCode: input.billing.postalCode,
-      },
-      product: {
-        name: prepared.account.description,
-        ...productProfile(prepared.account.domain),
-      },
-    });
+    const session = await runWithSslCommerzConfig(config, () =>
+      createSslCommerzSession({
+        transactionId: prepared.attempt.providerTransactionId,
+        amount,
+        currency: "BDT",
+        attemptId: prepared.attempt.id,
+        accountId: prepared.account.id,
+        customer: {
+          ...prepared.customer,
+          addressLine1: input.billing.addressLine1,
+          city: input.billing.city,
+          district: input.billing.district,
+          postalCode: input.billing.postalCode,
+        },
+        product: {
+          name: prepared.account.description,
+          ...productProfile(prepared.account.domain),
+        },
+      }),
+    );
 
     return await db.paymentGatewayAttempt.update({
       where: { id: prepared.attempt.id },
@@ -249,7 +288,8 @@ async function createBkashPaymentGatewayAttempt(input: {
   idempotencyKey: string;
   billing: BillingInput;
 }) {
-  const config = requireBkashConfig();
+  const doctorProfileId = await resolveDoctorProfileIdForAccount(input.accountId);
+  const config = await resolveBkashRuntimeConfig({ doctorProfileId });
   const amount = gatewayAmount(input.amount);
   const providerKey = `bkash:${input.idempotencyKey}`.slice(0, 200);
 
@@ -271,11 +311,29 @@ async function createBkashPaymentGatewayAttempt(input: {
             phoneVerifiedAt: true,
           },
         },
-        transactions: { select: { amount: true, type: true, status: true } },
+        transactions: {
+          select: {
+            amount: true,
+            type: true,
+            status: true,
+            method: true,
+            transactionReference: true,
+            note: true,
+          },
+        },
       },
     });
     if (!account) throw new PaymentGatewayError("Payment account was not found.");
     if (account.status === "REFUNDED") throw new PaymentGatewayError("A refunded account cannot accept payment.");
+    if (account.domain === "COMMERCE" && account.referenceType === "CommerceOrder") {
+      const commerceOrder = await tx.commerceOrder.findUnique({
+        where: { id: account.referenceId },
+        select: { status: true },
+      });
+      if (commerceOrder?.status === "CANCELLED") {
+        throw new PaymentGatewayError("A cancelled order cannot accept online payment.");
+      }
+    }
     if (normalizedCurrency(account.currency) !== "BDT") {
       throw new PaymentGatewayError("bKash online payments are enabled only for BDT accounts.");
     }
@@ -296,7 +354,13 @@ async function createBkashPaymentGatewayAttempt(input: {
       const value = Number(transaction.amount);
       if (transaction.type === "PAYMENT" && transaction.status === "VERIFIED") verifiedPayments += value;
       if (transaction.type === "REFUND" && transaction.status === "VERIFIED") verifiedRefunds += value;
-      if (transaction.type === "PAYMENT" && transaction.status === "PENDING") pendingPayments += value;
+      if (
+        transaction.type === "PAYMENT" &&
+        transaction.status === "PENDING" &&
+        !isUncompletedExternalGatewayTx(transaction)
+      ) {
+        pendingPayments += value;
+      }
     }
     const outstanding = Math.max(0, Number(account.amountDue) - Math.max(0, verifiedPayments - verifiedRefunds));
     const available = Math.max(0, outstanding - pendingPayments);
@@ -358,12 +422,14 @@ async function createBkashPaymentGatewayAttempt(input: {
   }
 
   try {
-    const created = await createBkashPayment({
-      merchantInvoiceNumber: prepared.attempt.providerTransactionId,
-      payerReference: input.userId,
-      amount,
-      currency: "BDT",
-    });
+    const created = await runWithBkashConfig(config, () =>
+      createBkashPayment({
+        merchantInvoiceNumber: prepared.attempt.providerTransactionId,
+        payerReference: input.userId,
+        amount,
+        currency: "BDT",
+      }),
+    );
 
     return await db.paymentGatewayAttempt.update({
       where: { id: prepared.attempt.id },
@@ -459,6 +525,27 @@ export async function applySslCommerzValidation(input: {
       return { attempt: updated, credited: false, alreadyComplete: false };
     }
 
+    if (attempt.account.domain === "COMMERCE" && attempt.account.referenceType === "CommerceOrder") {
+      const commerceOrder = await tx.commerceOrder.findUnique({
+        where: { id: attempt.account.referenceId },
+        select: { status: true },
+      });
+      if (commerceOrder?.status === "CANCELLED") {
+        const updated = await tx.paymentGatewayAttempt.update({
+          where: { id: attempt.id },
+          data: {
+            ...validationData,
+            status: "REVIEW_REQUIRED",
+            reviewReason: "ORDER_ALREADY_CANCELLED",
+            failureReason: null,
+            sessionKey: null,
+            gatewayUrl: null,
+          },
+        });
+        return { attempt: updated, credited: false, alreadyComplete: false };
+      }
+    }
+
     const reference = input.validation.bank_tran_id || input.validation.val_id || attempt.providerTransactionId;
     const finance = await recordVerifiedGatewayPaymentInTransaction(tx, {
       accountId: attempt.accountId,
@@ -524,6 +611,10 @@ export async function applySslCommerzValidation(input: {
 }
 
 export async function validateAndApplySslCommerz(input: { providerTransactionId: string; validationId: string }) {
+  const attempt = await db.paymentGatewayAttempt.findUnique({
+    where: { providerTransactionId: input.providerTransactionId },
+    select: { accountId: true },
+  });
   await db.paymentGatewayAttempt.updateMany({
     where: {
       providerTransactionId: input.providerTransactionId,
@@ -531,7 +622,11 @@ export async function validateAndApplySslCommerz(input: { providerTransactionId:
     },
     data: { status: "VALIDATING" },
   });
-  const validation = await validateSslCommerzTransaction(input.validationId);
+  const doctorProfileId = attempt ? await resolveDoctorProfileIdForAccount(attempt.accountId) : null;
+  const runtimeCfg = await resolveSslCommerzRuntimeConfig({ doctorProfileId });
+  const validation = await runWithSslCommerzConfig(runtimeCfg, () =>
+    validateSslCommerzTransaction(input.validationId),
+  );
   return applySslCommerzValidation({ providerTransactionId: input.providerTransactionId, validation });
 }
 
@@ -595,6 +690,26 @@ export async function applyBkashPaymentResult(input: {
         },
       });
       return { attempt: updated, credited: false, alreadyComplete: false };
+    }
+
+    if (attempt.account.domain === "COMMERCE" && attempt.account.referenceType === "CommerceOrder") {
+      const commerceOrder = await tx.commerceOrder.findUnique({
+        where: { id: attempt.account.referenceId },
+        select: { status: true },
+      });
+      if (commerceOrder?.status === "CANCELLED") {
+        const updated = await tx.paymentGatewayAttempt.update({
+          where: { id: attempt.id },
+          data: {
+            ...evidence,
+            status: "REVIEW_REQUIRED",
+            reviewReason: "ORDER_ALREADY_CANCELLED",
+            failureReason: null,
+            gatewayUrl: null,
+          },
+        });
+        return { attempt: updated, credited: false, alreadyComplete: false };
+      }
     }
 
     const finance = await recordVerifiedGatewayPaymentInTransaction(tx, {
@@ -673,12 +788,15 @@ export async function executeAndApplyBkash(providerPaymentId: string) {
     data: { status: "VALIDATING" },
   });
 
+  const doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
+  const runtimeCfg = await resolveBkashRuntimeConfig({ doctorProfileId });
+
   let payment: BkashPaymentResponse;
   try {
-    payment = await executeBkashPayment(providerPaymentId);
+    payment = await runWithBkashConfig(runtimeCfg, () => executeBkashPayment(providerPaymentId));
   } catch (executeError) {
     try {
-      payment = await queryBkashPayment(providerPaymentId);
+      payment = await runWithBkashConfig(runtimeCfg, () => queryBkashPayment(providerPaymentId));
     } catch {
       throw new PaymentGatewayError(
         executeError instanceof Error ? executeError.message : "bKash payment execution could not be confirmed.",
@@ -754,18 +872,28 @@ export async function revalidateGatewayAttempt(attemptId: string) {
 
   if (attempt.provider === "BKASH") {
     if (!attempt.providerPaymentId) throw new PaymentGatewayError("bKash payment id is missing from this attempt.");
-    const payment = await queryBkashPayment(attempt.providerPaymentId);
+    const doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
+    const runtimeCfg = await resolveBkashRuntimeConfig({ doctorProfileId });
+    const payment = await runWithBkashConfig(runtimeCfg, () =>
+      queryBkashPayment(attempt.providerPaymentId),
+    );
     if (payment.statusCode !== "0000" || (payment.transactionStatus ?? "").trim().toLowerCase() !== "completed") {
       throw new PaymentGatewayError(payment.statusMessage || "bKash does not report a completed transaction yet.");
     }
     return applyBkashPaymentResult({ providerPaymentId: attempt.providerPaymentId, payment });
   }
 
+  const doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
+  const sslCfg = await resolveSslCommerzRuntimeConfig({ doctorProfileId });
   let validation: SslCommerzValidation | null = null;
   if (attempt.validationId) {
-    validation = await validateSslCommerzTransaction(attempt.validationId);
+    validation = await runWithSslCommerzConfig(sslCfg, () =>
+      validateSslCommerzTransaction(attempt.validationId!),
+    );
   } else {
-    validation = await querySslCommerzTransaction(attempt.providerTransactionId);
+    validation = await runWithSslCommerzConfig(sslCfg, () =>
+      querySslCommerzTransaction(attempt.providerTransactionId),
+    );
   }
   if (!validation?.val_id) throw new PaymentGatewayError("SSLCOMMERZ does not report a completed transaction yet.");
   return applySslCommerzValidation({ providerTransactionId: attempt.providerTransactionId, validation });
@@ -778,9 +906,306 @@ function enabledGatewayProviders(): PaymentGatewayProviderCode[] {
   return [];
 }
 
+/**
+ * Verifies a bKash server-to-server IPN notification by querying bKash directly;
+ * raw IPN payloads are treated strictly as advisory triggers and never credit the ledger.
+ */
+export async function verifyAndApplyBkashFromIpn(input: {
+  paymentId?: string | null;
+  merchantInvoiceNumber?: string | null;
+  advisoryStatus?: string | null;
+}) {
+  const paymentId = input.paymentId?.trim() || null;
+  const invoice = input.merchantInvoiceNumber?.trim() || null;
+  if (!paymentId && !invoice) {
+    return { matched: false as const, status: "UNKNOWN" as const, alreadyComplete: false };
+  }
+
+  const attempt = await db.paymentGatewayAttempt.findFirst({
+    where: {
+      provider: "BKASH",
+      ...(paymentId ? { providerPaymentId: paymentId } : { providerTransactionId: invoice! }),
+    },
+  });
+  if (!attempt) {
+    return { matched: false as const, status: "UNKNOWN" as const, alreadyComplete: false };
+  }
+  if (attempt.status === "SUCCEEDED") {
+    return { matched: true as const, status: "SUCCEEDED" as const, alreadyComplete: true };
+  }
+  if (!attempt.providerPaymentId) {
+    return { matched: true as const, status: attempt.status, alreadyComplete: false };
+  }
+
+  await db.paymentGatewayAttempt.updateMany({
+    where: {
+      id: attempt.id,
+      status: { in: ["CREATED", "SESSION_CREATED", "VALIDATING", "REVIEW_REQUIRED"] },
+    },
+    data: { status: "VALIDATING" },
+  });
+
+  const doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
+  const runtimeCfg = await resolveBkashRuntimeConfig({ doctorProfileId });
+  const payment = await runWithBkashConfig(runtimeCfg, () =>
+    queryBkashPayment(attempt.providerPaymentId),
+  );
+  if (payment.statusCode === "0000" && (payment.transactionStatus ?? "").trim().toLowerCase() === "completed") {
+    const result = await applyBkashPaymentResult({
+      providerPaymentId: attempt.providerPaymentId,
+      payment,
+    });
+    return {
+      matched: true as const,
+      status: result.attempt.status,
+      alreadyComplete: result.alreadyComplete,
+    };
+  }
+
+  const normalizedAdvisory = (input.advisoryStatus ?? "").trim().toLowerCase();
+  if (normalizedAdvisory === "cancelled" || normalizedAdvisory === "canceled") {
+    await markBkashGatewayAttemptTerminal({
+      providerPaymentId: attempt.providerPaymentId,
+      status: "CANCELLED",
+      reason: "bKash IPN reported payment cancellation.",
+    });
+    return { matched: true as const, status: "CANCELLED" as const, alreadyComplete: false };
+  }
+  if (["failed", "failure", "expired"].includes(normalizedAdvisory)) {
+    await markBkashGatewayAttemptTerminal({
+      providerPaymentId: attempt.providerPaymentId,
+      status: "FAILED",
+      reason: `bKash IPN reported status: ${normalizedAdvisory}`,
+    });
+    return { matched: true as const, status: "FAILED" as const, alreadyComplete: false };
+  }
+
+  return { matched: true as const, status: attempt.status, alreadyComplete: false };
+}
+
+export function isAbandonedOnlineOrderEligible(input: {
+  orderStatus: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  orderCreatedAt: Date;
+  cutoff: Date;
+  now: Date;
+  graceMs?: number;
+  account: {
+    paidAmount: number | { toString(): string };
+    openingPaidAmount: number | { toString(): string };
+    transactions: Array<{ type: string; status: string }>;
+    gatewayAttempts: Array<{ status: string; expiresAt: Date; updatedAt: Date }>;
+  } | null;
+}): { eligible: boolean; reason?: string } {
+  if (input.paymentMethod !== "ONLINE_GATEWAY") {
+    return { eligible: false, reason: "NOT_ONLINE_GATEWAY" };
+  }
+  if (input.orderStatus !== "PENDING") {
+    return { eligible: false, reason: "ORDER_NOT_PENDING" };
+  }
+  if (input.paymentStatus !== "UNPAID") {
+    return { eligible: false, reason: "PAYMENT_NOT_UNPAID" };
+  }
+  if (input.orderCreatedAt > input.cutoff) {
+    return { eligible: false, reason: "WITHIN_ORDER_WINDOW" };
+  }
+
+  if (input.account) {
+    if (
+      Number(input.account.paidAmount.toString()) > 0.001 ||
+      Number(input.account.openingPaidAmount.toString()) > 0.001
+    ) {
+      return { eligible: false, reason: "ACCOUNT_HAS_PAID_BALANCE" };
+    }
+
+    const hasBlockingTransaction = input.account.transactions.some(
+      (tx) => tx.type === "PAYMENT" && (tx.status === "PENDING" || tx.status === "VERIFIED"),
+    );
+    if (hasBlockingTransaction) {
+      return { eligible: false, reason: "HAS_ACTIVE_OR_VERIFIED_PAYMENT" };
+    }
+
+    const graceMs = input.graceMs ?? 5 * 60_000;
+    const graceCutoff = input.now.getTime() - graceMs;
+    const blockingStatuses = new Set(["CREATED", "SESSION_CREATED", "VALIDATING", "REVIEW_REQUIRED", "SUCCEEDED"]);
+    const terminalStatuses = new Set(["FAILED", "CANCELLED", "EXPIRED"]);
+
+    for (const attempt of input.account.gatewayAttempts) {
+      if (blockingStatuses.has(attempt.status)) {
+        return { eligible: false, reason: `ACTIVE_ATTEMPT_${attempt.status}` };
+      }
+      if (!terminalStatuses.has(attempt.status) && attempt.expiresAt > input.now) {
+        return { eligible: false, reason: "ATTEMPT_NOT_EXPIRED" };
+      }
+      if (attempt.updatedAt.getTime() > graceCutoff) {
+        return { eligible: false, reason: "RECENT_ATTEMPT_GRACE_WINDOW" };
+      }
+    }
+  }
+
+  return { eligible: true };
+}
+
+/**
+ * Cancels abandoned unpaid ONLINE_GATEWAY orders past the expiry cutoff
+ * and restores deducted product stock inside Serializable transactions.
+ */
+export async function cancelAbandonedOnlineOrders(options?: { now?: Date }) {
+  if (paymentGatewayConfig.abandonedOrderMinutes <= 0) {
+    return { scanned: 0, cancelled: 0, failed: 0 };
+  }
+
+  const now = options?.now ?? new Date();
+  const cutoff = new Date(now.getTime() - paymentGatewayConfig.abandonedOrderMinutes * 60_000);
+
+  const candidates = await db.commerceOrder.findMany({
+    where: {
+      paymentMethod: "ONLINE_GATEWAY",
+      status: "PENDING",
+      paymentStatus: "UNPAID",
+      createdAt: { lte: cutoff },
+    },
+    select: { id: true },
+    orderBy: { createdAt: "asc" },
+    take: paymentGatewayConfig.abandonedOrderBatchSize,
+  });
+
+  let cancelled = 0;
+  let failed = 0;
+
+  for (const candidate of candidates) {
+    try {
+      const outcome = await serializable(async (tx) => {
+        const order = await tx.commerceOrder.findUnique({
+          where: { id: candidate.id },
+          include: { items: true },
+        });
+        if (!order) return null;
+
+        const account = await tx.paymentAccount.findUnique({
+          where: {
+            domain_referenceType_referenceId: {
+              domain: "COMMERCE",
+              referenceType: "CommerceOrder",
+              referenceId: order.id,
+            },
+          },
+          select: {
+            id: true,
+            paidAmount: true,
+            openingPaidAmount: true,
+            transactions: { select: { type: true, status: true } },
+            gatewayAttempts: { select: { status: true, expiresAt: true, updatedAt: true } },
+          },
+        });
+
+        const eligibility = isAbandonedOnlineOrderEligible({
+          orderStatus: order.status,
+          paymentStatus: order.paymentStatus,
+          paymentMethod: order.paymentMethod,
+          orderCreatedAt: order.createdAt,
+          cutoff,
+          now,
+          account,
+        });
+        if (!eligibility.eligible) return null;
+
+        const existingReversals = await tx.stockMovement.count({
+          where: { referenceType: "CommerceOrderCancellation", referenceId: order.id },
+        });
+        if (existingReversals === 0) {
+          for (const item of order.items) {
+            const variant = await tx.productVariant.findUnique({ where: { id: item.variantId } });
+            if (!variant) {
+              throw new PaymentGatewayError(`Variant ${item.sku} was not found while auto-restocking ${order.code}.`);
+            }
+            const balanceAfter = applyStockDelta(variant.stockOnHand, item.quantity);
+            await tx.productVariant.update({ where: { id: variant.id }, data: { stockOnHand: balanceAfter } });
+            await tx.stockMovement.create({
+              data: {
+                variantId: variant.id,
+                type: "SALE_REVERSAL",
+                quantity: item.quantity,
+                balanceAfter,
+                referenceType: "CommerceOrderCancellation",
+                referenceId: order.id,
+                note: `Auto-restocked after abandoned online payment expired for ${order.code}`,
+                createdById: null,
+              },
+            });
+          }
+        }
+
+        await tx.commerceOrder.update({
+          where: { id: order.id },
+          data: {
+            status: "CANCELLED",
+            cancelledAt: now,
+            cancellationReason: "Automatically cancelled because online payment was not completed before expiry.",
+          },
+        });
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: "PENDING",
+            toStatus: "CANCELLED",
+            actorId: null,
+            note: "Automatically cancelled and restocked after online payment expired.",
+          },
+        });
+
+        return {
+          orderId: order.id,
+          userId: order.userId,
+          code: order.code,
+          restockedItemCount: existingReversals === 0 ? order.items.length : 0,
+        };
+      });
+
+      if (!outcome) continue;
+      cancelled += 1;
+
+      await createDashboardNotification({
+        userId: outcome.userId,
+        dedupeKey: `order:${outcome.orderId}:auto-cancelled`,
+        kind: "WARNING",
+        department: "COMMERCE",
+        title: "Unpaid online order expired",
+        message: `${outcome.code} was cancelled and items were returned to stock because online payment was not completed.`,
+        href: "/dashboard/shopping/orders",
+      });
+
+      await writeAuditLog({
+        actorId: null,
+        action: "STATUS_CHANGE",
+        department: "COMMERCE",
+        targetType: "CommerceOrder",
+        targetId: outcome.orderId,
+        metadata: {
+          reason: "ABANDONED_ONLINE_PAYMENT_EXPIRED",
+          code: outcome.code,
+          restockedItemCount: outcome.restockedItemCount,
+        },
+      });
+    } catch (error) {
+      failed += 1;
+      console.error("Abandoned online order cancellation failed", candidate.id, error);
+    }
+  }
+
+  return { scanned: candidates.length, cancelled, failed };
+}
+
 export async function reconcileGatewayAttempts() {
-  const providers = enabledGatewayProviders();
-  if (!providers.length) return { scanned: 0, completed: 0, review: 0, expired: 0, failed: 0 };
+  const envProviders = enabledGatewayProviders();
+  const runtimeProviders = (await listActiveRuntimeGateways())
+    .map((item) => item.code)
+    .filter((code): code is PaymentGatewayProviderCode => code === "SSLCOMMERZ" || code === "BKASH");
+  const providers = [...new Set<PaymentGatewayProviderCode>([...envProviders, ...runtimeProviders])];
+  if (!providers.length) {
+    return { scanned: 0, completed: 0, review: 0, expired: 0, failed: 0, abandonedOrdersCancelled: 0 };
+  }
 
   const now = new Date();
   const attempts = await db.paymentGatewayAttempt.findMany({
@@ -800,9 +1225,13 @@ export async function reconcileGatewayAttempts() {
 
   for (const attempt of attempts) {
     try {
+      const doctorProfileId = await resolveDoctorProfileIdForAccount(attempt.accountId);
       if (attempt.provider === "BKASH") {
         if (attempt.providerPaymentId) {
-          const payment = await queryBkashPayment(attempt.providerPaymentId);
+          const bkashCfg = await resolveBkashRuntimeConfig({ doctorProfileId });
+          const payment = await runWithBkashConfig(bkashCfg, () =>
+            queryBkashPayment(attempt.providerPaymentId),
+          );
           if (payment.statusCode === "0000" && (payment.transactionStatus ?? "").trim().toLowerCase() === "completed") {
             const result = await applyBkashPaymentResult({
               providerPaymentId: attempt.providerPaymentId,
@@ -814,7 +1243,10 @@ export async function reconcileGatewayAttempts() {
           }
         }
       } else {
-        const validation = await querySslCommerzTransaction(attempt.providerTransactionId);
+        const sslCfg = await resolveSslCommerzRuntimeConfig({ doctorProfileId });
+        const validation = await runWithSslCommerzConfig(sslCfg, () =>
+          querySslCommerzTransaction(attempt.providerTransactionId),
+        );
         if (validation?.val_id) {
           const result = await applySslCommerzValidation({
             providerTransactionId: attempt.providerTransactionId,
@@ -848,6 +1280,16 @@ export async function reconcileGatewayAttempts() {
     }
   }
 
-  return { scanned: attempts.length, completed, review, expired, failed };
+  const abandoned = await cancelAbandonedOnlineOrders({ now });
+  failed += abandoned.failed;
+
+  return {
+    scanned: attempts.length,
+    completed,
+    review,
+    expired,
+    failed,
+    abandonedOrdersCancelled: abandoned.cancelled,
+  };
 }
 

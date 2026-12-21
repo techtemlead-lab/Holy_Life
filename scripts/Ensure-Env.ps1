@@ -6,13 +6,24 @@ if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
 }
 
+function New-RandomHex([int]$ByteCount) {
+    $bytes = New-Object byte[] $ByteCount
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($bytes)
+    } finally {
+        $rng.Dispose()
+    }
+    return ([BitConverter]::ToString($bytes) -replace "-", "").ToLowerInvariant()
+}
+
 function New-HolyLifePassword {
-    return "Hl9!" + [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(20)).ToLowerInvariant()
+    return "Hl9!" + (New-RandomHex 20)
 }
 
 $content = Get-Content ".env" -Raw
-$content = $content.Replace("replace-with-a-long-random-password", [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant())
-$content = $content.Replace("replace-with-at-least-32-random-bytes", [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(48)).ToLowerInvariant())
+$content = $content.Replace("replace-with-a-long-random-password", (New-RandomHex 32))
+$content = $content.Replace("replace-with-at-least-32-random-bytes", (New-RandomHex 48))
 $content = $content.Replace("replace-with-random-owner-password", (New-HolyLifePassword))
 $content = $content.Replace("replace-with-random-member-password", (New-HolyLifePassword))
 

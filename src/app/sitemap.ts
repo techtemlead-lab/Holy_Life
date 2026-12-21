@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { listBlogSitemapPosts } from "@/lib/blog/queries";
 import { db } from "@/lib/db";
 
-const origin = (process.env.APP_URL ?? "https://holylife.techteamlead.com").replace(/\/+$/, "");
+const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 const routes = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1 },

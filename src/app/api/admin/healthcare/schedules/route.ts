@@ -5,7 +5,7 @@ import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { isTimeValue, timeToMinutes } from "@/lib/appointments/time";
-import { formCheckbox, formInteger, formText } from "@/lib/appointments/validation";
+import { formCheckbox, formInteger, formText, readScheduleConsultationMode } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -25,7 +25,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const breakStart = formText(form, "breakStart", 5) || null;
     const breakEnd = formText(form, "breakEnd", 5) || null;
     const slotMinutes = formInteger(form, "slotMinutes", 30, 5, 240);
-    const maxPatients = formInteger(form, "maxPatients", 1, 1, 20);
+    const maxPatients = formInteger(form, "maxPatients", 1, 1, 200);
+    const consultationMode = readScheduleConsultationMode(formText(form, "consultationMode", 20));
     const isActive = formCheckbox(form, "isActive");
     const returnPath = `/admin/healthcare/schedules?doctorId=${encodeURIComponent(doctorId)}`;
 
@@ -73,14 +74,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
       schedule = await db.doctorSchedule.update({
         where: { id: scheduleId },
-        data: { weekday, startTime, endTime, slotMinutes, maxPatients, breakStart, breakEnd, isActive },
+        data: { weekday, startTime, endTime, slotMinutes, maxPatients, consultationMode, breakStart, breakEnd, isActive },
       });
       action = "UPDATE";
     } else {
       schedule = await db.doctorSchedule.upsert({
         where: { doctorId_weekday_startTime_endTime: { doctorId, weekday, startTime, endTime } },
-        update: { slotMinutes, maxPatients, breakStart, breakEnd, isActive },
-        create: { doctorId, weekday, startTime, endTime, slotMinutes, maxPatients, breakStart, breakEnd, isActive },
+        update: { slotMinutes, maxPatients, consultationMode, breakStart, breakEnd, isActive },
+        create: { doctorId, weekday, startTime, endTime, slotMinutes, maxPatients, consultationMode, breakStart, breakEnd, isActive },
       });
       action = existingForKey ? "UPDATE" : "CREATE";
     }
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       department: "HEALTHCARE",
       targetType: "DoctorSchedule",
       targetId: schedule.id,
-      metadata: { doctorId, weekday, startTime, endTime, slotMinutes, maxPatients, breakStart, breakEnd, isActive },
+      metadata: { doctorId, weekday, startTime, endTime, slotMinutes, maxPatients, consultationMode, breakStart, breakEnd, isActive },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });

@@ -42,6 +42,7 @@ export default async function BackupOperationsPage() {
         <SectionCard title="Recovery policy">
           <div className="settings-list">
             <div><span><strong>Encrypted off-site backup</strong><small>Daily, PostgreSQL custom-format dump + release manifest.</small></span></div>
+            <div><span><strong>File backup policy</strong><small>Database-backed media (<code>StoredMediaAsset</code>, <code>DoctorProfileImage</code>, <code>ProductImage</code>, <code>WellnessTransformationImage</code>, <code>AssignmentSubmissionFile</code>) is snapshotted atomically inside the daily dump and verified weekly; any optional host upload directory (<code>UPLOAD_BACKUP_DIR</code>) is staged into the same encrypted Restic archive.</small></span></div>
             <div><span><strong>Retention</strong><small>Last 2 + 7 daily + 4 weekly + 6 monthly + 2 yearly snapshots.</small></span></div>
             <div><span><strong>Restore verification</strong><small>Weekly restore into an isolated temporary database with critical-table checks.</small></span></div>
             <div><span><strong>Repository integrity</strong><small>Weekly restic metadata check with rotating 10% data verification.</small></span></div>

@@ -42,8 +42,11 @@ current_release="$(read_dotenv "$CURRENT_STATE" RELEASE_SHA)"
 app_url="$(read_dotenv "$ENV_FILE" APP_URL)"
 auth_delivery_mode="$(read_dotenv "$ENV_FILE" AUTH_DELIVERY_MODE disabled)"
 messaging_mode="$(read_dotenv "$ENV_FILE" MESSAGING_MODE disabled)"
+sms_provider="$(read_dotenv "$ENV_FILE" SMS_PROVIDER disabled)"
+whatsapp_provider="$(read_dotenv "$ENV_FILE" WHATSAPP_PROVIDER disabled)"
 payment_mode="$(read_dotenv "$ENV_FILE" PAYMENT_GATEWAY_MODE disabled)"
-payment_environment="$(read_dotenv "$ENV_FILE" PAYMENT_GATEWAY_ENVIRONMENT disabled)"
+sslcommerz_environment="$(read_dotenv "$ENV_FILE" SSLCOMMERZ_ENVIRONMENT sandbox)"
+bkash_environment="$(read_dotenv "$ENV_FILE" BKASH_ENVIRONMENT sandbox)"
 
 [[ "$current_release" == "$EXPECTED_RELEASE" ]] || \
   fail "Running release state mismatch: expected $EXPECTED_RELEASE, found $current_release."
@@ -128,8 +131,10 @@ echo
 echo "[final-uat] External-provider boundary"
 echo "AuthDeliveryMode=$auth_delivery_mode"
 echo "MessagingMode=$messaging_mode"
+echo "SmsProvider=$sms_provider"
+echo "WhatsAppProvider=$whatsapp_provider"
 echo "PaymentGatewayMode=$payment_mode"
-echo "PaymentGatewayEnvironment=$payment_environment"
+echo "PaymentGatewayEnvironment=sslcommerz:${sslcommerz_environment},bkash:${bkash_environment}"
 echo "ExternalProviderAcceptance=PRIMARY_SUPER_ADMIN_CLIENT_REVIEW_REQUIRED"
 
 echo

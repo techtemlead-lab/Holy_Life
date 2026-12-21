@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import "./doctor-workspace.css";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { adminNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
-import { hasPermission } from "@/lib/auth/session";
+import { hasPermission, hidesMemberWorkspace, isDoctorOnlyUser } from "@/lib/auth/session";
+import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
 import { filterNavigation } from "@/lib/rbac/navigation";
@@ -30,7 +32,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     requireAdminSession("/admin"),
     getUiPreferences(),
   ]);
+  const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;
+  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const hideMember = hidesMemberWorkspace(session.user);
   const roleName = isOwner
     ? "Super Admin"
     : session.user.roles.find((item) => item.isAdminRole)?.name ?? "Admin";
@@ -43,20 +48,28 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         (key) => hasPermission(session.user, key),
       );
 
-  const navigation = withMemberWorkspace(baseNavigation, preferences.locale);
+  const navigation = hideMember
+    ? baseNavigation
+    : withMemberWorkspace(baseNavigation, preferences.locale);
 
   return (
     <PanelShell
+      initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
+      profileHref={isOwner ? "/super-admin" : isDoctorOnly ? "/admin" : "/dashboard/profile"}
       subtitle={
         isOwner
           ? preferences.locale === "bn"
             ? "মালিকের নিয়ন্ত্রণ কেন্দ্র"
             : "Owner control center"
-          : preferences.locale === "bn"
-            ? "পরিচালনা কর্মক্ষেত্র"
-            : "Operations workspace"
+          : isDoctorOnly
+            ? preferences.locale === "bn"
+              ? "ক্লিনিক্যাল কনসালটেশন ও কেয়ার"
+              : "Clinical consultations & care"
+            : preferences.locale === "bn"
+              ? "পরিচালনা কর্মক্ষেত্র"
+              : "Operations workspace"
       }
       surface={isOwner ? "super-admin" : "admin"}
       themePreference={preferences.themePreference}
@@ -65,9 +78,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           ? preferences.locale === "bn"
             ? "সুপার অ্যাডমিন"
             : "Super Admin"
-          : preferences.locale === "bn"
-            ? "অ্যাডমিন প্যানেল"
-            : "Admin panel"
+          : isDoctorOnly
+            ? preferences.locale === "bn"
+              ? "ডাক্তার প্যানেল"
+              : "Doctor panel"
+            : preferences.locale === "bn"
+              ? "অ্যাডমিন প্যানেল"
+              : "Admin panel"
       }
       userName={session.user.name}
       userRole={role}

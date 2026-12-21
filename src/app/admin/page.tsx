@@ -1,19 +1,49 @@
 import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ClinicalStatStrip, DoctorHeroBanner, DoctorTodayQueueCard } from "@/components/clinical/doctor-ui";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import {
+  DashboardBarChart,
+  DashboardDonutChart,
+  DashboardFlowChart,
+} from "@/components/ui/dashboard-charts";
 import {
   appointmentAccessWhere,
   doctorAccessWhere,
   patientAccessWhere,
 } from "@/lib/appointments/access";
+import {
+  addDaysToDateInput,
+  dateInputToUtc,
+  formatDisplayDate,
+  formatDisplayTime,
+  todayInDhaka,
+  utcDateToInput,
+} from "@/lib/appointments/time";
 import { requireAdminSession } from "@/lib/auth/authorization";
-import { hasPermission } from "@/lib/auth/session";
+import { hasPermission, hidesMemberWorkspace, isDoctorOnlyUser } from "@/lib/auth/session";
 import { blogPostAccessWhere } from "@/lib/blog/admin-access";
+import { prescriptionAccessWhere } from "@/lib/clinical/access";
 import { commerceOrderAccessWhere } from "@/lib/commerce/access";
+import { formatMoney } from "@/lib/commerce/money";
+import {
+  auditBadgeVariant,
+  formatAuditTimeDhaka,
+} from "@/lib/dashboard/activity-audit-utils";
+import { getDoctorEarningsSummary } from "@/lib/dashboard/earnings";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const session = await requireAdminSession("/admin");
+  const hideMember = hidesMemberWorkspace(session.user);
+  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const today = todayInDhaka();
+  const todayUtc = dateInputToUtc(today);
+  const windowDates = Array.from({ length: 7 }, (_, i) => addDaysToDateInput(today, i - 2));
+  const windowStartUtc = dateInputToUtc(windowDates[0]);
+  const windowEndUtc = dateInputToUtc(windowDates[windowDates.length - 1]);
 
   const canViewAppointments = hasPermission(
     session.user,
@@ -114,6 +144,14 @@ export default async function AdminPage() {
     actionNotifications,
     totalNotifications,
     recentActivity,
+    doctorTodayQueueCount,
+    doctorUpcomingAppointments,
+    doctorSignedPrescriptions,
+    doctorDraftPrescriptions,
+    appointmentsByStatus,
+    appointmentsByMode,
+    windowAppointments,
+    doctorEarnings,
   ] = await Promise.all([
     canViewDoctors
       ? db.doctorProfile.count({
@@ -240,7 +278,116 @@ export default async function AdminPage() {
         createdAt: true,
       },
     }),
+    isDoctorOnly && canViewAppointments
+      ? db.appointment.count({
+          where: {
+            AND: [
+              appointmentAccessWhere(session.user),
+              {
+                appointmentDate: todayUtc,
+                status: { in: ["PENDING", "CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"] },
+              },
+            ],
+          },
+        })
+      : Promise.resolve(0),
+    isDoctorOnly && canViewAppointments
+      ? db.appointment.findMany({
+          where: {
+            AND: [
+              appointmentAccessWhere(session.user),
+              {
+                appointmentDate: { gte: todayUtc },
+                status: { in: ["PENDING", "CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"] },
+              },
+            ],
+          },
+          orderBy: [{ appointmentDate: "asc" }, { startTime: "asc" }],
+          take: 6,
+          select: {
+            id: true,
+            code: true,
+            patientName: true,
+            patientPhone: true,
+            serviceType: true,
+            appointmentDate: true,
+            startTime: true,
+            endTime: true,
+            serialNumber: true,
+            status: true,
+          },
+        })
+      : Promise.resolve([]),
+    isDoctorOnly
+      ? db.prescription.count({
+          where: { AND: [prescriptionAccessWhere(session.user), { status: "SIGNED" }] },
+        })
+      : Promise.resolve(0),
+    isDoctorOnly
+      ? db.prescription.count({
+          where: { AND: [prescriptionAccessWhere(session.user), { status: "DRAFT" }] },
+        })
+      : Promise.resolve(0),
+    canViewAppointments
+      ? db.appointment.groupBy({
+          by: ["status"],
+          where: appointmentAccessWhere(session.user),
+          _count: { _all: true },
+        })
+      : Promise.resolve([]),
+    canViewAppointments
+      ? db.appointment.groupBy({
+          by: ["consultationMode"],
+          where: appointmentAccessWhere(session.user),
+          _count: { _all: true },
+        })
+      : Promise.resolve([]),
+    canViewAppointments
+      ? db.appointment.findMany({
+          where: {
+            AND: [
+              appointmentAccessWhere(session.user),
+              { appointmentDate: { gte: windowStartUtc, lte: windowEndUtc } },
+            ],
+          },
+          select: { appointmentDate: true, consultationMode: true, status: true },
+        })
+      : Promise.resolve([]),
+    canViewAppointments
+      ? getDoctorEarningsSummary(appointmentAccessWhere(session.user), today)
+      : Promise.resolve(null),
   ]);
+
+  const statusCountMap = new Map(appointmentsByStatus.map((row) => [row.status, row._count._all]));
+  const totalScopedAppointments = [...statusCountMap.values()].reduce((sum, n) => sum + n, 0);
+  const pendingCountVal = statusCountMap.get("PENDING") ?? 0;
+  const confirmedCountVal = statusCountMap.get("CONFIRMED") ?? 0;
+  const inVisitCountVal = (statusCountMap.get("CHECKED_IN") ?? 0) + (statusCountMap.get("IN_CONSULTATION") ?? 0);
+  const completedCountVal = statusCountMap.get("COMPLETED") ?? 0;
+  const modeCountMap = new Map(appointmentsByMode.map((row) => [row.consultationMode, row._count._all]));
+  const offlineTotal = modeCountMap.get("OFFLINE") ?? 0;
+  const onlineTotal = modeCountMap.get("ONLINE") ?? 0;
+
+  const barData = windowDates.map((dateStr) => {
+    const dayRows = windowAppointments.filter(
+      (item) => utcDateToInput(item.appointmentDate) === dateStr && item.status !== "CANCELLED",
+    );
+    const shortWeekday = new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
+      weekday: "short",
+      timeZone: "UTC",
+    });
+    const dayNum = dateStr.slice(8);
+    return {
+      label: dateStr === today ? "Today" : shortWeekday,
+      sublabel: dayNum,
+      values: {
+        offline: dayRows.filter((r) => r.consultationMode === "OFFLINE").length,
+        online: dayRows.filter((r) => r.consultationMode === "ONLINE").length,
+      },
+    };
+  });
+
+  const maxFlowDenominator = Math.max(1, totalScopedAppointments);
 
   const hasHealthcare =
     canViewAppointments || canViewDoctors || canViewPatients;
@@ -272,17 +419,299 @@ export default async function AdminPage() {
   ].filter(Boolean).length;
 
   return (
-    <div className="admin-page summary-dashboard admin-summary-dashboard">
+    <div
+      className={
+        isDoctorOnly
+          ? "admin-page summary-dashboard admin-summary-dashboard doctor-workspace-page"
+          : "admin-page summary-dashboard admin-summary-dashboard"
+      }
+    >
       <PageHeader
         breadcrumbs={[{ label: "Admin" }, { label: "Dashboard" }]}
         description="Live system summary for the workspaces available to your assigned roles."
         title="Admin dashboard"
         actions={
-          <ButtonLink href="/dashboard" icon="profile" variant="secondary">
-            Member account
-          </ButtonLink>
+          hideMember ? undefined : (
+            <ButtonLink href="/dashboard" icon="profile" variant="secondary">
+              Member account
+            </ButtonLink>
+          )
         }
       />
+
+      {isDoctorOnly ? (
+        <DoctorHeroBanner
+          activePatientsCount={activePatients}
+          doctorName={session.user.name}
+          draftPrescriptionsCount={doctorDraftPrescriptions}
+          pendingCount={pendingAppointments}
+          quickLinks={[
+            {
+              label: "Today's schedule",
+              helper: `${doctorTodayQueueCount} scheduled`,
+              href: "/admin/healthcare/appointments/schedule",
+              icon: "calendar",
+              tone: "health",
+            },
+            {
+              label: "My availability",
+              helper: "Dates & time slots",
+              href: "/admin/healthcare/schedules",
+              icon: "doctor",
+              tone: "info",
+            },
+            {
+              label: "Pending requests",
+              helper: `${pendingAppointments} awaiting action`,
+              href: "/admin/healthcare/appointments/pending",
+              icon: "appointment",
+              tone: "warning",
+            },
+            {
+              label: "Patients",
+              helper: `${activePatients} assigned records`,
+              href: "/admin/healthcare/patients",
+              icon: "users",
+              tone: "info",
+            },
+            {
+              label: "New prescription",
+              helper: `${doctorDraftPrescriptions} drafts open`,
+              href: "/admin/healthcare/prescriptions/create",
+              icon: "clipboard",
+              tone: "success",
+            },
+            {
+              label: "Write article",
+              helper: `${publishedArticles} published`,
+              href: "/admin/blog/create",
+              icon: "file",
+              tone: "neutral",
+            },
+          ]}
+          signedPrescriptionsCount={doctorSignedPrescriptions}
+          todayLabel={formatDisplayDate(todayUtc)}
+          todayQueueCount={doctorTodayQueueCount}
+        />
+      ) : null}
+
+      {canViewAppointments && doctorEarnings ? (
+        <section aria-label="Doctor earnings and consultation revenue" className="space-y-4">
+          <ClinicalStatStrip
+            ariaLabel="Doctor earnings summary"
+            items={[
+              {
+                label: "Total earned (verified)",
+                value: formatMoney(doctorEarnings.totalCollected, "BDT"),
+                helper: `${doctorEarnings.paidVisitsCount} paid visit${doctorEarnings.paidVisitsCount === 1 ? "" : "s"}`,
+                icon: "activity",
+                tone: "success",
+              },
+              {
+                label: "This month's earnings",
+                value: formatMoney(doctorEarnings.thisMonthCollected, "BDT"),
+                helper: `Scheduled ${formatMoney(doctorEarnings.thisMonthBilled, "BDT")}`,
+                icon: "calendar",
+                tone: "health",
+              },
+              {
+                label: "Today's fee value",
+                value: formatMoney(doctorEarnings.todayBilled, "BDT"),
+                helper: `Collected ${formatMoney(doctorEarnings.todayCollected, "BDT")}`,
+                icon: "appointment",
+                tone: "info",
+              },
+              {
+                label: "Pending / receivable",
+                value: formatMoney(doctorEarnings.pendingReceivable, "BDT"),
+                helper: `${doctorEarnings.unpaidVisitsCount} unpaid or pending`,
+                icon: "file",
+                tone: "warning",
+              },
+            ]}
+          />
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-7">
+              <DashboardBarChart
+                badge="7-day revenue (BDT)"
+                data={doctorEarnings.dailyEarnings.map((day) => ({
+                  label: day.label,
+                  sublabel: day.sublabel,
+                  values: { collected: day.collected, billed: day.billed },
+                }))}
+                description="Daily verified consultation fees collected compared with total scheduled appointment fees."
+                series={[
+                  { key: "collected", label: "Verified earned", fillHex: "#0f766e" },
+                  { key: "billed", label: "Scheduled fees", fillHex: "#94a3b8" },
+                ]}
+                title="Earnings & fee schedule"
+                valueSuffix=" BDT"
+              />
+            </div>
+            <div className="xl:col-span-5">
+              <Card className="flex h-full flex-col justify-between border-border bg-card p-4 sm:p-5">
+                <div className="space-y-0.5">
+                  <h3 className="text-base font-semibold tracking-tight text-foreground">
+                    Earnings by consultation mode
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Verified BDT earned vs scheduled fee volume across Offline Chamber and Online Video.
+                  </p>
+                </div>
+
+                <div className="my-4 space-y-4">
+                  <div className="space-y-1.5 rounded-lg border border-border/80 bg-secondary/35 p-3">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-foreground">Offline Chamber</span>
+                      <strong className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                        {formatMoney(doctorEarnings.offlineCollected, "BDT")}
+                      </strong>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-background">
+                      <div
+                        className="h-full rounded-full bg-emerald-600"
+                        style={{
+                          width: `${Math.min(100, doctorEarnings.offlineBilled > 0 ? Math.max(4, Math.round((doctorEarnings.offlineCollected / doctorEarnings.offlineBilled) * 100)) : 4)}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="block text-[11px] text-muted-foreground">
+                      Scheduled fees: {formatMoney(doctorEarnings.offlineBilled, "BDT")}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 rounded-lg border border-border/80 bg-secondary/35 p-3">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-foreground">Online Video (Zoom / Meet)</span>
+                      <strong className="font-bold tabular-nums text-sky-700 dark:text-sky-300">
+                        {formatMoney(doctorEarnings.onlineCollected, "BDT")}
+                      </strong>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-background">
+                      <div
+                        className="h-full rounded-full bg-sky-600"
+                        style={{
+                          width: `${Math.min(100, doctorEarnings.onlineBilled > 0 ? Math.max(4, Math.round((doctorEarnings.onlineCollected / doctorEarnings.onlineBilled) * 100)) : 4)}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="block text-[11px] text-muted-foreground">
+                      Scheduled fees: {formatMoney(doctorEarnings.onlineBilled, "BDT")}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                  <span>Total scheduled fee value</span>
+                  <strong className="font-semibold tabular-nums text-foreground">
+                    {formatMoney(doctorEarnings.totalBilled, "BDT")}
+                  </strong>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {canViewAppointments ? (
+        <section aria-label="Clinical workflow and schedule analytics" className="space-y-4">
+          <DashboardFlowChart
+            badge={`${totalScopedAppointments} total`}
+            description="End-to-end patient progression from booking request to completed visit and signed prescription."
+            steps={[
+              {
+                id: "pending",
+                label: "Pending",
+                value: pendingCountVal,
+                helper: "Awaiting confirmation",
+                tone: "amber",
+                icon: "appointment",
+                href: "/admin/healthcare/appointments/pending",
+                percent: Math.round((pendingCountVal / maxFlowDenominator) * 100),
+              },
+              {
+                id: "confirmed",
+                label: "Confirmed",
+                value: confirmedCountVal,
+                helper: "Queued for consultation",
+                tone: "sky",
+                icon: "calendar",
+                href: "/admin/healthcare/appointments?status=CONFIRMED",
+                percent: Math.round((confirmedCountVal / maxFlowDenominator) * 100),
+              },
+              {
+                id: "active-visit",
+                label: "In visit",
+                value: inVisitCountVal,
+                helper: "Checked in / consulting",
+                tone: "violet",
+                icon: "users",
+                href: "/admin/healthcare/appointments?status=CHECKED_IN",
+                percent: Math.round((inVisitCountVal / maxFlowDenominator) * 100),
+              },
+              {
+                id: "completed",
+                label: "Done",
+                value: completedCountVal,
+                helper: "Cleared from active queue",
+                tone: "emerald",
+                icon: "check",
+                href: "/admin/healthcare/appointments?status=COMPLETED",
+                percent: Math.round((completedCountVal / maxFlowDenominator) * 100),
+              },
+              {
+                id: "signed-rx",
+                label: "Signed Rx",
+                value: isDoctorOnly ? doctorSignedPrescriptions : activePatients,
+                helper: isDoctorOnly ? `${doctorDraftPrescriptions} draft open` : "Active patient profiles",
+                tone: "slate",
+                icon: "clipboard",
+                href: isDoctorOnly ? "/admin/healthcare/prescriptions" : "/admin/healthcare/patients",
+                percent: Math.min(100, Math.round(((isDoctorOnly ? doctorSignedPrescriptions : activePatients) / maxFlowDenominator) * 100)),
+              },
+            ]}
+            title={isDoctorOnly ? "Clinical care flow" : "Appointment pipeline flow"}
+          />
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-7">
+              <DashboardBarChart
+                badge="7-day schedule"
+                data={barData}
+                description="Daily Offline chamber vs Online video consultations centered around today."
+                series={[
+                  { key: "offline", label: "Offline Chamber", fillHex: "#0f766e" },
+                  { key: "online", label: "Online Video", fillHex: "#0284c7" },
+                ]}
+                title="Consultations by mode"
+              />
+            </div>
+            <div className="xl:col-span-5">
+              <DashboardDonutChart
+                centerLabel="Visits"
+                centerValue={String(offlineTotal + onlineTotal)}
+                description="Distribution across in-person chamber serials and video consultations."
+                segments={[
+                  {
+                    label: "Offline Chamber",
+                    value: offlineTotal,
+                    colorHex: "#0f766e",
+                    helper: "Queue serial visits",
+                  },
+                  {
+                    label: "Online Video",
+                    value: onlineTotal,
+                    colorHex: "#0284c7",
+                    helper: "Zoom / Google Meet",
+                  },
+                ]}
+                title="Consultation mode mix"
+              />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="dashboard-summary-grid">
         {hasHealthcare ? (
@@ -554,15 +983,34 @@ export default async function AdminPage() {
           className="dashboard-summary-empty"
           title="No operational workspace assigned"
           action={
-            <ButtonLink href="/dashboard" variant="secondary">
-              Open member account
-            </ButtonLink>
+            hideMember ? undefined : (
+              <ButtonLink href="/dashboard" variant="secondary">
+                Open member account
+              </ButtonLink>
+            )
           }
         >
           <p className="muted-copy">
             This admin identity currently has no operational summary permission.
           </p>
         </SectionCard>
+      ) : null}
+
+      {isDoctorOnly ? (
+        <DoctorTodayQueueCard
+          appointments={doctorUpcomingAppointments.map((item) => ({
+            id: item.id,
+            code: item.code,
+            patientName: item.patientName,
+            patientPhone: item.patientPhone,
+            serviceType: item.serviceType,
+            dateLabel: formatDisplayDate(item.appointmentDate),
+            timeLabel: `${formatDisplayTime(item.startTime)}–${formatDisplayTime(item.endTime)}`,
+            serialNumber: item.serialNumber,
+            status: item.status,
+            isToday: item.appointmentDate.getTime() === todayUtc.getTime(),
+          }))}
+        />
       ) : null}
 
       <SectionCard
@@ -579,17 +1027,19 @@ export default async function AdminPage() {
         <div className="dashboard-activity-list dashboard-activity-grid">
           {recentActivity.map((event) => (
             <article className="dashboard-activity-row" key={event.id}>
-              <div>
-                <strong>{event.action.replaceAll("_", " ")}</strong>
-                <span>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant={auditBadgeVariant(event.action)}>
+                    {event.action.replaceAll("_", " ")}
+                  </Badge>
+                  {event.department ? <Badge variant="outline">{event.department}</Badge> : null}
+                </div>
+                <strong className="block truncate text-sm font-semibold text-foreground">
                   {event.targetType}
-                  {event.department ? ` · ${event.department}` : ""}
-                </span>
+                </strong>
               </div>
-              <time>
-                {event.createdAt.toLocaleString("en-BD", {
-                  timeZone: "Asia/Dhaka",
-                })}
+              <time className="shrink-0 rounded-md border border-border bg-secondary/50 px-2 py-1 text-[11px] font-medium tabular-nums text-muted-foreground">
+                {formatAuditTimeDhaka(event.createdAt)}
               </time>
             </article>
           ))}

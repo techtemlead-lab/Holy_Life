@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import type { AuthenticatedUser } from "@/lib/auth/session";
+import { hasPermission, type AuthenticatedUser } from "@/lib/auth/session";
 import { dateInputToUtc } from "@/lib/appointments/time";
 import { clinicalAppointmentAccessWhere, clinicalPatientAccessWhere, prescriptionAccessWhere } from "@/lib/clinical/access";
 import { generatePrescriptionCode } from "@/lib/clinical/code";
@@ -172,7 +172,11 @@ async function createPrescriptionWithCode(tx: Prisma.TransactionClient, data: Pr
   throw new ClinicalError("Could not allocate a unique prescription code.");
 }
 
-export async function createPrescriptionDraft(user: AuthenticatedUser, input: PrescriptionInput) {
+export async function createPrescriptionDraft(
+  user: AuthenticatedUser,
+  input: PrescriptionInput,
+  options?: { autoCheckIn?: boolean },
+) {
   return withSerializableRetry(async (tx) => {
     const appointment = await tx.appointment.findFirst({
       where: {
@@ -185,7 +189,28 @@ export async function createPrescriptionDraft(user: AuthenticatedUser, input: Pr
     });
     if (!appointment) throw new ClinicalError("Appointment is not available for prescription creation.");
     if (!CLINICAL_VISIT_STATUSES.includes(appointment.status as (typeof CLINICAL_VISIT_STATUSES)[number])) {
-      throw new ClinicalError("A prescription can be created only after patient check-in.");
+      const canAutoCheckInConfirmed =
+        Boolean(options?.autoCheckIn) &&
+        appointment.status === "CONFIRMED" &&
+        hasPermission(user, "healthcare.appointments.appointment.edit");
+      const canAutoCheckInPending =
+        Boolean(options?.autoCheckIn) &&
+        appointment.status === "PENDING" &&
+        hasPermission(user, "healthcare.appointments.appointment.confirm") &&
+        hasPermission(user, "healthcare.appointments.appointment.edit");
+
+      if (!canAutoCheckInConfirmed && !canAutoCheckInPending) {
+        throw new ClinicalError("A prescription can be created only after patient check-in.");
+      }
+
+      await tx.appointment.update({
+        where: { id: appointment.id },
+        data: {
+          status: "CHECKED_IN",
+          checkedInAt: appointment.checkedInAt ?? new Date(),
+          updatedById: user.id,
+        },
+      });
     }
     const existing = await tx.prescription.findFirst({
       where: { appointmentId: appointment.id },
@@ -449,5 +474,26 @@ export async function voidPrescription(user: AuthenticatedUser, prescriptionId: 
       where: { id: prescription.id },
       data: { status: "VOIDED", voidedById: user.id, voidedAt: new Date(), voidReason: reason },
     });
+  });
+}
+
+export async function deletePrescriptionDraft(user: AuthenticatedUser, prescriptionId: string) {
+  return withSerializableRetry(async (tx) => {
+    const prescription = await tx.prescription.findFirst({
+      where: { AND: [{ id: prescriptionId }, prescriptionAccessWhere(user, "healthcare.prescriptions.prescription.edit")] },
+      select: { id: true, code: true, version: true, status: true, appointmentId: true, patientId: true },
+    });
+    if (!prescription) throw new ClinicalError("Prescription is not available in your data scope.");
+    if (prescription.status !== "DRAFT") {
+      throw new ClinicalError("Only draft prescriptions can be deleted. Void signed prescriptions instead.");
+    }
+    await tx.prescription.delete({ where: { id: prescription.id } });
+    return {
+      id: prescription.id,
+      code: prescription.code,
+      version: prescription.version,
+      appointmentId: prescription.appointmentId,
+      patientId: prescription.patientId,
+    };
   });
 }

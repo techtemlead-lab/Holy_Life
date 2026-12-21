@@ -16,7 +16,7 @@ export function PublicDesktopNav({ navigation }: { navigation: PublicNavItem[] }
   const pathname = usePathname();
 
   return (
-    <nav className="public-nav-links" aria-label="Public navigation">
+    <nav className="public-nav-links flex items-center gap-1" aria-label="Public navigation">
       {navigation.map((item) => {
         const active = isActivePath(pathname, item.href);
 

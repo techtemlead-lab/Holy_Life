@@ -11,7 +11,7 @@ import { getUiPreferences } from "@/lib/i18n/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Our Expertise | Holy Life",
+  title: "Our Expertise",
   description: "Explore Holy Life clinical expertise, active professional profiles, and appointment availability.",
   alternates: { canonical: "/our-expertise" },
 };

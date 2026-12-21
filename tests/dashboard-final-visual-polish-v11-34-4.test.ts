@@ -65,5 +65,6 @@ test("V11.34.4 keeps Member account switching and database logic outside the vis
   const ownerLayout = read("src/app/super-admin/layout.tsx");
 
   assert.match(adminLayout, /href: "\/dashboard"/);
-  assert.match(ownerLayout, /href: "\/dashboard"/);
+  assert.match(ownerLayout, /profileHref="\/super-admin"/);
+  assert.doesNotMatch(ownerLayout, /href: "\/dashboard"/);
 });

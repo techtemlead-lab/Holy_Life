@@ -4,8 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
+import { ActivityTracker } from "@/components/layout/activity-tracker";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarSurfaceBadge,
+} from "@/components/ui/sidebar";
 import { WorkspaceSearch } from "@/components/layout/workspace-search";
 import type { NavigationItem } from "@/config/navigation";
 import { localizeNavigationLabel } from "@/lib/i18n/navigation";
@@ -22,9 +32,27 @@ type PanelShellProps = {
   subtitle: string;
   userName: string;
   userRole: string;
+  profileHref?: string;
+  initialUnreadCount?: number;
   locale: Locale;
   themePreference: ThemePreference;
 };
+
+function withLiveNotificationBadge(
+  items: NavigationItem[],
+  unreadCount: number | null,
+): NavigationItem[] {
+  if (unreadCount === null) return items;
+  return items.map((item) => ({
+    ...item,
+    ...(item.id === "dashboard-notifications"
+      ? { badge: unreadCount > 99 ? "99+" : unreadCount > 0 ? String(unreadCount) : undefined }
+      : {}),
+    ...(item.children
+      ? { children: withLiveNotificationBadge(item.children, unreadCount) }
+      : {}),
+  }));
+}
 
 function pathMatches(pathname: string, href?: string): boolean {
   if (!href) return false;
@@ -201,7 +229,7 @@ function SidebarSubsection({
       {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
       {hasExpandableChildren ? (
         <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
-          <Icon name="chevron-right" size={15} />
+          <Icon name="chevron-right" size={13} />
         </span>
       ) : null}
     </>
@@ -289,7 +317,7 @@ function SidebarMainSection({
     <>
       {item.icon ? (
         <span className="sidebar-link-icon">
-          <Icon name={item.icon} size={19} />
+          <Icon name={item.icon} size={17} />
         </span>
       ) : (
         <span className="sidebar-link-marker" aria-hidden="true" />
@@ -298,7 +326,7 @@ function SidebarMainSection({
       {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
       {hasChildren ? (
         <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
-          <Icon name="chevron-right" size={16} />
+          <Icon name="chevron-right" size={14} />
         </span>
       ) : null}
     </>
@@ -316,16 +344,17 @@ function SidebarMainSection({
             aria-expanded={isOpen}
             className={className}
             onClick={() => onToggle(item.id)}
+            title={label}
             type="button"
           >
             {content}
           </button>
         ) : item.href ? (
-          <Link className={className} href={item.href} onClick={onNavigate}>
+          <Link className={className} href={item.href} onClick={onNavigate} title={label}>
             {content}
           </Link>
         ) : (
-          <button className={className} type="button">
+          <button className={className} title={label} type="button">
             {content}
           </button>
         )}
@@ -439,10 +468,17 @@ export function PanelShell({
   subtitle,
   userName,
   userRole,
+  profileHref = "/dashboard/profile",
+  initialUnreadCount = 0,
   locale,
   themePreference,
 }: PanelShellProps) {
   const pathname = usePathname();
+  const [liveUnreadCount, setLiveUnreadCount] = useState<number | null>(null);
+  const liveNavigation = useMemo(
+    () => withLiveNotificationBadge(navigation, liveUnreadCount),
+    [navigation, liveUnreadCount],
+  );
   const activeMainId = useMemo(
     () => activeMainSectionId(navigation, pathname),
     [navigation, pathname],
@@ -503,6 +539,7 @@ export function PanelShell({
         lockHorizontalPan ? "panel-lock-horizontal-pan" : ""
       }`}
     >
+      <ActivityTracker surface={surface} />
       <button
         aria-label={`${uiText(locale, "common.close")} navigation`}
         className={`sidebar-backdrop ${mobileOpen ? "is-visible" : ""}`}
@@ -511,15 +548,18 @@ export function PanelShell({
         type="button"
       />
 
-      <aside className={`panel-sidebar ${mobileOpen ? "is-mobile-open" : ""}`}>
-        <div className="sidebar-brand-row">
+      <Sidebar className={mobileOpen ? "is-mobile-open" : ""} surface={surface}>
+        <SidebarHeader>
           <Link className="sidebar-brand" href="/" onClick={closeMobileNavigation}>
-            <span className="brand-mark brand-mark-holy-life" aria-hidden="true">
-              <HolyLifeMark size={34} />
+            <span
+              className="brand-mark brand-mark-holy-life flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-200/80 bg-teal-50/90 dark:border-teal-800/60 dark:bg-teal-950/50"
+              aria-hidden="true"
+            >
+              <HolyLifeMark size={34} className="size-6 object-contain" />
             </span>
             <span className="sidebar-brand-copy">
               <strong>Holy Life</strong>
-              <small>{title}</small>
+              <SidebarSurfaceBadge label={title} surface={surface} />
             </span>
           </Link>
           <button
@@ -528,15 +568,18 @@ export function PanelShell({
             onClick={closeMobileNavigation}
             type="button"
           >
-            <Icon name="close" size={20} />
+            <Icon name="close" size={18} />
           </button>
-        </div>
+        </SidebarHeader>
 
         <span className="sr-only">{subtitle}</span>
 
-        <nav className="sidebar-navigation" aria-label={`${title} navigation`}>
+        <SidebarContent aria-label={`${title} navigation`}>
+          <SidebarGroupLabel>
+            {locale === "bn" ? "মেনু" : "Navigation"}
+          </SidebarGroupLabel>
           <ul className="sidebar-menu">
-            {navigation.map((item) => (
+            {liveNavigation.map((item) => (
               <SidebarMainSection
                 isOpen={openMainId === item.id}
                 item={item}
@@ -553,27 +596,35 @@ export function PanelShell({
               />
             ))}
           </ul>
-        </nav>
+        </SidebarContent>
 
-        <div className="sidebar-footer">
-          <div className="sidebar-user-avatar" aria-hidden="true">
-            {userName
-              .split(" ")
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join("")}
+        <SidebarFooter>
+          <div className="sidebar-footer-card">
+            <div className="sidebar-user-avatar" aria-hidden="true">
+              {userName
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() ?? "")
+                .join("")}
+            </div>
+            <div className="sidebar-user-copy">
+              <strong>{userName}</strong>
+              <span>{userRole}</span>
+            </div>
+            <form action="/api/auth/logout" method="post">
+              <button
+                aria-label={uiText(locale, "common.signOut")}
+                className="icon-button sidebar-logout-button"
+                title={uiText(locale, "common.signOut")}
+                type="submit"
+              >
+                <Icon name="logout" size={16} />
+              </button>
+            </form>
           </div>
-          <div className="sidebar-user-copy">
-            <strong>{userName}</strong>
-            <span>{userRole}</span>
-          </div>
-          <form action="/api/auth/logout" method="post">
-            <button className="icon-button sidebar-logout-button" type="submit" aria-label={uiText(locale, "common.signOut")}>
-              <Icon name="logout" size={17} />
-            </button>
-          </form>
-        </div>
-      </aside>
+        </SidebarFooter>
+      </Sidebar>
 
       <div className="panel-main">
         <header className="panel-topbar">
@@ -603,11 +654,13 @@ export function PanelShell({
               <Icon name="globe" size={17} />
               <span>{uiText(locale, "common.publicSite")}</span>
             </Link>
-            <button className="icon-button notification-button" type="button" aria-label={uiText(locale, "common.notifications")}>
-              <Icon name="bell" size={20} />
-              <span className="notification-dot" />
-            </button>
-            <Link className="topbar-user-avatar" href="/dashboard/profile" aria-label={uiText(locale, "public.myAccount")}>
+            <NotificationBell
+              initialUnreadCount={initialUnreadCount}
+              locale={locale}
+              onUnreadChange={setLiveUnreadCount}
+              surface={surface}
+            />
+            <Link className="topbar-user-avatar" href={profileHref} aria-label={uiText(locale, "public.myAccount")}>
               {userName.charAt(0)}
             </Link>
           </div>

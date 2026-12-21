@@ -1,12 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { readItems, readString } from "@/lib/cms/content";
-import type { CmsSectionContent, PublicWebsitePage, PublicWebsiteSection } from "@/lib/cms/types";
+import { getWebsiteBranding } from "@/lib/cms/queries";
+import type { CmsSectionContent, PublicWebsitePage, PublicWebsiteSection, WebsiteBranding } from "@/lib/cms/types";
 import { localizeDefaultCmsText } from "@/lib/i18n/default-cms";
 import { uiText } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { isPlaceholderOrAgencyEmail, isPlaceholderOrAgencyPhone } from "@/lib/launch/status";
+import { buildWhatsAppClickToChatUrl, normalizeWhatsAppPhone } from "@/lib/messaging/whatsapp";
 
 const ICONS = new Set<IconName>([
   "activity", "appointment", "arrow-left", "arrow-right", "bell", "book", "calendar", "cart", "chevron-down", "chevron-right", "clipboard", "close", "dashboard", "doctor", "file", "globe", "heart", "home", "inventory", "learning", "lock", "logout", "menu", "message", "monitor", "moon", "package", "permission", "profile", "reports", "search", "settings", "shield", "shop", "sun", "users",
@@ -60,7 +65,17 @@ function heroVariant(section: PublicWebsiteSection): HeroVisualVariant {
   return "health";
 }
 
-function HeroVisual({ variant, locale, pictureUrl }: { variant: HeroVisualVariant; locale: Locale; pictureUrl?: string }) {
+function HeroVisual({
+  variant,
+  locale,
+  pictureUrl,
+  homeHeroMode = false,
+}: {
+  variant: HeroVisualVariant;
+  locale: Locale;
+  pictureUrl?: string;
+  homeHeroMode?: boolean;
+}) {
   const pictureByVariant: Partial<Record<HeroVisualVariant, string>> = {
     health: "/api/media/hero-health",
     doctors: "/api/media/hero-doctors",
@@ -69,12 +84,57 @@ function HeroVisual({ variant, locale, pictureUrl }: { variant: HeroVisualVarian
     commerce: "/api/media/hero-commerce",
     about: "/api/media/hero-about",
   };
-  const picture = pictureUrl || pictureByVariant[variant];
+  const isHomeClinicalHero = homeHeroMode && variant === "health";
+  const picture = isHomeClinicalHero ? "/home-hero-clinic.jpg" : pictureUrl || pictureByVariant[variant];
+  const isBn = locale === "bn";
+
+  if (isHomeClinicalHero && picture) {
+    return (
+      <div className="cms-hero-visual cms-hero-visual-health cms-hero-visual-picture relative flex items-center justify-center" aria-hidden="true">
+        <div className="w-full overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+          <Image
+            alt=""
+            className="cms-hero-picture aspect-[3/2] w-full object-cover"
+            decoding="async"
+            fetchPriority="high"
+            height={720}
+            src={picture}
+            unoptimized
+            width={1080}
+          />
+        </div>
+        <div className="absolute -top-3 right-3 hidden items-center gap-2.5 rounded-xl border border-border bg-card/95 px-3.5 py-2 text-left shadow-md backdrop-blur-sm sm:flex">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
+          <div className="leading-tight">
+            <strong className="block text-xs font-semibold text-foreground">
+              {isBn ? "অনলাইন ও চেম্বার সেবা" : "Online & In-Clinic"}
+            </strong>
+            <small className="block text-[11px] text-muted-foreground">
+              {isBn ? "আজকের স্লট চালু" : "Same-day slots"}
+            </small>
+          </div>
+        </div>
+        <div className="absolute -bottom-3 left-3 hidden items-center gap-2.5 rounded-xl border border-border bg-card/95 px-3.5 py-2 text-left shadow-md backdrop-blur-sm sm:flex">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
+            <Icon name="clipboard" size={16} />
+          </span>
+          <div className="leading-tight">
+            <strong className="block text-xs font-semibold text-foreground">
+              {isBn ? "ডাক্তার-নির্দেশিত যত্ন" : "Doctor-Led Care"}
+            </strong>
+            <small className="block text-[11px] text-muted-foreground">
+              {isBn ? "ডিজিটাল প্রেসক্রিপশন ও রেকর্ড" : "Digital Rx · Vitals · Invoices"}
+            </small>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (picture) {
     return (
       <div className={`cms-hero-visual cms-hero-visual-${variant} cms-hero-visual-picture`} aria-hidden="true">
-        <img alt="" className="cms-hero-picture" decoding="async" fetchPriority="high" src={picture} />
+        <Image alt="" className="cms-hero-picture" decoding="async" fetchPriority="high" height={720} src={picture} unoptimized width={1080} />
         <span className="cms-hero-photo-glow" />
       </div>
     );
@@ -148,24 +208,49 @@ function HeroVisual({ variant, locale, pictureUrl }: { variant: HeroVisualVarian
   );
 }
 
-function HeroSection({ section, locale }: { section: PublicWebsiteSection; locale: Locale }) {
+function HeroSection({
+  section,
+  locale,
+  homeHeroMode = false,
+}: {
+  section: PublicWebsiteSection;
+  locale: Locale;
+  homeHeroMode?: boolean;
+}) {
   const content = section.content;
   const tone = readString(content, "tone", "health");
   const primaryLabel = localizedString(locale, content, "primaryLabel");
   const secondaryLabel = localizedString(locale, content, "secondaryLabel");
   const variant = heroVariant(section);
+  const isBn = locale === "bn";
   const localizedTitle = localizedString(locale, content, "title", section.title);
   const localizedDescription = localizedString(locale, content, "description");
-  const title = locale === "bn" && variant === "health"
+  const title = isBn && variant === "health"
     ? "চিকিৎসা, শেখা, সুস্থতা—একসাথে।"
-    : locale === "bn" && variant === "about"
+    : isBn && variant === "about"
       ? "বিশ্বস্ত যত্ন, সহজ অভিজ্ঞতা।"
       : localizedTitle;
-  const description = locale === "bn" && variant === "health"
+  const description = isBn && variant === "health"
     ? "ডাক্তার, কোর্স ও প্রয়োজনীয় পণ্য—এক অ্যাকাউন্টে।"
-    : locale === "bn" && variant === "about"
+    : isBn && variant === "about"
       ? "ডাক্তার-নির্দেশিত সেবা, শেখা ও সুস্থতার পণ্য।"
       : localizedDescription;
+
+  if (homeHeroMode && variant === "health") {
+    const eyebrow = readString(content, "eyebrow") ? localizedString(locale, content, "eyebrow") : "";
+    return (
+      <HomeHeroCarousel
+        description={description}
+        eyebrow={eyebrow}
+        locale={locale}
+        primaryHref={safeHref(content.primaryHref, "/appointment")}
+        primaryLabel={primaryLabel || (isBn ? "অ্যাপয়েন্টমেন্ট নিন" : "Book a consultation")}
+        secondaryHref={safeHref(content.secondaryHref, "/about")}
+        secondaryLabel={secondaryLabel || (isBn ? "সেবাসমূহ দেখুন" : "Explore our services")}
+        title={title}
+      />
+    );
+  }
 
   return (
     <section className={`cms-hero cms-hero-${tone} cms-hero-context-${variant}`}>
@@ -180,8 +265,24 @@ function HeroSection({ section, locale }: { section: PublicWebsiteSection; local
               {secondaryLabel ? <Link className="public-secondary-button" href={safeHref(content.secondaryHref, "/about")}>{secondaryLabel}</Link> : null}
             </div>
           ) : null}
+          {homeHeroMode && variant === "health" ? (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground shadow-xs">
+                <Icon name="doctor" size={14} />
+                {isBn ? "অভিজ্ঞ বিশেষজ্ঞ চিকিৎসক" : "Verified Specialists"}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground shadow-xs">
+                <Icon name="shield" size={14} />
+                {isBn ? "বিকাশ ও কার্ড পেমেন্ট" : "bKash & Card Payments"}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground shadow-xs">
+                <Icon name="file" size={14} />
+                {isBn ? "ডিজিটাল A4 প্রেসক্রিপশন" : "Signed Digital A4 Rx"}
+              </span>
+            </div>
+          ) : null}
         </div>
-        <HeroVisual locale={locale} pictureUrl={readString(content, "imageUrl") || undefined} variant={variant} />
+        <HeroVisual homeHeroMode={homeHeroMode} locale={locale} pictureUrl={readString(content, "imageUrl") || undefined} variant={variant} />
       </div>
     </section>
   );
@@ -203,11 +304,12 @@ function RichTextSection({ section, locale }: { section: PublicWebsiteSection; l
 function GridSection({ section, locale, cards = false }: { section: PublicWebsiteSection; locale: Locale; cards?: boolean }) {
   const items = readItems(section.content);
   const journeyLike = items.length === 3 && items.every((item) => typeof item.title === "string");
+  const fourColLike = cards && (items.length === 4 || items.length === 8);
   return (
     <section className={`public-section ${cards ? "public-section-soft" : ""}`}>
       <div className="public-container">
         <SectionHeading content={section.content} locale={locale} />
-        <div className={`${cards ? "cms-card-grid" : "public-department-grid"} ${journeyLike ? "cms-card-grid-journey" : ""}`}>
+        <div className={`${cards ? "cms-card-grid" : "public-department-grid"} ${journeyLike ? "cms-card-grid-journey" : ""} ${fourColLike ? "cms-card-grid-four" : ""}`}>
           {items.map((item, index) => {
             const title = localize(locale, typeof item.title === "string" ? item.title : locale === "bn" ? `আইটেম ${index + 1}` : `Item ${index + 1}`);
             const description = localize(locale, typeof item.description === "string" ? item.description : "");
@@ -277,38 +379,158 @@ function FaqSection({ section, locale }: { section: PublicWebsiteSection; locale
   );
 }
 
-function ContactSection({ section, locale }: { section: PublicWebsiteSection; locale: Locale }) {
+function safeMapEmbedSrc(customUrl: string | undefined, address: string): string {
+  if (customUrl?.trim()) {
+    try {
+      const parsed = new URL(customUrl.trim());
+      if (
+        parsed.protocol === "https:" &&
+        ["google.com", "maps.google.com", "openstreetmap.org"].some(
+          (host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`),
+        )
+      ) {
+        return parsed.toString();
+      }
+    } catch {
+      // fall through to address-based map embed
+    }
+  }
+  return `https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+}
+
+function ContactSection({
+  section,
+  locale,
+  branding,
+}: {
+  section: PublicWebsiteSection;
+  locale: Locale;
+  branding: WebsiteBranding;
+}) {
   const content = section.content;
+  const isBn = locale === "bn";
+  const email = !isPlaceholderOrAgencyEmail(branding.supportEmail)
+    ? branding.supportEmail
+    : readString(content, "email") || branding.supportEmail;
+  const phone = !isPlaceholderOrAgencyPhone(branding.supportPhone)
+    ? branding.supportPhone
+    : readString(content, "phone") || branding.supportPhone;
+  const address = branding.address.trim() || readString(content, "address") || "Rangpur, Bangladesh";
+  const hours = branding.hours.trim() || readString(content, "hours");
+
+  const whatsappCandidate = branding.whatsappNumber?.trim()
+    ? branding.whatsappNumber
+    : !isPlaceholderOrAgencyPhone(phone)
+      ? phone
+      : "";
+  const whatsappHref =
+    whatsappCandidate && normalizeWhatsAppPhone(whatsappCandidate)
+      ? buildWhatsAppClickToChatUrl(
+          whatsappCandidate,
+          isBn
+            ? `হ্যালো ${branding.name}, আমি আপনাদের স্বাস্থ্যসেবা ও অ্যাপয়েন্টমেন্ট সম্পর্কে জানতে চাই।`
+            : `Hello ${branding.name}, I would like to ask about your healthcare services and appointments.`,
+        ).toString()
+      : null;
+
+  const mapEmbedUrl = safeMapEmbedSrc(branding.mapEmbedUrl, address);
+  const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
   const contactItems = [
-    { icon: "message" as IconName, label: locale === "bn" ? "ইমেইল" : "Email", value: readString(content, "email"), href: `mailto:${readString(content, "email")}` },
-    { icon: "appointment" as IconName, label: locale === "bn" ? "ফোন" : "Phone", value: readString(content, "phone"), href: `tel:${readString(content, "phone").replace(/\s/g, "")}` },
-    { icon: "home" as IconName, label: locale === "bn" ? "ঠিকানা" : "Address", value: localize(locale, readString(content, "address")), href: "#" },
-    { icon: "calendar" as IconName, label: locale === "bn" ? "সময়" : "Hours", value: localize(locale, readString(content, "hours")), href: "#" },
+    { icon: "message" as IconName, label: isBn ? "ইমেইল" : "Email", value: email, href: `mailto:${email}` },
+    { icon: "appointment" as IconName, label: isBn ? "ফোন" : "Phone", value: phone, href: `tel:${phone.replace(/\s/g, "")}` },
+    { icon: "home" as IconName, label: isBn ? "ঠিকানা" : "Address", value: localize(locale, address), href: "#" },
+    { icon: "calendar" as IconName, label: isBn ? "সময়" : "Hours", value: localize(locale, hours), href: "#" },
   ];
+
   return (
     <section className="public-section cms-contact-section">
-      <div className="public-container cms-contact-grid">
-        <SectionHeading content={content} locale={locale} />
-        <div className="cms-contact-list">
-          {contactItems.filter((item) => item.value).map((item) => (
-            <div key={item.label}><span><Icon name={item.icon} size={21} /></span><div><strong>{item.label}</strong>{item.href === "#" ? <p>{item.value}</p> : <Link href={item.href}>{item.value}</Link>}</div></div>
-          ))}
+      <div className="public-container space-y-10">
+        <div className="cms-contact-grid">
+          <div className="space-y-6">
+            <SectionHeading content={content} locale={locale} />
+            <div className="flex flex-wrap items-center gap-3">
+              {whatsappHref ? (
+                <a
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-emerald-700"
+                  href={whatsappHref}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <Icon name="message" size={18} />
+                  {isBn ? "WhatsApp-এ মেসেজ দিন" : "Chat on WhatsApp"}
+                </a>
+              ) : null}
+              <Link
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-xs transition hover:bg-muted"
+                href="/appointment"
+              >
+                <Icon name="calendar" size={18} />
+                {isBn ? "অ্যাপয়েন্টমেন্ট নিন" : "Book Appointment"}
+              </Link>
+            </div>
+          </div>
+          <div className="cms-contact-list">
+            {contactItems.filter((item) => item.value).map((item) => (
+              <div key={item.label}>
+                <span><Icon name={item.icon} size={21} /></span>
+                <div>
+                  <strong>{item.label}</strong>
+                  {item.href === "#" ? <p>{item.value}</p> : <Link href={item.href}>{item.value}</Link>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Icon name="home" size={17} />
+              </span>
+              <div>
+                <strong className="block text-sm font-semibold text-foreground">
+                  {isBn ? "আমাদের চেম্বার ও লোকেশন" : "Find our clinic"}
+                </strong>
+                <span className="block text-xs text-muted-foreground">{localize(locale, address)}</span>
+              </div>
+            </div>
+            <a
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted"
+              href={googleMapsLink}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {isBn ? "Google Maps-এ খুলুন" : "Open in Google Maps"}
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+          <div className="aspect-[16/7] min-h-[260px] w-full bg-muted/40">
+            <iframe
+              className="h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              src={mapEmbedUrl}
+              title={isBn ? `${branding.name} লোকেশন ম্যাপ` : `${branding.name} clinic location map`}
+            />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function renderSection(section: PublicWebsiteSection, locale: Locale) {
+function renderSection(section: PublicWebsiteSection, locale: Locale, branding: WebsiteBranding, homeHeroMode = false) {
   switch (section.type) {
-    case "HERO": return <HeroSection key={section.id} locale={locale} section={section} />;
+    case "HERO": return <HeroSection homeHeroMode={homeHeroMode} key={section.id} locale={locale} section={section} />;
     case "RICH_TEXT": return <RichTextSection key={section.id} locale={locale} section={section} />;
     case "FEATURE_GRID": return <GridSection key={section.id} locale={locale} section={section} />;
     case "CARD_GRID": return <GridSection cards key={section.id} locale={locale} section={section} />;
     case "STATS": return <StatsSection key={section.id} locale={locale} section={section} />;
     case "CTA": return <CtaSection key={section.id} locale={locale} section={section} />;
     case "FAQ": return <FaqSection key={section.id} locale={locale} section={section} />;
-    case "CONTACT": return <ContactSection key={section.id} locale={locale} section={section} />;
+    case "CONTACT": return <ContactSection branding={branding} key={section.id} locale={locale} section={section} />;
   }
 }
 
@@ -316,14 +538,19 @@ export async function PublicPageRenderer({
   page,
   insertBeforeFinalCta,
   hideFinalCta = false,
+  homeHeroMode = false,
   excludeSectionKeys = [],
 }: {
   page: PublicWebsitePage;
   insertBeforeFinalCta?: ReactNode;
   hideFinalCta?: boolean;
+  homeHeroMode?: boolean;
   excludeSectionKeys?: string[];
 }) {
-  const { locale } = await getUiPreferences();
+  const [{ locale }, branding] = await Promise.all([
+    getUiPreferences(),
+    getWebsiteBranding(),
+  ]);
   const excludedSectionKeys = new Set(excludeSectionKeys);
   const sections = page.sections
     .filter((section) => section.isEnabled && !excludedSectionKeys.has(section.key))
@@ -335,7 +562,7 @@ export async function PublicPageRenderer({
       {sections.map((section, index) => (
         <Fragment key={section.id}>
           {insertBeforeFinalCta && index === finalCtaIndex ? insertBeforeFinalCta : null}
-          {hideFinalCta && index === finalCtaIndex ? null : renderSection(section, locale)}
+          {hideFinalCta && index === finalCtaIndex ? null : renderSection(section, locale, branding, homeHeroMode)}
         </Fragment>
       ))}
       {insertBeforeFinalCta && finalCtaIndex === -1 ? insertBeforeFinalCta : null}

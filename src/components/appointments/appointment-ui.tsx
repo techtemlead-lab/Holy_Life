@@ -104,11 +104,13 @@ export function SlotPicker({
   selected,
   name = "startTime",
   locale = "en",
+  required = true,
 }: {
   slots: Array<{ startTime: string; endTime: string; available: number; capacity: number }>;
   selected?: string | null;
   name?: string;
   locale?: Locale;
+  required?: boolean;
 }) {
   const numberLocale = intlLocale(locale);
   if (!slots.length) {
@@ -123,7 +125,7 @@ export function SlotPicker({
     <div className="slot-grid" role="radiogroup" aria-label={uiText(locale, "appointment.availability")}>
       {slots.map((slot) => (
         <label className={`slot-option ${slot.available <= 0 ? "is-full" : ""}`} key={slot.startTime}>
-          <input defaultChecked={selected === slot.startTime} disabled={slot.available <= 0} name={name} required type="radio" value={slot.startTime} />
+          <input defaultChecked={selected === slot.startTime} disabled={slot.available <= 0} name={name} required={required} type="radio" value={slot.startTime} />
           <span>
             <strong>{formatDisplayTime(slot.startTime, numberLocale)}</strong>
             <small>{slot.available > 0 ? `${new Intl.NumberFormat(numberLocale).format(slot.available)} ${uiText(locale, "appointment.available")}` : uiText(locale, "appointment.full")}</small>

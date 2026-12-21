@@ -1,10 +1,45 @@
 import type { Metadata } from "next";
+import { Hind_Siliguri, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./tailwind.css";
+import "./shadcn-theme.css";
 import { htmlLanguage } from "@/lib/i18n/config";
 import { getUiPreferences } from "@/lib/i18n/server";
 
-const productionOrigin = process.env.APP_URL ?? "https://holylife.techteamlead.com";
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bengali",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const fontVariables = [
+  inter.variable,
+  plusJakartaSans.variable,
+  hindSiliguri.variable,
+  jetbrainsMono.variable,
+].join(" ");
+
+const productionOrigin = process.env.APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(productionOrigin),
@@ -63,6 +98,7 @@ export default async function RootLayout({
 
   return (
     <html
+      className={fontVariables}
       data-locale={locale}
       data-theme={serverTheme}
       data-theme-preference={themePreference}

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Prisma } from "@/generated/prisma/client";
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { BlogPostStatusBadge } from "@/components/blog/blog-status";
-import { ManagementSearch, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
+import { ManagementSearch, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { blogPostAccessWhere } from "@/lib/blog/admin-access";
@@ -100,7 +101,7 @@ export default async function BlogManagementPage({
   });
 
   return (
-    <div className="admin-page management-mode-stack">
+    <div className="admin-page management-mode-stack doctor-workspace-page">
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
@@ -116,12 +117,43 @@ export default async function BlogManagementPage({
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
 
-      <div className="metric-grid cms-metric-grid">
-        <MetricCard icon="globe" label="Published" value={String(published)} helper="Live now" tone="success" />
-        <MetricCard icon="permission" label="In review" value={String(review)} helper="Editorial queue" tone="warning" />
-        <MetricCard icon="calendar" label="Scheduled" value={String(scheduled)} helper="Future publish" />
-        <MetricCard icon="clipboard" label="Drafts" value={String(drafts)} helper="Editable drafts" />
-      </div>
+      <ClinicalStatStrip
+        ariaLabel="Blog article summary"
+        items={[
+          {
+            label: "Published",
+            value: String(published),
+            helper: "Live now",
+            icon: "globe",
+            tone: "success",
+            href: "/admin/blog?status=PUBLISHED",
+          },
+          {
+            label: "In review",
+            value: String(review),
+            helper: "Editorial queue",
+            icon: "permission",
+            tone: "warning",
+            href: "/admin/blog?status=REVIEW",
+          },
+          {
+            label: "Scheduled",
+            value: String(scheduled),
+            helper: "Future publish",
+            icon: "calendar",
+            tone: "info",
+            href: "/admin/blog?status=SCHEDULED",
+          },
+          {
+            label: "Drafts",
+            value: String(drafts),
+            helper: "Editable drafts",
+            icon: "clipboard",
+            tone: "health",
+            href: "/admin/blog?status=DRAFT",
+          },
+        ]}
+      />
 
       <SectionCard title="Blog posts" description={`${total} matching article${total === 1 ? "" : "s"}`}>
         <ManagementSearch

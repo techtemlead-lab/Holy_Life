@@ -66,6 +66,15 @@ test("production app container receives dedicated Super Admin env credentials", 
   const appService = compose.split("\n  app:", 2)[1] ?? "";
   assert.match(appService, /<<:\s*\*auth-environment/);
 });
+test("local Docker Compose app container receives dedicated Super Admin env credentials", () => {
+  const compose = read("compose.yaml");
+  const authEnvironment = compose.split("x-auth-environment: &auth-environment", 2)[1]?.split("services:", 1)[0] ?? "";
+  assert.match(authEnvironment, /INITIAL_SUPER_ADMIN_EMAIL:\s*\$\{INITIAL_SUPER_ADMIN_EMAIL\}/);
+  assert.match(authEnvironment, /INITIAL_SUPER_ADMIN_PASSWORD:\s*\$\{INITIAL_SUPER_ADMIN_PASSWORD\}/);
+
+  const appService = compose.split(/\r?\n  app:/, 2)[1] ?? "";
+  assert.match(appService, /<<:\s*\*auth-environment/);
+});
 test("Super Admin login redirects only to the configured public APP_URL origin", () => {
   const route = read("src/app/api/super-admin/login/route.ts");
   assert.match(route, /import \{[^}]*\bappOrigin\b[^}]*\} from "@\/lib\/auth\/config"/);

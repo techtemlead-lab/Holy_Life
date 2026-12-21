@@ -7,7 +7,7 @@ import { getPublishedBlogPost, getRelatedBlogPosts } from "@/lib/blog/queries";
 
 export const dynamic = "force-dynamic";
 
-const origin = (process.env.APP_URL ?? "https://holylife.techteamlead.com").replace(/\/+$/, "");
+const origin = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 export async function generateMetadata({
   params,

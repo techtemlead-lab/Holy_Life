@@ -48,6 +48,18 @@ export function todayInDhaka(now = new Date()): string {
   }).format(now);
 }
 
+export function nowMinutesInDhaka(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const hour = Number(parts.find((part) => part.type === "hour")?.value ?? "0");
+  const minute = Number(parts.find((part) => part.type === "minute")?.value ?? "0");
+  return (hour % 24) * 60 + minute;
+}
+
 export function addDaysToDateInput(value: string, days: number): string {
   const date = dateInputToUtc(value);
   date.setUTCDate(date.getUTCDate() + days);

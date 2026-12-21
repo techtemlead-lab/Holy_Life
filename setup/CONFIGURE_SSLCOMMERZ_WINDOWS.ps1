@@ -1,15 +1,29 @@
 param(
-    [string] $VpsHost = "198.54.121.88",
+    [string] $VpsHost = "",
     [int] $SshPort = 22,
-    [string] $Domain = "holylife.techteamlead.com",
-    [string] $KeyPath = "$HOME\.ssh\holy_life_deploy_ed25519"
+    [string] $Domain = "",
+    [string] $KeyPath = ""
 )
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-DeployKey([string] $Preferred) {
+    if (-not [string]::IsNullOrWhiteSpace($Preferred)) { return $Preferred }
+    foreach ($candidate in @(
+        "$HOME\.ssh\holy_life_client_production_ed25519",
+        "$HOME\.ssh\holy_life_ops_ed25519",
+        "$HOME\.ssh\holy_life_deploy_ed25519"
+    )) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    throw "Deploy SSH key was not found. Pass -KeyPath or run CONFIGURE_CLIENT_PRODUCTION.ps1 first."
+}
+
 function New-RandomSecret([int] $ByteCount = 48) {
     $Bytes = New-Object byte[] $ByteCount
-    [Security.Cryptography.RandomNumberGenerator]::Fill($Bytes)
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($Bytes) }
+    finally { $rng.Dispose() }
     return [Convert]::ToBase64String($Bytes).TrimEnd("=").Replace("+", "-").Replace("/", "_")
 }
 
@@ -19,6 +33,12 @@ function ConvertFrom-SecureStringToPlain([Security.SecureString] $Value) {
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
 }
 
+if ([string]::IsNullOrWhiteSpace($VpsHost)) { $VpsHost = (Read-Host "Client VPS public IP").Trim() }
+if ([string]::IsNullOrWhiteSpace($Domain)) { $Domain = (Read-Host "Client production domain").Trim() }
+if ([string]::IsNullOrWhiteSpace($VpsHost) -or [string]::IsNullOrWhiteSpace($Domain)) {
+    throw "VPS host and domain are required."
+}
+$KeyPath = Resolve-DeployKey $KeyPath
 if (-not (Test-Path -LiteralPath $KeyPath -PathType Leaf)) {
     throw "Deploy SSH key was not found: $KeyPath"
 }
@@ -26,6 +46,10 @@ if (-not (Test-Path -LiteralPath $KeyPath -PathType Leaf)) {
 $Environment = (Read-Host "SSLCOMMERZ environment (sandbox/live, default sandbox)").Trim().ToLowerInvariant()
 if ([string]::IsNullOrWhiteSpace($Environment)) { $Environment = "sandbox" }
 if ($Environment -notin @("sandbox", "live")) { throw "Environment must be sandbox or live." }
+
+$GatewayMode = (Read-Host "Payment gateway mode (sslcommerz/both, default both)").Trim().ToLowerInvariant()
+if ([string]::IsNullOrWhiteSpace($GatewayMode)) { $GatewayMode = "both" }
+if ($GatewayMode -notin @("sslcommerz", "both")) { throw "Gateway mode must be sslcommerz or both." }
 
 $StoreId = (Read-Host "SSLCOMMERZ Store ID").Trim()
 if ([string]::IsNullOrWhiteSpace($StoreId)) { throw "Store ID is required." }
@@ -35,11 +59,13 @@ if ([string]::IsNullOrWhiteSpace($StorePassword)) { throw "Store password is req
 
 $PaymentReconcileSecret = New-RandomSecret 48
 $Payload = @{
-    PAYMENT_GATEWAY_MODE = "both"
+    PAYMENT_GATEWAY_MODE = $GatewayMode
     SSLCOMMERZ_ENVIRONMENT = $Environment
     SSLCOMMERZ_STORE_ID = $StoreId
     SSLCOMMERZ_STORE_PASSWORD = $StorePassword
     PAYMENT_RECONCILE_SECRET = $PaymentReconcileSecret
+    PAYMENT_GATEWAY_AUTO_REFUND = "true"
+    PAYMENT_ABANDONED_ORDER_MINUTES = "60"
 } | ConvertTo-Json -Compress
 
 $RemotePython = @'

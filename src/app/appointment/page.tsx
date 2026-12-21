@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AppointmentFlash, DoctorAvatar, DoctorCard, SlotPicker } from "@/components/appointments/appointment-ui";
+import { AppointmentFlash, DoctorAvatar, DoctorCard } from "@/components/appointments/appointment-ui";
+import { BookingModeForm } from "@/components/appointments/booking-mode-form";
 import { PublicAvailabilityWorkspace } from "@/components/appointments/public-availability-workspace";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Icon } from "@/components/ui/icon";
-import { getCurrentSession } from "@/lib/auth/session";
+import type { ConsultationModeValue } from "@/lib/appointments/availability";
 import { getDoctorAvailability, listActiveDoctors } from "@/lib/appointments/queries";
 import { addDaysToDateInput, compareDateInputs, formatDisplayDate, isDateInput, todayInDhaka } from "@/lib/appointments/time";
+import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { intlLocale } from "@/lib/i18n/config";
-import { uiText } from "@/lib/i18n/dictionary";
 import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
+import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Doctors & Appointment | Holy Life",
-  description: "Choose a Holy Life doctor, check real availability, and request an appointment online.",
+  description: "Choose a Holy Life doctor, select Offline Chamber serial or Online Video consultation, and request an appointment.",
   alternates: { canonical: "/appointment" },
 };
 
@@ -25,6 +27,7 @@ type AppointmentPageSearch = {
   doctorId?: string;
   date?: string;
   department?: string;
+  mode?: string;
   success?: string;
   error?: string;
 };
@@ -46,6 +49,20 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
   const availability = selectedDoctorId ? await getDoctorAvailability(selectedDoctorId, selectedDate) : null;
   const selectedDoctor = availability?.doctor ?? doctors.find((doctor) => doctor.id === selectedDoctorId) ?? null;
   const dateChoices = Array.from({ length: 7 }, (_, index) => addDaysToDateInput(today, index));
+
+  const requestedMode = params.mode?.toUpperCase();
+  const hasOffline = Boolean(availability?.offlineSessions.some((s) => s.remaining > 0));
+  const hasOnline = Boolean(availability?.onlineSlots.some((s) => s.available > 0));
+  const initialMode: ConsultationModeValue =
+    requestedMode === "ONLINE"
+      ? "ONLINE"
+      : requestedMode === "OFFLINE"
+        ? "OFFLINE"
+        : hasOffline
+          ? "OFFLINE"
+          : hasOnline
+            ? "ONLINE"
+            : "OFFLINE";
 
   return (
     <PublicShell>
@@ -118,20 +135,21 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                   </div>
 
                   {session ? (
-                    <form action="/api/appointments/book" className="appointment-booking-form" method="post">
-                      <input name="doctorId" type="hidden" value={selectedDoctor.id} />
-                      <input name="date" type="hidden" value={selectedDate} />
-                      <div className="form-field"><span>{uiText(locale, "appointment.availableTime")}</span><SlotPicker locale={locale} slots={availability?.slots ?? []} /></div>
-                      <div className="appointment-form-grid">
-                        <label className="form-field"><span>{uiText(locale, "appointment.patientName")}</span><input defaultValue={session.user.name} maxLength={100} name="patientName" required /></label>
-                        <label className="form-field"><span>{uiText(locale, "appointment.mobileNumber")}</span><input defaultValue={session.user.phone ?? ""} inputMode="tel" maxLength={20} name="patientPhone" placeholder="01XXXXXXXXX" required /></label>
-                        <label className="form-field"><span>{uiText(locale, "appointment.email")}</span><input defaultValue={session.user.email ?? ""} maxLength={254} name="patientEmail" type="email" /></label>
-                        <label className="form-field"><span>{uiText(locale, "appointment.service")}</span><select defaultValue="Consultation" name="serviceType"><option value="Consultation">{uiText(locale, "appointment.serviceConsultation")}</option><option value="Follow-up">{uiText(locale, "appointment.serviceFollowUp")}</option><option value="Nutrition consultation">{uiText(locale, "appointment.serviceNutrition")}</option><option value="Fitness assessment">{uiText(locale, "appointment.serviceFitness")}</option></select></label>
-                      </div>
-                      <label className="form-field"><span>{uiText(locale, "appointment.reason")}</span><textarea maxLength={1000} name="reason" placeholder={uiText(locale, "appointment.reasonPlaceholder")} rows={4} /></label>
-                      <button className="public-primary-button public-button-full" disabled={!availability?.slots.some((slot) => slot.available > 0)} type="submit">{uiText(locale, "appointment.request")}</button>
-                      <p className="sr-only">{uiText(locale, "appointment.pendingNote")}</p>
-                    </form>
+                    <BookingModeForm
+                      date={selectedDate}
+                      doctorId={selectedDoctor.id}
+                      initialMode={initialMode}
+                      key={`${selectedDoctor.id}-${selectedDate}-${initialMode}`}
+                      locale={locale}
+                      location={localizedOptionalText(locale, selectedDoctor.location, selectedDoctor.locationBn)}
+                      nextSerial={availability?.nextSerial ?? 1}
+                      offlineSessions={availability?.offlineSessions ?? []}
+                      onlineSlots={availability?.onlineSlots ?? []}
+                      patientEmail={session.user.email ?? ""}
+                      patientName={session.user.name}
+                      patientPhone={session.user.phone ?? ""}
+                      roomLabel={localizedOptionalText(locale, selectedDoctor.roomLabel, selectedDoctor.roomLabelBn)}
+                    />
                   ) : (
                     <div className="appointment-signin-prompt">
                       <Icon name="lock" size={23} />

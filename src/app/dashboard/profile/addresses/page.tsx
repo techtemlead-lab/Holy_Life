@@ -148,7 +148,7 @@ export default async function AddressBookPage({
     : addresses;
 
   return (
-    <div className="dashboard-page management-mode-stack">
+    <div className="dashboard-page management-mode-stack member-page-stack">
       <PageHeader
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },

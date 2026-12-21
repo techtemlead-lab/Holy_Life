@@ -132,11 +132,6 @@ export const dashboardNavigation: NavigationItem[] = [
         ],
       },
       {
-        id: "dashboard-payments",
-        label: "Payments",
-        href: "/dashboard/shopping/payments",
-      },
-      {
         id: "dashboard-refunds",
         label: "Refund requests",
         href: "/dashboard/shopping/refunds",
@@ -513,6 +508,12 @@ export const adminNavigation: NavigationItem[] = [
     ],
   },
   {
+    id: "admin-payment-gateways",
+    label: "Payment gateways",
+    href: "/admin/payment-gateways",
+    icon: "shield",
+  },
+  {
     id: "admin-settings",
     label: "Settings",
     href: "/admin/settings",
@@ -650,6 +651,12 @@ export const superAdminNavigation: NavigationItem[] = [
     label: "Backup",
     href: "/super-admin/backup",
     icon: "file",
+  },
+  {
+    id: "super-admin-payment-gateways",
+    label: "Payment gateways",
+    href: "/super-admin/payment-gateways",
+    icon: "shield",
   },
   {
     id: "super-admin-settings",

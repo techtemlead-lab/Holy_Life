@@ -28,7 +28,9 @@ function ConvertTo-PlainText([Security.SecureString] $Value) {
 
 function New-RandomSecret([int] $Bytes = 48) {
     $buffer = New-Object byte[] $Bytes
-    [Security.Cryptography.RandomNumberGenerator]::Fill($buffer)
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($buffer) }
+    finally { $rng.Dispose() }
     [Convert]::ToBase64String($buffer).TrimEnd("=").Replace("+", "-").Replace("/", "_")
 }
 

@@ -1,3 +1,4 @@
+import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
@@ -27,13 +28,23 @@ export default async function SecurityPage({
     select: { id: true, action: true, createdAt: true, ipAddress: true },
   });
 
+  const maxSessions = process.env.MAX_ACTIVE_SESSIONS ?? "8";
+
   return (
-    <>
+    <div className="dashboard-page member-page-stack">
       <PageHeader
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile", href: "/dashboard/profile" }, { label: "Security & sessions" }]}
         description="See where your account is signed in and revoke any session you do not recognize."
         eyebrow="Account security"
         title="Security & sessions"
+      />
+      <MemberStatStrip
+        ariaLabel="Security summary"
+        items={[
+          { label: "Active sessions", value: String(sessions.length), helper: `Limit: ${maxSessions} concurrent`, icon: "shield", tone: "health" },
+          { label: "Current device", value: sessions.find((s) => s.id === current.id)?.deviceLabel ?? "Web browser", helper: "Verified HttpOnly session", icon: "monitor", tone: "neutral" },
+          { label: "Recent events", value: String(recentEvents.length), helper: "Security audit log", icon: "activity", tone: "success" },
+        ]}
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
@@ -69,6 +80,6 @@ export default async function SecurityPage({
           </div>
         </SectionCard>
       </div>
-    </>
+    </div>
   );
 }

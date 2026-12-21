@@ -21,7 +21,10 @@ export async function dashboardOverview(userId: string) {
     nextAppointment,
     upcomingAppointments,
     recentAppointments,
+    appointmentStatusGroups,
+    appointmentModeGroups,
     activeOrderCount,
+    totalOrderCount,
     recentOrders,
     activeEnrollmentCount,
     activeEnrollment,
@@ -52,7 +55,18 @@ export async function dashboardOverview(userId: string) {
       orderBy: [{ appointmentDate: "desc" }, { startTime: "desc" }],
       take: 3,
     }),
+    db.appointment.groupBy({
+      by: ["status"],
+      where: { userId },
+      _count: { _all: true },
+    }),
+    db.appointment.groupBy({
+      by: ["consultationMode"],
+      where: { userId },
+      _count: { _all: true },
+    }),
     db.commerceOrder.count({ where: { userId, status: { in: [...activeOrderStatuses] } } }),
+    db.commerceOrder.count({ where: { userId } }),
     db.commerceOrder.findMany({
       where: { userId },
       include: {
@@ -111,11 +125,49 @@ export async function dashboardOverview(userId: string) {
     address: patient?.address,
   });
 
+  const [signedPrescriptionCount, recentPrescriptions, latestVital, vitalCount, vitalHistoryRaw] = patient
+    ? await Promise.all([
+        db.prescription.count({ where: { patientId: patient.id, status: "SIGNED" } }),
+        db.prescription.findMany({
+          where: { patientId: patient.id, status: "SIGNED" },
+          include: {
+            doctor: { select: { name: true, nameBn: true } },
+            appointment: { select: { appointmentDate: true } },
+            _count: { select: { items: true } },
+          },
+          orderBy: [{ signedAt: "desc" }, { createdAt: "desc" }],
+          take: 3,
+        }),
+        db.patientVital.findFirst({
+          where: { patientId: patient.id },
+          orderBy: { recordedAt: "desc" },
+        }),
+        db.patientVital.count({ where: { patientId: patient.id } }),
+        db.patientVital.findMany({
+          where: { patientId: patient.id },
+          orderBy: { recordedAt: "desc" },
+          take: 6,
+          select: { recordedAt: true, weightKg: true, bmi: true, systolicMmHg: true },
+        }),
+      ])
+    : [0, [], null, 0, []];
+
+  const appointmentStatusCounts = Object.fromEntries(
+    appointmentStatusGroups.map((row) => [row.status, row._count._all]),
+  ) as Record<string, number>;
+  const appointmentModeCounts = {
+    OFFLINE: appointmentModeGroups.find((row) => row.consultationMode === "OFFLINE")?._count._all ?? 0,
+    ONLINE: appointmentModeGroups.find((row) => row.consultationMode === "ONLINE")?._count._all ?? 0,
+  };
+
   return {
     nextAppointment,
     upcomingAppointments,
     recentAppointments,
+    appointmentStatusCounts,
+    appointmentModeCounts,
     activeOrderCount,
+    totalOrderCount,
     recentOrders,
     activeEnrollmentCount,
     activeEnrollment,
@@ -123,6 +175,11 @@ export async function dashboardOverview(userId: string) {
     notifications,
     savedCount,
     patient,
+    signedPrescriptionCount,
+    recentPrescriptions,
+    latestVital,
+    vitalCount,
+    vitalHistory: [...vitalHistoryRaw].reverse(),
     profileCompletion: completion,
   };
 }

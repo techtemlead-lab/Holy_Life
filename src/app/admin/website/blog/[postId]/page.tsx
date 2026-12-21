@@ -70,7 +70,7 @@ export default async function EditBlogPostPage({
   const isPublicNow = Boolean(publicPost);
 
   return (
-    <div className="admin-page management-mode-stack blog-editor-page">
+    <div className="admin-page management-mode-stack blog-editor-page doctor-workspace-page">
       <PageHeader
         actions={
           <div className="page-header-actions">

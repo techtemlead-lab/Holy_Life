@@ -20,10 +20,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await db.courseModule.update({
       where: { id: moduleId },
       data: {
-        title: requiredText(form, "title", 160),
-        titleBn: optionalText(form, "titleBn", 160),
-        description: optionalText(form, "description", 1000),
-        descriptionBn: optionalText(form, "descriptionBn", 1000),
+        ...(form.has("title") ? { title: requiredText(form, "title", 160) } : {}),
+        ...(form.has("titleBn") ? { titleBn: optionalText(form, "titleBn", 160) } : {}),
+        ...(form.has("description") ? { description: optionalText(form, "description", 1000) } : {}),
+        ...(form.has("descriptionBn") ? { descriptionBn: optionalText(form, "descriptionBn", 1000) } : {}),
         position: integerValue(form, "position", 1, 1000, 1),
         isPublished: String(form.get("isPublished")) === "true",
       },

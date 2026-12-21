@@ -5,13 +5,27 @@ import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { AppointmentBookingError, createAppointment } from "@/lib/appointments/service";
-import { createDashboardNotification } from "@/lib/dashboard/notifications";
+import { formatDisplayTime } from "@/lib/appointments/time";
+import {
+  createDashboardNotification,
+  notifySuperAdmins,
+} from "@/lib/dashboard/notifications";
 import { readAppointmentForm, validateAppointmentForm } from "@/lib/appointments/validation";
 import { ensurePaymentAccount } from "@/lib/finance/service";
+import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
+    const runtimeSettings = await applicationRuntimeSettings();
+    if (!runtimeSettings.publicAppointmentsEnabled) {
+      return appointmentRedirect(
+        request,
+        "/appointment",
+        "error",
+        "Public appointment booking is currently paused by the administrator.",
+      );
+    }
     const session = await getCurrentSession();
     if (!session) {
       const loginUrl = appUrl("/login");
@@ -30,6 +44,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return appointmentRedirect(request, "/appointment", "error", validationError, {
         doctorId: input.doctorId,
         date: input.date,
+        mode: input.consultationMode,
       });
     }
 
@@ -52,11 +67,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         doctorId: appointment.doctorId,
         appointmentDate: appointment.appointmentDate.toISOString().slice(0, 10),
         startTime: appointment.startTime,
+        consultationMode: appointment.consultationMode,
+        serialNumber: appointment.serialNumber,
         source: appointment.source,
       },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+
+    const modeSummary =
+      appointment.consultationMode === "ONLINE"
+        ? `Online Video · ${formatDisplayTime(appointment.startTime)}`
+        : `Offline Chamber · Serial #${appointment.serialNumber ?? "-"}`;
 
     await createDashboardNotification({
       userId: session.user.id,
@@ -64,8 +86,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       kind: "ACTION",
       department: "HEALTHCARE",
       title: "Appointment request submitted",
-      message: `${appointment.doctor.name} · ${appointment.code}`,
+      message: `${appointment.doctor.name} · ${appointment.code} · ${modeSummary}`,
       href: `/dashboard/healthcare/appointments/${appointment.id}`,
+    });
+
+    if (appointment.doctor.userId && appointment.doctor.userId !== session.user.id) {
+      await createDashboardNotification({
+        userId: appointment.doctor.userId,
+        dedupeKey: `appointment:${appointment.id}:doctor-created`,
+        kind: "ACTION",
+        department: "HEALTHCARE",
+        title: "New appointment request",
+        message: `${appointment.patientName} · ${appointment.code} · ${modeSummary}`,
+        href: `/admin/healthcare/appointments/${appointment.id}`,
+      });
+    }
+
+    await notifySuperAdmins({
+      dedupeKey: `appointment:${appointment.id}:owner-created`,
+      kind: "INFO",
+      department: "HEALTHCARE",
+      title: "New appointment booked",
+      message: `${appointment.patientName} → ${appointment.doctor.name} · ${appointment.code} · ${modeSummary}`,
+      href: `/admin/healthcare/appointments/${appointment.id}`,
+      excludeUserId: session.user.id,
     });
 
     try {

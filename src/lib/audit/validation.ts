@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS = [
   "EXPORT",
   "LOGIN_FAILED",
   "ACCOUNT_LOCKED",
+  "PAGE_VIEW",
 ] as const satisfies readonly AuditAction[];
 
 export const AUDIT_DEPARTMENTS = [

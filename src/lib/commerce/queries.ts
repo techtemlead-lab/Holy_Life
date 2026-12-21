@@ -66,13 +66,84 @@ export async function listCustomerOrders(userId: string, mode: "all" | "active" 
   const where: Prisma.CommerceOrderWhereInput = { userId };
   if (mode === "active") where.status = { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED"] };
   if (mode === "history") where.status = { in: ["DELIVERED", "CANCELLED", "REFUNDED"] };
-  return db.commerceOrder.findMany({ where, include: { items: true }, orderBy: { createdAt: "desc" } });
+  return db.commerceOrder.findMany({
+    where,
+    include: {
+      shippingMethod: { select: { name: true, estimatedDays: true } },
+      items: {
+        include: {
+          product: {
+            select: {
+              id: true,
+              slug: true,
+              shortDescription: true,
+              category: { select: { name: true } },
+              brand: { select: { name: true } },
+              images: {
+                orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
+                take: 1,
+                select: { url: true, altText: true },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 export async function getCustomerOrder(userId: string, code: string) {
   return db.commerceOrder.findFirst({
     where: { userId, code },
-    include: { items: { include: { product: true } }, statusHistory: { orderBy: { createdAt: "asc" } }, refundRequests: true },
+    include: {
+      shippingMethod: { select: { name: true, estimatedDays: true } },
+      coupon: { select: { code: true, name: true } },
+      items: {
+        include: {
+          product: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              shortDescription: true,
+              description: true,
+              category: { select: { name: true, slug: true } },
+              brand: { select: { name: true } },
+              images: {
+                orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
+                take: 2,
+                select: { url: true, altText: true },
+              },
+            },
+          },
+          variant: {
+            select: {
+              id: true,
+              name: true,
+              sku: true,
+              weightGrams: true,
+              attributes: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+      statusHistory: { orderBy: { createdAt: "asc" } },
+      refundRequests: { orderBy: { createdAt: "desc" } },
+      reviews: {
+        where: { userId },
+        select: {
+          id: true,
+          productId: true,
+          rating: true,
+          title: true,
+          status: true,
+          createdAt: true,
+        },
+      },
+    },
   });
 }
 

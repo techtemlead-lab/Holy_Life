@@ -13,12 +13,23 @@ import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { learningRedirect } from "@/lib/learning/api";
 import { enrollStudent, LearningError } from "@/lib/learning/service";
 import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
+import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  let returnTo = "/courses";
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
-    const returnTo = safeMemberReturnTo(form.get("returnTo"), "/courses");
+    returnTo = safeMemberReturnTo(form.get("returnTo"), "/courses");
+    const runtimeSettings = await applicationRuntimeSettings();
+    if (!runtimeSettings.courseEnrollmentEnabled) {
+      return learningRedirect(
+        request,
+        returnTo,
+        "error",
+        "Course enrollment is currently paused by the administrator.",
+      );
+    }
     const session = await getCurrentSession();
 
     if (!session) {
@@ -76,7 +87,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch (error) {
     return learningRedirect(
       request,
-      "/courses",
+      returnTo,
       "error",
       error instanceof LearningError ? error.message : "Enrollment failed.",
     );

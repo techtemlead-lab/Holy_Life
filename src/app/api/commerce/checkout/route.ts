@@ -6,15 +6,30 @@ import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { checkout, CommerceError } from "@/lib/commerce/service";
 import { optionalText, requiredText } from "@/lib/commerce/validation";
-import { createDashboardNotification } from "@/lib/dashboard/notifications";
+import {
+  createDashboardNotification,
+  notifySuperAdmins,
+} from "@/lib/dashboard/notifications";
 import { ensurePaymentAccount, submitManualPayment } from "@/lib/finance/service";
 import { manualPaymentMethod } from "@/lib/finance/validation";
+import { isSupportedGatewayProvider, type GatewayProviderId } from "@/lib/payments/gateway/catalog";
 import { paymentGatewayProviderAvailable, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
+import { initiateExternalGatewayPayment, isRuntimeGatewayAvailable } from "@/lib/payments/gateway/runtime";
 import { createPaymentGatewayAttempt, PaymentGatewayError } from "@/lib/payments/gateway/service";
+import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
+    const runtimeSettings = await applicationRuntimeSettings();
+    if (!runtimeSettings.storeCheckoutEnabled) {
+      return commerceRedirect(
+        request,
+        "/checkout",
+        "error",
+        "Store checkout is currently paused by the administrator.",
+      );
+    }
     const session = await getCurrentSession();
     if (!session) return NextResponse.redirect(appUrl("/login?returnTo=/checkout"), 303);
     if (!hasVerifiedContact(session.user)) return commerceRedirect(request, "/verify", "error", "Verify your contact before checkout.");
@@ -35,14 +50,28 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     let gatewayProvider: PaymentGatewayProviderCode | null = null;
+    let externalGatewayProvider: Exclude<GatewayProviderId, "sslcommerz" | "bkash"> | null = null;
     if (paymentMethod === "ONLINE_GATEWAY") {
-      const requestedProvider = requiredText(form, "gatewayProvider", 30).toUpperCase();
-      if (requestedProvider !== "SSLCOMMERZ" && requestedProvider !== "BKASH") {
+      const requestedRaw = requiredText(form, "gatewayProvider", 30);
+      const requestedUpper = requestedRaw.toUpperCase();
+      const requestedLower = requestedRaw.toLowerCase();
+      if (!isSupportedGatewayProvider(requestedLower)) {
         return commerceRedirect(request, "/checkout", "error", "Online payment provider is invalid.");
       }
-      gatewayProvider = requestedProvider;
-      if (!paymentGatewayProviderAvailable(gatewayProvider)) {
-        return commerceRedirect(request, "/checkout", "error", "Selected online payment provider is currently unavailable.");
+
+      if (requestedUpper === "SSLCOMMERZ" || requestedUpper === "BKASH") {
+        gatewayProvider = requestedUpper;
+        const available =
+          paymentGatewayProviderAvailable(gatewayProvider) || (await isRuntimeGatewayAvailable(requestedLower));
+        if (!available) {
+          return commerceRedirect(request, "/checkout", "error", "Selected online payment provider is currently unavailable.");
+        }
+      } else {
+        externalGatewayProvider = requestedLower as Exclude<GatewayProviderId, "sslcommerz" | "bkash">;
+        const available = await isRuntimeGatewayAvailable(externalGatewayProvider);
+        if (!available) {
+          return commerceRedirect(request, "/checkout", "error", "Selected online payment provider is currently unavailable.");
+        }
       }
       if (
         !session.user.email ||
@@ -103,6 +132,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       href: `/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`,
     });
 
+    await notifySuperAdmins({
+      dedupeKey: `order:${order.id}:owner-created`,
+      kind: "INFO",
+      department: "COMMERCE",
+      title: "New shop order placed",
+      message: `${order.code} · ${order.currency} ${order.grandTotal.toString()}`,
+      href: `/admin/commerce/orders/${order.id}`,
+      excludeUserId: session.user.id,
+    });
+
     let paymentAccount: Awaited<ReturnType<typeof ensurePaymentAccount>> | null = null;
     try {
       paymentAccount = await ensurePaymentAccount({
@@ -132,6 +171,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (paymentMethod === "ONLINE_GATEWAY" && paymentAccount) {
       try {
+        if (externalGatewayProvider) {
+          const external = await initiateExternalGatewayPayment({
+            provider: externalGatewayProvider,
+            accountId: paymentAccount.id,
+            userId: session.user.id,
+            amount: Number(order.grandTotal),
+            billing: {
+              addressLine1: requiredText(form, "addressLine1", 120),
+              city: requiredText(form, "city", 80),
+              district: optionalText(form, "district", 80),
+              postalCode: optionalText(form, "postalCode", 30),
+            },
+          });
+          return NextResponse.redirect(external.gatewayUrl, 303);
+        }
+
         const attempt = await createPaymentGatewayAttempt({
           provider: gatewayProvider ?? "SSLCOMMERZ",
           accountId: paymentAccount.id,
@@ -149,10 +204,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       } catch (gatewayError) {
         console.error("Checkout gateway initiation failed", gatewayError);
         const url = appUrl("/dashboard/payments");
+        url.searchParams.set("pay", paymentAccount.id);
+        const safeDetail =
+          gatewayError instanceof Error
+            ? gatewayError.message.replace(/\s+/g, " ").trim().slice(0, 180)
+            : "";
         url.searchParams.set(
           "error",
-          gatewayError instanceof PaymentGatewayError
-            ? `${gatewayError.message} Your order was still created; retry from Payments.`
+          safeDetail
+            ? `${safeDetail} Your order was still created; retry from Payments.`
             : "Online payment could not be started. Your order was still created; retry from Payments.",
         );
         return NextResponse.redirect(url, 303);

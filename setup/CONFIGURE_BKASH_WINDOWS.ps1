@@ -1,15 +1,29 @@
 param(
-    [string] $VpsHost = "198.54.121.88",
+    [string] $VpsHost = "",
     [int] $SshPort = 22,
-    [string] $Domain = "holylife.techteamlead.com",
-    [string] $KeyPath = "$HOME\.ssh\holy_life_deploy_ed25519"
+    [string] $Domain = "",
+    [string] $KeyPath = ""
 )
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-DeployKey([string] $Preferred) {
+    if (-not [string]::IsNullOrWhiteSpace($Preferred)) { return $Preferred }
+    foreach ($candidate in @(
+        "$HOME\.ssh\holy_life_client_production_ed25519",
+        "$HOME\.ssh\holy_life_ops_ed25519",
+        "$HOME\.ssh\holy_life_deploy_ed25519"
+    )) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    throw "Deploy SSH key was not found. Pass -KeyPath or run CONFIGURE_CLIENT_PRODUCTION.ps1 first."
+}
+
 function New-RandomSecret([int] $ByteCount = 48) {
     $Bytes = New-Object byte[] $ByteCount
-    [Security.Cryptography.RandomNumberGenerator]::Fill($Bytes)
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($Bytes) }
+    finally { $rng.Dispose() }
     return [Convert]::ToBase64String($Bytes).TrimEnd("=").Replace("+", "-").Replace("/", "_")
 }
 
@@ -19,6 +33,12 @@ function ConvertFrom-SecureStringToPlain([Security.SecureString] $Value) {
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
 }
 
+if ([string]::IsNullOrWhiteSpace($VpsHost)) { $VpsHost = (Read-Host "Client VPS public IP").Trim() }
+if ([string]::IsNullOrWhiteSpace($Domain)) { $Domain = (Read-Host "Client production domain").Trim() }
+if ([string]::IsNullOrWhiteSpace($VpsHost) -or [string]::IsNullOrWhiteSpace($Domain)) {
+    throw "VPS host and domain are required."
+}
+$KeyPath = Resolve-DeployKey $KeyPath
 if (-not (Test-Path -LiteralPath $KeyPath -PathType Leaf)) { throw "Deploy SSH key was not found: $KeyPath" }
 
 $Environment = (Read-Host "bKash environment (sandbox/live, default sandbox)").Trim().ToLowerInvariant()
@@ -37,6 +57,7 @@ $MerchantCredential = ConvertFrom-SecureStringToPlain $SecurePassword
 if ([string]::IsNullOrWhiteSpace($AppSecret) -or [string]::IsNullOrWhiteSpace($MerchantCredential)) { throw "App Secret and Password are required." }
 
 $PaymentReconcileSecret = New-RandomSecret 48
+$BkashIpnSecret = New-RandomSecret 48
 $Payload = @{
     PAYMENT_GATEWAY_MODE = "both"
     BKASH_ENVIRONMENT = $Environment
@@ -45,7 +66,10 @@ $Payload = @{
     BKASH_APP_SECRET = $AppSecret
     BKASH_USERNAME = $Username
     BKASH_PASSWORD = $MerchantCredential
+    BKASH_IPN_SECRET = $BkashIpnSecret
     PAYMENT_RECONCILE_SECRET = $PaymentReconcileSecret
+    PAYMENT_GATEWAY_AUTO_REFUND = "true"
+    PAYMENT_ABANDONED_ORDER_MINUTES = "60"
 } | ConvertTo-Json -Compress
 
 $RemotePython = @'
@@ -84,7 +108,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Remote bKash configuration failed." }
 }
 finally {
-    $AppSecret = $null; $MerchantCredential = $null; $PaymentReconcileSecret = $null; $Payload = $null
+    $AppSecret = $null; $MerchantCredential = $null; $PaymentReconcileSecret = $null; $BkashIpnSecret = $null; $Payload = $null
 }
 
 Write-Host "Waiting for application health..." -ForegroundColor Cyan

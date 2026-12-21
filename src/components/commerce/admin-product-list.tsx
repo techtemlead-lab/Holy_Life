@@ -1,4 +1,6 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import {
   ButtonLink,
   EmptyState,
@@ -48,7 +50,12 @@ export async function AdminProductList({
           { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
         ] } : {}),
       },
-      include: { category: true, brand: true, variants: { orderBy: [{ isDefault: "desc" }, { price: "asc" }] } },
+      include: {
+        category: true,
+        brand: true,
+        images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
+        variants: { orderBy: [{ isDefault: "desc" }, { price: "asc" }] },
+      },
       orderBy: { updatedAt: "desc" },
       take: 250,
     }),
@@ -82,7 +89,7 @@ export async function AdminProductList({
         <select aria-label="Filter products by brand" className="management-filter-control" defaultValue={brandId} name="brandId"><option value="">All brands</option><option value="NONE">No brand</option>{brands.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select aria-label="Filter products by stock" className="management-filter-control" defaultValue={selectedStock} name="stock"><option value="">All stock</option><option value="IN">In stock</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option></select>
       </ManagementSearch>
-      {products.length === 0 ? <EmptyState icon="package" title="No matching products" description="Try changing the search or filters." /> : <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Category</th><th>Default price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>{products.map((product) => { const variant=product.variants[0]; return <tr key={product.id}><td><strong>{product.name}</strong><span>{variant?.sku ?? "No SKU"}</span></td><td>{product.category.name}{product.brand ? <span>{product.brand.name}</span> : null}</td><td>{variant ? formatMoney(variant.price.toString()) : "—"}</td><td>{product.variants.reduce((sum,item)=>sum+item.stockOnHand,0)}</td><td><StatusBadge tone={product.status === "ACTIVE" ? "success" : "warning"}>{product.status}</StatusBadge></td><td><Link href={`/admin/commerce/products/${product.id}`}>Manage</Link></td></tr>; })}</tbody></table></div>}
+      {products.length === 0 ? <EmptyState icon="package" title="No matching products" description="Try changing the search or filters." /> : <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Category</th><th>Default price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>{products.map((product) => { const variant = product.variants[0]; const image = product.images[0] ?? null; return <tr key={product.id}><td><div className="flex items-center gap-3"><Link className="shrink-0" href={`/admin/commerce/products/${product.id}`}>{image ? <img alt={image.altText ?? product.name} className="h-12 w-12 shrink-0 rounded-lg border border-border bg-muted object-cover" decoding="async" loading="lazy" src={image.url} /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground"><Icon name="package" size={18} /></span>}</Link><div className="min-w-0"><strong>{product.name}</strong><span>{variant?.sku ?? "No SKU"}</span></div></div></td><td>{product.category.name}{product.brand ? <span>{product.brand.name}</span> : null}</td><td>{variant ? formatMoney(variant.price.toString()) : "—"}</td><td>{product.variants.reduce((sum,item)=>sum+item.stockOnHand,0)}</td><td><StatusBadge tone={product.status === "ACTIVE" ? "success" : "warning"}>{product.status}</StatusBadge></td><td><Link href={`/admin/commerce/products/${product.id}`}>Manage</Link></td></tr>; })}</tbody></table></div>}
     </SectionCard>
   </div>;
 }

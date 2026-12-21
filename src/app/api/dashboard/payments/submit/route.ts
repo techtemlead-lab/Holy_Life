@@ -12,14 +12,29 @@ import {
   requiredFinanceText,
 } from "@/lib/finance/validation";
 
+function safeReturnTo(value: FormDataEntryValue | null): string {
+  const path = String(value ?? "").trim();
+  if (
+    path === "/dashboard/healthcare/appointments" ||
+    path === "/dashboard/healthcare/appointments/upcoming" ||
+    path === "/dashboard/healthcare/appointments/history" ||
+    /^\/dashboard\/healthcare\/appointments\/[a-zA-Z0-9_-]+$/.test(path) ||
+    path === "/dashboard/payments"
+  ) {
+    return path;
+  }
+  return "/dashboard/payments";
+}
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const path = "/dashboard/payments";
+  let path = "/dashboard/payments";
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session) return NextResponse.redirect(appUrl("/login?returnTo=/dashboard/payments"), 303);
 
     const form = await readForm(request);
+    path = safeReturnTo(form.get("returnTo"));
     const accountId = requiredFinanceText(form.get("accountId"), 120, "Payment account");
     const amount = positiveMoney(form.get("amount"), "Payment amount");
     const method = manualPaymentMethod(form.get("method"));

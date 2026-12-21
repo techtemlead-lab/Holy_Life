@@ -1,0 +1,403 @@
+import nodemailer from "nodemailer";
+import { authConfig } from "@/lib/auth/config";
+import { messagingConfig, type MessagingProviderConfig } from "@/lib/messaging/config";
+import { normalizeSmsPhone } from "@/lib/messaging/sms";
+import { normalizeWhatsAppPhone } from "@/lib/messaging/whatsapp";
+
+export type ProviderDeliveryResult = {
+  status: "SENT" | "DELIVERED";
+  providerMessageId: string | null;
+  providerStatus: string | null;
+};
+
+const DEFAULT_SSLWIRELESS_URL = "https://smsplus.sslwireless.com/api/v3/send-sms";
+const DEFAULT_BULKSMSBD_URL = "https://bulksmsbd.net/api/smsapi";
+const DEFAULT_TWILIO_API_URL = "https://api.twilio.com";
+const DEFAULT_WHATSAPP_GRAPH_URL = "https://graph.facebook.com";
+
+export function validateProviderHttpsUrl(
+  rawUrl: string,
+  allowedHosts: readonly string[],
+  label: string,
+): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`${label} must be a valid HTTPS URL.`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`${label} must use HTTPS.`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error(`${label} must not embed credentials.`);
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host.includes(":") ||
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
+  ) {
+    throw new Error(`${label} must use an official provider hostname, not an IP or localhost.`);
+  }
+  const allowed = allowedHosts.some((candidate) => host === candidate || host.endsWith(`.${candidate}`));
+  if (!allowed) {
+    throw new Error(`${label} must use an official ${label} host.`);
+  }
+  return parsed;
+}
+
+function resolveSslWirelessUrl(config: MessagingProviderConfig): string {
+  return validateProviderHttpsUrl(
+    config.sslWirelessApiUrl || DEFAULT_SSLWIRELESS_URL,
+    ["sslwireless.com"],
+    "SSLWireless",
+  ).toString();
+}
+
+function resolveBulkSmsBdUrl(config: MessagingProviderConfig): string {
+  return validateProviderHttpsUrl(
+    config.bulkSmsBdApiUrl || DEFAULT_BULKSMSBD_URL,
+    ["bulksmsbd.net"],
+    "BulkSMSBD",
+  ).toString();
+}
+
+function resolveTwilioUrl(config: MessagingProviderConfig, accountSid: string): string {
+  const base = validateProviderHttpsUrl(
+    config.twilioApiUrl || DEFAULT_TWILIO_API_URL,
+    ["api.twilio.com"],
+    "Twilio",
+  )
+    .toString()
+    .replace(/\/$/, "");
+  return `${base}/2010-04-01/Accounts/${encodeURIComponent(accountSid)}/Messages.json`;
+}
+
+function resolveMetaWhatsAppUrl(config: MessagingProviderConfig, phoneNumberId: string): string {
+  const version = config.whatsappApiVersion.trim();
+  if (!/^v\d+\.\d+$/.test(version)) {
+    throw new Error("WHATSAPP_API_VERSION must match format v21.0.");
+  }
+  const base = validateProviderHttpsUrl(
+    config.whatsappApiUrl || DEFAULT_WHATSAPP_GRAPH_URL,
+    ["graph.facebook.com"],
+    "Meta WhatsApp Cloud API",
+  )
+    .toString()
+    .replace(/\/$/, "");
+  return `${base}/${version}/${encodeURIComponent(phoneNumberId)}/messages`;
+}
+
+export function isSmsProviderConfigured(config: MessagingProviderConfig = messagingConfig): boolean {
+  try {
+    if (config.smsProvider === "sslwireless") {
+      if (!config.sslWirelessApiToken || !config.sslWirelessSid) return false;
+      resolveSslWirelessUrl(config);
+      return true;
+    }
+    if (config.smsProvider === "bulksmsbd") {
+      if (!config.bulkSmsBdApiKey || !config.bulkSmsBdSenderId) return false;
+      resolveBulkSmsBdUrl(config);
+      return true;
+    }
+    if (config.smsProvider === "twilio") {
+      if (!config.twilioAccountSid || !config.twilioAuthToken || !config.twilioFromNumber) return false;
+      resolveTwilioUrl(config, config.twilioAccountSid);
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isWhatsAppProviderConfigured(config: MessagingProviderConfig = messagingConfig): boolean {
+  try {
+    if (config.whatsappProvider !== "meta_cloud") return false;
+    if (!config.whatsappPhoneNumberId || !config.whatsappAccessToken) return false;
+    resolveMetaWhatsAppUrl(config, config.whatsappPhoneNumberId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isSmtpEmailConfigured(): boolean {
+  return Boolean(
+    authConfig.smtpHost &&
+      authConfig.smtpUser &&
+      authConfig.smtpPassword &&
+      authConfig.smtpFromEmail,
+  );
+}
+
+export function isMessagingProviderReady(config: MessagingProviderConfig = messagingConfig): boolean {
+  return (
+    isSmsProviderConfigured(config) ||
+    isWhatsAppProviderConfigured(config) ||
+    isSmtpEmailConfigured()
+  );
+}
+
+async function parseJsonSafe(response: Response, providerLabel: string): Promise<Record<string, unknown>> {
+  const raw = await response.text();
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Invalid object");
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    throw new Error(`${providerLabel} returned an invalid response payload.`);
+  }
+}
+
+export async function deliverSmsViaProvider(
+  input: { target: string; body: string; referenceId?: string | null },
+  config: MessagingProviderConfig = messagingConfig,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ProviderDeliveryResult> {
+  const normalizedPhone = normalizeSmsPhone(input.target);
+  if (!normalizedPhone) {
+    throw new Error("A valid recipient mobile number is required for SMS delivery.");
+  }
+  const messageBody = input.body.trim();
+  if (!messageBody) {
+    throw new Error("SMS message body cannot be empty.");
+  }
+
+  if (config.smsProvider === "sslwireless") {
+    if (!config.sslWirelessApiToken || !config.sslWirelessSid) {
+      throw new Error("SSLWireless SMS credentials are not configured.");
+    }
+    const url = resolveSslWirelessUrl(config);
+    const csmsId = (input.referenceId ?? `hl-${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || `hl-${Date.now()}`;
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        api_token: config.sslWirelessApiToken,
+        sid: config.sslWirelessSid,
+        msisdn: normalizedPhone.slice(1),
+        sms: messageBody,
+        csms_id: csmsId,
+      }),
+      signal: AbortSignal.timeout(config.providerTimeoutMs),
+    });
+    const data = await parseJsonSafe(response, "SSLWireless");
+    const statusText = typeof data.status === "string" ? data.status.toUpperCase() : "";
+    const statusCode = typeof data.status_code === "number" ? data.status_code : Number(data.status_code ?? 0);
+    if (!response.ok || (statusText !== "SUCCESS" && statusCode !== 200)) {
+      throw new Error(`SSLWireless SMS delivery failed (${statusText || response.status}).`);
+    }
+    const smsInfo = Array.isArray(data.smsinfo) && data.smsinfo[0] && typeof data.smsinfo[0] === "object"
+      ? (data.smsinfo[0] as Record<string, unknown>)
+      : null;
+    const providerMessageId =
+      typeof smsInfo?.reference_id === "string"
+        ? smsInfo.reference_id.slice(0, 500)
+        : typeof data.reference_id === "string"
+          ? data.reference_id.slice(0, 500)
+          : csmsId;
+    return {
+      status: "SENT",
+      providerMessageId,
+      providerStatus: statusText || "SUCCESS",
+    };
+  }
+
+  if (config.smsProvider === "bulksmsbd") {
+    if (!config.bulkSmsBdApiKey || !config.bulkSmsBdSenderId) {
+      throw new Error("BulkSMSBD credentials are not configured.");
+    }
+    const url = resolveBulkSmsBdUrl(config);
+    const form = new URLSearchParams({
+      type: "text",
+      number: normalizedPhone.slice(1),
+      senderid: config.bulkSmsBdSenderId,
+      message: messageBody,
+    });
+    form.set("api_key", config.bulkSmsBdApiKey);
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: form.toString(),
+      signal: AbortSignal.timeout(config.providerTimeoutMs),
+    });
+    const data = await parseJsonSafe(response, "BulkSMSBD");
+    const responseCode = Number(data.response_code ?? 0);
+    if (!response.ok || responseCode !== 202) {
+      throw new Error(`BulkSMSBD SMS delivery failed (code ${responseCode || response.status}).`);
+    }
+    const providerMessageId =
+      typeof data.message_id === "string" || typeof data.message_id === "number"
+        ? String(data.message_id).slice(0, 500)
+        : null;
+    return {
+      status: "SENT",
+      providerMessageId,
+      providerStatus: String(responseCode),
+    };
+  }
+
+  if (config.smsProvider === "twilio") {
+    if (!config.twilioAccountSid || !config.twilioAuthToken || !config.twilioFromNumber) {
+      throw new Error("Twilio SMS credentials are not configured.");
+    }
+    const url = resolveTwilioUrl(config, config.twilioAccountSid);
+    const basicAuth = Buffer.from(`${config.twilioAccountSid}:${config.twilioAuthToken}`, "utf8").toString("base64");
+    const form = new URLSearchParams({
+      To: normalizedPhone,
+      From: config.twilioFromNumber,
+      Body: messageBody,
+    });
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: {
+        authorization: `Basic ${basicAuth}`,
+        "content-type": "application/x-www-form-urlencoded",
+        accept: "application/json",
+      },
+      body: form.toString(),
+      signal: AbortSignal.timeout(config.providerTimeoutMs),
+    });
+    const data = await parseJsonSafe(response, "Twilio");
+    if (!response.ok || typeof data.sid !== "string") {
+      throw new Error(`Twilio SMS delivery failed (HTTP ${response.status}).`);
+    }
+    return {
+      status: "SENT",
+      providerMessageId: data.sid.slice(0, 500),
+      providerStatus: typeof data.status === "string" ? data.status.slice(0, 100) : "queued",
+    };
+  }
+
+  throw new Error("SMS provider is disabled. Configure SMS_PROVIDER.");
+}
+
+export async function deliverWhatsAppViaProvider(
+  input: { target: string; body: string },
+  config: MessagingProviderConfig = messagingConfig,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ProviderDeliveryResult> {
+  if (config.whatsappProvider !== "meta_cloud") {
+    throw new Error("WhatsApp provider is disabled. Configure WHATSAPP_PROVIDER=meta_cloud.");
+  }
+  if (!config.whatsappPhoneNumberId || !config.whatsappAccessToken) {
+    throw new Error("Meta WhatsApp Cloud API credentials are not configured.");
+  }
+  const normalizedPhone = normalizeWhatsAppPhone(input.target);
+  if (!normalizedPhone) {
+    throw new Error("A valid recipient WhatsApp phone number is required.");
+  }
+  const messageBody = input.body.trim();
+  if (!messageBody) {
+    throw new Error("WhatsApp message body cannot be empty.");
+  }
+
+  const url = resolveMetaWhatsAppUrl(config, config.whatsappPhoneNumberId);
+  const response = await fetchImpl(url, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${config.whatsappAccessToken}`,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: normalizedPhone,
+      type: "text",
+      text: { preview_url: false, body: messageBody },
+    }),
+    signal: AbortSignal.timeout(config.providerTimeoutMs),
+  });
+  const data = await parseJsonSafe(response, "Meta WhatsApp Cloud API");
+  const firstMessage =
+    Array.isArray(data.messages) && data.messages[0] && typeof data.messages[0] === "object"
+      ? (data.messages[0] as Record<string, unknown>)
+      : null;
+  const providerMessageId = typeof firstMessage?.id === "string" ? firstMessage.id.slice(0, 500) : null;
+
+  if (!response.ok || !providerMessageId) {
+    throw new Error(`Meta WhatsApp Cloud API delivery failed (HTTP ${response.status}).`);
+  }
+
+  return {
+    status: "SENT",
+    providerMessageId,
+    providerStatus: "ACCEPTED",
+  };
+}
+
+export async function deliverMessagingEmailViaSmtp(input: {
+  target: string;
+  subject: string | null;
+  body: string;
+}): Promise<ProviderDeliveryResult> {
+  if (!authConfig.smtpHost || !authConfig.smtpUser || !authConfig.smtpPassword || !authConfig.smtpFromEmail) {
+    throw new Error("SMTP email delivery is missing required configuration.");
+  }
+  const transporter = nodemailer.createTransport({
+    host: authConfig.smtpHost,
+    port: authConfig.smtpPort,
+    secure: authConfig.smtpSecure,
+    requireTLS: !authConfig.smtpSecure,
+    auth: {
+      user: authConfig.smtpUser,
+      pass: authConfig.smtpPassword,
+    },
+    connectionTimeout: authConfig.smtpTimeoutMs,
+    greetingTimeout: authConfig.smtpTimeoutMs,
+    socketTimeout: authConfig.smtpTimeoutMs,
+  });
+  const info = await transporter.sendMail({
+    from: { name: authConfig.smtpFromName, address: authConfig.smtpFromEmail },
+    to: input.target,
+    replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail,
+    subject: input.subject?.trim() || "Holy Life notification",
+    text: input.body,
+  });
+  if (!info.accepted.map(String).some((address) => address.toLowerCase() === input.target.toLowerCase())) {
+    throw new Error("SMTP provider did not accept the message recipient.");
+  }
+  return {
+    status: "SENT",
+    providerMessageId: typeof info.messageId === "string" ? info.messageId.slice(0, 500) : null,
+    providerStatus: "ACCEPTED",
+  };
+}
+
+export async function deliverViaConfiguredProvider(
+  delivery: {
+    channel: "EMAIL" | "SMS" | "WHATSAPP";
+    target: string;
+    subject: string | null;
+    body: string;
+    referenceId: string | null;
+  },
+  config: MessagingProviderConfig = messagingConfig,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ProviderDeliveryResult> {
+  if (delivery.channel === "SMS") {
+    return deliverSmsViaProvider(
+      { target: delivery.target, body: delivery.body, referenceId: delivery.referenceId },
+      config,
+      fetchImpl,
+    );
+  }
+  if (delivery.channel === "WHATSAPP") {
+    return deliverWhatsAppViaProvider(
+      { target: delivery.target, body: delivery.body },
+      config,
+      fetchImpl,
+    );
+  }
+  return deliverMessagingEmailViaSmtp({
+    target: delivery.target,
+    subject: delivery.subject,
+    body: delivery.body,
+  });
+}

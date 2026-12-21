@@ -9,8 +9,18 @@ import {
 } from "@/lib/clinical/prescription-library";
 import { readPrescriptionLibraryMutation } from "@/lib/clinical/validation";
 
+const ALLOWED_RETURN_PATHS = new Set([
+  "/admin/healthcare/prescriptions/library",
+  "/admin/healthcare/prescriptions/library/manage",
+]);
+
+function resolveReturnPath(form: FormData): string {
+  const raw = String(form.get("returnTo") ?? "").trim();
+  return ALLOWED_RETURN_PATHS.has(raw) ? raw : "/admin/healthcare/prescriptions/library";
+}
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const path = "/admin/healthcare/prescriptions/library";
+  let path = "/admin/healthcare/prescriptions/library";
 
   try {
     assertSameOrigin(request);
@@ -20,7 +30,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return clinicalRedirect(request, "/admin/healthcare/prescriptions", "error", "You do not have permission to manage the prescription library.");
     }
 
-    const input = readPrescriptionLibraryMutation(await readForm(request));
+    const form = await readForm(request);
+    path = resolveReturnPath(form);
+    const input = readPrescriptionLibraryMutation(form);
     const row = input.action === "toggle"
       ? await togglePrescriptionLibraryEntry(input)
       : await savePrescriptionLibraryEntry(input);

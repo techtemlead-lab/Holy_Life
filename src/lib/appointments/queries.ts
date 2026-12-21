@@ -1,7 +1,7 @@
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { buildAppointmentSlots } from "@/lib/appointments/availability";
-import { dateInputToUtc, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
+import { buildAppointmentSlots, buildOfflineChamberSessions } from "@/lib/appointments/availability";
+import { dateInputToUtc, nowMinutesInDhaka, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 
 export async function listActiveDoctors(department?: string | null, accessWhere: Prisma.DoctorProfileWhereInput = {}) {
   return db.doctorProfile.findMany({
@@ -32,18 +32,44 @@ export async function getDoctorAvailability(doctorId: string, date: string) {
       availability: { where: { date: appointmentDate }, orderBy: { createdAt: "asc" } },
       appointments: {
         where: { appointmentDate },
-        select: { startTime: true, status: true },
+        select: { startTime: true, status: true, consultationMode: true, serialNumber: true },
       },
     },
   });
   if (!doctor) return null;
+  const nowDate = todayInDhaka();
+  const nowMinutes = nowMinutesInDhaka();
   const slots = buildAppointmentSlots({
     date,
     schedules: doctor.schedules,
     overrides: doctor.availability,
     bookings: doctor.appointments,
   });
-  return { doctor, slots };
+  const onlineSlots = buildAppointmentSlots({
+    date,
+    schedules: doctor.schedules,
+    overrides: doctor.availability,
+    bookings: doctor.appointments,
+    mode: "ONLINE",
+    nowDate,
+    nowMinutes,
+  });
+  const offlineSessions = buildOfflineChamberSessions({
+    date,
+    schedules: doctor.schedules,
+    overrides: doctor.availability,
+    bookings: doctor.appointments,
+    nowDate,
+    nowMinutes,
+  });
+  let maxSerial = 0;
+  for (const booking of doctor.appointments) {
+    if (typeof booking.serialNumber === "number" && booking.serialNumber > maxSerial) {
+      maxSerial = booking.serialNumber;
+    }
+  }
+  const nextSerial = maxSerial + 1;
+  return { doctor, slots, onlineSlots, offlineSessions, nextSerial };
 }
 
 export async function dashboardAppointments(userId: string, mode: "all" | "upcoming" | "history" = "all") {

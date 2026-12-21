@@ -1,22 +1,88 @@
 import { NextRequest, NextResponse } from "next/server";
-import { assertSameOrigin, readForm } from "@/lib/auth/request";
+import { writeAuditLog } from "@/lib/auth/audit";
+import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { learningRedirect } from "@/lib/learning/api";
-import { integerValue, optionalText, requiredText } from "@/lib/learning/validation";
-export async function POST(request: NextRequest, { params }: { params: Promise<{ quizId: string }> }): Promise<NextResponse> {
+import { learningRedirect, learningReturnPath } from "@/lib/learning/api";
+import { parseMcqQuestionForm, QuizValidationError } from "@/lib/learning/quiz";
+
+function canManageQuizzes(user: Parameters<typeof hasPermission>[0]): boolean {
+  return (
+    hasPermission(user, "learning.assessments.quiz.manage") ||
+    hasPermission(user, "learning.courses.lesson.manage")
+  );
+}
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ quizId: string }> },
+): Promise<NextResponse> {
   const { quizId } = await params;
-  const path = `/admin/learning/assessments/${quizId}`;
+  let path = `/admin/learning/assessments/${quizId}`;
   try {
     assertSameOrigin(request);
     const session = await getCurrentSession();
-    if (!session || !hasPermission(session.user, "learning.assessments.quiz.manage")) return learningRedirect(request, path, "error", "Quiz permission is required.");
     const form = await readForm(request);
-    const correctOption = String(form.get("correctOption") ?? "A");
-    const labels = ["A", "B", "C", "D"] as const;
-    if (!labels.includes(correctOption as typeof labels[number])) return learningRedirect(request, path, "error", "Correct option is invalid.");
-    const count = await db.quizQuestion.count({ where: { quizId } });
-    await db.quizQuestion.create({ data: { quizId, prompt: requiredText(form, "prompt", 500), explanation: optionalText(form, "explanation", 2000), points: integerValue(form, "points", 1, 100, 1), position: count + 1, options: { create: labels.map((label, index) => ({ label: requiredText(form, `option${label}`, 300), position: index + 1, isCorrect: label === correctOption })) } } });
+    path = learningReturnPath(form, `/admin/learning/assessments/${quizId}`);
+
+    if (!session || !canManageQuizzes(session.user)) {
+      return learningRedirect(request, path, "error", "Quiz permission is required.");
+    }
+
+    const quiz = await db.quiz.findUnique({
+      where: { id: quizId },
+      select: { id: true, title: true, courseId: true, moduleId: true },
+    });
+    if (!quiz) {
+      return learningRedirect(request, path, "error", "Quiz was not found.");
+    }
+
+    const parsed = parseMcqQuestionForm(form);
+    const maxPos = await db.quizQuestion.aggregate({
+      where: { quizId },
+      _max: { position: true },
+    });
+    const position = (maxPos._max.position ?? 0) + 1;
+
+    const question = await db.quizQuestion.create({
+      data: {
+        quizId,
+        prompt: parsed.prompt,
+        explanation: parsed.explanation,
+        points: parsed.points,
+        position,
+        options: {
+          create: parsed.options.map((option) => ({
+            label: option.label,
+            isCorrect: option.isCorrect,
+            position: option.position,
+          })),
+        },
+      },
+    });
+
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: "CREATE",
+      department: "LEARNING",
+      targetType: "QuizQuestion",
+      targetId: question.id,
+      metadata: {
+        quizId,
+        courseId: quiz.courseId,
+        moduleId: quiz.moduleId,
+        optionCount: parsed.options.length,
+        points: parsed.points,
+      },
+      ipAddress: clientIp(request),
+      userAgent: userAgent(request),
+    });
+
     return learningRedirect(request, path, "success", "Question added.");
-  } catch (error) { console.error(error); return learningRedirect(request, path, "error", "Question could not be added."); }
+  } catch (error) {
+    console.error("Quiz question creation failed", error);
+    const message =
+      error instanceof QuizValidationError ? error.message : "Question could not be added.";
+    return learningRedirect(request, path, "error", message);
+  }
 }

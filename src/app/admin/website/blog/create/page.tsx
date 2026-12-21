@@ -37,7 +37,7 @@ export default async function CreateBlogPostPage({
   ]);
 
   return (
-    <div className="admin-page management-mode-stack blog-editor-page">
+    <div className="admin-page management-mode-stack blog-editor-page doctor-workspace-page">
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },

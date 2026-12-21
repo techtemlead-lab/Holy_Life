@@ -1,27 +1,221 @@
-import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { CheckCircle2, CreditCard, Megaphone, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import {
+  SuperAdminSettingsWorkspace,
+  type SettingsAuditEntry,
+  type SettingsTabId,
+} from "@/components/super-admin/super-admin-settings-workspace";
+import { ButtonLink, PageHeader } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
+import { formatAuditTimeDhaka } from "@/lib/dashboard/activity-audit-utils";
+import { db } from "@/lib/db";
+import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
+import { listGatewayRecords } from "@/lib/payments/gateway/vault";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export const dynamic = "force-dynamic";
 
-export default async function SuperAdminSettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; success?: string }> }) {
+function resolveTab(raw: string | undefined): SettingsTabId {
+  if (raw === "banner" || raw === "branding" || raw === "system" || raw === "features") {
+    return raw;
+  }
+  return "features";
+}
+
+function summarizeAuditMetadata(targetType: string, metadata: unknown): string {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    return targetType === "WebsiteBranding" ? "Updated brand settings" : "Updated runtime settings";
+  }
+  const data = metadata as Record<string, unknown>;
+  if (targetType === "WebsiteBranding") {
+    const name = typeof data.name === "string" ? data.name : "Brand";
+    return `${name} · WhatsApp ${data.hasWhatsApp ? "set" : "unset"} · Map ${data.hasCustomMap ? "custom" : "auto"}`;
+  }
+  const section = typeof data.section === "string" ? data.section : "features";
+  if (section === "reset") return "Reset all runtime switches to safe defaults";
+  if (section === "banner") {
+    return `Banner ${data.announcementBannerEnabled ? "enabled" : "hidden"} (${String(data.announcementBannerTone ?? "info")})`;
+  }
+  const max = data.maxOpenSupportTicketsPerMember ?? "—";
+  return `Features updated · max tickets ${String(max)}`;
+}
+
+export default async function SuperAdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; success?: string; tab?: string }>;
+}) {
   await requireSuperAdminSession("/super-admin/settings");
-  const [query, settings] = await Promise.all([searchParams, applicationRuntimeSettings()]);
-  return <>
-    <PageHeader breadcrumbs={[{label:"Super Admin",href:"/super-admin"},{label:"Global settings"}]} description="Owner view of application switches and control-plane configuration." eyebrow="Owner settings" title="Global settings" />
-    {query.error?<div className="form-alert error">{query.error}</div>:null}{query.success?<div className="form-alert success">{query.success}</div>:null}
-    <div className="admin-two-column admin-two-column-wide">
-      <SectionCard title="Application switches" description="These are the same server-enforced local feature switches available to authorized Master Admins.">
-        <form action="/api/admin/settings" className="panel-form" method="post">
-          <input name="returnTo" type="hidden" value="/super-admin/settings" />
-          <label className="settings-toggle-row"><span><strong>Member registration</strong><small>Current: {settings.memberRegistrationEnabled?"enabled":"disabled"}</small></span><input defaultChecked={settings.memberRegistrationEnabled} name="memberRegistrationEnabled" type="checkbox" value="true" /></label>
-          <label className="settings-toggle-row"><span><strong>Support tickets</strong><small>Current: {settings.supportTicketsEnabled?"enabled":"disabled"}</small></span><input defaultChecked={settings.supportTicketsEnabled} name="supportTicketsEnabled" type="checkbox" value="true" /></label>
-          <label className="settings-toggle-row"><span><strong>Wellness self-enrollment</strong><small>Current: {settings.wellnessSelfEnrollmentEnabled?"enabled":"disabled"}</small></span><input defaultChecked={settings.wellnessSelfEnrollmentEnabled} name="wellnessSelfEnrollmentEnabled" type="checkbox" value="true" /></label>
-          <label><span>Maximum open support tickets/member</span><input defaultValue={settings.maxOpenSupportTicketsPerMember} max={50} min={1} name="maxOpenSupportTicketsPerMember" type="number" /></label>
-          <button className="ui-button ui-button-primary" type="submit">Save global settings</button>
-        </form>
-      </SectionCard>
-      <div className="content-stack"><SectionCard title="Navigation control" description="Control public, dashboard and Admin menu visibility."><ButtonLink href="/super-admin/control/navigation" variant="secondary">Open navigation control</ButtonLink></SectionCard><SectionCard title="Authorization" description="Owner remains protected; Master Admin operational access is role-based."><StatusBadge tone="success">OWNER PROTECTED</StatusBadge></SectionCard></div>
+  const query = await searchParams;
+  const initialTab = resolveTab(query.tab);
+
+  const [
+    settings,
+    branding,
+    hiddenPublic,
+    hiddenAdmin,
+    hiddenDashboard,
+    activeUsers,
+    activeAdmins,
+    rbacRoles,
+    gateways,
+    rawAuditLogs,
+  ] = await Promise.all([
+    applicationRuntimeSettings(),
+    getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
+    hiddenNavigationHrefs("PUBLIC_SITE").catch(() => new Set<string>()),
+    hiddenNavigationHrefs("ADMIN_PANEL").catch(() => new Set<string>()),
+    hiddenNavigationHrefs("USER_DASHBOARD").catch(() => new Set<string>()),
+    db.user.count({ where: { status: "ACTIVE" } }),
+    db.user.count({ where: { status: "ACTIVE", isSuperAdmin: false, roles: { some: {} } } }),
+    db.role.count(),
+    listGatewayRecords({ scope: "platform" }).catch(() => []),
+    db.auditLog.findMany({
+      where: { targetType: { in: ["ApplicationRuntimeSettings", "WebsiteBranding"] } },
+      include: { actor: { select: { name: true, email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+  ]);
+
+  const activeModules = [
+    settings.memberRegistrationEnabled,
+    settings.supportTicketsEnabled,
+    settings.wellnessSelfEnrollmentEnabled,
+    settings.publicAppointmentsEnabled,
+    settings.storeCheckoutEnabled,
+    settings.courseEnrollmentEnabled,
+  ].filter(Boolean).length;
+
+  const activeGateways = gateways.filter((g) => g.is_active).length;
+
+  const auditLogs: SettingsAuditEntry[] = rawAuditLogs.map((log) => ({
+    id: log.id,
+    action: log.action,
+    targetType: log.targetType ?? "SystemSetting",
+    actorName: log.actor?.name ?? log.actor?.email ?? "System",
+    createdAtLabel: formatAuditTimeDhaka(log.createdAt),
+    summary: summarizeAuditMetadata(log.targetType ?? "", log.metadata),
+  }));
+
+  return (
+    <div className="admin-page space-y-5">
+      <PageHeader
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonLink href="/super-admin/control/navigation" icon="globe" variant="secondary">
+              Navigation control
+            </ButtonLink>
+            <ButtonLink href="/super-admin/payment-gateways" icon="settings" variant="primary">
+              Payment gateways
+            </ButtonLink>
+          </div>
+        }
+        breadcrumbs={[
+          { label: "Super Admin", href: "/super-admin" },
+          { label: "Global settings" },
+        ]}
+        description="Server-enforced feature switches, live public announcement bar, brand & clinic location, and audited control-plane status."
+        eyebrow="Owner settings"
+        title="Global settings"
+      />
+
+      {query.error ? (
+        <div className="form-alert error" role="alert">
+          {query.error}
+        </div>
+      ) : null}
+      {query.success ? (
+        <div className="form-alert success" role="status">
+          {query.success}
+        </div>
+      ) : null}
+
+      {/* Executive KPI Summary Strip */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <SlidersHorizontal className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-xs font-medium text-muted-foreground">Active modules</span>
+            <strong className="block text-xl font-extrabold text-foreground tabular-nums">
+              {activeModules} / 6
+            </strong>
+            <span className="block text-[11px] text-muted-foreground">
+              Server-enforced switches
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+            <Megaphone className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-xs font-medium text-muted-foreground">Public banner</span>
+            <strong className="block text-xl font-extrabold text-foreground">
+              {settings.announcementBannerEnabled ? "Live" : "Hidden"}
+            </strong>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {settings.announcementBannerEnabled
+                ? settings.announcementBannerText || "Active notice"
+                : "No notice published"}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+            <CreditCard className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-xs font-medium text-muted-foreground">
+              Payment gateways
+            </span>
+            <strong className="block text-xl font-extrabold text-foreground tabular-nums">
+              {activeGateways} active
+            </strong>
+            <span className="block text-[11px] text-muted-foreground">
+              {gateways.length} total configured
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-xs font-medium text-muted-foreground">Owner security</span>
+            <strong className="inline-flex items-center gap-1 text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4" />
+              Protected
+            </strong>
+            <span className="block text-[11px] text-muted-foreground">
+              {activeAdmins} admins · {rbacRoles} RBAC roles
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <SuperAdminSettingsWorkspace
+        auditLogs={auditLogs}
+        branding={branding}
+        initialSettings={settings}
+        initialTab={initialTab}
+        system={{
+          activeUsers,
+          activeAdmins,
+          rbacRoles,
+          activeGateways,
+          totalGateways: gateways.length,
+          hiddenPublicNav: hiddenPublic.size,
+          hiddenAdminNav: hiddenAdmin.size,
+          hiddenDashboardNav: hiddenDashboard.size,
+        }}
+      />
     </div>
-  </>;
+  );
 }

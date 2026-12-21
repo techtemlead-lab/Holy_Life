@@ -2,7 +2,10 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { appOrigin, authConfig } from "@/lib/auth/config";
 import { createOpaqueToken, hashOpaqueToken } from "@/lib/auth/crypto";
+import { hidesMemberWorkspace, isDoctorOnlyUser } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
+
+export { hidesMemberWorkspace, isDoctorOnlyUser };
 
 export type AuthenticatedUser = {
   id: string;

@@ -14,7 +14,24 @@ export async function getAdminPatientClinicalRecord(user: AuthenticatedUser, pat
       },
       appointments: {
         include: {
-          doctor: { select: { name: true, specialization: true } },
+          doctor: {
+            select: {
+              code: true,
+              name: true,
+              nameBn: true,
+              designation: true,
+              designationBn: true,
+              specialization: true,
+              specializationBn: true,
+              qualifications: true,
+              qualificationsBn: true,
+              roomLabel: true,
+              roomLabelBn: true,
+              location: true,
+              locationBn: true,
+              phone: true,
+            },
+          },
           clinicalEncounter: true,
           prescriptions: { where: { status: { not: "VOIDED" } }, select: { id: true, code: true, status: true, version: true } },
         },
@@ -23,7 +40,11 @@ export async function getAdminPatientClinicalRecord(user: AuthenticatedUser, pat
       },
       prescriptions: {
         where: prescriptionAccessWhere(user),
-        include: { doctor: { select: { name: true } }, items: { orderBy: { sortOrder: "asc" } } },
+        include: {
+          doctor: { select: { name: true } },
+          appointment: { select: { code: true, appointmentDate: true } },
+          items: { orderBy: { sortOrder: "asc" } },
+        },
         orderBy: [{ createdAt: "desc" }, { version: "desc" }],
         take: 100,
       },
@@ -35,9 +56,32 @@ export async function getAdminPrescription(user: AuthenticatedUser, prescription
   return db.prescription.findFirst({
     where: { AND: [{ id: prescriptionId }, prescriptionAccessWhere(user)] },
     include: {
-      appointment: { include: { department: true } },
+      appointment: {
+        include: {
+          department: true,
+          clinicalEncounter: {
+            select: {
+              symptoms: true,
+              clinicalNotes: true,
+              diagnosis: true,
+              advice: true,
+              followUpDate: true,
+            },
+          },
+        },
+      },
       patient: true,
-      doctor: { include: { department: true } },
+      doctor: {
+        include: {
+          department: true,
+          schedules: {
+            where: { isActive: true },
+            select: { startTime: true, endTime: true },
+            orderBy: { startTime: "asc" },
+            take: 6,
+          },
+        },
+      },
       items: { orderBy: { sortOrder: "asc" } },
       signedBy: { select: { name: true } },
       voidedBy: { select: { name: true } },

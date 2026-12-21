@@ -6,7 +6,9 @@ import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { AppointmentBookingError, createAppointment } from "@/lib/appointments/service";
 import { readAppointmentForm, validateAppointmentForm, formLongText } from "@/lib/appointments/validation";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
+import { ensurePaymentAccount } from "@/lib/finance/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const path = "/admin/healthcare/appointments/create";
@@ -37,6 +39,31 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    if (appointment.doctor.userId && appointment.doctor.userId !== session.user.id) {
+      await createDashboardNotification({
+        userId: appointment.doctor.userId,
+        dedupeKey: `appointment:${appointment.id}:admin-created`,
+        kind: "ACTION",
+        department: "HEALTHCARE",
+        title: "New confirmed appointment",
+        message: `${appointment.patientName} · ${appointment.code}`,
+        href: `/admin/healthcare/appointments/${appointment.id}`,
+      });
+    }
+    try {
+      await ensurePaymentAccount({
+        userId: appointment.userId ?? null,
+        domain: "HEALTHCARE",
+        referenceType: "Appointment",
+        referenceId: appointment.id,
+        referenceCode: appointment.code,
+        description: `${appointment.doctor.name} consultation`,
+        amountDue: appointment.fee,
+        currency: "BDT",
+      });
+    } catch (financeError) {
+      console.error("Admin appointment payment account sync failed", financeError);
+    }
     return appointmentRedirect(request, `/admin/healthcare/appointments/${appointment.id}`, "success", "Appointment created and confirmed.");
   } catch (error) {
     if (error instanceof AppointmentBookingError) return appointmentRedirect(request, path, "error", error.message);
