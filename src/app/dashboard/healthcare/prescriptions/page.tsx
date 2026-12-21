@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { DirectPrintPrescriptionButton } from "@/components/clinical/direct-print-prescription-button";
+import { PatientRxLiveRefresh } from "@/components/clinical/patient-rx-live-refresh";
 import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -46,6 +48,7 @@ export default async function DashboardPrescriptionsPage() {
         eyebrow="Health records"
         title="My prescriptions"
       />
+      <PatientRxLiveRefresh />
       <MemberStatStrip
         ariaLabel="Prescriptions summary"
         items={[
@@ -62,6 +65,7 @@ export default async function DashboardPrescriptionsPage() {
                 <thead>
                   <tr>
                     <th>Prescription</th>
+                    <th>Diagnosis</th>
                     <th>Visit</th>
                     <th>Doctor</th>
                     <th>Medicines</th>
@@ -79,6 +83,11 @@ export default async function DashboardPrescriptionsPage() {
                         </Link>
                       </td>
                       <td>
+                        <span className="line-clamp-2 max-w-[200px] text-xs font-medium text-foreground">
+                          {prescription.diagnosis?.trim() || "—"}
+                        </span>
+                      </td>
+                      <td>
                         <strong>{formatDisplayDate(prescription.appointment.appointmentDate)}</strong>
                         <span>{prescription.appointment.code}</span>
                       </td>
@@ -90,19 +99,24 @@ export default async function DashboardPrescriptionsPage() {
                         </StatusBadge>
                       </td>
                       <td>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Link
-                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "ui-button ui-button-secondary")}
+                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
                             href={`/dashboard/healthcare/prescriptions/${prescription.id}`}
                           >
                             View
                           </Link>
                           <Link
-                            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "ui-button ui-button-quiet")}
-                            href={`/dashboard/healthcare/prescriptions/${prescription.id}/print`}
+                            className={cn(buttonVariants({ variant: "default", size: "sm" }), "h-8 bg-emerald-700 px-3 text-xs font-semibold !text-white hover:bg-emerald-800")}
+                            href={`/api/dashboard/healthcare/prescriptions/${prescription.id}/pdf`}
+                            style={{ color: "#ffffff" }}
                           >
-                            Print
+                            Download PDF
                           </Link>
+                          <DirectPrintPrescriptionButton
+                            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
+                            prescriptionId={prescription.id}
+                          />
                         </div>
                       </td>
                     </tr>
@@ -137,11 +151,16 @@ export default async function DashboardPrescriptionsPage() {
                       View
                     </Link>
                     <Link
-                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-                      href={`/dashboard/healthcare/prescriptions/${prescription.id}/print`}
+                      className={cn(buttonVariants({ variant: "default", size: "sm" }), "bg-emerald-700 !text-white hover:bg-emerald-800")}
+                      href={`/api/dashboard/healthcare/prescriptions/${prescription.id}/pdf`}
+                      style={{ color: "#ffffff" }}
                     >
-                      Print
+                      Download PDF
                     </Link>
+                    <DirectPrintPrescriptionButton
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                      prescriptionId={prescription.id}
+                    />
                   </div>
                 </Card>
               ))}

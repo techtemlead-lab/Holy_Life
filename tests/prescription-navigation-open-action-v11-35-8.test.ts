@@ -19,16 +19,14 @@ test("V11.35.8 keeps the legacy history URL as a backward-compatible Signed filt
 });
 
 test("V11.35.8 exposes an explicit Open action for every prescription register row", () => {
-  const page = read("src/app/admin/healthcare/prescriptions/page.tsx");
-  assert.match(page, /<th>Action<\/th>/);
-  assert.match(page, /aria-label=\{`Open prescription \${prescription\.code}`\}/);
-  assert.match(page, /className="ui-button ui-button-secondary"/);
-  assert.match(page, /href=\{`\/admin\/healthcare\/prescriptions\/\${prescription\.id}`\}>Open<\/Link>/);
+  const workspace = read("src/components/clinical/prescriptions-workspace.tsx");
+  assert.match(workspace, /<TableHead className="text-right">Action<\/TableHead>/);
+  assert.match(workspace, /aria-label=\{`Open prescription \$\{rx\.code\}`\}/);
+  assert.match(workspace, /href=\{`\/admin\/healthcare\/prescriptions\/\$\{rx\.id\}`\}[\s\S]*Open/);
 });
 
-test("V11.35.8 preserves the local Prescriptions and Add prescription data/create switch", () => {
-  const page = read("src/app/admin/healthcare/prescriptions/page.tsx");
-  assert.match(page, /ManagementModeTabs/);
-  assert.match(page, /dataLabel="Prescriptions"/);
-  assert.match(page, /addLabel="Add prescription"/);
+test("V11.35.8 preserves direct Write prescription action to A4 Prescription Pad", () => {
+  const workspace = read("src/components/clinical/prescriptions-workspace.tsx");
+  assert.match(workspace, /href="\/admin\/healthcare\/prescriptions\/library"/);
+  assert.match(workspace, /Write prescription/);
 });

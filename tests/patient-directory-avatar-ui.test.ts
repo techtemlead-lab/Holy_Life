@@ -27,13 +27,14 @@ test("patient photo API route enforces authentication, RBAC scope, and safe head
 
 test("patient directory renders PatientAvatar and enriched clinical metadata while preserving Open actions", () => {
   const list = read("src/app/admin/healthcare/patients/page.tsx");
-  assert.match(list, /<PatientAvatar/);
+  const workspace = read("src/components/clinical/patients-workspace.tsx");
+  assert.match(workspace, /<PatientAvatar/);
   assert.match(list, /loadPatientPhotoVersions/);
-  assert.match(list, /<th>Action<\/th>/);
-  assert.match(list, /Last clinical visit/);
-  assert.match(list, /No attended visit yet/);
+  assert.match(workspace, /<TableHead className="text-right">Action<\/TableHead>/);
+  assert.match(workspace, /Last clinical visit/);
+  assert.match(workspace, /No attended visit yet/);
   assert.match(list, /prescriptions:\s*true/);
-  assert.match(list, /patient-directory-table/);
+  assert.match(workspace, /<Table>/);
 });
 
 test("patient detail page displays PatientAvatar and supports multipart patient photo uploads", () => {

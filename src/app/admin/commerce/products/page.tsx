@@ -14,15 +14,18 @@ export default async function Page({
     categoryId?: string;
     brandId?: string;
     stock?: string;
+    page?: string;
   }>;
 }) {
   await requirePermission("commerce.catalog.product.view", "/admin/commerce/products");
   const query = await searchParams;
+  const pageNum = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   return (
     <AdminProductList
       brandId={query.brandId ?? ""}
       categoryId={query.categoryId ?? ""}
       error={query.error}
+      page={pageNum}
       query={query.q ?? ""}
       status={query.status ?? ""}
       stock={query.stock ?? ""}

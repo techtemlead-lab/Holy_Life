@@ -23,9 +23,14 @@ test("prescription PDF embeds NotoSansBengali CIDFont for Bangla advice without 
       gender: "MALE",
     },
     doctor: {
+      code: "DOC-0004",
       name: "Dr. Sadia Rahman",
+      nameBn: "ডা. সাদিয়া রহমান",
       specialization: "Metabolic & Clinical Nutrition",
       qualifications: "MBBS, FCPS (Medicine)",
+      roomLabelBn: "কনসালটেশন রুম ২",
+      locationBn: "Holy Life, রংপুর",
+      phone: "01700000001",
       department: { name: "Lifestyle Medicine" },
     },
     appointment: {
@@ -60,7 +65,14 @@ test("prescription PDF embeds NotoSansBengali CIDFont for Bangla advice without 
   assert.match(latin1, /\/Encoding \/Identity-H/);
   assert.match(latin1, /\/FontFile2 8 0 R/);
   assert.match(latin1, /\/ToUnicode 9 0 R/);
-  assert.match(latin1, /GENERAL ADVICE/);
+  assert.match(latin1, /Chief Complaint/);
+  assert.match(latin1, /On Examinations/);
+  assert.match(latin1, /Diagnosis/);
+  assert.match(latin1, /Investigation/);
+  assert.match(latin1, /Rx,/);
+  assert.match(latin1, /Signature/);
+  assert.match(latin1, /Reg- No: DOC-0004/);
+  assert.doesNotMatch(latin1, /EXERCISE ADVICE/i);
   assert.match(latin1, /Napa/);
   assert.match(latin1, /After meal/);
 

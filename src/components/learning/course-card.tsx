@@ -79,9 +79,16 @@ export function CourseCard({
           {average
             ? `★ ${average.toFixed(1)} (${new Intl.NumberFormat(numberLocale).format(course.reviews.length)})`
             : uiText(locale, "learning.new")}
-          <span className="learning-store-learners">
-            {new Intl.NumberFormat(numberLocale).format(course._count.enrollments)} {uiText(locale, "learning.learners")}
-          </span>
+          {course._count.enrollments >= 10 ? (
+            <span className="learning-store-learners">
+              {new Intl.NumberFormat(numberLocale).format(course._count.enrollments)}{" "}
+              {locale === "bn"
+                ? uiText(locale, "learning.learners")
+                : course._count.enrollments === 1
+                  ? "learner"
+                  : uiText(locale, "learning.learners")}
+            </span>
+          ) : null}
         </div>
 
         <div className="commerce-price-row learning-store-price learning-course-footer">

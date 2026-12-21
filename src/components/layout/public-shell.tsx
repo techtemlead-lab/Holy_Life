@@ -130,7 +130,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
                 <small>{uiText(locale, "public.signedIn")}</small>
                 <strong>{uiText(locale, "public.myAccount")}</strong>
               </span>
-              <ChevronRight className="size-3.5 shrink-0 text-slate-400" />
+              <ChevronRight className="hidden size-3.5 shrink-0 text-slate-400 xl:block" />
             </Link>
           ) : (
             <div className="public-auth-actions">
@@ -170,6 +170,11 @@ async function PublicFooter({ locale }: { locale: Locale }) {
             <span className="public-footer-brand-mark" aria-hidden="true"><HolyLifeMark size={34} /></span>
             <span><strong>{branding.name}</strong></span>
           </Link>
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            {locale === "bn"
+              ? "ডাক্তার-পরিচালিত সমন্বিত স্বাস্থ্যসেবা, লাইফস্টাইল কোর্স এবং বিশ্বস্ত ওয়েলনেস শপ।"
+              : "Doctor-led integrated healthcare, practical lifestyle courses, and trusted wellness essentials."}
+          </p>
         </div>
         {columns.map((column, index) => (
           <div key={`footer-column-${index}`}>

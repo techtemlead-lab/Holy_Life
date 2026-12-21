@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Video } from "lucide-react";
 import { SlotPicker } from "@/components/appointments/appointment-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -122,12 +123,12 @@ export function BookingModeForm({
           >
             <div className="flex w-full items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-                <Icon name="activity" size={16} />
+                <Video className="size-4 shrink-0" />
                 {isBn ? "অনলাইন (ভিডিও কনসালটেশন)" : "Online (Zoom / Google Meet)"}
               </span>
               <Badge variant={openOnlineSlots.length > 0 ? "secondary" : "outline"}>
                 {openOnlineSlots.length > 0
-                  ? `${openOnlineSlots.length} ${isBn ? "স্লট" : "slots"}`
+                  ? `${openOnlineSlots.length} ${isBn ? "স্লট" : openOnlineSlots.length === 1 ? "slot" : "slots"}`
                   : isBn
                     ? "নেই"
                     : "Unavailable"}

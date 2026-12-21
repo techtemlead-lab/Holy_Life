@@ -58,8 +58,6 @@ test("V11.27 expands Product Management entity-first structure to other manageme
 test("V11.27 uses compact local Data/Add tabs only when the selected entity has create flow", () => {
   const sources = [
     ["src/app/admin/healthcare/doctors/page.tsx", "Doctors", "Add doctor"],
-    ["src/components/appointments/admin-appointment-list.tsx", "Appointments", "Add appointment"],
-    ["src/app/admin/healthcare/prescriptions/page.tsx", "Prescriptions", "Add prescription"],
     ["src/components/learning/admin-course-list.tsx", "Courses", "Add course"],
     ["src/app/super-admin/administration/admins/page.tsx", "Admins", "Add admin"],
     ["src/app/super-admin/administration/roles/page.tsx", "Roles", "Add role"],

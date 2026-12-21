@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Hind_Siliguri, Inter, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./tailwind.css";
@@ -32,11 +32,20 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-editorial",
+  display: "swap",
+});
+
 const fontVariables = [
   inter.variable,
   plusJakartaSans.variable,
   hindSiliguri.variable,
   jetbrainsMono.variable,
+  newsreader.variable,
 ].join(" ");
 
 const productionOrigin = process.env.APP_URL ?? "http://localhost:3000";

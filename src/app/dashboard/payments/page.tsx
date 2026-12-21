@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { GatewayPayModal } from "@/components/appointments/appointment-pay-modal";
 import { DocumentModalTrigger } from "@/components/finance/document-modal-trigger";
 import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { Card } from "@/components/ui/card";
 import { EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
+import { formatPaymentReferenceCode } from "@/lib/clinical/vitals-classification";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 import { listUserPaymentAccounts } from "@/lib/finance/queries";
@@ -15,6 +17,7 @@ import {
 } from "@/lib/finance/status";
 import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
 import { listActiveRuntimeGateways } from "@/lib/payments/gateway/runtime";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +38,15 @@ function tone(status: string): "neutral" | "success" | "warning" | "danger" | "i
 export default async function UnifiedPaymentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string; pay?: string }>;
+  searchParams: Promise<{ success?: string; error?: string; pay?: string; status?: string }>;
 }) {
   const session = await requireAuthenticatedSession("/dashboard/payments");
   const query = await searchParams;
+  const activeStatusFilter = ["UNPAID", "PAID", "FAILED", "CANCELLED"].includes(
+    (query.status ?? "").toUpperCase(),
+  )
+    ? (query.status ?? "").toUpperCase()
+    : "";
   const [accounts, activeGateways, defaultAddress] = await Promise.all([
     listUserPaymentAccounts(session.user.id),
     listActiveRuntimeGateways(),
@@ -52,17 +60,32 @@ export default async function UnifiedPaymentsPage({
   const appointmentIds = accounts
     .filter((account) => account.domain === "HEALTHCARE" && account.referenceType === "Appointment")
     .map((account) => account.referenceId);
+  const commerceOrderIds = accounts
+    .filter((account) => account.domain === "COMMERCE" && account.referenceType === "CommerceOrder")
+    .map((account) => account.referenceId);
 
-  const appointmentDoctors = appointmentIds.length
-    ? await db.appointment.findMany({
-        where: { id: { in: appointmentIds } },
-        select: { id: true, doctorId: true },
-      })
-    : [];
-  const doctorIdByAppointmentId = new Map(
-    appointmentDoctors.map((row) => [row.id, row.doctorId]),
+  const [appointmentRows, cancelledOrders] = await Promise.all([
+    appointmentIds.length
+      ? db.appointment.findMany({
+          where: { id: { in: appointmentIds } },
+          select: { id: true, doctorId: true, status: true },
+        })
+      : Promise.resolve([]),
+    commerceOrderIds.length
+      ? db.commerceOrder.findMany({
+          where: { id: { in: commerceOrderIds }, status: "CANCELLED" },
+          select: { id: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const cancelledAppointmentIds = new Set(
+    appointmentRows.filter((row) => row.status === "CANCELLED").map((row) => row.id),
   );
-  const uniqueDoctorIds = [...new Set(appointmentDoctors.map((row) => row.doctorId))];
+  const cancelledOrderIds = new Set(cancelledOrders.map((row) => row.id));
+  const doctorIdByAppointmentId = new Map(
+    appointmentRows.map((row) => [row.id, row.doctorId]),
+  );
+  const uniqueDoctorIds = [...new Set(appointmentRows.map((row) => row.doctorId))];
   const doctorGatewayPairs = await Promise.all(
     uniqueDoctorIds.map(
       async (doctorProfileId) =>
@@ -97,10 +120,21 @@ export default async function UnifiedPaymentsPage({
   );
   const requestKeyNonce = randomUUID().slice(0, 8);
 
+  const isAccountCancelled = (account: (typeof accounts)[number]) =>
+    (account.domain === "HEALTHCARE" &&
+      account.referenceType === "Appointment" &&
+      cancelledAppointmentIds.has(account.referenceId)) ||
+    (account.domain === "COMMERCE" &&
+      account.referenceType === "CommerceOrder" &&
+      cancelledOrderIds.has(account.referenceId));
+
   const totalPaid = accounts.reduce((sum, account) => sum + account.balance.netPaid, 0);
-  const totalOutstanding = accounts.reduce((sum, account) => sum + account.balance.outstanding, 0);
+  const totalOutstanding = accounts
+    .filter((account) => !isAccountCancelled(account))
+    .reduce((sum, account) => sum + account.balance.outstanding, 0);
 
   const getAccountPaymentMeta = (account: (typeof accounts)[number]) => {
+    const isCancelled = isAccountCancelled(account);
     const genuinePending = account.transactions
       .filter((tx) => tx.type === "PAYMENT" && tx.status === "PENDING" && !isUncompletedExternalGatewayTx(tx))
       .reduce((sum, tx) => sum + Number(tx.amount), 0);
@@ -108,16 +142,39 @@ export default async function UnifiedPaymentsPage({
       0,
       Math.round((account.balance.outstanding - genuinePending) * 100) / 100,
     );
+    const verifiedReceiptTx =
+      account.transactions.find((tx) => tx.type === "PAYMENT" && tx.status === "VERIFIED") ?? null;
+    const canShowReceipt = account.balance.netPaid > 0 && Boolean(verifiedReceiptTx);
     const canPayRow =
+      !isCancelled &&
       account.balance.outstanding > 0 &&
       account.balance.status !== "REFUNDED" &&
       availableToPay > 0;
+        const displayRef = formatPaymentReferenceCode(account.domain, account.referenceCode);
+    const displayDomain = account.domain === "COMMERCE" ? "Shop" : paymentStatusLabel(account.domain);
     return {
+      isCancelled,
       genuinePending,
       availableToPay,
       canPayRow,
+      verifiedReceiptTx,
+      canShowReceipt,
+      displayRef,
+      displayDomain,
     };
   };
+
+  const filteredAccounts = accounts.filter((account) => {
+    if (!activeStatusFilter) return true;
+    const cancelled = isAccountCancelled(account);
+    if (activeStatusFilter === "CANCELLED") return cancelled;
+    if (activeStatusFilter === "PAID") return account.balance.status === "PAID";
+    if (activeStatusFilter === "FAILED") return account.balance.status === "FAILED";
+    if (activeStatusFilter === "UNPAID") {
+      return !cancelled && ["UNPAID", "PARTIAL", "PENDING_VERIFICATION", "PENDING"].includes(account.balance.status);
+    }
+    return true;
+  });
 
   const selectedAccount = query.pay
     ? accounts.find((account) => {
@@ -143,9 +200,9 @@ export default async function UnifiedPaymentsPage({
       <MemberStatStrip
         ariaLabel="Unified payments summary"
         items={[
-          { label: "Payment accounts", value: String(accounts.length), helper: "Healthcare, courses & shop", icon: "file", tone: "neutral" },
+          { label: "Bills & payments", value: String(accounts.length), helper: "Healthcare, courses & shop", icon: "file", tone: "neutral" },
           { label: "Verified paid", value: formatMoney(totalPaid, accounts[0]?.currency ?? "BDT"), helper: "Confirmed receipts", icon: "check", tone: "success" },
-          { label: "Outstanding due", value: formatMoney(totalOutstanding, accounts[0]?.currency ?? "BDT"), helper: totalOutstanding > 0 ? "Click Pay to choose a gateway" : "All settled", icon: "activity", tone: totalOutstanding > 0 ? "warning" : "neutral" },
+          { label: "Outstanding due", value: formatMoney(totalOutstanding, accounts[0]?.currency ?? "BDT"), helper: totalOutstanding > 0 ? "Excludes cancelled orders" : "All settled", icon: "activity", tone: totalOutstanding > 0 ? "warning" : "neutral" },
         ]}
       />
 
@@ -178,38 +235,70 @@ export default async function UnifiedPaymentsPage({
 
       {accounts.length ? (
         <SectionCard
-          description={`${accounts.length} payment account${accounts.length === 1 ? "" : "s"} linked to your Holy Life profile.`}
-          title="Payments & invoices"
+          description={`${filteredAccounts.length} of ${accounts.length} bill${accounts.length === 1 ? "" : "s"} shown.`}
+          title="Bills & receipts"
+          action={
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { key: "", label: "All" },
+                { key: "UNPAID", label: "Unpaid" },
+                { key: "PAID", label: "Paid" },
+                { key: "FAILED", label: "Failed" },
+                { key: "CANCELLED", label: "Cancelled" },
+              ].map((tab) => {
+                const active = activeStatusFilter === tab.key;
+                return (
+                  <Link
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-semibold transition",
+                      active
+                        ? "border-emerald-700 bg-emerald-700 !text-white"
+                        : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground",
+                    )}
+                    href={tab.key ? `/dashboard/payments?status=${tab.key}` : "/dashboard/payments"}
+                    key={tab.key || "all"}
+                    style={active ? { color: "#ffffff" } : undefined}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </div>
+          }
         >
           <div className="data-table-wrap hidden md:block">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Account &amp; reference</th>
+                  <th>Bill &amp; reference</th>
                   <th>Due / Paid</th>
                   <th>Payment status</th>
-                  <th>Invoice</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {accounts.map((account) => {
+                {filteredAccounts.map((account) => {
                   const latestTx = account.transactions[0] ?? null;
                   const meta = getAccountPaymentMeta(account);
                   return (
                     <tr key={account.id}>
                       <td>
-                        <strong>{paymentStatusLabel(account.domain)} · {account.referenceCode}</strong>
+                        <strong>{meta.displayDomain} · {meta.displayRef}</strong>
                         <span>{account.description}</span>
                       </td>
                       <td>
                         <strong>{formatMoney(account.balance.amountDue, account.currency)}</strong>
                         <span>
                           Paid {formatMoney(account.balance.netPaid, account.currency)}
-                          {account.balance.outstanding > 0 ? ` · Due ${formatMoney(account.balance.outstanding, account.currency)}` : ""}
+                          {!meta.isCancelled && account.balance.outstanding > 0 ? ` · Due ${formatMoney(account.balance.outstanding, account.currency)}` : ""}
                         </span>
                       </td>
                       <td>
-                        <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
+                        {meta.isCancelled ? (
+                          <StatusBadge tone="danger">Cancelled</StatusBadge>
+                        ) : (
+                          <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
+                        )}
                         {latestTx ? (
                           <span>
                             {dateFormatter.format(latestTx.createdAt)} ·{" "}
@@ -228,13 +317,13 @@ export default async function UnifiedPaymentsPage({
                               currency={account.currency}
                               defaultBilling={defaultBilling}
                               initiateAction="/api/payments/gateway/initiate"
-                              modalTitle={`Pay ${account.referenceCode}`}
+                              modalTitle={`Pay ${meta.displayRef}`}
                               netPaid={account.balance.netPaid}
                               onlineIdentityReady={onlineIdentityReady}
                               onlineProviders={onlineProviders}
                               outstanding={account.balance.outstanding}
                               pendingTotal={meta.genuinePending}
-                              referenceCode={account.referenceCode}
+                              referenceCode={meta.displayRef}
                               requestKeyPrefix={`dashboard:${account.id}:${requestKeyNonce}`}
                               returnTo="/dashboard/payments"
                               subtitle={account.description}
@@ -247,13 +336,13 @@ export default async function UnifiedPaymentsPage({
                             label="Invoice"
                             variant="secondary"
                           />
-                          {latestTx ? (
+                          {meta.canShowReceipt && meta.verifiedReceiptTx ? (
                             <DocumentModalTrigger
                               accountId={account.id}
-                              fullPageHref={`/dashboard/payments/${account.id}/receipts/${latestTx.id}`}
+                              fullPageHref={`/dashboard/payments/${account.id}/receipts/${meta.verifiedReceiptTx.id}`}
                               kind="receipt"
                               label="Receipt"
-                              transactionId={latestTx.id}
+                              transactionId={meta.verifiedReceiptTx.id}
                               variant="secondary"
                             />
                           ) : null}
@@ -267,19 +356,22 @@ export default async function UnifiedPaymentsPage({
           </div>
 
           <div className="grid gap-3 md:hidden">
-            {accounts.map((account) => {
-              const latestTx = account.transactions[0] ?? null;
+            {filteredAccounts.map((account) => {
               const meta = getAccountPaymentMeta(account);
               return (
                 <Card className="space-y-3 p-4" key={`mobile-${account.id}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <strong className="block truncate text-sm font-semibold text-foreground">
-                        {paymentStatusLabel(account.domain)} · {account.referenceCode}
+                        {paymentStatusLabel(account.domain)} · {meta.displayRef}
                       </strong>
                       <span className="block truncate text-xs text-muted-foreground">{account.description}</span>
                     </div>
-                    <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
+                    {meta.isCancelled ? (
+                      <StatusBadge tone="danger">Cancelled</StatusBadge>
+                    ) : (
+                      <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
                     <span>Due: <strong className="text-foreground">{formatMoney(account.balance.amountDue, account.currency)}</strong></span>
@@ -294,13 +386,13 @@ export default async function UnifiedPaymentsPage({
                         currency={account.currency}
                         defaultBilling={defaultBilling}
                         initiateAction="/api/payments/gateway/initiate"
-                        modalTitle={`Pay ${account.referenceCode}`}
+                        modalTitle={`Pay ${meta.displayRef}`}
                         netPaid={account.balance.netPaid}
                         onlineIdentityReady={onlineIdentityReady}
                         onlineProviders={onlineProviders}
                         outstanding={account.balance.outstanding}
                         pendingTotal={meta.genuinePending}
-                        referenceCode={account.referenceCode}
+                        referenceCode={meta.displayRef}
                         requestKeyPrefix={`dashboard:${account.id}:${requestKeyNonce}:m`}
                         returnTo="/dashboard/payments"
                         subtitle={account.description}
@@ -313,13 +405,13 @@ export default async function UnifiedPaymentsPage({
                       label="Invoice"
                       variant="secondary"
                     />
-                    {latestTx ? (
+                    {meta.canShowReceipt && meta.verifiedReceiptTx ? (
                       <DocumentModalTrigger
                         accountId={account.id}
-                        fullPageHref={`/dashboard/payments/${account.id}/receipts/${latestTx.id}`}
+                        fullPageHref={`/dashboard/payments/${account.id}/receipts/${meta.verifiedReceiptTx.id}`}
                         kind="receipt"
                         label="Receipt"
-                        transactionId={latestTx.id}
+                        transactionId={meta.verifiedReceiptTx.id}
                         variant="secondary"
                       />
                     ) : null}
@@ -330,8 +422,8 @@ export default async function UnifiedPaymentsPage({
           </div>
         </SectionCard>
       ) : (
-        <SectionCard title="Payment accounts">
-          <EmptyState icon="file" title="No payment account yet" description="Payment accounts appear after an appointment, paid wellness program, order, or paid course enrollment." />
+        <SectionCard title="Bills & payments">
+          <EmptyState icon="file" title="No payment bills yet" description="Bills and receipts appear after an appointment, paid wellness program, order, or paid course enrollment." />
         </SectionCard>
       )}
     </div>

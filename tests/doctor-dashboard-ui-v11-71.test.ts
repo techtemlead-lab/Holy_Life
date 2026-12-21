@@ -34,7 +34,7 @@ test("V11.71 provides a dedicated clinical UI kit and scoped stylesheet for Doct
 test("V11.71 upgrades Doctor overview with clinical hero banner and upcoming queue while keeping RBAC summary", () => {
   const overview = read("src/app/admin/page.tsx");
 
-  assert.match(overview, /isDoctorOnlyUser/);
+  assert.match(overview, /isDoctorUser/);
   assert.match(overview, /<DoctorHeroBanner/);
   assert.match(overview, /<DoctorTodayQueueCard/);
   assert.match(overview, /doctor-workspace-page/);
@@ -42,13 +42,9 @@ test("V11.71 upgrades Doctor overview with clinical hero banner and upcoming que
 
 test("V11.71 upgrades all Doctor accessible appointment, patient, prescription, and blog routes", () => {
   const statStripFiles = [
-    "src/components/appointments/admin-appointment-list.tsx",
     "src/app/admin/healthcare/appointments/[appointmentId]/page.tsx",
-    "src/app/admin/healthcare/patients/page.tsx",
     "src/app/admin/healthcare/patients/history/page.tsx",
     "src/app/admin/healthcare/patients/records/page.tsx",
-    "src/app/admin/healthcare/patients/[patientId]/page.tsx",
-    "src/app/admin/healthcare/prescriptions/page.tsx",
     "src/app/admin/healthcare/prescriptions/library/manage/page.tsx",
     "src/app/admin/healthcare/prescriptions/[prescriptionId]/page.tsx",
     "src/app/admin/website/blog/page.tsx",
@@ -59,6 +55,15 @@ test("V11.71 upgrades all Doctor accessible appointment, patient, prescription, 
     assert.match(content, /doctor-workspace-page/, `${file} should use doctor-workspace-page`);
     assert.match(content, /<ClinicalStatStrip/, `${file} should render ClinicalStatStrip`);
   }
+
+  const patientDetail = read("src/app/admin/healthcare/patients/[patientId]/page.tsx");
+  assert.match(patientDetail, /doctor-workspace-page/);
+  assert.match(patientDetail, /<PatientChartSidePanel/);
+  assert.match(patientDetail, /<DoctorPrescriptionPad/);
+
+  assert.match(read("src/components/appointments/admin-appointment-list.tsx"), /<AppointmentsWorkspace/);
+  assert.match(read("src/app/admin/healthcare/patients/page.tsx"), /<PatientsWorkspace/);
+  assert.match(read("src/app/admin/healthcare/prescriptions/page.tsx"), /<PrescriptionsWorkspace/);
 
   for (const file of [
     "src/app/admin/healthcare/prescriptions/library/page.tsx",

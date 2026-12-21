@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Banknote } from "lucide-react";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { StatusBadge } from "@/components/ui/panel-ui";
@@ -88,7 +89,7 @@ export function DoctorCard({
       </div>
       <div className="doctor-facts">
         <span><Icon name="activity" size={16} />{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "appointment.yearsExperience")}</span>
-        <span><Icon name="appointment" size={16} />৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
+        <span><Banknote className="size-4 shrink-0" />৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
         {location || roomLabel ? <span><Icon name="home" size={16} />{[location, roomLabel].filter(Boolean).join(" · ")}</span> : null}
       </div>
       <div className="doctor-card-actions">

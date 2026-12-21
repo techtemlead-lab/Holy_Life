@@ -12,7 +12,6 @@ import {
   DashboardAreaChart,
   DashboardBarChart,
   DashboardDonutChart,
-  DashboardFlowChart,
 } from "@/components/ui/dashboard-charts";
 import {
   addDaysToDateInput,
@@ -28,6 +27,7 @@ import {
   formatAuditTimeDhaka,
 } from "@/lib/dashboard/activity-audit-utils";
 import { getPlatformEarningsSummary } from "@/lib/dashboard/earnings";
+import { humanizeAuditTarget } from "@/lib/clinical/vitals-classification";
 import { db } from "@/lib/db";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
@@ -190,6 +190,7 @@ export default async function SuperAdminPage({
     }),
     db.auditLog.count(),
     db.auditLog.findMany({
+      where: { action: { not: "PAGE_VIEW" } },
       orderBy: { createdAt: "desc" },
       take: 6,
       select: {
@@ -239,10 +240,7 @@ export default async function SuperAdminPage({
   const continuityEvidence =
     Number(Boolean(operations.latestBackup)) +
     Number(Boolean(operations.latestRestoreTest));
-  const netVerifiedRevenue = Math.max(
-    0,
-    Number(verifiedRevenueAgg._sum.paidAmount ?? 0) - Number(verifiedRevenueAgg._sum.refundedAmount ?? 0),
-  );
+  const netVerifiedRevenue = platformEarnings.netVerifiedRevenue;
 
   const ownerKpis: Array<{
     label: string;
@@ -254,7 +252,7 @@ export default async function SuperAdminPage({
     {
       label: "All accounts & RBAC roles",
       value: `${activeUsers} / ${adminRoleCount}`,
-      helper: `${activeAdmins} active staff · full ALL scope`,
+      helper: `${activeAdmins} staff admins (excl. Super Admin) · ${adminRoleCount} admin roles`,
       href: "/super-admin/administration/roles",
       icon: "shield",
     },
@@ -274,7 +272,7 @@ export default async function SuperAdminPage({
     },
     {
       label: "Audit & backup posture",
-      value: String(auditCount),
+      value: auditCount.toLocaleString("en-BD"),
       helper: `Continuity evidence ${continuityEvidence}/2 · ${openSupportTickets} open support`,
       href: "/super-admin/audit",
       icon: "file",
@@ -322,64 +320,6 @@ export default async function SuperAdminPage({
       </section>
 
       <section aria-label="Owner platform analytics" className="space-y-4">
-        <DashboardFlowChart
-          badge="Platform-wide"
-          description="Live cross-department execution flow across identity, clinical care, commerce/learning, finance, and audit governance."
-          steps={[
-            {
-              id: "users",
-              label: "Identities",
-              value: activeUsers,
-              helper: `${adminRoleCount} RBAC roles`,
-              tone: "slate",
-              icon: "users",
-              href: "/super-admin/administration/users",
-              percent: 100,
-            },
-            {
-              id: "clinical",
-              label: "Appointments",
-              value: totalAppointments,
-              helper: `${pendingAppointments} pending · ${signedPrescriptions} Rx`,
-              tone: "emerald",
-              icon: "doctor",
-              href: "/admin/healthcare/appointments",
-              percent: Math.min(100, Math.round((totalAppointments / Math.max(1, activeUsers)) * 100)),
-            },
-            {
-              id: "commerce-learning",
-              label: "Orders & Courses",
-              value: openOrders + activeEnrollments,
-              helper: `${activeProducts} products · ${publishedCourses} courses`,
-              tone: "sky",
-              icon: "package",
-              href: "/super-admin/departments/commerce",
-              percent: Math.min(100, Math.round(((openOrders + activeEnrollments) / Math.max(1, activeUsers)) * 100)),
-            },
-            {
-              id: "revenue",
-              label: "Verified Revenue",
-              value: formatMoney(netVerifiedRevenue, "BDT"),
-              helper: `${pendingPayments} pending reviews`,
-              tone: "amber",
-              icon: "activity",
-              href: "/admin/finance/transactions",
-              percent: netVerifiedRevenue > 0 ? 85 : 15,
-            },
-            {
-              id: "audit",
-              label: "Audit Events",
-              value: auditCount,
-              helper: `Continuity ${continuityEvidence}/2`,
-              tone: "violet",
-              icon: "shield",
-              href: "/super-admin/audit",
-              percent: 100,
-            },
-          ]}
-          title="Platform operations flow"
-        />
-
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           <div className="xl:col-span-7">
             <DashboardBarChart
@@ -862,7 +802,7 @@ export default async function SuperAdminPage({
                   {event.department ? <Badge variant="outline">{event.department}</Badge> : null}
                 </div>
                 <strong className="block truncate text-sm font-semibold text-foreground">
-                  {event.actor?.name ?? "System"} · {event.targetType}
+                  {event.actor?.name ?? "System"} · {humanizeAuditTarget(event.targetType)}
                 </strong>
               </div>
               <time className="shrink-0 rounded-md border border-border bg-secondary/50 px-2 py-1 text-[11px] font-medium tabular-nums text-muted-foreground">

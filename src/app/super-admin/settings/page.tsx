@@ -68,8 +68,14 @@ export default async function SuperAdminSettingsPage({
     hiddenNavigationHrefs("ADMIN_PANEL").catch(() => new Set<string>()),
     hiddenNavigationHrefs("USER_DASHBOARD").catch(() => new Set<string>()),
     db.user.count({ where: { status: "ACTIVE" } }),
-    db.user.count({ where: { status: "ACTIVE", isSuperAdmin: false, roles: { some: {} } } }),
-    db.role.count(),
+    db.user.count({
+      where: {
+        isSuperAdmin: false,
+        status: "ACTIVE",
+        roles: { some: { role: { isAdminRole: true } } },
+      },
+    }),
+    db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
     listGatewayRecords({ scope: "platform" }).catch(() => []),
     db.auditLog.findMany({
       where: { targetType: { in: ["ApplicationRuntimeSettings", "WebsiteBranding"] } },
@@ -107,7 +113,7 @@ export default async function SuperAdminSettingsPage({
             <ButtonLink href="/super-admin/control/navigation" icon="globe" variant="secondary">
               Navigation control
             </ButtonLink>
-            <ButtonLink href="/super-admin/payment-gateways" icon="settings" variant="primary">
+            <ButtonLink href="/super-admin/payment-gateways" icon="settings" variant="secondary">
               Payment gateways
             </ButtonLink>
           </div>

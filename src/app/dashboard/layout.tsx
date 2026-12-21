@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { dashboardNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
-import { isAdminUser, isDoctorOnlyUser } from "@/lib/auth/session";
+import { isAdminUser, isDoctorUser } from "@/lib/auth/session";
 import { dashboardNavigationWithUnread, dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
@@ -43,7 +43,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (session.user.isSuperAdmin) {
     redirect("/super-admin");
   }
-  if (isDoctorOnlyUser(session.user)) {
+  if (isDoctorUser(session.user)) {
     redirect("/admin");
   }
   const roleName = session.user.roles.find((item) => item.code === "MEMBER")?.name ?? "Member";
@@ -52,13 +52,14 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const configured = await configuredNavigation("USER_DASHBOARD", dashboardNavigation);
   const memberNavigation = dashboardNavigationWithUnread(configured, unread);
 
-  const navigation = isAdminUser(session.user)
-    ? withAdminWorkspace(
-        memberNavigation,
-        session.user.isSuperAdmin ? "/super-admin" : "/admin",
-        preferences.locale,
-      )
-    : memberNavigation;
+  const navigation =
+    isAdminUser(session.user) && !isDoctorUser(session.user)
+      ? withAdminWorkspace(
+          memberNavigation,
+          session.user.isSuperAdmin ? "/super-admin" : "/admin",
+          preferences.locale,
+        )
+      : memberNavigation;
 
   return (
     <PanelShell

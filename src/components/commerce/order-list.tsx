@@ -89,7 +89,9 @@ export async function CustomerOrderList({
     ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED"].includes(item.status),
   ).length;
   const deliveredCount = orders.filter((item) => item.status === "DELIVERED").length;
-  const totalSpend = orders.reduce((sum, item) => sum + Number(item.grandTotal), 0);
+  const totalSpend = orders
+    .filter((item) => item.paymentStatus === "PAID" && item.status !== "CANCELLED")
+    .reduce((sum, item) => sum + Number(item.grandTotal), 0);
 
   return (
     <div className="dashboard-page member-page-stack space-y-6">
@@ -141,7 +143,7 @@ export async function CustomerOrderList({
           {
             label: "Total spent",
             value: formatMoney(totalSpend),
-            helper: "Across orders in view",
+            helper: "Paid orders in view",
             icon: "cart",
             tone: "neutral",
           },
@@ -227,6 +229,16 @@ export async function CustomerOrderList({
                     <span className="ml-1 text-base font-bold tabular-nums text-slate-900">
                       {formatMoney(order.grandTotal.toString(), order.currency)}
                     </span>
+                    {order.paymentStatus !== "PAID" && order.status !== "CANCELLED" ? (
+                      <Link
+                        className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-700 px-3 text-xs font-semibold !text-white transition hover:bg-emerald-800"
+                        href="/dashboard/payments"
+                        style={{ color: "#ffffff" }}
+                      >
+                        <CreditCard className="size-3.5" />
+                        Pay now
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
 
@@ -357,10 +369,16 @@ export async function CustomerOrderList({
                     </Link>
                     <Link
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white! shadow-xs transition hover:bg-teal-800",
+                        order.paymentStatus !== "PAID" && order.status !== "CANCELLED"
+                          ? "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                          : "inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white! shadow-xs transition hover:bg-teal-800",
                       )}
                       href={detailHref}
-                      style={{ color: "#ffffff" }}
+                      style={
+                        order.paymentStatus !== "PAID" && order.status !== "CANCELLED"
+                          ? undefined
+                          : { color: "#ffffff" }
+                      }
                     >
                       View details
                       <ArrowRight className="size-3.5" />

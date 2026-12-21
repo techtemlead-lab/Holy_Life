@@ -509,7 +509,11 @@ html[data-theme="dark"] .doctor-workspace-page .data-table tbody tr:hover td {
   border: 1px solid #e1ebe6;
   background: #ffffff;
   box-shadow: 0 1px 2px rgb(15 43 40 / 4%);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .rx-pad-rail-header-card {
@@ -730,8 +734,12 @@ html[data-theme="dark"] .doctor-workspace-page .data-table tbody tr:hover td {
 
 .rx-pad-rail-patient-mini {
   display: grid;
-  grid-template-columns: 1.4fr 0.85fr 0.65fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
+}
+
+.rx-pad-rail-patient-mini > label:first-child {
+  grid-column: 1 / -1;
 }
 
 .rx-pad-rail-patient-mini label {
@@ -801,8 +809,18 @@ html[data-theme="dark"] .doctor-workspace-page .data-table tbody tr:hover td {
 
 .rx-pad-rail-actions {
   display: grid;
-  grid-template-columns: 1.5fr 0.85fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.rx-pad-rail-actions-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rx-pad-save-btn {
@@ -819,6 +837,9 @@ html[data-theme="dark"] .doctor-workspace-page .data-table tbody tr:hover td {
   font-weight: 650;
   cursor: pointer;
   white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   box-shadow: 0 1px 2px rgb(15 107 80 / 25%);
   transition: background 140ms ease, border-color 140ms ease;
 }
@@ -850,6 +871,9 @@ html[data-theme="dark"] .doctor-workspace-page .data-table tbody tr:hover td {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   transition: background 140ms ease, border-color 140ms ease;
 }
 

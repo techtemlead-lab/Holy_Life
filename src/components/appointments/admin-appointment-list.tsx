@@ -1,13 +1,17 @@
-import Link from "next/link";
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
-import { AppointmentDirectoryFilters } from "@/components/appointments/appointment-directory-filters";
-import { AppointmentFlash, AppointmentStatusBadge } from "@/components/appointments/appointment-ui";
-import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
-import { Icon } from "@/components/ui/icon";
-import { ManagementModeTabs, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  AppointmentsWorkspace,
+  type AppointmentWorkspaceItem,
+} from "@/components/clinical/appointments-workspace";
 import { appointmentAccessWhere, doctorAccessWhere } from "@/lib/appointments/access";
-import { dateInputToUtc, formatDisplayDate, formatDisplayTime, todayInDhaka } from "@/lib/appointments/time";
+import {
+  dateInputToUtc,
+  formatDisplayDate,
+  formatDisplayTime,
+  todayInDhaka,
+} from "@/lib/appointments/time";
 import { hasPermission, type AuthSession } from "@/lib/auth/session";
+import { loadPatientPhotoVersions, patientPhotoUrl } from "@/lib/clinical/patient-photo";
 import { db } from "@/lib/db";
 
 export type AppointmentListSearch = {
@@ -27,11 +31,30 @@ const ACTIVE_QUEUE_STATUSES: AppointmentStatus[] = [
   AppointmentStatus.IN_CONSULTATION,
 ];
 
-const COMPLETABLE_STATUSES = new Set<AppointmentStatus>([
-  AppointmentStatus.CONFIRMED,
-  AppointmentStatus.CHECKED_IN,
-  AppointmentStatus.IN_CONSULTATION,
-]);
+function computeAgeLabel(dob: Date | null): string | null {
+  if (!dob) return null;
+  const now = new Date();
+  let age = now.getUTCFullYear() - dob.getUTCFullYear();
+  const mDiff = now.getUTCMonth() - dob.getUTCMonth();
+  if (mDiff < 0 || (mDiff === 0 && now.getUTCDate() < dob.getUTCDate())) {
+    age -= 1;
+  }
+  if (age < 0 || age > 130) return null;
+  return `${age}y`;
+}
+
+function formatGenderShort(gender: string | null): string | null {
+  if (gender === "MALE") return "Male";
+  if (gender === "FEMALE") return "Female";
+  if (gender === "OTHER") return "Other";
+  return null;
+}
+
+function hasRecordedAllergies(value: string | null | undefined): boolean {
+  const normalized = value?.trim().toLowerCase() ?? "";
+  if (!normalized) return false;
+  return !["none", "nil", "no", "n/a", "na", "not recorded", "none recorded"].includes(normalized);
+}
 
 export async function AdminAppointmentList({
   params,
@@ -43,7 +66,15 @@ export async function AdminAppointmentList({
   session: AuthSession;
 }) {
   const today = todayInDhaka();
-  const statusValues = ["PENDING", "CONFIRMED", "CHECKED_IN", "IN_CONSULTATION", "COMPLETED", "CANCELLED", "NO_SHOW"] as const;
+  const statusValues = [
+    "PENDING",
+    "CONFIRMED",
+    "CHECKED_IN",
+    "IN_CONSULTATION",
+    "COMPLETED",
+    "CANCELLED",
+    "NO_SHOW",
+  ] as const;
   const rawStatus = params.status?.trim().toUpperCase() ?? "";
   const showAllHistory = rawStatus === "ALL";
   const status = statusValues.includes(rawStatus as (typeof statusValues)[number])
@@ -56,11 +87,11 @@ export async function AdminAppointmentList({
   const consultationMode =
     modeParam === "ONLINE" || modeParam === "OFFLINE" ? modeParam : undefined;
   const q = params.q?.trim().slice(0, 100) ?? "";
+
   const filters: Prisma.AppointmentWhereInput = {};
   if (status) {
     filters.status = status;
   } else if (!showAllHistory) {
-    // Active queue automatically excludes completed, cancelled, and no-show appointments once processed.
     filters.status = { in: ACTIVE_QUEUE_STATUSES };
   }
   if (consultationMode) filters.consultationMode = consultationMode;
@@ -74,7 +105,6 @@ export async function AdminAppointmentList({
     ];
   }
 
-  const canComplete = hasPermission(session.user, "healthcare.appointments.appointment.complete");
   const basePath =
     preset === "all"
       ? "/admin/healthcare/appointments/all"
@@ -93,110 +123,226 @@ export async function AdminAppointmentList({
 
   const scopeWhere = appointmentAccessWhere(session.user);
   const where: Prisma.AppointmentWhereInput = { AND: [scopeWhere, filters] };
-  const [appointments, doctors, todayCounts] = await Promise.all([
-    db.appointment.findMany({ where, include: { doctor: true, department: true }, orderBy: [{ appointmentDate: "desc" }, { startTime: "asc" }], take: 300 }),
-    db.doctorProfile.findMany({ where: { AND: [doctorAccessWhere(session.user, "healthcare.appointments.appointment.view"), { status: { not: "ARCHIVED" } }] }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    db.appointment.groupBy({ where: { AND: [scopeWhere, { appointmentDate: dateInputToUtc(today) }] }, by: ["status"], _count: { _all: true } }),
+
+  const [rawAppointments, doctors, todayCounts, scopePendingCount] = await Promise.all([
+    db.appointment.findMany({
+      where,
+      include: {
+        doctor: { select: { id: true, name: true } },
+        department: { select: { name: true } },
+        clinicalEncounter: { select: { symptoms: true } },
+        prescriptions: {
+          orderBy: { version: "desc" },
+          take: 1,
+          select: { id: true, code: true, status: true, version: true },
+        },
+        patient: {
+          include: {
+            clinicalProfile: {
+              select: {
+                diabetesStatus: true,
+                hypertensionStatus: true,
+                chronicConditions: true,
+                currentMedications: true,
+              },
+            },
+            vitals: {
+              orderBy: { recordedAt: "desc" },
+              take: 1,
+            },
+            prescriptions: {
+              orderBy: [{ createdAt: "desc" }, { version: "desc" }],
+              take: 4,
+              include: {
+                doctor: { select: { name: true } },
+                items: {
+                  orderBy: { sortOrder: "asc" },
+                  take: 3,
+                  select: { medicineName: true, strength: true },
+                },
+                _count: { select: { items: true } },
+              },
+            },
+            _count: { select: { appointments: true, prescriptions: true } },
+          },
+        },
+      },
+      orderBy: [{ appointmentDate: "desc" }, { startTime: "asc" }],
+      take: 200,
+    }),
+    db.doctorProfile.findMany({
+      where: {
+        AND: [
+          doctorAccessWhere(session.user, "healthcare.appointments.appointment.view"),
+          { status: { not: "ARCHIVED" } },
+        ],
+      },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    db.appointment.groupBy({
+      where: { AND: [scopeWhere, { appointmentDate: dateInputToUtc(today) }] },
+      by: ["status"],
+      _count: { _all: true },
+    }),
+    db.appointment.count({
+      where: { AND: [scopeWhere, { status: AppointmentStatus.PENDING }] },
+    }),
   ]);
+
+  const appointmentIds = rawAppointments.map((item) => item.id);
+  const patientIds = Array.from(new Set(rawAppointments.map((item) => item.patient.id)));
+
+  const [paymentAccounts, photoVersions] = await Promise.all([
+    appointmentIds.length
+      ? db.paymentAccount.findMany({
+          where: { referenceType: "Appointment", referenceId: { in: appointmentIds } },
+          select: {
+            referenceId: true,
+            amountDue: true,
+            paidAmount: true,
+            refundedAmount: true,
+            status: true,
+            transactions: {
+              where: { status: "PENDING" },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        })
+      : Promise.resolve([]),
+    patientIds.length ? loadPatientPhotoVersions(patientIds) : Promise.resolve(new Map<string, number>()),
+  ]);
+
+  const paymentByAppt = new Map(paymentAccounts.map((acc) => [acc.referenceId, acc]));
+
+  const items: AppointmentWorkspaceItem[] = rawAppointments.map((appt) => {
+    const account = paymentByAppt.get(appt.id);
+    const fee = Number(appt.fee);
+    const amountPaid = account ? Number(account.paidAmount) : appt.paymentStatus === "PAID" ? fee : 0;
+    const balanceDue = account
+      ? Math.max(0, Number(account.amountDue) - Number(account.paidAmount))
+      : Math.max(0, fee - amountPaid);
+    const latestVital = appt.patient.vitals[0] ?? null;
+    const photoVersion = photoVersions.get(appt.patient.id);
+
+    return {
+      id: appt.id,
+      code: appt.code,
+      status: appt.status,
+      consultationMode: appt.consultationMode,
+      serialNumber: appt.serialNumber,
+      dateLabel: formatDisplayDate(appt.appointmentDate),
+      timeLabel: `${formatDisplayTime(appt.startTime)}–${formatDisplayTime(appt.endTime)}`,
+      serviceType: appt.serviceType,
+      reason: appt.reason,
+      symptoms: appt.clinicalEncounter?.symptoms ?? null,
+      doctorId: appt.doctorId,
+      doctorName: appt.doctor.name,
+      departmentName: appt.department.name,
+      meetingUrl: appt.meetingUrl,
+      payment: {
+        fee,
+        amountPaid,
+        balanceDue,
+        status: appt.paymentStatus,
+        pendingVerification: Boolean(account && account.transactions.length > 0),
+      },
+      prescription: appt.prescriptions[0] ?? null,
+      patient: {
+        id: appt.patient.id,
+        name: appt.patient.name,
+        patientCode: appt.patient.patientCode,
+        phone: appt.patient.phone,
+        photoUrl: photoVersion ? patientPhotoUrl(appt.patient.id, photoVersion) : null,
+        portalLinked: Boolean(appt.patient.userId),
+        ageLabel: computeAgeLabel(appt.patient.dateOfBirth),
+        genderLabel: formatGenderShort(appt.patient.gender),
+        bloodGroup: appt.patient.bloodGroup,
+        allergies: appt.patient.allergies,
+        hasAllergyAlert: hasRecordedAllergies(appt.patient.allergies),
+        diabetesStatus: appt.patient.clinicalProfile?.diabetesStatus ?? "UNKNOWN",
+        hypertensionStatus: appt.patient.clinicalProfile?.hypertensionStatus ?? "UNKNOWN",
+        chronicConditions: appt.patient.clinicalProfile?.chronicConditions ?? null,
+        currentMedications: appt.patient.clinicalProfile?.currentMedications ?? null,
+        totalVisits: appt.patient._count.appointments,
+        totalPrescriptions: appt.patient._count.prescriptions,
+        latestVitals: latestVital
+          ? {
+              recordedAtLabel: formatDisplayDate(latestVital.recordedAt),
+              bp:
+                latestVital.systolicMmHg && latestVital.diastolicMmHg
+                  ? `${latestVital.systolicMmHg}/${latestVital.diastolicMmHg}`
+                  : null,
+              pulseBpm: latestVital.pulseBpm,
+              temperatureC: latestVital.temperatureC ? Number(latestVital.temperatureC) : null,
+              weightKg: latestVital.weightKg ? Number(latestVital.weightKg) : null,
+              bmi: latestVital.bmi ? Number(latestVital.bmi) : null,
+              oxygenSaturation: latestVital.oxygenSaturation,
+              bloodGlucoseMgDl: latestVital.bloodGlucoseMgDl ? Number(latestVital.bloodGlucoseMgDl) : null,
+            }
+          : null,
+        recentPrescriptions: appt.patient.prescriptions.map((rx) => ({
+          id: rx.id,
+          code: rx.code,
+          version: rx.version,
+          status: rx.status,
+          dateLabel: formatDisplayDate(rx.createdAt),
+          doctorName: rx.doctor.name,
+          diagnosis: rx.diagnosis,
+          medicinePreviews: rx.items.map((m) =>
+            [m.medicineName, m.strength].filter(Boolean).join(" "),
+          ),
+          medicineCount: rx._count.items,
+        })),
+      },
+    };
+  });
+
   const count = (value: string) => todayCounts.find((item) => item.status === value)?._count._all ?? 0;
   const activeQueue = count("PENDING") + count("CONFIRMED") + count("CHECKED_IN") + count("IN_CONSULTATION");
+  const paidCount = items.filter((i) => i.payment.status === "PAID").length;
+  const pendingVerificationCount = items.filter((i) => i.payment.pendingVerification).length;
 
   const queueHeading =
     status === "COMPLETED"
       ? "Completed appointments"
       : showAllHistory || status === "CANCELLED" || status === "NO_SHOW"
         ? "Appointment history"
-        : "Active appointment queue";
+        : preset === "pending"
+          ? "Pending appointment requests"
+          : "Active appointment queue";
 
   return (
-    <div className="doctor-workspace-page">
-      <PageHeader breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Healthcare" }, { label: "Appointments" }]} description="Manage active appointment requests, check-ins, and mark seen patients done to clear them from the active queue." eyebrow="Appointment operations" title="Appointment management" />
-      <ManagementModeTabs addHref="/admin/healthcare/appointments/create" addLabel="Add appointment" baseHref="/admin/healthcare/appointments" dataLabel="Appointments" mode="data" />
-      <AppointmentFlash error={params.error} success={params.success} />
-      <ClinicalStatStrip
-        ariaLabel="Appointment summary"
-        items={[
-          {
-            label: "Today's queue",
-            value: String(activeQueue),
-            helper: `${count("PENDING")} pending`,
-            icon: "appointment",
-            tone: "health",
-            href: "/admin/healthcare/appointments/schedule",
-          },
-          {
-            label: "Confirmed",
-            value: String(count("CONFIRMED")),
-            helper: "Ready for visit",
-            icon: "calendar",
-            tone: "success",
-            href: "/admin/healthcare/appointments?status=CONFIRMED",
-          },
-          {
-            label: "Checked in",
-            value: String(count("CHECKED_IN")),
-            helper: "Patient arrived",
-            icon: "users",
-            tone: "warning",
-            href: "/admin/healthcare/appointments?status=CHECKED_IN",
-          },
-          {
-            label: "Completed",
-            value: String(count("COMPLETED")),
-            helper: "Finished today (click to view)",
-            icon: "activity",
-            tone: "info",
-            href: "/admin/healthcare/appointments?status=COMPLETED",
-          },
-        ]}
-      />
-      <section className="filter-panel healthcare-filter-panel">
-        <AppointmentDirectoryFilters
-          doctors={doctors}
-          initialDate={params.date ?? ""}
-          initialDoctorId={params.doctorId ?? ""}
-          initialMode={consultationMode ?? ""}
-          initialQuery={q}
-          initialStatus={showAllHistory ? "ALL" : (params.status ?? "")}
-        />
-      </section>
-      <SectionCard description={`${appointments.length} appointment${appointments.length === 1 ? "" : "s"} in the current view.`} title={queueHeading}>
-        <div className="data-table-wrap healthcare-desktop-table appointment-admin-table-wrap">
-          <table className="data-table"><thead><tr><th>Appointment</th><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Queue serial</th><th>Status</th><th>Action</th></tr></thead><tbody>{appointments.map((appointment) => <tr key={appointment.id}><td><strong>{appointment.code}</strong><span>{appointment.consultationMode === "ONLINE" ? "Online Video" : "Offline Chamber"} · {appointment.serviceType}{appointment.consultationMode === "ONLINE" && appointment.meetingUrl ? " · Link ready" : ""}</span></td><td><strong>{appointment.patientName}</strong><span>{appointment.patientPhone}</span></td><td><strong>{appointment.doctor.name}</strong><span>{appointment.department.name}</span></td><td><strong>{formatDisplayDate(appointment.appointmentDate)}</strong><span>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</span></td><td>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</td><td><AppointmentStatusBadge status={appointment.status} /></td><td><div className="flex items-center gap-1.5 whitespace-nowrap">{canComplete && COMPLETABLE_STATUSES.has(appointment.status) ? <form action={`/api/admin/healthcare/appointments/${appointment.id}/status`} method="post"><input name="status" type="hidden" value="COMPLETED" /><input name="returnTo" type="hidden" value={queueReturnTo} /><button className="ui-button ui-button-primary whitespace-nowrap" type="submit"><Icon name="check" size={14} />Mark done</button></form> : null}<Link className="ui-button ui-button-secondary whitespace-nowrap" href={`/admin/healthcare/appointments/${appointment.id}`}>Open</Link></div></td></tr>)}</tbody></table>
-          {appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}
-        </div>
-
-        <div className="healthcare-mobile-directory appointment-admin-mobile-directory">
-          {appointments.map((appointment) => (
-            <article className="healthcare-mobile-record" key={appointment.id}>
-              <div className="healthcare-mobile-record-head">
-                <div><strong>{appointment.code}</strong><span>{appointment.consultationMode === "ONLINE" ? "Online Video" : "Offline Chamber"} · {appointment.serviceType}</span></div>
-                <AppointmentStatusBadge status={appointment.status} />
-              </div>
-              <dl className="healthcare-mobile-record-grid">
-                <div><dt>Patient</dt><dd>{appointment.patientName}<small>{appointment.patientPhone}</small></dd></div>
-                <div><dt>Doctor</dt><dd>{appointment.doctor.name}<small>{appointment.department.name}</small></dd></div>
-                <div><dt>Date & time</dt><dd>{formatDisplayDate(appointment.appointmentDate)}<small>{formatDisplayTime(appointment.startTime)}–{formatDisplayTime(appointment.endTime)}</small></dd></div>
-                <div><dt>Queue serial</dt><dd>{appointment.serialNumber ? `#${appointment.serialNumber}` : "—"}</dd></div>
-              </dl>
-              <div className="flex flex-wrap items-center gap-2">
-                {canComplete && COMPLETABLE_STATUSES.has(appointment.status) ? (
-                  <form action={`/api/admin/healthcare/appointments/${appointment.id}/status`} method="post">
-                    <input name="status" type="hidden" value="COMPLETED" />
-                    <input name="returnTo" type="hidden" value={queueReturnTo} />
-                    <button className="ui-button ui-button-primary" type="submit">
-                      <Icon name="check" size={14} />
-                      Mark done
-                    </button>
-                  </form>
-                ) : null}
-                <Link className="ui-button ui-button-secondary healthcare-mobile-record-action" href={`/admin/healthcare/appointments/${appointment.id}`}>Open appointment</Link>
-              </div>
-            </article>
-          ))}
-          {appointments.length === 0 ? <div className="table-empty">No appointment matches the current filters.</div> : null}
-        </div>
-      </SectionCard>
-    </div>
+    <AppointmentsWorkspace
+      appointments={items}
+      basePath={basePath}
+      doctors={doctors}
+      filters={{
+        status: rawStatus,
+        mode: consultationMode ?? "",
+        doctorId: params.doctorId ?? "",
+        date: selectedDate,
+        q,
+      }}
+      flash={{ success: params.success, error: params.error }}
+      preset={preset}
+      queueHeading={queueHeading}
+      queueReturnTo={queueReturnTo}
+      stats={{
+        todayQueue: activeQueue,
+        pendingCount: scopePendingCount,
+        paidCount,
+        completedToday: count("COMPLETED"),
+        pendingVerificationCount,
+      }}
+      permissions={{
+        canConfirm: hasPermission(session.user, "healthcare.appointments.appointment.confirm"),
+        canComplete: hasPermission(session.user, "healthcare.appointments.appointment.complete"),
+        canCreateAppointment: hasPermission(session.user, "healthcare.appointments.appointment.create"),
+        canCreatePrescription: hasPermission(session.user, "healthcare.prescriptions.prescription.create"),
+        canViewClinical: hasPermission(session.user, "healthcare.patients.clinical-record.view"),
+      }}
+    />
   );
 }

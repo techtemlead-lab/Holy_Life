@@ -248,7 +248,7 @@ const ADVICE_PRESETS = [
   "Drink plenty of fluids",
 ];
 
-const SCHEDULE_PRESETS = ["১ + ০ + ১ টি", "১ + ১ + ১ টি", "০ + ০ + ১ টি", "১ + ০ + ০ টি", "1+0+1"] as const;
+const SCHEDULE_PRESETS = ["১ + ০ + ১ টি", "১ + ১ + ১ টি", "০ + ০ + ১ টি", "১ + ০ + ০ টি", "০ + ১ + ০ টি"] as const;
 
 const TIMING_OPTIONS = [
   "খাওয়ার পরে",
@@ -580,6 +580,7 @@ export function DoctorPrescriptionPad({
 
   // Mode toggle, active preset & quick-add chip tab
   const [previewMode, setPreviewMode] = useState<boolean>(isViewOnly);
+  const [publishOnSubmit, setPublishOnSubmit] = useState<boolean>(true);
   const [activePresetKey, setActivePresetKey] = useState<string | null>(null);
   const [quickTab, setQuickTab] = useState<"complaints" | "tests" | "advice">("complaints");
 
@@ -961,6 +962,7 @@ export function DoctorPrescriptionPad({
           >
           <input name="appointmentId" type="hidden" value={selectedAppointment?.id ?? initialPrescription?.appointmentId ?? ""} />
           <input name="autoCheckIn" type="hidden" value={needsAutoCheckIn ? "1" : ""} />
+          <input name="publishToPatient" type="hidden" value={publishOnSubmit ? "1" : "0"} />
           {returnTo ? <input name="returnTo" type="hidden" value={returnTo} /> : null}
           <input name="symptoms" type="hidden" value={complaintsText} />
           <input name="clinicalNotes" type="hidden" value={combinedClinicalNotes} />
@@ -1130,7 +1132,7 @@ export function DoctorPrescriptionPad({
                   ) : (
                     <input
                       onChange={(event) => setPatientAgeText(event.target.value)}
-                      placeholder="30 Y"
+                      placeholder="Age"
                       type="text"
                       value={patientAgeText}
                     />
@@ -1162,7 +1164,7 @@ export function DoctorPrescriptionPad({
                         aria-label="Chief complaints"
                         className="rx-pad-write-field no-print"
                         onChange={(event) => setComplaintsText(event.target.value)}
-                        placeholder="pain on Hip Left With radiation..."
+                        placeholder="Enter chief complaints..."
                         rows={2}
                         value={complaintsText}
                       />
@@ -1189,7 +1191,7 @@ export function DoctorPrescriptionPad({
                             <span>BP</span>
                             <input
                               onChange={(event) => setVitalsBp(event.target.value)}
-                              placeholder="120/80"
+                              placeholder="e.g. 120/80"
                               type="text"
                               value={vitalsBp}
                             />
@@ -1198,7 +1200,7 @@ export function DoctorPrescriptionPad({
                             <span>Pulse</span>
                             <input
                               onChange={(event) => setVitalsPulse(event.target.value)}
-                              placeholder="76"
+                              placeholder="e.g. 72"
                               type="text"
                               value={vitalsPulse}
                             />
@@ -1207,7 +1209,7 @@ export function DoctorPrescriptionPad({
                             <span>Temp</span>
                             <input
                               onChange={(event) => setVitalsTemp(event.target.value)}
-                              placeholder="98.6°F"
+                              placeholder="e.g. 98.6°F"
                               type="text"
                               value={vitalsTemp}
                             />
@@ -1216,7 +1218,7 @@ export function DoctorPrescriptionPad({
                             <span>SpO₂</span>
                             <input
                               onChange={(event) => setVitalsSpo2(event.target.value)}
-                              placeholder="98%"
+                              placeholder="e.g. 98%"
                               type="text"
                               value={vitalsSpo2}
                             />
@@ -1226,7 +1228,7 @@ export function DoctorPrescriptionPad({
                           aria-label="On examination findings"
                           className="rx-pad-write-field no-print"
                           onChange={(event) => setClinicalExtraNotes(event.target.value)}
-                          placeholder={"SLR · Rt-full · Lt-40"}
+                          placeholder="Examination findings..."
                           rows={2}
                           value={clinicalExtraNotes}
                         />
@@ -1253,7 +1255,7 @@ export function DoctorPrescriptionPad({
                         className="rx-pad-write-field no-print"
                         name="diagnosis"
                         onChange={(event) => setDiagnosis(event.target.value)}
-                        placeholder="Radiculopathy..."
+                        placeholder="Enter diagnosis..."
                         rows={2}
                         value={diagnosis}
                       />
@@ -1279,7 +1281,7 @@ export function DoctorPrescriptionPad({
                         className="rx-pad-write-field no-print"
                         name="investigationAdvice"
                         onChange={(event) => setInvestigationAdvice(event.target.value)}
-                        placeholder={"CBC\nS. Creatinine\nRBS"}
+                        placeholder="Enter investigations..."
                         rows={3}
                         value={investigationAdvice}
                       />
@@ -1753,7 +1755,7 @@ export function DoctorPrescriptionPad({
                     <span>Gender</span>
                     <input
                       onChange={(event) => setPatientGenderText(event.target.value)}
-                      placeholder="Male"
+                      placeholder="Gender"
                       type="text"
                       value={patientGenderText}
                     />
@@ -1762,7 +1764,7 @@ export function DoctorPrescriptionPad({
                     <span>Blood</span>
                     <input
                       onChange={(event) => setPatientBloodText(event.target.value)}
-                      placeholder="O+"
+                      placeholder="Blood"
                       type="text"
                       value={patientBloodText}
                     />
@@ -1813,32 +1815,56 @@ export function DoctorPrescriptionPad({
                       filledMedicineCount === 0
                     }
                     form={formId}
+                    onClick={() => setPublishOnSubmit(true)}
+                    style={{ width: "100%" }}
                     title={
                       !selectedAppointment && !initialPrescription
-                        ? "Select an eligible visit to save as draft"
+                        ? "Select an eligible visit to save and publish"
                         : !canCreatePrescription
                           ? "Your account does not have permission to save prescriptions"
                           : filledMedicineCount === 0
                             ? "Add at least one medicine (2+ characters) first"
-                            : mode === "edit"
-                              ? "Save changes to this prescription draft"
-                              : "Create official prescription draft"
+                            : "Save, sign, and publish immediately to the patient dashboard"
                     }
                     type="submit"
                   >
-                    <Icon name="clipboard" size={14} />
-                    {isSubmitting
-                      ? "Saving..."
-                      : submitLabel ?? (mode === "edit" ? "Save Draft Changes" : "Save Prescription Draft")}
+                    <Icon name="check" size={14} />
+                    {isSubmitting && publishOnSubmit
+                      ? "Publishing..."
+                      : "Save & Publish to Patient"}
                   </button>
-                  <button
-                    className="rx-pad-print-btn"
-                    onClick={handlePrintPad}
-                    type="button"
-                  >
-                    <Icon name="file" size={14} />
-                    Print Pad
-                  </button>
+                  <div className="rx-pad-rail-actions-secondary">
+                    <button
+                      className="rx-pad-print-btn"
+                      disabled={
+                        isSubmitting ||
+                        (!selectedAppointment && !initialPrescription) ||
+                        !canCreatePrescription ||
+                        filledMedicineCount === 0
+                      }
+                      form={formId}
+                      onClick={() => setPublishOnSubmit(false)}
+                      title={
+                        mode === "edit"
+                          ? "Save changes as draft without publishing yet"
+                          : "Save as editable draft before publishing"
+                      }
+                      type="submit"
+                    >
+                      <Icon name="clipboard" size={13} />
+                      {isSubmitting && !publishOnSubmit
+                        ? "Saving..."
+                        : "Save Draft"}
+                    </button>
+                    <button
+                      className="rx-pad-print-btn"
+                      onClick={handlePrintPad}
+                      type="button"
+                    >
+                      <Icon name="file" size={13} />
+                      Print Pad
+                    </button>
+                  </div>
                 </div>
               )}
 

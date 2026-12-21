@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { WorkspaceSearch } from "@/components/layout/workspace-search";
 import type { NavigationItem } from "@/config/navigation";
+import { getPersonInitials } from "@/lib/clinical/vitals-classification";
 import { localizeNavigationLabel } from "@/lib/i18n/navigation";
 import { uiText } from "@/lib/i18n/dictionary";
 import type { Locale, ThemePreference } from "@/lib/i18n/config";
@@ -54,9 +55,19 @@ function withLiveNotificationBadge(
   }));
 }
 
+const HUB_EXACT_MATCH_HREFS = new Set([
+  "/dashboard",
+  "/admin",
+  "/super-admin",
+  "/admin/learning",
+  "/admin/healthcare",
+  "/admin/commerce",
+  "/admin/blog",
+]);
+
 function pathMatches(pathname: string, href?: string): boolean {
   if (!href) return false;
-  if (href === "/dashboard" || href === "/admin" || href === "/super-admin") {
+  if (HUB_EXACT_MATCH_HREFS.has(href)) {
     return pathname === href;
   }
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -391,6 +402,24 @@ function WorkspaceContextTabs({
   locale: Locale;
   surface: PanelSurface;
 }) {
+  if (
+    pathname.endsWith("/print") ||
+    pathname.startsWith("/dashboard/healthcare/appointments") ||
+    pathname.startsWith("/dashboard/shopping/orders") ||
+    pathname === "/admin/healthcare/appointments" ||
+    pathname === "/admin/healthcare/appointments/all" ||
+    pathname === "/admin/healthcare/appointments/pending" ||
+    pathname === "/admin/healthcare/appointments/schedule" ||
+    pathname === "/admin/healthcare/patients" ||
+    pathname === "/admin/learning/courses" ||
+    pathname === "/admin/commerce/products" ||
+    (pathname.startsWith("/admin/healthcare/patients/") &&
+      pathname !== "/admin/healthcare/patients/history" &&
+      pathname !== "/admin/healthcare/patients/records")
+  ) {
+    return null;
+  }
+
   const groups = contextualTabGroups(navigation, pathname, surface)
     .map((group) => {
       const activeHref = group.items
@@ -429,11 +458,6 @@ function WorkspaceContextTabs({
         >
           <div className="panel-context-tab-heading">
             <span className="panel-context-tab-kicker">{group.label}</span>
-            <span className="panel-context-tab-count">
-              {locale === "bn"
-                ? `${group.tabs.length}টি সেকশন`
-                : `${group.tabs.length} ${group.tabs.length === 1 ? "section" : "sections"}`}
-            </span>
           </div>
 
           <nav
@@ -529,9 +553,20 @@ export function PanelShell({
   };
 
   const lockHorizontalPan =
-    pathname.startsWith("/admin/healthcare/doctors") ||
-    pathname.startsWith("/admin/healthcare/schedules") ||
-    pathname.startsWith("/admin/healthcare/appointments");
+    pathname.startsWith("/admin/healthcare") ||
+    pathname.startsWith("/admin/commerce") ||
+    pathname.startsWith("/admin/learning");
+
+  const isDedicatedPrintRoute =
+    pathname.includes("/prescriptions/") && pathname.endsWith("/print");
+
+  if (isDedicatedPrintRoute) {
+    return (
+      <div className="rx-print-host min-h-screen bg-[#eef3f0] print:bg-white">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -601,12 +636,7 @@ export function PanelShell({
         <SidebarFooter>
           <div className="sidebar-footer-card">
             <div className="sidebar-user-avatar" aria-hidden="true">
-              {userName
-                .split(/\s+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((part) => part[0]?.toUpperCase() ?? "")
-                .join("")}
+              {getPersonInitials(userName)}
             </div>
             <div className="sidebar-user-copy">
               <strong>{userName}</strong>
@@ -661,7 +691,7 @@ export function PanelShell({
               surface={surface}
             />
             <Link className="topbar-user-avatar" href={profileHref} aria-label={uiText(locale, "public.myAccount")}>
-              {userName.charAt(0)}
+              {getPersonInitials(userName)}
             </Link>
           </div>
         </header>

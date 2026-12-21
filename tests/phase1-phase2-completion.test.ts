@@ -64,7 +64,7 @@ test("public wellness programs list, detail enrollment page, goal support, and 5
 });
 
 test("prescription library manage page is linked from Prescriptions and Pad with safe returnTo", () => {
-  const rxList = read("src/app/admin/healthcare/prescriptions/page.tsx");
+  const rxList = `${read("src/app/admin/healthcare/prescriptions/page.tsx")}\n${read("src/components/clinical/prescriptions-workspace.tsx")}`;
   const rxPad = read("src/app/admin/healthcare/prescriptions/library/page.tsx");
   const managePage = read("src/app/admin/healthcare/prescriptions/library/manage/page.tsx");
   const api = read("src/app/api/admin/healthcare/prescriptions/library/route.ts");

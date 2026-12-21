@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import { Video } from "lucide-react";
 import { AppointmentPayModal } from "@/components/appointments/appointment-pay-modal";
 import { AppointmentFlash, AppointmentStatusBadge, DoctorAvatar } from "@/components/appointments/appointment-ui";
 import { DocumentModalTrigger } from "@/components/finance/document-modal-trigger";
@@ -49,10 +50,13 @@ export async function DashboardAppointmentList({
         : "ALL";
 
   const appointments = await dashboardAppointments(userId, mode);
-  const filteredAppointments =
+  const filteredAppointments = (
     normalizedFilter === "ALL"
       ? appointments
-      : appointments.filter((item) => item.consultationMode === normalizedFilter);
+      : appointments.filter((item) => item.consultationMode === normalizedFilter)
+  )
+    .slice()
+    .sort((a, b) => b.appointmentDate.getTime() - a.appointmentDate.getTime());
 
   const appointmentIds = appointments.map((item) => item.id);
   const onlineProviders = availablePaymentGatewayProviders();
@@ -346,19 +350,20 @@ export async function DashboardAppointmentList({
                   <div className="flex flex-col gap-3 border-t border-border/70 bg-muted/25 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <StatusBadge tone={paymentTone(effectivePaymentStatus)}>
-                        {paymentStatusLabel(effectivePaymentStatus)} · {formatMoney(amountDue, account?.currency ?? "BDT")}
+                        {hasFullPendingVerification ? "Awaiting verification" : paymentStatusLabel(effectivePaymentStatus)} · {formatMoney(amountDue, account?.currency ?? "BDT")}
                       </StatusBadge>
                       {canJoinMeeting && appointment.meetingUrl ? (
                         <a
                           className={cn(
                             buttonVariants({ variant: "default", size: "sm" }),
-                            "h-8 bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700",
+                            "h-8 bg-emerald-700 px-3 text-xs font-semibold !text-white hover:bg-emerald-800",
                           )}
                           href={appointment.meetingUrl}
                           rel="noopener noreferrer"
+                          style={{ color: "#ffffff" }}
                           target="_blank"
                         >
-                          <Icon name="activity" size={13} />
+                          <Video className="size-3.5 shrink-0" />
                           Join {platformLabel}
                         </a>
                       ) : isOnline && !["CANCELLED", "NO_SHOW", "COMPLETED"].includes(appointment.status) ? (
@@ -390,11 +395,7 @@ export async function DashboardAppointmentList({
                           requestKeyPrefix={`${appointment.id}:${requestKeyNonce}`}
                           returnTo={activePath}
                         />
-                      ) : hasFullPendingVerification ? (
-                        <span className="inline-flex h-9 items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-3 text-xs font-medium text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                          Awaiting verification
-                        </span>
-                      ) : null}
+                      ) : hasFullPendingVerification ? null : null}
                       {account ? (
                         <DocumentModalTrigger
                           accountId={account.id}
@@ -405,7 +406,7 @@ export async function DashboardAppointmentList({
                         />
                       ) : null}
                       <Link
-                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 px-3.5 text-xs font-medium")}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
                         href={`/dashboard/healthcare/appointments/${appointment.id}`}
                       >
                         Details

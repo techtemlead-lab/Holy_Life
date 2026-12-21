@@ -352,6 +352,7 @@ export async function getPlatformEarningsSummary(today: string): Promise<Platfor
 
   const accMap = new Map(appointmentAccounts.map((acc) => [acc.referenceId, acc]));
   const doctorMap = new Map<string, DoctorEarningRow>();
+  let unlinkedPaidAppointmentsTotal = 0;
 
   for (const appt of appointments) {
     const acc = accMap.get(appt.id);
@@ -361,6 +362,9 @@ export async function getPlatformEarningsSummary(today: string): Promise<Platfor
       : appt.paymentStatus === "PAID"
         ? Number(appt.fee)
         : 0;
+    if (!acc && collected > 0) {
+      unlinkedPaidAppointmentsTotal += collected;
+    }
     const pending = Math.max(0, billed - collected);
 
     const existing = doctorMap.get(appt.doctorId);
@@ -382,6 +386,13 @@ export async function getPlatformEarningsSummary(today: string): Promise<Platfor
     }
   }
 
+  const reconciledHealthcareCollected = Math.round(
+    healthcareCollected + unlinkedPaidAppointmentsTotal,
+  );
+  const reconciledNetVerified = Math.round(
+    reconciledHealthcareCollected + commerceCollected + learningCollected,
+  );
+
   const topDoctorEarnings = [...doctorMap.values()]
     .map((row) => ({
       ...row,
@@ -393,15 +404,15 @@ export async function getPlatformEarningsSummary(today: string): Promise<Platfor
     .slice(0, 6);
 
   return {
-    netVerifiedRevenue,
-    grossCollected: Math.round(grossCollected),
+    netVerifiedRevenue: reconciledNetVerified,
+    grossCollected: Math.round(grossCollected + unlinkedPaidAppointmentsTotal),
     totalRefunded: Math.round(totalRefunded),
-    totalBilled: Math.round(totalBilled),
+    totalBilled: Math.round(totalBilled + unlinkedPaidAppointmentsTotal),
     totalOutstandingReceivable,
     pendingReviewAmount,
     thisMonthNet: Math.max(0, Math.round(thisMonthNet)),
     todayNet: Math.max(0, Math.round(todayNet)),
-    healthcareCollected,
+    healthcareCollected: reconciledHealthcareCollected,
     commerceCollected,
     learningCollected,
     monthlyTrend,

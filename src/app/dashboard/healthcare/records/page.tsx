@@ -32,6 +32,7 @@ import {
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatDisplayDate } from "@/lib/appointments/time";
+import { classifyBloodPressure } from "@/lib/clinical/vitals-classification";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
 
@@ -95,11 +96,7 @@ function bmiHelper(bmi: number | null): string {
 }
 
 function bpHelper(systolic: number | null, diastolic: number | null): string {
-  if (systolic === null || diastolic === null) return "mmHg (top / bottom)";
-  if (systolic < 120 && diastolic < 80) return "Normal range (<120/80 mmHg)";
-  if (systolic <= 129 && diastolic < 80) return "Elevated (120–129 / <80 mmHg)";
-  if (systolic <= 139 || diastolic <= 89) return "High · Stage 1 (mmHg)";
-  return "High · Stage 2 (mmHg)";
+  return classifyBloodPressure(systolic, diastolic).label;
 }
 
 function glucoseHelper(glucose: number | null): string {
@@ -381,8 +378,8 @@ export default async function DashboardHealthRecordsPage({
           { label: "Health tracking" },
         ]}
         description="Log your home readings, spot trends over time, track doctor follow-ups, and share your history safely during consultations."
-        eyebrow="Private health vault"
-        title="My health tracking"
+        eyebrow="Health records"
+        title="Health records"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLink href="/dashboard/healthcare/prescriptions" icon="clipboard" variant="quiet">
@@ -406,7 +403,8 @@ export default async function DashboardHealthRecordsPage({
         </Alert>
       ) : null}
 
-      {/* Simple 3-step orientation strip */}
+      {/* Simple 3-step orientation strip (shown only before first reading) */}
+      {patient.vitals.length === 0 ? (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {[
           {
@@ -452,6 +450,7 @@ export default async function DashboardHealthRecordsPage({
           );
         })}
       </div>
+      ) : null}
 
       {/* Latest health snapshot */}
       <MemberStatStrip
@@ -476,14 +475,15 @@ export default async function DashboardHealthRecordsPage({
             value: latestBpRow ? `${latestBpRow.systolicMmHg}/${latestBpRow.diastolicMmHg}` : "—",
             helper: bpHelper(latestBpRow?.systolicMmHg ?? null, latestBpRow?.diastolicMmHg ?? null),
             icon: "activity",
-            tone:
-              latestBpRow &&
-              latestBpRow.systolicMmHg !== null &&
-              latestBpRow.diastolicMmHg !== null &&
-              latestBpRow.systolicMmHg < 120 &&
-              latestBpRow.diastolicMmHg < 80
-                ? "success"
-                : "health",
+            tone: (() => {
+              const bp = classifyBloodPressure(
+                latestBpRow?.systolicMmHg ?? null,
+                latestBpRow?.diastolicMmHg ?? null,
+              );
+              if (bp.tone === "health") return "success";
+              if (bp.tone === "warning" || bp.tone === "danger") return "warning";
+              return "neutral";
+            })(),
           },
           {
             label: "Latest blood glucose",
@@ -503,10 +503,27 @@ export default async function DashboardHealthRecordsPage({
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         {/* Main Column */}
         <div className="space-y-6 xl:col-span-8">
-          <SectionCard
-            description="Enter one or more measurements below. Your entries are tagged as Self reported so your doctor can always distinguish home logs from clinic readings."
-            title="Update my health"
+          <details
+            className="group rounded-2xl border border-border bg-card shadow-2xs"
+            open={patient.vitals.length === 0}
           >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+              <div>
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
+                  + Log new health reading
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Record weight, blood pressure, or blood sugar tagged as Self reported.
+                </p>
+              </div>
+              <span className="inline-flex h-8 shrink-0 items-center rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-semibold text-teal-800 group-open:hidden dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200">
+                Add reading
+              </span>
+              <span className="hidden h-8 shrink-0 items-center rounded-lg border border-border bg-secondary px-3 text-xs font-semibold text-foreground group-open:inline-flex">
+                Hide form
+              </span>
+            </summary>
+            <div className="border-t border-border/70 px-5 pb-5 pt-4">
             <VitalsFormEnhancer latestHeightCm={latestHeightCm}>
               <form
                 action="/api/dashboard/healthcare/records/vitals"
@@ -663,7 +680,8 @@ export default async function DashboardHealthRecordsPage({
                 </div>
               </form>
             </VitalsFormEnhancer>
-          </SectionCard>
+            </div>
+          </details>
 
           <SectionCard
             description="Visual summary of your latest weight, BMI, blood pressure, and blood glucose readings."
@@ -745,7 +763,7 @@ export default async function DashboardHealthRecordsPage({
                           <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                             Advice / follow-up
                           </span>
-                          <p className="mt-0.5 text-xs text-foreground">
+                          <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-foreground">
                             {appointment.clinicalEncounter?.advice || "—"}
                           </p>
                           {appointment.clinicalEncounter?.followUpDate ? (

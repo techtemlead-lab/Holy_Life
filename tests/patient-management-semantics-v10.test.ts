@@ -6,6 +6,7 @@ const root = new URL("../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
 const patientList = read("src/app/admin/healthcare/patients/page.tsx");
+const patientWorkspace = read("src/components/clinical/patients-workspace.tsx");
 const visitHistory = read("src/app/admin/healthcare/patients/history/page.tsx");
 const clinicalRecords = read("src/app/admin/healthcare/patients/records/page.tsx");
 const patientDetail = read("src/app/admin/healthcare/patients/[patientId]/page.tsx");
@@ -27,20 +28,23 @@ test("clinical visit semantics exclude booking-only outcomes while preserving cl
 
 test("patient directories count and label attended clinical visits instead of every appointment", () => {
   assert.match(patientList, /where: clinicalVisitWhere/);
-  assert.match(patientList, /Last clinical visit/);
-  assert.match(patientList, /No attended visit yet/);
+  assert.match(patientWorkspace, /Last clinical visit/);
+  assert.match(patientWorkspace, /No attended visit yet/);
   assert.match(clinicalRecords, /appointments: \{ where: clinicalVisitWhere \}/);
   assert.match(clinicalRecords, /Clinical visits/);
   assert.doesNotMatch(clinicalRecords, /<th>Visits<\/th>/);
 });
 
 test("patient and clinical-record searches update automatically without Search or Reset buttons", () => {
-  assert.match(patientList, /PatientDirectorySearch[^>]*initialQuery=\{q\}/);
+  assert.match(patientList, /<PatientsWorkspace/);
+  assert.match(patientWorkspace, /router\.replace/);
+  assert.match(patientWorkspace, /320/);
+  assert.match(patientWorkspace, /Clear filters/);
   assert.match(clinicalRecords, /PatientDirectorySearch initialQuery=\{query\}/);
   assert.match(patientSearch, /router\.replace/);
   assert.match(patientSearch, /setTimeout\(\(\)\s*=>\s*navigate\(\{\s*query\s*\}\),\s*320\)/);
   assert.match(patientSearch, /Clear filters/);
-  assert.doesNotMatch(patientList, />Search<\/button>|>Reset<\/Link>/);
+  assert.doesNotMatch(patientWorkspace, />Search<\/button>|>Reset<\/Link>/);
   assert.doesNotMatch(clinicalRecords, />Search<\/button>|>Reset<\/Link>/);
 });
 
@@ -58,8 +62,8 @@ test("clinical visit service enforces check-in gate before linking vitals", () =
 
 
 test("patient management lists expose explicit Open actions for discoverable row navigation", () => {
-  assert.match(patientList, /<th>Action<\/th>/);
-  assert.match(patientList, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
+  assert.match(patientWorkspace, /<TableHead className="text-right">Action<\/TableHead>/);
+  assert.match(patientWorkspace, /href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
 
   assert.match(visitHistory, /<th>Action<\/th>/);
   assert.match(visitHistory, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/appointments\/\$\{visit\.id\}`\}[\s\S]*Open/);

@@ -13,14 +13,5 @@ export default async function PendingAppointmentsPage({
     "/admin/healthcare/appointments/pending",
   );
 
-  return (
-    <>
-      <style>{`
-        nav[aria-label="Management mode"] a[href="/admin/healthcare/appointments/create"] {
-          display: none;
-        }
-      `}</style>
-      <AdminAppointmentList params={await searchParams} session={session} preset="pending" />
-    </>
-  );
+  return <AdminAppointmentList params={await searchParams} preset="pending" session={session} />;
 }

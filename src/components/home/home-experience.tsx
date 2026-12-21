@@ -10,7 +10,6 @@ import {
   BookOpen,
   Brain,
   Calendar,
-  CheckCircle2,
   ChevronDown,
   Clock,
   Dumbbell,
@@ -20,9 +19,7 @@ import {
   MapPin,
   Scale,
   Search,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Star,
   Stethoscope,
   Users,
@@ -36,6 +33,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { listActiveDoctors } from "@/lib/appointments/queries";
 import { todayInDhaka } from "@/lib/appointments/time";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import { listStoreProducts } from "@/lib/commerce/queries";
 import { availableStock } from "@/lib/commerce/stock";
@@ -48,83 +46,69 @@ import { listPublishedCourses } from "@/lib/learning/queries";
 import { cn } from "@/lib/utils";
 
 const quickServiceTiles: Array<{
+  num: string;
   href: string;
   title: UiTextKey;
   image: string;
   imageAltEn: string;
   imageAltBn: string;
-  bgClass: string;
-  scrimColor: string;
-  badgeEn: string;
-  badgeBn: string;
-  badgeClass: string;
+  metaEn: string;
+  metaBn: string;
   ctaEn: string;
   ctaBn: string;
-  ctaColor: string;
+  objectPosition: string;
 }> = [
   {
+    num: "01",
     href: "/appointment",
     title: "home.healthTitle",
     image: "/home/service-doctor.jpg",
-    imageAltEn: "Smiling Holy Life doctors",
+    imageAltEn: "Holy Life doctors",
     imageAltBn: "হলি লাইফের অভিজ্ঞ চিকিৎসকবৃন্দ",
-    bgClass:
-      "bg-[#F2FAF7] border-teal-900/10 hover:border-teal-400/80 dark:bg-teal-950/30 dark:border-teal-800/60",
-    scrimColor: "#F2FAF7",
-    badgeEn: "Live Slots",
-    badgeBn: "লাইভ স্লট",
-    badgeClass: "bg-emerald-50 text-emerald-800 border border-emerald-200/80",
+    metaEn: "Video slots & chamber serials",
+    metaBn: "ভিডিও স্লট ও চেম্বার সিরিয়াল",
     ctaEn: "Book Now",
     ctaBn: "বুক করুন",
-    ctaColor: "!text-[#0F766E] dark:!text-teal-300",
+    objectPosition: "50% 15%",
   },
   {
+    num: "02",
     href: "/courses",
     title: "home.learningTitle",
     image: "/home/service-courses.jpg",
     imageAltEn: "Wellness course nutritionist with tablet",
     imageAltBn: "পুষ্টি ও স্বাস্থ্যশিক্ষা কোর্স",
-    bgClass:
-      "bg-[#F5F4FC] border-indigo-900/10 hover:border-indigo-400/80 dark:bg-indigo-950/30 dark:border-indigo-800/60",
-    scrimColor: "#F5F4FC",
-    badgeEn: "Free + Paid",
-    badgeBn: "ফ্রি ও পেইড",
-    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
+    metaEn: "Free previews & HLC certificates",
+    metaBn: "ফ্রি প্রিভিউ ও যাচাইযোগ্য সনদ",
     ctaEn: "Explore",
     ctaBn: "কোর্স দেখুন",
-    ctaColor: "!text-[#4338CA] dark:!text-indigo-300",
+    objectPosition: "50% 15%",
   },
   {
+    num: "03",
     href: "/shop",
     title: "home.shopTitle",
     image: "/home/service-shop.jpg",
     imageAltEn: "Verified daily vitamins and supplements",
     imageAltBn: "ভেরিফায়েড স্বাস্থ্য পণ্য ও সাপ্লিমেন্ট",
-    bgClass:
-      "bg-[#F2FAF4] border-emerald-900/10 hover:border-emerald-400/80 dark:bg-emerald-950/30 dark:border-emerald-800/60",
-    scrimColor: "#F2FAF4",
-    badgeEn: "Verified Stock",
-    badgeBn: "ভেরিফায়েড স্টক",
-    badgeClass: "bg-amber-50 text-amber-800 border border-amber-200/80",
-    ctaEn: "Shop Deals",
+    metaEn: "Audited stock & 1-page invoices",
+    metaBn: "ভেরিফায়েড স্টক ও A4 ইনভয়েস",
+    ctaEn: "Shop Store",
     ctaBn: "শপ দেখুন",
-    ctaColor: "!text-[#047857] dark:!text-emerald-300",
+    objectPosition: "center center",
   },
   {
+    num: "04",
     href: "/dashboard",
     title: "home.dashboardTitle",
     image: "/home/service-portal.jpg",
     imageAltEn: "Digital healthcare member portal smartphone",
     imageAltBn: "ডিজিটাল প্রেসক্রিপশন ও হেলথ পোর্টাল",
-    bgClass:
-      "bg-[#F2F7FC] border-sky-900/10 hover:border-sky-400/80 dark:bg-sky-950/30 dark:border-sky-800/60",
-    scrimColor: "#F2F7FC",
-    badgeEn: "Digital Rx",
-    badgeBn: "ডিজিটাল Rx",
-    badgeClass: "bg-sky-50 text-sky-800 border border-sky-200/80",
+    metaEn: "Signed A4 Rx, vitals & orders",
+    metaBn: "ডিজিটাল Rx, ভাইটালস ও অর্ডার",
     ctaEn: "Open Portal",
     ctaBn: "পোর্টাল খুলুন",
-    ctaColor: "!text-[#0369A1] dark:!text-sky-300",
+    objectPosition: "center center",
   },
 ];
 
@@ -168,7 +152,7 @@ function getSpecialtyMeta(slug: string, name: string, isBn: boolean) {
   }
   if (/(women|gyne|matern|obstet|pcos)/.test(haystack)) {
     return {
-      Icon: Sparkles,
+      Icon: Leaf,
       hint: isBn ? "নারী স্বাস্থ্য ও যত্ন" : "Women's care & PCOS",
     };
   }
@@ -198,66 +182,59 @@ function getSpecialtyMeta(slug: string, name: string, isBn: boolean) {
 
 const concernTiles = [
   {
+    num: "01",
     key: "diabetes",
     Icon: Activity,
-    enTitle: "Diabetes & Sugar",
+    enTitle: "Diabetes & Blood Sugar",
     bnTitle: "ডায়াবেটিস ও সুগার",
-    enHint: "Glucose monitoring & diet",
-    bnHint: "সুগার নিয়ন্ত্রণ ও ডায়েট",
-    iconColor: "bg-cyan-50 text-cyan-700 border-cyan-200/80 dark:bg-cyan-950/60 dark:border-cyan-800 dark:text-cyan-300",
+    enHint: "Glucose monitoring, HbA1c planning & diet",
+    bnHint: "সুগার নিয়ন্ত্রণ ও ডায়েট পরামর্শ",
   },
   {
+    num: "02",
     key: "heart",
     Icon: HeartPulse,
     enTitle: "Heart & Blood Pressure",
     bnTitle: "হৃদরোগ ও রক্তচাপ",
-    enHint: "BP, lipid & cardiac care",
+    enHint: "Hypertension, lipid control & cardiac prevention",
     bnHint: "রক্তচাপ ও হার্টের যত্ন",
-    iconColor: "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-300",
   },
   {
+    num: "03",
     key: "weight",
     Icon: Scale,
-    enTitle: "Weight & Diet Plan",
+    enTitle: "Weight & Nutrition Plan",
     bnTitle: "ওজন ও ডায়েট প্ল্যান",
-    enHint: "Sustainable fat loss plan",
+    enHint: "Doctor-guided sustainable metabolic plans",
     bnHint: "বাস্তবসম্মত ওজন নিয়ন্ত্রণ",
-    iconColor: "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300",
   },
   {
+    num: "04",
     key: "stress",
     Icon: Brain,
     enTitle: "Stress, Sleep & Calm",
     bnTitle: "মানসিক চাপ ও ঘুম",
-    enHint: "Anxiety, sleep & habits",
+    enHint: "Sleep hygiene, anxiety relief & lifestyle care",
     bnHint: "উদ্বেগ, ঘুম ও প্রশান্তি",
-    iconColor: "bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300",
   },
   {
+    num: "05",
     key: "fitness",
     Icon: Dumbbell,
-    enTitle: "Fitness & Mobility",
+    enTitle: "Fitness & Safe Mobility",
     bnTitle: "ফিটনেস ও ব্যায়াম",
-    enHint: "Safe home movement plans",
+    enHint: "Joint-friendly home movement & posture rehab",
     bnHint: "নিরাপদ হোম ওয়ার্কআউট",
-    iconColor: "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-300",
   },
   {
+    num: "06",
     key: "checkup",
     Icon: Stethoscope,
-    enTitle: "Preventive Checkup",
+    enTitle: "Preventive Health Review",
     bnTitle: "প্রতিরোধমূলক চেকআপ",
-    enHint: "Full-body lifestyle review",
+    enHint: "Comprehensive annual lifestyle consultation",
     bnHint: "নিয়মিত স্বাস্থ্য পরামর্শ",
-    iconColor: "bg-teal-50 text-[#0D9488] border-teal-200/80 dark:bg-teal-950/60 dark:border-teal-800 dark:text-teal-300",
   },
-];
-
-const specialtyIconTones = [
-  "bg-teal-50/90 text-[#0D9488] border-teal-200/70 dark:bg-teal-950/50 dark:border-teal-800/70 dark:text-teal-300",
-  "bg-emerald-50/90 text-emerald-700 border-emerald-200/70 dark:bg-emerald-950/50 dark:border-emerald-800/70 dark:text-emerald-300",
-  "bg-sky-50/90 text-sky-700 border-sky-200/70 dark:bg-sky-950/50 dark:border-sky-800/70 dark:text-sky-300",
-  "bg-indigo-50/90 text-indigo-700 border-indigo-200/70 dark:bg-indigo-950/50 dark:border-indigo-800/70 dark:text-indigo-300",
 ];
 
 const faqs = [
@@ -309,15 +286,15 @@ function doctorInitials(name: string): string {
   return letters || "DR";
 }
 
-function SectionHeading({
-  eyebrow,
+function EditorialHeading({
+  kicker,
   title,
   subtitle,
   id,
   ctaHref,
   ctaLabel,
 }: {
-  eyebrow: string;
+  kicker: string;
   title: string;
   subtitle: string;
   id: string;
@@ -325,28 +302,26 @@ function SectionHeading({
   ctaLabel?: string;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-1">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D9488]">
-          {eyebrow}
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#E3DFD4] pb-6 dark:border-slate-800">
+      <div className="space-y-2">
+        <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+          {kicker}
         </span>
         <h2
-          className="text-2xl font-extrabold tracking-[-0.02em] text-slate-950 sm:text-[28px] sm:leading-[1.18] dark:text-white"
+          className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[38px] sm:leading-[1.1] dark:text-[#F5F3EE]"
           id={id}
         >
           {title}
         </h2>
-        <p className="max-w-2xl text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-          {subtitle}
-        </p>
+        <p className="max-w-2xl text-sm text-[#4F5E59] dark:text-slate-400">{subtitle}</p>
       </div>
       {ctaHref && ctaLabel ? (
         <Link
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold !text-slate-800 shadow-2xs transition hover:border-teal-400 hover:bg-teal-50/50 hover:!text-[#0F766E] dark:border-slate-700 dark:bg-card dark:!text-slate-100"
+          className="group inline-flex shrink-0 items-center gap-1.5 border-b border-[#0C2E28]/40 pb-1 text-xs font-semibold uppercase tracking-[0.1em] !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
           href={ctaHref}
         >
           <span>{ctaLabel}</span>
-          <ArrowRight className="size-3.5" />
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       ) : null}
     </div>
@@ -354,8 +329,9 @@ function SectionHeading({
 }
 
 export async function HomeExperience() {
-  const [{ locale }, doctors, departments, courses, products] = await Promise.all([
+  const [{ locale }, session, doctors, allDepartments, courses, products] = await Promise.all([
     getUiPreferences(),
+    getCurrentSession().catch(() => null),
     listActiveDoctors().catch(() => []),
     db.medicalDepartment
       .findMany({
@@ -369,6 +345,16 @@ export async function HomeExperience() {
     listStoreProducts({}).catch(() => []),
   ]);
 
+  const activeDepartments = allDepartments.filter((dept) => dept._count.doctors > 0);
+  const departments = activeDepartments.length > 0 ? activeDepartments : allDepartments;
+  const accountHref = session
+    ? session.user.isSuperAdmin
+      ? "/super-admin"
+      : isAdminUser(session.user)
+        ? "/admin"
+        : "/dashboard"
+    : null;
+
   const isBn = locale === "bn";
   const numberLocale = intlLocale(locale);
   const formatCount = (value: number) => new Intl.NumberFormat(numberLocale).format(value);
@@ -379,48 +365,50 @@ export async function HomeExperience() {
   const trendingProducts = products.slice(0, 4);
 
   return (
-    <div className="bg-white text-slate-900 dark:bg-background dark:text-foreground">
-      {/* 1. Core Service Quick-Access Strip + Elevated Appointment Finder */}
+    <div className="bg-white text-[#111A18] dark:bg-background dark:text-foreground">
+      {/* 1. 4-Column Hairline Architectural Pillar Strip + Warm Stone Appointment Bar */}
       <section
         aria-labelledby="home-quick-title"
-        className="border-b border-slate-100 bg-white pb-12 pt-5 dark:border-slate-800 dark:bg-background"
+        className="border-b border-[#E3DFD4] bg-white py-12 sm:py-16 dark:border-slate-800 dark:bg-background"
       >
-        <div className="mx-auto w-full max-w-[1440px] space-y-6 px-3 sm:px-4 lg:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0D9488]">
-                {isBn ? "দ্রুত অ্যাক্সেস" : "Quick Access"}
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                {isBn ? "প্ল্যাটফর্ম সেবা" : "Four Core Pillars"}
               </span>
               <h2
-                className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl dark:text-white"
+                className="mt-1 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                 id="home-quick-title"
               >
                 {uiText(locale, "home.quickTitle")}
               </h2>
             </div>
             <Link
-              className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/90 bg-teal-50/70 px-3.5 py-1.5 text-xs font-semibold !text-[#0F766E] transition hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:!text-teal-200"
+              className="group inline-flex items-center gap-1.5 border-b border-[#0C2E28]/35 pb-0.5 text-xs font-semibold !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
               href="/verify-certificate"
             >
-              <Award className="size-3.5" />
+              <Award className="size-3.5 text-[#0D9488]" />
               <span>{isBn ? "সার্টিফিকেট যাচাই" : "Verify certificate"}</span>
             </Link>
           </div>
 
-          {/* 4 Photo-Backed Clean Editorial Service Tiles */}
-          <div className="home-quick-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="home-quick-grid grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
             {quickServiceTiles.map((tile) => (
-              <Link className="group block focus:outline-none" href={tile.href} key={tile.href}>
-                <div
-                  className={cn(
-                    "relative flex h-[176px] flex-col justify-between overflow-hidden rounded-2xl border p-5 shadow-2xs transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-teal-950/8 sm:h-[184px]",
-                    tile.bgClass,
-                  )}
-                >
-                  <div className="pointer-events-none absolute inset-y-0 right-0 w-[62%] overflow-hidden">
+              <Link
+                className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
+                href={tile.href}
+                key={tile.href}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-mono font-semibold text-[#7A8782]">{tile.num}</span>
+                    <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
+                  </div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800">
                     <img
                       alt={isBn ? tile.imageAltBn : tile.imageAltEn}
-                      className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                       decoding="async"
                       loading="eager"
                       src={tile.image}
@@ -428,69 +416,45 @@ export async function HomeExperience() {
                         width: "100%",
                         height: "100%",
                         objectFit: "cover",
-                        objectPosition:
-                          tile.href === "/dashboard"
-                            ? "center center"
-                            : tile.href === "/appointment"
-                              ? "62% top"
-                              : "60% top",
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-14"
-                      style={{
-                        background: `linear-gradient(90deg, ${tile.scrimColor} 0%, transparent 100%)`,
+                        objectPosition: tile.objectPosition,
                       }}
                     />
                   </div>
-
-                  <div className="relative z-10 flex max-w-[48%] flex-col gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold",
-                        tile.badgeClass,
-                      )}
-                    >
-                      {isBn ? tile.badgeBn : tile.badgeEn}
-                    </span>
-                    <strong className="text-[16px] font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white">
+                  <div>
+                    <h3 className="text-[17px] font-semibold tracking-tight text-[#111A18] dark:text-white">
                       {uiText(locale, tile.title)}
-                    </strong>
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#5B6A65] dark:text-slate-400">
+                      {isBn ? tile.metaBn : tile.metaEn}
+                    </p>
                   </div>
-
-                  <span
-                    className={cn(
-                      "relative z-10 inline-flex w-fit items-center gap-1 rounded-full border border-slate-200/70 bg-white/95 px-3 py-1.5 text-xs font-bold shadow-2xs transition group-hover:bg-white dark:border-slate-700 dark:bg-slate-900/90",
-                      tile.ctaColor,
-                    )}
-                  >
-                    {isBn ? tile.ctaBn : tile.ctaEn}
-                    <ArrowUpRight className="size-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </span>
                 </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0C2E28] dark:text-teal-300">
+                  {isBn ? tile.ctaBn : tile.ctaEn}
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Link>
             ))}
           </div>
 
-          {/* Elevated Appointment Finder Bar */}
+          {/* Warm Stone Inline Appointment Finder */}
           <form
             action="/appointment"
             aria-label={isBn ? "দ্রুত অ্যাপয়েন্টমেন্ট খুঁজুন" : "Quick appointment search"}
-            className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_10px_30px_-16px_rgba(15,61,56,0.14)] dark:border-slate-800 dark:bg-card"
+            className="rounded-xl border border-[#E3DFD4] bg-[#F7F5EF] p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/60"
             method="get"
           >
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.85fr)_auto] lg:items-end">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,0.85fr)_auto] lg:items-end">
               <div className="space-y-1">
                 <label
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#53625D] dark:text-slate-400"
                   htmlFor="hl-find-doctor"
                 >
                   <Stethoscope className="size-3.5 text-[#0D9488]" />
                   {isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialist"}
                 </label>
                 <select
-                  className="h-10.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 transition focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   defaultValue=""
                   id="hl-find-doctor"
                   name="doctorId"
@@ -509,14 +473,14 @@ export async function HomeExperience() {
 
               <div className="space-y-1">
                 <label
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#53625D] dark:text-slate-400"
                   htmlFor="hl-find-mode"
                 >
                   <Video className="size-3.5 text-[#0D9488]" />
                   {isBn ? "পরামর্শের মাধ্যম" : "Mode"}
                 </label>
                 <select
-                  className="h-10.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 transition focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   defaultValue="ONLINE"
                   id="hl-find-mode"
                   name="mode"
@@ -532,14 +496,14 @@ export async function HomeExperience() {
 
               <div className="space-y-1">
                 <label
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#53625D] dark:text-slate-400"
                   htmlFor="hl-find-date"
                 >
                   <Calendar className="size-3.5 text-[#0D9488]" />
                   {isBn ? "তারিখ" : "Date"}
                 </label>
                 <input
-                  className="h-10.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm font-medium text-slate-900 transition focus:border-[#0D9488] focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   defaultValue={selectedDate}
                   id="hl-find-date"
                   min={selectedDate}
@@ -549,7 +513,7 @@ export async function HomeExperience() {
               </div>
 
               <button
-                className="inline-flex h-10.5 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold whitespace-nowrap !text-white shadow-sm shadow-teal-900/15 transition hover:opacity-95"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold whitespace-nowrap !text-white transition hover:opacity-95"
                 style={{ color: "#ffffff", backgroundColor: "#0D9488" }}
                 type="submit"
               >
@@ -561,60 +525,64 @@ export async function HomeExperience() {
         </div>
       </section>
 
-      {/* 2. Health Concern Clean Architectural Cards */}
+      {/* 2. Asymmetric 2-Column Editorial Symptom Index */}
       <section
         aria-labelledby="home-concerns-title"
-        className="border-b border-slate-100 bg-[#F8FBFA] py-14 sm:py-16 dark:border-slate-800 dark:bg-card/30"
+        className="border-b border-[#E3DFD4] bg-[#F7F5EF] py-16 sm:py-24 dark:border-slate-800 dark:bg-card/30"
       >
-        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-          <SectionHeading
-            ctaHref="/appointment"
-            ctaLabel={isBn ? "সব দেখুন" : "View All"}
-            eyebrow={isBn ? "স্বাস্থ্য সমস্যা" : "Health Concerns"}
-            id="home-concerns-title"
-            subtitle={
-              isBn
-                ? "যেকোনো স্বাস্থ্য সমস্যা বেছে নিন এবং দ্রুত অ্যাপয়েন্টমেন্ট বুক করুন।"
-                : "Pick a common health concern to connect with the right specialist and care plan."
-            }
-            title={
-              isBn
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="space-y-5 lg:col-span-5">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+              {isBn ? "স্বাস্থ্য সমস্যা" : "Clinical Focus"}
+            </span>
+            <h2
+              className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[42px] sm:leading-[1.08] dark:text-[#F5F3EE]"
+              id="home-concerns-title"
+            >
+              {isBn
                 ? "আপনার প্রয়োজন অনুযায়ী বিশেষজ্ঞ পরামর্শ নিন"
-                : "Consult with Specialists according to your specific need"
-            }
-          />
+                : "Care organized around what you actually need"}
+            </h2>
+            <p className="max-w-md text-sm leading-relaxed text-[#4F5E59] sm:text-[15px] dark:text-slate-300">
+              {isBn
+                ? "ডায়াবেটিস, হৃদরোগ, ওজন নিয়ন্ত্রণ কিংবা ঘুমের সমস্যা—যেকোনো বিষয়ে সরাসরি সঠিক চিকিৎসকের সাথে যুক্ত হোন।"
+                : "Instead of guessing which department to pick, start with a common health focus and connect straight with a verified specialist."}
+            </p>
+            <div className="pt-2">
+              <Link
+                className="group inline-flex items-center gap-2 border-b border-[#0C2E28]/45 pb-1 text-sm font-semibold !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
+                href="/appointment"
+              >
+                <span>{isBn ? "সব সমস্যা দেখুন" : "View all consultation options"}</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+          <div className="divide-y divide-[#DDD8CB] border-y border-[#DDD8CB] lg:col-span-7 dark:divide-slate-800 dark:border-slate-800">
             {concernTiles.map((concern) => {
               const ConcernIcon = concern.Icon;
               return (
                 <Link
-                  className="group flex min-h-[168px] flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-lg hover:shadow-teal-950/6 dark:border-slate-800 dark:bg-card"
+                  className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-white/60 sm:px-3 dark:hover:bg-slate-900/40"
                   href={`/appointment?date=${encodeURIComponent(selectedDate)}`}
                   key={concern.key}
                 >
-                  <div className="space-y-3.5">
-                    <span
-                      className={cn(
-                        "inline-flex size-11 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
-                        concern.iconColor,
-                      )}
-                    >
-                      <ConcernIcon className="size-5" />
+                  <div className="flex items-start gap-4 min-w-0">
+                    <span className="pt-1 font-mono text-xs font-medium text-[#7B8883]">
+                      {concern.num}
                     </span>
-                    <div>
-                      <h3 className="text-sm font-bold leading-snug text-slate-950 dark:text-white">
+                    <ConcernIcon className="mt-0.5 size-5 shrink-0 text-[#0D9488]" strokeWidth={1.6} />
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-[#111A18] transition-colors group-hover:text-[#0C2E28] sm:text-[17px] dark:text-white">
                         {isBn ? concern.bnTitle : concern.enTitle}
                       </h3>
-                      <p className="mt-1 text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 text-xs text-[#5A6964] sm:text-[13px] dark:text-slate-400">
                         {isBn ? concern.bnHint : concern.enHint}
                       </p>
                     </div>
                   </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0D9488] transition-colors group-hover:text-[#0F766E]">
-                    {isBn ? "পরামর্শ নিন" : "Consult Now"}
-                    <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-[#86928D] transition-all group-hover:translate-x-1 group-hover:text-[#0C2E28] dark:group-hover:text-teal-300" />
                 </Link>
               );
             })}
@@ -622,83 +590,75 @@ export async function HomeExperience() {
         </div>
       </section>
 
-      {/* 3. Medical Specialty Directory Grid */}
+      {/* 3. Swiss Bordered Clinical Specialties Matrix */}
       {departments.length ? (
         <section
           aria-labelledby="home-specialties-title"
-          className="border-b border-slate-100 bg-white py-14 sm:py-16 dark:border-slate-800 dark:bg-background"
+          className="border-b border-[#E3DFD4] bg-white py-16 sm:py-20 dark:border-slate-800 dark:bg-background"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-            <SectionHeading
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <EditorialHeading
               ctaHref="/our-expertise"
-              ctaLabel={isBn ? "আরও দেখুন" : "View More"}
-              eyebrow={isBn ? "বিভাগসমূহ" : "Clinical Departments"}
+              ctaLabel={isBn ? "সব বিভাগ" : "View More"}
               id="home-specialties-title"
+              kicker={isBn ? "ক্লিনিক্যাল বিভাগ" : "Departments"}
               subtitle={
                 isBn
                   ? "বিভাগ নির্বাচন করে উপলব্ধ বিশেষজ্ঞদের সময়সূচি দেখুন।"
-                  : "Select a department to view available specialists and real-time consultation schedules."
+                  : "Browse departments to check real-time consultation schedules and fees."
               }
               title={isBn ? "কোন বিভাগের ডাক্তার খুঁজছেন?" : "What specialty do you want?"}
             />
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-              {departments.map((dept, index) => {
+            <div className="grid grid-cols-2 overflow-hidden rounded-xl border-l border-t border-[#E3DFD4] md:grid-cols-3 lg:grid-cols-4 dark:border-slate-800">
+              {departments.map((dept) => {
                 const deptName = localizedText(locale, dept.name, dept.nameBn);
-                const iconTone = specialtyIconTones[index % specialtyIconTones.length];
                 const docCount = dept._count.doctors;
                 const { Icon: DeptIcon, hint } = getSpecialtyMeta(dept.slug, dept.name, isBn);
                 return (
                   <Link
-                    className="group flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white px-4 py-5 text-center shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-slate-800 dark:bg-card"
+                    className="group flex flex-col justify-between border-b border-r border-[#E3DFD4] bg-white p-5 transition-colors hover:bg-[#F7F5EF] sm:p-6 dark:border-slate-800 dark:bg-card dark:hover:bg-slate-900/60"
                     href={`/appointment?department=${encodeURIComponent(dept.slug)}&date=${encodeURIComponent(selectedDate)}`}
                     key={dept.id}
                   >
-                    <span
-                      className={cn(
-                        "mb-3.5 inline-flex size-13 items-center justify-center rounded-2xl border transition-transform duration-150 group-hover:scale-105",
-                        iconTone,
-                      )}
-                    >
-                      <DeptIcon className="size-6" />
-                    </span>
-                    <strong className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-[13px] dark:text-white">
-                      {deptName}
-                    </strong>
-                    <span className="mt-1 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      {hint}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold",
-                        docCount > 0
-                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
-                      )}
-                    >
-                      {docCount > 0
-                        ? `${formatCount(docCount)} ${isBn ? "জন চিকিৎসক" : docCount === 1 ? "doctor" : "doctors"}`
-                        : isBn
-                          ? "অনলাইনে বুক করুন"
-                          : "Consult online"}
+                    <div className="space-y-3">
+                      <DeptIcon className="size-5 text-[#0D9488]" strokeWidth={1.6} />
+                      <div>
+                        <strong className="block text-sm font-semibold leading-snug text-[#111A18] dark:text-white">
+                          {deptName}
+                        </strong>
+                        <span className="mt-1 block text-xs text-[#5E6D68] dark:text-slate-400">
+                          {hint}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="mt-4 inline-flex items-center justify-between font-mono text-[11px] font-medium text-[#0C2E28] dark:text-teal-300">
+                      <span>
+                        {docCount > 0
+                          ? `${formatCount(docCount)} ${isBn ? "জন চিকিৎসক" : docCount === 1 ? "doctor" : "doctors"}`
+                          : isBn
+                            ? "অনলাইনে বুক করুন"
+                            : "Consult online"}
+                      </span>
+                      <ArrowRight className="size-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
                     </span>
                   </Link>
                 );
               })}
-              {departments.length % 6 !== 0 ? (
+              {departments.length % 4 !== 0 ? (
                 <Link
-                  className="group flex flex-col items-center justify-center rounded-2xl border border-teal-200/80 bg-[#F2FAF7] px-4 py-5 text-center shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md dark:border-teal-800/70 dark:bg-teal-950/30"
+                  className="group flex flex-col justify-between border-b border-r border-[#E3DFD4] bg-[#F7F5EF] p-5 transition-colors hover:bg-[#EFECE3] sm:p-6 dark:border-slate-800 dark:bg-slate-900/40"
                   href="/our-expertise"
                 >
-                  <span className="mb-3.5 inline-flex size-13 items-center justify-center rounded-2xl border border-teal-200 bg-white text-[#0D9488] shadow-2xs transition-transform duration-150 group-hover:scale-105">
-                    <ArrowRight className="size-6" />
-                  </span>
-                  <strong className="text-xs font-bold leading-snug text-teal-950 sm:text-[13px] dark:text-teal-100">
-                    {isBn ? "সব বিভাগ" : "All Specialties"}
-                  </strong>
-                  <span className="mt-1 text-[11px] text-teal-800/80 dark:text-teal-300/80">
-                    {isBn ? "সম্পূর্ণ তালিকা দেখুন" : "Browse full directory"}
-                  </span>
+                  <ArrowUpRight className="size-5 text-[#0C2E28] dark:text-teal-300" />
+                  <div>
+                    <strong className="block text-sm font-semibold text-[#0C2E28] dark:text-white">
+                      {isBn ? "সম্পূর্ণ বিভাগ তালিকা" : "Explore all departments"}
+                    </strong>
+                    <span className="mt-1 block text-xs text-[#53625D] dark:text-slate-400">
+                      {isBn ? "সব চিকিৎসক ও সময়সূচি" : "Full specialist directory"}
+                    </span>
+                  </div>
                 </Link>
               ) : null}
             </div>
@@ -706,27 +666,27 @@ export async function HomeExperience() {
         </section>
       ) : null}
 
-      {/* 4. Trending Healthy Products Strip */}
+      {/* 4. Clean Apothecary Shelf ("Trending Healthy Products") */}
       {trendingProducts.length ? (
         <section
           aria-labelledby="home-products-title"
-          className="border-b border-slate-100 bg-[#F8FBFA] py-14 sm:py-16 dark:border-slate-800 dark:bg-card/30"
+          className="border-b border-[#E3DFD4] bg-[#FAF9F5] py-16 sm:py-20 dark:border-slate-800 dark:bg-card/20"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-            <SectionHeading
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <EditorialHeading
               ctaHref="/shop"
-              ctaLabel={isBn ? "সব দেখুন" : "View All"}
-              eyebrow={isBn ? "হেলথস্টোর" : "HealthStore"}
+              ctaLabel={isBn ? "শপ দেখুন" : "View All"}
               id="home-products-title"
+              kicker={isBn ? "হেলথস্টোর" : "Apothecary"}
               subtitle={
                 isBn
                   ? "স্টক-নিয়ন্ত্রিত পুষ্টি ও সুস্থতার পণ্য, সহজ অনলাইন অর্ডার ও ১-পৃষ্ঠার ইনভয়েস।"
-                  : "Stock-verified daily supplements and wellness essentials with instant 1-page A4 invoicing."
+                  : "Stock-verified daily supplements and wellness essentials with 1-page A4 invoices."
               }
               title={isBn ? "জনপ্রিয় হেলদি পণ্যসমূহ" : "Trending Healthy Products"}
             />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {trendingProducts.map((product) => {
                 const variant = product.variants[0];
                 if (!variant) return null;
@@ -743,18 +703,18 @@ export async function HomeExperience() {
 
                 return (
                   <Card
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border-slate-200/80 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-lg hover:shadow-teal-950/6 dark:border-slate-800 dark:bg-card"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border-[#E3DFD4] bg-white p-3.5 shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
                     key={product.id}
                   >
                     <Link
                       aria-label={name}
-                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F4F1EA] dark:bg-slate-900"
                       href={`/shop/${product.slug}`}
                     >
                       {prodImage ? (
                         <img
                           alt={prodImage.altText ?? name}
-                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                           decoding="async"
                           loading="eager"
                           src={prodImage.url}
@@ -762,63 +722,53 @@ export async function HomeExperience() {
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
-                          <ShoppingBag className="size-7 text-teal-600/70" />
-                          <span className="text-[11px] font-semibold">{categoryName}</span>
+                          <ShoppingBag className="size-6 text-[#0D9488]" />
+                          <span className="text-[11px] font-medium">{categoryName}</span>
                         </div>
                       )}
-
-                      {savings > 0 ? (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                          ৳{formatCount(savings)} OFF
-                        </span>
-                      ) : (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#0F766E] shadow-xs">
-                          {isBn ? "ভেরিফায়েড" : "Verified"}
-                        </span>
-                      )}
-                      {stock <= 0 ? (
-                        <span className="absolute left-2.5 top-2.5 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
-                          {uiText(locale, "commerce.outOfStock")}
-                        </span>
-                      ) : null}
                     </Link>
 
-                    <div className="mt-3.5 flex flex-1 flex-col justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[10.5px] font-bold uppercase tracking-wide text-slate-400">
+                    <div className="mt-4 flex flex-1 flex-col justify-between">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[10.5px]">
+                          <span className="truncate font-semibold uppercase tracking-[0.1em] text-[#667570]">
                             {categoryName}
                           </span>
-                          {avgRating > 0 ? (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-amber-600">
+                          {stock <= 0 ? (
+                            <span className="shrink-0 font-semibold text-rose-700">
+                              {uiText(locale, "commerce.outOfStock")}
+                            </span>
+                          ) : savings > 0 ? (
+                            <span className="shrink-0 font-mono font-semibold text-[#0F766E]">
+                              -৳{formatCount(savings)}
+                            </span>
+                          ) : avgRating > 0 ? (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-700">
                               <Star className="size-3 fill-amber-500 text-amber-500" />
                               {avgRating.toFixed(1)}
                             </span>
                           ) : null}
                         </div>
-                        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-slate-950 dark:text-white">
-                          <Link
-                            className="transition hover:text-[#0D9488]"
-                            href={`/shop/${product.slug}`}
-                          >
+                        <h3 className="line-clamp-2 min-h-[2.6rem] text-[15px] font-semibold leading-snug text-[#111A18] dark:text-white">
+                          <Link className="transition hover:text-[#0D9488]" href={`/shop/${product.slug}`}>
                             {name}
                           </Link>
                         </h3>
                       </div>
 
-                      <div className="mt-3.5 space-y-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+                      <div className="mt-4 space-y-3 border-t border-[#ECE8DE] pt-3 dark:border-slate-800">
                         <div className="flex flex-wrap items-baseline gap-2">
-                          <strong className="text-base font-extrabold tabular-nums text-slate-950 dark:text-white">
+                          <strong className="text-[15px] font-bold tabular-nums text-[#111A18] dark:text-white">
                             {formatMoney(variant.price.toString(), "BDT", numberLocale)}
                           </strong>
                           {compareNum > priceNum ? (
-                            <del className="text-xs font-medium tabular-nums text-slate-400">
+                            <del className="text-xs tabular-nums text-[#7F8C87]">
                               {formatMoney(variant.compareAtPrice!.toString(), "BDT", numberLocale)}
                             </del>
                           ) : null}
                         </div>
                         <Link
-                          className="inline-flex h-9 w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/40 text-xs font-bold !text-[#0F766E] transition hover:border-[#0D9488] hover:bg-[#0D9488] hover:!text-white dark:border-teal-800 dark:bg-teal-950/40 dark:!text-teal-300"
+                          className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#0C2E28] hover:!text-white dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
                           href={`/shop/${product.slug}`}
                         >
                           {isBn ? "পণ্য দেখুন" : "View Product"}
@@ -833,54 +783,51 @@ export async function HomeExperience() {
         </section>
       ) : null}
 
-      {/* 5. "Your Trusted Healthcare Partner" Calm Mint-Ivory Trust Band */}
+      {/* 5. Single Signature Deep Forest-Pine Trust Band */}
       <section
         aria-labelledby="home-trust-title"
-        className="border-y border-teal-900/10 bg-gradient-to-br from-[#F2FAF7] via-[#FFFFFF] to-[#ECF6F4] py-16 sm:py-20 dark:border-slate-800 dark:from-[#0C1D1B] dark:via-[#0F2422] dark:to-[#112A27]"
+        className="bg-[#0C2E28] py-16 text-[#F7F5EF] sm:py-24"
       >
-        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-3 sm:px-4 lg:grid-cols-12 lg:gap-12 lg:px-5">
-          <div className="space-y-5 lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/90 bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E] shadow-2xs dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
-              <ShieldCheck className="size-3.5 text-[#0D9488]" />
-              {isBn ? "বিশ্বস্ত স্বাস্থ্য প্ল্যাটফর্ম" : "Trusted by Members"}
-            </span>
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="space-y-6 lg:col-span-6">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="inline-block h-px w-7 bg-teal-300/70" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200">
+                {isBn ? "বিশ্বস্ত স্বাস্থ্য প্ল্যাটফর্ম" : "Clinical Standard"}
+              </span>
+            </div>
             <h2
-              className="text-balance text-3xl font-extrabold tracking-[-0.025em] text-slate-950 sm:text-4xl lg:text-[42px] lg:leading-[1.1] dark:text-white"
+              className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-white sm:text-[42px] sm:leading-[1.08]"
               id="home-trust-title"
             >
               {isBn ? "আপনার বিশ্বস্ত স্বাস্থ্যসেবা সঙ্গী" : "Your Trusted Healthcare Partner"}
             </h2>
-            <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+            <p className="max-w-xl text-sm leading-relaxed text-teal-50/80 sm:text-[15.5px]">
               {isBn
                 ? "একই অ্যাকাউন্টে বিশেষজ্ঞ ডাক্তার পরামর্শ, স্বাস্থ্যশিক্ষা কোর্স, ওয়েলনেস প্রোগ্রাম এবং ভেরিফায়েড হেলদি শপ।"
-                : "We bring preventive healthcare, verified doctors, structured wellness learning, and audited healthy essentials together under one platform."}
+                : "Doctor-led preventive healthcare, structured wellness courses, and audited healthy essentials — unified in one calm, transparent member experience."}
             </p>
 
-            <div className="grid grid-cols-2 gap-3.5 pt-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/15 pt-7 sm:grid-cols-4">
               {[
-                { value: `${formatCount(doctors.length)}+`, label: isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Active Specialists" },
-                { value: `${formatCount(courses.length)}+`, label: isBn ? "ওয়েলনেস কোর্স" : "Wellness Courses" },
-                { value: `${formatCount(products.length)}+`, label: isBn ? "হেলদি পণ্য" : "Shop Products" },
-                { value: "100%", label: isBn ? "ডিজিটাল Rx ও ইনভয়েস" : "Digital Rx & Invoices" },
+                { value: `${formatCount(doctors.length)}+`, label: isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialists" },
+                { value: `${formatCount(courses.length)}+`, label: isBn ? "ওয়েলনেস কোর্স" : "Courses" },
+                { value: `${formatCount(products.length)}+`, label: isBn ? "হেলদি পণ্য" : "Products" },
+                { value: "100%", label: isBn ? "ডিজিটাল Rx" : "Digital Rx" },
               ].map((stat) => (
-                <div
-                  className="rounded-2xl border border-teal-900/10 bg-white p-4 text-center shadow-sm shadow-teal-950/5 sm:text-left dark:border-teal-500/20 dark:bg-card"
-                  key={stat.label}
-                >
-                  <strong className="block text-2xl font-extrabold tabular-nums text-[#0D9488] dark:text-teal-300">
+                <div key={stat.label}>
+                  <strong className="home-editorial-serif block font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tabular-nums text-white sm:text-4xl">
                     {stat.value}
                   </strong>
-                  <span className="mt-0.5 block text-[11.5px] font-semibold text-slate-600 dark:text-slate-300">
-                    {stat.label}
-                  </span>
+                  <span className="mt-1 block text-xs text-teal-100/75">{stat.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-[24px] bg-slate-100 shadow-2xl shadow-teal-950/15 ring-1 ring-slate-900/5">
-              <div className="relative aspect-[4/3] w-full overflow-hidden">
+          <div className="lg:col-span-6">
+            <figure className="m-0">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#13423A]">
                 <img
                   alt={isBn ? "হলি লাইফ ক্লিনিকে ডাক্তারের পরামর্শ" : "Smiling doctor reviewing a care plan with a patient and family"}
                   className="absolute inset-0 h-full w-full object-cover"
@@ -889,36 +836,33 @@ export async function HomeExperience() {
                   src="/home/trust-care.jpg"
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent"
-                />
               </div>
-              <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/92 px-3.5 py-1.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md">
-                <span className="size-2.5 rounded-full bg-emerald-500" />
-                {isBn ? "অনলাইন ও চেম্বার সেবা চালু" : "Live Doctors · Online & In-Clinic"}
-              </div>
-            </div>
+              <figcaption className="mt-3 text-xs text-teal-100/70">
+                {isBn
+                  ? "হলি লাইফ মেডিকেল সেন্টার · রংপুর চেম্বার ও সারাদেশে টেলিমেডিসিন"
+                  : "Holy Life Medical Centre · Rangpur Chamber & Nationwide Telemedicine"}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      {/* 6. Featured Specialists Row */}
+      {/* 6. Editorial Physician Roster */}
       {featuredDoctors.length ? (
         <section
           aria-labelledby="home-doctors-title"
-          className="border-b border-slate-100 bg-white py-14 sm:py-16 dark:border-slate-800 dark:bg-background"
+          className="border-b border-[#E3DFD4] bg-white py-16 sm:py-20 dark:border-slate-800 dark:bg-background"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-            <SectionHeading
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <EditorialHeading
               ctaHref="/our-expertise"
               ctaLabel={isBn ? "সব চিকিৎসক" : "View All"}
-              eyebrow={isBn ? "বিশেষজ্ঞ টিম" : "Specialists"}
               id="home-doctors-title"
+              kicker={isBn ? "বিশেষজ্ঞ টিম" : "Faculty"}
               subtitle={
                 isBn
                   ? "প্রোফাইল দেখে সরাসরি অনলাইন ভিডিও বা চেম্বার সিরিয়াল বুক করুন।"
-                  : "Explore verified profiles, consultation fees, and book instant online or chamber slots."
+                  : "Verified physician profiles with transparent fees and direct booking."
               }
               title={isBn ? "আমাদের অভিজ্ঞ চিকিৎসকবৃন্দ" : "Our Experienced Specialists"}
             />
@@ -940,80 +884,77 @@ export async function HomeExperience() {
 
                 return (
                   <Card
-                    className="group flex h-full flex-col justify-between rounded-2xl border-slate-200/80 bg-white p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-lg hover:shadow-teal-950/6 dark:border-slate-800 dark:bg-card"
+                    className="group flex h-full flex-col justify-between rounded-xl border-[#E3DFD4] bg-white p-6 shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
                     key={doctor.id}
                   >
-                    <div className="flex flex-1 flex-col gap-3.5">
-                      <div className="flex items-start gap-3.5">
-                        <div className="relative size-16 shrink-0">
-                          <div className="size-full overflow-hidden rounded-2xl border border-teal-200/70 bg-gradient-to-br from-[#0D9488] to-teal-700">
-                            {validPhoto ? (
-                              <img
-                                alt={name}
-                                className="h-full w-full object-cover object-top"
-                                decoding="async"
-                                loading="eager"
-                                src={validPhoto}
-                                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                              />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center text-base font-bold text-white">
-                                {doctorInitials(name)}
-                              </div>
-                            )}
-                          </div>
-                          <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-2 border-white bg-emerald-500" />
+                    <div className="flex flex-1 flex-col gap-4">
+                      <div className="flex items-start gap-4">
+                        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#0C2E28]">
+                          {validPhoto ? (
+                            <img
+                              alt={name}
+                              className="h-full w-full object-cover object-top"
+                              decoding="async"
+                              loading="eager"
+                              src={validPhoto}
+                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center font-[family-name:var(--font-editorial),Georgia,serif] text-lg font-medium text-white">
+                              {doctorInitials(name)}
+                            </div>
+                          )}
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-1">
-                          <span className="inline-flex max-w-full truncate rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0F766E] dark:bg-teal-950/60 dark:text-teal-300">
+                          <span className="block truncate text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0D9488]">
                             {departmentName}
                           </span>
-                          <h3 className="truncate text-base font-bold text-slate-950 dark:text-white">
-                            <Link className="transition hover:text-[#0D9488]" href={`/doctors/${doctor.slug}`}>
+                          <h3 className="truncate text-[17px] font-semibold text-[#111A18] dark:text-white">
+                            <Link className="transition hover:text-[#0C2E28]" href={`/doctors/${doctor.slug}`}>
                               {name}
                             </Link>
                           </h3>
-                          <p className="line-clamp-1 text-xs text-slate-500">{designation}</p>
+                          <p className="line-clamp-1 text-xs text-[#5E6D68]">{designation}</p>
                         </div>
                       </div>
 
                       {qualifications ? (
-                        <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[#50605B] dark:text-slate-400">
                           {qualifications}
                         </p>
                       ) : null}
 
-                      <div className="mt-auto space-y-1.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/50">
+                      <div className="mt-auto space-y-1.5 rounded-lg border border-[#E6E2D8] bg-[#F7F5EF] p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900/50">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 text-[#50605B] dark:text-slate-400">
                             <Clock className="size-3.5 text-[#0D9488]" />
                             {isBn
                               ? `${formatCount(doctor.experienceYears)} বছর অভিজ্ঞতা`
-                              : `${formatCount(doctor.experienceYears)} yrs exp.`}
+                              : `${formatCount(doctor.experienceYears)} yrs experience`}
                           </span>
-                          <strong className="text-sm font-extrabold tabular-nums text-slate-950 dark:text-white">
+                          <strong className="text-sm font-bold tabular-nums text-[#111A18] dark:text-white">
                             {feeLabel}
                           </strong>
                         </div>
                         {location ? (
-                          <p className="flex items-center gap-1 truncate text-slate-500">
-                            <MapPin className="size-3.5 shrink-0 text-slate-400" />
+                          <p className="flex items-center gap-1.5 truncate text-[#5E6D68]">
+                            <MapPin className="size-3.5 shrink-0 text-[#86928D]" />
                             <span className="truncate">{location}</span>
                           </p>
                         ) : null}
                       </div>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    <div className="mt-5 grid grid-cols-2 gap-2.5">
                       <Link
-                        className="inline-flex h-9.5 items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-bold !text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:!text-slate-100"
+                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
                         href={`/doctors/${doctor.slug}`}
                       >
                         {isBn ? "প্রোফাইল" : "View Profile"}
                       </Link>
                       <Link
-                        className="inline-flex h-9.5 items-center justify-center rounded-xl text-xs font-bold !text-white shadow-2xs transition hover:opacity-95"
+                        className="inline-flex h-10 items-center justify-center rounded-lg text-xs font-semibold !text-white transition hover:opacity-95"
                         href={bookingHref}
                         style={{ color: "#ffffff", backgroundColor: "#0D9488" }}
                       >
@@ -1028,22 +969,22 @@ export async function HomeExperience() {
         </section>
       ) : null}
 
-      {/* 7. Featured Health & Wellness Courses */}
+      {/* 7. Editorial Course Syllabus Shelf */}
       {featuredCourses.length ? (
         <section
           aria-labelledby="home-courses-title"
-          className="bg-[#F8FBFA] py-14 sm:py-16 dark:bg-card/30"
+          className="border-b border-[#E3DFD4] bg-[#F7F5EF] py-16 sm:py-20 dark:border-slate-800 dark:bg-card/25"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-            <SectionHeading
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <EditorialHeading
               ctaHref="/courses"
               ctaLabel={isBn ? "সব কোর্স" : "View All"}
-              eyebrow={isBn ? "একাডেমি" : "Academy"}
               id="home-courses-title"
+              kicker={isBn ? "একাডেমি" : "Curriculum"}
               subtitle={
                 isBn
                   ? "ফ্রি প্রিভিউ লেসন, কুইজ এবং যাচাইযোগ্য ডিজিটাল সার্টিফিকেটসহ শিখুন।"
-                  : "Structured video courses with free previews, quizzes, and verifiable A4 certificates."
+                  : "Doctor-led courses with free previews, MCQ quizzes, and verifiable A4 certificates."
               }
               title={isBn ? "স্বাস্থ্য ও ওয়েলনেস কোর্সসমূহ" : "Health & Wellness Courses"}
             />
@@ -1068,18 +1009,18 @@ export async function HomeExperience() {
 
                 return (
                   <Card
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-950/6 dark:border-slate-800 dark:bg-card"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border-[#E3DFD4] bg-white shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
                     key={course.id}
                   >
                     <Link
                       aria-label={title}
-                      className="relative block aspect-[16/10] w-full overflow-hidden border-b border-slate-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950"
+                      className="relative block aspect-[16/10] w-full overflow-hidden border-b border-[#E6E2D8] bg-[#132925]"
                       href={`/courses/${course.slug}`}
                     >
                       {course.thumbnailUrl ? (
                         <img
                           alt={title}
-                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                           decoding="async"
                           loading="eager"
                           src={course.thumbnailUrl}
@@ -1087,58 +1028,55 @@ export async function HomeExperience() {
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-white">
-                          <GraduationCap className="size-10 text-indigo-200" />
+                          <GraduationCap className="size-10 text-teal-200" />
                         </div>
                       )}
-                      <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-slate-950/75 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-sm">
-                          {courseLevelLabel(locale, course.level)}
-                        </span>
-                        <span
-                          className={cn(
-                            "rounded-full px-2.5 py-0.5 text-[10.5px] font-bold shadow-xs",
-                            priceNum <= 0
-                              ? "bg-emerald-600 text-white"
-                              : "bg-white text-slate-950",
-                          )}
-                        >
-                          {priceText}
-                        </span>
-                      </div>
                     </Link>
 
                     <div className="flex flex-1 flex-col justify-between p-5">
-                      <div className="space-y-1.5">
-                        <span className="block truncate text-[10.5px] font-bold uppercase tracking-wide text-[#4F46E5] dark:text-indigo-300">
-                          {categoryName}
-                        </span>
-                        <h3 className="line-clamp-2 text-base font-bold leading-snug text-slate-950 dark:text-white">
-                          <Link
-                            className="transition hover:text-[#4F46E5]"
-                            href={`/courses/${course.slug}`}
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="truncate font-semibold uppercase tracking-[0.1em] text-[#0D9488]">
+                            {categoryName} · {courseLevelLabel(locale, course.level)}
+                          </span>
+                          <Badge
+                            className={cn(
+                              "font-mono text-[10.5px]",
+                              priceNum <= 0
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                                : "border-[#D8D3C6] bg-[#F7F5EF] text-[#111A18]",
+                            )}
+                            variant="outline"
                           >
+                            {priceText}
+                          </Badge>
+                        </div>
+                        <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[#111A18] dark:text-white">
+                          <Link className="transition hover:text-[#0C2E28]" href={`/courses/${course.slug}`}>
                             {title}
                           </Link>
                         </h3>
-                        <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-500">
+                        <div className="flex flex-wrap items-center gap-3.5 pt-1 text-xs text-[#5E6D68]">
                           <span className="inline-flex items-center gap-1">
-                            <BookOpen className="size-3.5 text-slate-400" />
+                            <BookOpen className="size-3.5" />
                             {formatCount(lessons)} {isBn ? "লেসন" : "lessons"}
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <Clock className="size-3.5 text-slate-400" />
+                            <Clock className="size-3.5" />
                             {formatCount(hours)}h
                           </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="size-3.5 text-slate-400" />
-                            {formatCount(course._count.enrollments)}
-                          </span>
+                          {course._count.enrollments >= 10 ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="size-3.5" />
+                              {formatCount(course._count.enrollments)}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
 
-                      <div className="mt-4 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                      <div className="mt-5 border-t border-[#ECE8DE] pt-3.5 dark:border-slate-800">
                         <Link
-                          className="inline-flex h-9.5 w-full items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-bold !text-[#4338CA] transition hover:border-[#4F46E5] hover:bg-[#4F46E5] hover:!text-white dark:border-indigo-800 dark:bg-indigo-950/40 dark:!text-indigo-300"
+                          className="inline-flex h-9.5 w-full items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#0C2E28] hover:!text-white dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
                           href={`/courses/${course.slug}`}
                         >
                           {isBn ? "কোর্স দেখুন" : "Explore Course"}
@@ -1153,46 +1091,56 @@ export async function HomeExperience() {
         </section>
       ) : null}
 
-      {/* 8. Interactive "How Holy Life Works" Clinical Mint-Slate Stepper */}
+      {/* 8. Swiss Editorial Process ("How Holy Life Works") */}
       <HomeHowItWorks locale={locale} />
 
-      {/* 9. Frequently Asked Questions Accordion Cards */}
+      {/* 9. 2-Column Editorial FAQ Split */}
       <section
         aria-labelledby="home-faq-title"
-        className="bg-white py-14 sm:py-16 dark:bg-background"
+        className="border-b border-[#E3DFD4] bg-[#F7F5EF] py-16 sm:py-24 dark:border-slate-800 dark:bg-card/25"
       >
-        <div className="mx-auto w-full max-w-4xl px-3 sm:px-4 lg:px-5">
-          <div className="mb-8 text-center">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D9488]">
-              {isBn ? "সহায়তা ও তথ্য" : "Help & Support"}
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="space-y-4 lg:col-span-4">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+              {isBn ? "সহায়তা ও তথ্য" : "Questions"}
             </span>
             <h2
-              className="mt-1 text-2xl font-extrabold tracking-[-0.02em] text-slate-950 sm:text-3xl dark:text-white"
+              className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[40px] sm:leading-[1.08] dark:text-[#F5F3EE]"
               id="home-faq-title"
             >
               {isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্ন" : "Frequently asked questions"}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm leading-relaxed text-[#4F5E59] dark:text-slate-300">
               {isBn
                 ? "আমাদের সেবা, পেমেন্ট, কোর্স ও সার্টিফিকেট সম্পর্কে সাধারণ প্রশ্নাবলী।"
-                : "Quick answers about doctor bookings, payments, prescriptions, courses, and orders."}
+                : "Straightforward answers on consultations, payments, prescriptions, courses, and orders."}
             </p>
+            <div className="flex flex-wrap gap-5 pt-2 text-xs font-semibold">
+              <Link
+                className="inline-flex items-center gap-1 border-b border-[#0C2E28]/40 pb-0.5 !text-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
+                href="/verify-certificate"
+              >
+                {isBn ? "সার্টিফিকেট যাচাই" : "Verify Certificate"}
+                <ArrowRight className="size-3.5" />
+              </Link>
+              <Link
+                className="inline-flex items-center gap-1 border-b border-[#0C2E28]/40 pb-0.5 !text-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
+                href="/contact"
+              >
+                {isBn ? "যোগাযোগ করুন" : "Contact Clinic"}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#DDD8CB] border-y border-[#DDD8CB] lg:col-span-8 dark:divide-slate-800 dark:border-slate-800">
             {faqs.map((faq) => (
-              <details
-                className="group rounded-2xl border border-slate-200/85 bg-white px-5 py-4 shadow-2xs transition open:border-teal-300 open:shadow-sm dark:border-slate-800 dark:bg-card dark:open:border-teal-700"
-                key={faq.qEn}
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-white [&::-webkit-details-marker]:hidden">
-                  <span className="flex items-center gap-3">
-                    <CheckCircle2 className="size-4 shrink-0 text-[#0D9488]" />
-                    <span>{isBn ? faq.qBn : faq.qEn}</span>
-                  </span>
-                  <ChevronDown className="size-4 shrink-0 text-[#0D9488] transition-transform duration-200 group-open:rotate-180" />
+              <details className="group py-5" key={faq.qEn}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#111A18] sm:text-base dark:text-white [&::-webkit-details-marker]:hidden">
+                  <span>{isBn ? faq.qBn : faq.qEn}</span>
+                  <ChevronDown className="size-4 shrink-0 text-[#0C2E28] transition-transform duration-200 group-open:rotate-180 dark:text-teal-300" />
                 </summary>
-                <p className="mt-3 pl-7 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4F5E59] dark:text-slate-300">
                   {isBn ? faq.aBn : faq.aEn}
                 </p>
               </details>
@@ -1201,68 +1149,55 @@ export async function HomeExperience() {
         </div>
       </section>
 
-      {/* 10. Executive Deep Forest-Emerald Closing Membership CTA */}
-      <section aria-labelledby="home-start-title" className="bg-white pb-16 pt-2 dark:bg-background">
-        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-5">
-          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0A3631] via-[#0D4D45] to-[#11685D] p-7 shadow-xl shadow-teal-950/15 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:p-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-300/20 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-emerald-400/15 blur-3xl"
-            />
-
-            <div className="relative max-w-2xl space-y-3">
-              <Badge
-                className="border-white/25 bg-white/10 text-teal-100 backdrop-blur-sm"
-                variant="outline"
-              >
-                <Sparkles className="mr-1.5 size-3" />
-                {isBn ? "এক অ্যাকাউন্টে সম্পূর্ণ সুস্থতা" : "All-in-One Wellness Account"}
-              </Badge>
+      {/* 10. Minimalist Warm-Stone Closing CTA */}
+      <section aria-labelledby="home-start-title" className="bg-white py-16 sm:py-20 dark:bg-background">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-8 rounded-2xl border border-[#DFD9CB] bg-[#EFECE3] p-8 sm:p-12 lg:flex-row lg:items-center dark:border-slate-800 dark:bg-[#13221F]">
+            <div className="max-w-2xl space-y-3">
+              <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0C2E28]/75 dark:text-teal-300">
+                {isBn ? "এক অ্যাকাউন্টে সম্পূর্ণ সুস্থতা" : "Begin Your Care"}
+              </span>
               <h2
-                className="text-balance text-2xl font-extrabold tracking-[-0.02em] text-white sm:text-3xl lg:text-[36px] lg:leading-[1.12]"
+                className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[40px] sm:leading-[1.08] dark:text-[#F5F3EE]"
                 id="home-start-title"
               >
                 {isBn
                   ? "আজই আপনার স্বাস্থ্য ও সুস্থতার যাত্রা শুরু করুন"
                   : "Start Your Complete Healthcare & Wellness Journey"}
               </h2>
-              <p className="text-sm leading-relaxed text-teal-50/85 sm:text-base">
+              <p className="text-sm leading-relaxed text-[#4B5A55] sm:text-[15px] dark:text-slate-300">
                 {isBn
                   ? "অ্যাপয়েন্টমেন্ট, ডিজিটাল প্রেসক্রিপশন, কোর্স, সার্টিফিকেট ও হেলদি শপ অর্ডার—সবকিছু এক জায়গায়।"
-                  : "Manage appointments, signed A4 prescriptions, wellness courses, verifiable certificates, and healthy shop orders from one unified portal."}
+                  : "Manage appointments, signed A4 prescriptions, wellness courses, verifiable certificates, and healthy shop orders from one calm account."}
               </p>
             </div>
 
-            <div className="relative mt-6 flex flex-wrap items-center gap-3 lg:mt-0 lg:shrink-0">
+            <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
               <Link
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-11 rounded-full bg-white px-6 text-sm font-bold !text-[#0A3631] shadow-md transition hover:bg-teal-50",
+                  "h-12 rounded-lg bg-[#0C2E28] px-6 text-sm font-semibold !text-white transition hover:bg-[#13423A]",
                 )}
                 href="/appointment"
-                style={{ color: "#0A3631", backgroundColor: "#ffffff" }}
+                style={{ color: "#ffffff", backgroundColor: "#0C2E28" }}
               >
                 <span>{isBn ? "অ্যাপয়েন্টমেন্ট নিন" : "Book a Consultation"}</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                className="inline-flex h-11 items-center justify-center rounded-full border border-white/30 bg-white/10 px-5 text-sm font-bold !text-white backdrop-blur-sm transition hover:bg-white/20"
-                href="/register"
-                style={{ color: "#ffffff" }}
+                className="inline-flex h-12 items-center justify-center rounded-lg border border-[#0C2E28]/30 bg-white px-5 text-sm font-semibold !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/40 dark:bg-transparent dark:!text-teal-100"
+                href={accountHref ?? "/register"}
+                style={{ color: "#0C2E28" }}
               >
-                <span>{isBn ? "ফ্রি অ্যাকাউন্ট" : "Create Member Account"}</span>
-              </Link>
-              <Link
-                className="inline-flex h-11 items-center gap-1.5 px-3 text-xs font-bold !text-teal-100 hover:!text-white hover:underline"
-                href="/verify-certificate"
-                style={{ color: "#ccfbf1" }}
-              >
-                <Award className="size-4" />
-                <span>{isBn ? "সার্টিফিকেট যাচাই" : "Verify Certificate"}</span>
+                <span>
+                  {accountHref
+                    ? isBn
+                      ? "আমার ড্যাশবোর্ড"
+                      : "Open My Dashboard"
+                    : isBn
+                      ? "ফ্রি অ্যাকাউন্ট"
+                      : "Create Member Account"}
+                </span>
               </Link>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DirectPrintPrescriptionButton } from "@/components/clinical/direct-print-prescription-button";
 import { PrescriptionSheet } from "@/components/clinical/prescription-sheet";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { formatDisplayDate } from "@/lib/appointments/time";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
+import { buildPrescriptionPrintViewData } from "@/lib/clinical/prescription-print-data";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
 
@@ -25,10 +27,20 @@ export default async function DashboardPrescriptionDetail({
     where: { id: prescriptionId, status: "SIGNED", patient: { userId: session.user.id } },
     include: {
       patient: true,
-      doctor: { include: { department: true } },
+      doctor: {
+        include: {
+          department: true,
+          schedules: {
+            where: { isActive: true },
+            select: { startTime: true, endTime: true },
+            orderBy: { startTime: "asc" },
+            take: 6,
+          },
+        },
+      },
       appointment: {
         include: {
-          clinicalEncounter: { select: { symptoms: true } },
+          clinicalEncounter: { select: { symptoms: true, clinicalNotes: true } },
         },
       },
       items: { orderBy: { sortOrder: "asc" } },
@@ -57,6 +69,7 @@ export default async function DashboardPrescriptionDetail({
   const signedAtLabel = prescription.signedAt
     ? prescription.signedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })
     : null;
+  const printData = buildPrescriptionPrintViewData(prescription);
 
   return (
     <div className="space-y-6">
@@ -70,13 +83,12 @@ export default async function DashboardPrescriptionDetail({
               <Icon name="arrow-left" size={14} />
               Back to prescriptions
             </Link>
-            <Link
+            <DirectPrintPrescriptionButton
               className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 px-3.5")}
-              href={`/dashboard/healthcare/prescriptions/${prescription.id}/print`}
-            >
-              <Icon name="file" size={14} />
-              Print
-            </Link>
+              initialData={printData}
+              prescriptionId={prescription.id}
+              showIcon
+            />
             <Link
               className={cn(buttonVariants({ variant: "default", size: "sm" }), "h-9 px-3.5")}
               href={`/api/dashboard/healthcare/prescriptions/${prescription.id}/pdf`}
@@ -173,20 +185,6 @@ export default async function DashboardPrescriptionDetail({
                 </strong>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Link
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 justify-center")}
-                href={`/dashboard/healthcare/prescriptions/${prescription.id}/print`}
-              >
-                Print
-              </Link>
-              <Link
-                className={cn(buttonVariants({ variant: "default", size: "sm" }), "h-9 justify-center")}
-                href={`/api/dashboard/healthcare/prescriptions/${prescription.id}/pdf`}
-              >
-                PDF
-              </Link>
-            </div>
           </SectionCard>
 
           <SectionCard title="Version history">
@@ -215,7 +213,12 @@ export default async function DashboardPrescriptionDetail({
                 </Link>
               ))}
               {!prescription.supersedes && prescription.revisions.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No signed revisions.</p>
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                  <span className="font-mono font-semibold text-foreground">
+                    v{prescription.version} · {signedAtLabel ?? "Current"}
+                  </span>
+                  <Badge variant="success">Signed</Badge>
+                </div>
               ) : null}
             </div>
           </SectionCard>

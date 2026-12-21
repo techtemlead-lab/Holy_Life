@@ -88,7 +88,7 @@ test("V11.56 repeat prescription creates a separate draft for a new eligible vis
 
 test("V11.56 provides explicit side-by-side prescription history comparison within the patient's data scope", () => {
   const compare = read("src/app/admin/healthcare/prescriptions/compare/page.tsx");
-  const index = read("src/app/admin/healthcare/prescriptions/page.tsx");
+  const index = `${read("src/app/admin/healthcare/prescriptions/page.tsx")}\n${read("src/components/clinical/prescriptions-workspace.tsx")}`;
   const detail = read("src/app/admin/healthcare/prescriptions/[prescriptionId]/page.tsx");
 
   assert.match(compare, /requirePermission\("healthcare\.prescriptions\.prescription\.view"/);

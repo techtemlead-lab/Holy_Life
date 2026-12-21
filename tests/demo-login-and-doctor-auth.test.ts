@@ -7,7 +7,7 @@ import {
   getDemoLoginCredentials,
   type DemoLoginEnv,
 } from "../src/lib/auth/demo-credentials";
-import { hidesMemberWorkspace, isDoctorOnlyUser } from "../src/lib/auth/roles";
+import { hidesMemberWorkspace, isDoctorOnlyUser, isDoctorUser } from "../src/lib/auth/roles";
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -88,7 +88,7 @@ test("seed script provisions DOCTOR role and DOC-0004 doctor profile when INITIA
   assert.match(seed, /code:\s*"DOC-0004"/);
 });
 
-test("isDoctorOnlyUser detects DOCTOR-only sessions and layouts hide Member account for doctors", () => {
+test("isDoctorOnlyUser detects DOCTOR-only sessions, isDoctorUser detects any non-owner doctor, and layouts hide Member account / Admin workspace for doctors", () => {
   assert.equal(isDoctorOnlyUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }] }), true);
   assert.equal(isDoctorOnlyUser({ isSuperAdmin: true, roles: [{ code: "DOCTOR" }] }), false);
   assert.equal(isDoctorOnlyUser({ isSuperAdmin: false, roles: [] }), false);
@@ -102,23 +102,61 @@ test("isDoctorOnlyUser detects DOCTOR-only sessions and layouts hide Member acco
     false,
   );
 
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }] }), true);
+  assert.equal(
+    isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "COURSE_MANAGER" }] }),
+    true,
+  );
+  assert.equal(
+    isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "BLOG_MANAGER" }] }),
+    true,
+  );
+  assert.equal(
+    isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "MEMBER" }] }),
+    true,
+  );
+  assert.equal(isDoctorUser({ isSuperAdmin: true, roles: [{ code: "DOCTOR" }] }), false);
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [{ code: "MASTER_ADMIN" }] }), false);
+  assert.equal(
+    isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "MASTER_ADMIN" }] }),
+    false,
+  );
+  assert.equal(
+    isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "CUSTOM_ADMIN", isMasterAdmin: true }] }),
+    false,
+  );
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [{ code: "DOCTOR_MANAGER" }] }), false);
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [{ code: "MEMBER" }] }), false);
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [{ code: "OPERATIONS_ADMIN" }] }), false);
+  assert.equal(isDoctorUser({ isSuperAdmin: false, roles: [] }), false);
+
   const adminLayout = read("src/app/admin/layout.tsx");
+  assert.match(adminLayout, /const isDoctor = isDoctorUser\(session\.user\)/);
   assert.match(adminLayout, /const hideMember = hidesMemberWorkspace\(session\.user\)/);
   assert.match(adminLayout, /const navigation = hideMember\s*\?\s*baseNavigation\s*:\s*withMemberWorkspace/);
-  assert.match(adminLayout, /profileHref=\{isOwner \? "\/super-admin" : isDoctorOnly \? "\/admin" : "\/dashboard\/profile"\}/);
+  assert.match(adminLayout, /profileHref=\{isOwner \? "\/super-admin" : isDoctor \? "\/admin" : "\/dashboard\/profile"\}/);
 
   const dashboardLayout = read("src/app/dashboard/layout.tsx");
   assert.match(dashboardLayout, /if \(session\.user\.isSuperAdmin\)\s*\{\s*redirect\("\/super-admin"\)/);
-  assert.match(dashboardLayout, /if \(isDoctorOnlyUser\(session\.user\)\)\s*\{\s*redirect\("\/admin"\)/);
+  assert.match(dashboardLayout, /if \(isDoctorUser\(session\.user\)\)\s*\{\s*redirect\("\/admin"\)/);
+  assert.match(dashboardLayout, /isAdminUser\(session\.user\) && !isDoctorUser\(session\.user\)/);
 
   const adminPage = read("src/app/admin/page.tsx");
   assert.match(adminPage, /const hideMember = hidesMemberWorkspace\(session\.user\)/);
   assert.match(adminPage, /hideMember \? undefined :\s*\(\s*<ButtonLink href="\/dashboard"/);
 });
 
-test("hidesMemberWorkspace isolates both Super Admin and Doctor-only accounts from Member workspace", () => {
+test("hidesMemberWorkspace isolates both Super Admin and Doctor accounts from Member workspace", () => {
   assert.equal(hidesMemberWorkspace({ isSuperAdmin: true, roles: [{ code: "MASTER_ADMIN" }] }), true);
   assert.equal(hidesMemberWorkspace({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }] }), true);
+  assert.equal(
+    hidesMemberWorkspace({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "COURSE_MANAGER" }] }),
+    true,
+  );
+  assert.equal(
+    hidesMemberWorkspace({ isSuperAdmin: false, roles: [{ code: "DOCTOR" }, { code: "MEMBER" }] }),
+    true,
+  );
   assert.equal(hidesMemberWorkspace({ isSuperAdmin: false, roles: [{ code: "MEMBER" }] }), false);
   assert.equal(hidesMemberWorkspace({ isSuperAdmin: false, roles: [{ code: "OPERATIONS_ADMIN" }] }), false);
 

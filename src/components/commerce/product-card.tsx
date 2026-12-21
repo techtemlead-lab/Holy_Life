@@ -76,33 +76,21 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
           </div>
         )}
 
-        {/* Top-left stock status badge */}
+        {/* Single clean corner badge */}
         {stock <= 0 ? (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
             <PackageX className="size-3" />
             {uiText(locale, "commerce.outOfStock")}
           </span>
+        ) : savingsPct >= 5 ? (
+          <span className="absolute left-2 top-2 rounded-full bg-[#DDF7E8] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F7B43] shadow-2xs">
+            -{savingsPct}%
+          </span>
         ) : stock <= 5 ? (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
             {isBn ? `মাত্র ${formatCount(stock)}টি বাকি` : `Only ${formatCount(stock)} left`}
           </span>
-        ) : (
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-emerald-700 shadow-2xs backdrop-blur-xs">
-            <CheckCircle2 className="size-3" />
-            {isBn ? "স্টকে আছে" : "In stock"}
-          </span>
-        )}
-
-        {/* Top-right savings / verified badge */}
-        {savings > 0 ? (
-          <span className="absolute right-2 top-2 rounded-md bg-[#DDF7E8] px-2 py-0.5 text-[10px] font-extrabold text-[#0F7B43] shadow-2xs">
-            ৳{formatCount(savings)} OFF {savingsPct >= 5 ? `· -${savingsPct}%` : ""}
-          </span>
-        ) : (
-          <span className="absolute right-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-bold text-teal-800 shadow-2xs backdrop-blur-xs">
-            {isBn ? "ভেরিফায়েড" : "Verified"}
-          </span>
-        )}
+        ) : null}
       </Link>
 
       <div className="mt-3 flex flex-1 flex-col justify-between gap-3">

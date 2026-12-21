@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   ButtonLink,
   EmptyState,
-  ManagementModeTabs,
   ManagementSearch,
   MetricCard,
   PageHeader,
@@ -137,14 +136,6 @@ export async function AdminCourseList({
         }
       />
 
-      <ManagementModeTabs
-        addHref="/admin/learning/courses/create"
-        addLabel={isBn ? "নতুন কোর্স" : "Add course"}
-        baseHref="/admin/learning/courses"
-        dataLabel={isBn ? "কোর্সসমূহ" : "Courses"}
-        mode="data"
-      />
-
       <div className="metric-grid">
         <MetricCard
           icon="learning"
@@ -191,7 +182,7 @@ export async function AdminCourseList({
           action="/admin/learning/courses"
           filterCount={3}
           hasActiveFilters={Boolean(selectedStatus || categoryId || instructorId)}
-          placeholder={isBn ? "কোর্স, ক্যাটাগরি বা প্রশিক্ষক খুঁজুন" : "Search course, category or instructor"}
+          placeholder={isBn ? "কোর্স বা ক্যাটাগরি খুঁজুন" : "Search course or category..."}
           query={q}
           resultLabel={isBn ? `${courses.length} টি দেখানো হচ্ছে` : `${courses.length} shown`}
         >

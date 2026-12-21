@@ -1,5 +1,6 @@
 import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { ClinicalStatStrip, DoctorHeroBanner, DoctorTodayQueueCard } from "@/components/clinical/doctor-ui";
+import { DoctorVisitingFeeCard } from "@/components/clinical/doctor-visiting-fee-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -21,7 +22,7 @@ import {
   utcDateToInput,
 } from "@/lib/appointments/time";
 import { requireAdminSession } from "@/lib/auth/authorization";
-import { hasPermission, hidesMemberWorkspace, isDoctorOnlyUser } from "@/lib/auth/session";
+import { hasPermission, hidesMemberWorkspace, isDoctorUser } from "@/lib/auth/session";
 import { blogPostAccessWhere } from "@/lib/blog/admin-access";
 import { prescriptionAccessWhere } from "@/lib/clinical/access";
 import { commerceOrderAccessWhere } from "@/lib/commerce/access";
@@ -31,14 +32,22 @@ import {
   formatAuditTimeDhaka,
 } from "@/lib/dashboard/activity-audit-utils";
 import { getDoctorEarningsSummary } from "@/lib/dashboard/earnings";
+import { humanizeAuditTarget } from "@/lib/clinical/vitals-classification";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
-  const session = await requireAdminSession("/admin");
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; success?: string }>;
+}) {
+  const [session, query] = await Promise.all([
+    requireAdminSession("/admin"),
+    searchParams,
+  ]);
   const hideMember = hidesMemberWorkspace(session.user);
-  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const isDoctor = isDoctorUser(session.user);
   const today = todayInDhaka();
   const todayUtc = dateInputToUtc(today);
   const windowDates = Array.from({ length: 7 }, (_, i) => addDaysToDateInput(today, i - 2));
@@ -152,6 +161,7 @@ export default async function AdminPage() {
     appointmentsByMode,
     windowAppointments,
     doctorEarnings,
+    doctorOwnProfile,
   ] = await Promise.all([
     canViewDoctors
       ? db.doctorProfile.count({
@@ -267,7 +277,10 @@ export default async function AdminPage() {
         })
       : Promise.resolve(0),
     db.auditLog.findMany({
-      where: { actorId: session.user.id },
+      where: {
+        actorId: session.user.id,
+        ...(isDoctor ? { action: { not: "PAGE_VIEW" } } : {}),
+      },
       orderBy: { createdAt: "desc" },
       take: 6,
       select: {
@@ -278,7 +291,7 @@ export default async function AdminPage() {
         createdAt: true,
       },
     }),
-    isDoctorOnly && canViewAppointments
+    isDoctor && canViewAppointments
       ? db.appointment.count({
           where: {
             AND: [
@@ -291,7 +304,7 @@ export default async function AdminPage() {
           },
         })
       : Promise.resolve(0),
-    isDoctorOnly && canViewAppointments
+    isDoctor && canViewAppointments
       ? db.appointment.findMany({
           where: {
             AND: [
@@ -318,12 +331,12 @@ export default async function AdminPage() {
           },
         })
       : Promise.resolve([]),
-    isDoctorOnly
+    isDoctor
       ? db.prescription.count({
           where: { AND: [prescriptionAccessWhere(session.user), { status: "SIGNED" }] },
         })
       : Promise.resolve(0),
-    isDoctorOnly
+    isDoctor
       ? db.prescription.count({
           where: { AND: [prescriptionAccessWhere(session.user), { status: "DRAFT" }] },
         })
@@ -355,6 +368,18 @@ export default async function AdminPage() {
       : Promise.resolve([]),
     canViewAppointments
       ? getDoctorEarningsSummary(appointmentAccessWhere(session.user), today)
+      : Promise.resolve(null),
+    isDoctor
+      ? db.doctorProfile.findFirst({
+          where: { userId: session.user.id, status: { not: "ARCHIVED" } },
+          select: {
+            id: true,
+            name: true,
+            consultationFee: true,
+            followUpFee: true,
+            department: { select: { name: true } },
+          },
+        })
       : Promise.resolve(null),
   ]);
 
@@ -421,15 +446,15 @@ export default async function AdminPage() {
   return (
     <div
       className={
-        isDoctorOnly
+        isDoctor
           ? "admin-page summary-dashboard admin-summary-dashboard doctor-workspace-page"
           : "admin-page summary-dashboard admin-summary-dashboard"
       }
     >
       <PageHeader
-        breadcrumbs={[{ label: "Admin" }, { label: "Dashboard" }]}
+        breadcrumbs={[{ label: isDoctor ? "Doctor" : "Admin" }, { label: "Dashboard" }]}
         description="Live system summary for the workspaces available to your assigned roles."
-        title="Admin dashboard"
+        title={isDoctor ? "Doctor dashboard" : "Admin dashboard"}
         actions={
           hideMember ? undefined : (
             <ButtonLink href="/dashboard" icon="profile" variant="secondary">
@@ -439,7 +464,29 @@ export default async function AdminPage() {
         }
       />
 
-      {isDoctorOnly ? (
+      {query.error ? (
+        <div
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+          role="alert"
+        >
+          <strong>Access restricted: </strong>
+          {query.error === "permission-denied"
+            ? "Your assigned role does not have permission to open that section."
+            : query.error === "owner-access-required"
+              ? "That area is restricted to the platform Super Admin."
+              : query.error}
+        </div>
+      ) : null}
+      {query.success ? (
+        <div
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+          role="status"
+        >
+          {query.success}
+        </div>
+      ) : null}
+
+      {isDoctor ? (
         <DoctorHeroBanner
           activePatientsCount={activePatients}
           doctorName={session.user.name}
@@ -455,7 +502,7 @@ export default async function AdminPage() {
             },
             {
               label: "My availability",
-              helper: "Dates & time slots",
+              helper: "Schedule, slots & visiting fee",
               href: "/admin/healthcare/schedules",
               icon: "doctor",
               tone: "info",
@@ -469,7 +516,7 @@ export default async function AdminPage() {
             },
             {
               label: "Patients",
-              helper: `${activePatients} assigned records`,
+              helper: `${activePatients} assigned ${activePatients === 1 ? "record" : "records"}`,
               href: "/admin/healthcare/patients",
               icon: "users",
               tone: "info",
@@ -492,6 +539,34 @@ export default async function AdminPage() {
           signedPrescriptionsCount={doctorSignedPrescriptions}
           todayLabel={formatDisplayDate(todayUtc)}
           todayQueueCount={doctorTodayQueueCount}
+        />
+      ) : null}
+
+      {isDoctor ? (
+        <DoctorTodayQueueCard
+          appointments={doctorUpcomingAppointments.map((item) => ({
+            id: item.id,
+            code: item.code,
+            patientName: item.patientName,
+            patientPhone: item.patientPhone,
+            serviceType: item.serviceType,
+            dateLabel: formatDisplayDate(item.appointmentDate),
+            timeLabel: `${formatDisplayTime(item.startTime)}–${formatDisplayTime(item.endTime)}`,
+            serialNumber: item.serialNumber,
+            status: item.status,
+            isToday: item.appointmentDate.getTime() === todayUtc.getTime(),
+          }))}
+        />
+      ) : null}
+
+      {isDoctor && doctorOwnProfile ? (
+        <DoctorVisitingFeeCard
+          departmentName={doctorOwnProfile.department.name}
+          doctorId={doctorOwnProfile.id}
+          doctorName={doctorOwnProfile.name}
+          initialConsultationFee={Number(doctorOwnProfile.consultationFee)}
+          initialFollowUpFee={Number(doctorOwnProfile.followUpFee)}
+          returnTo="/admin"
         />
       ) : null}
 
@@ -663,15 +738,15 @@ export default async function AdminPage() {
               {
                 id: "signed-rx",
                 label: "Signed Rx",
-                value: isDoctorOnly ? doctorSignedPrescriptions : activePatients,
-                helper: isDoctorOnly ? `${doctorDraftPrescriptions} draft open` : "Active patient profiles",
+                value: isDoctor ? doctorSignedPrescriptions : activePatients,
+                helper: isDoctor ? `${doctorDraftPrescriptions} draft open` : "Active patient profiles",
                 tone: "slate",
                 icon: "clipboard",
-                href: isDoctorOnly ? "/admin/healthcare/prescriptions" : "/admin/healthcare/patients",
-                percent: Math.min(100, Math.round(((isDoctorOnly ? doctorSignedPrescriptions : activePatients) / maxFlowDenominator) * 100)),
+                href: isDoctor ? "/admin/healthcare/prescriptions" : "/admin/healthcare/patients",
+                percent: Math.min(100, Math.round(((isDoctor ? doctorSignedPrescriptions : activePatients) / maxFlowDenominator) * 100)),
               },
             ]}
-            title={isDoctorOnly ? "Clinical care flow" : "Appointment pipeline flow"}
+            title={isDoctor ? "Clinical care flow" : "Appointment pipeline flow"}
           />
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
@@ -996,26 +1071,9 @@ export default async function AdminPage() {
         </SectionCard>
       ) : null}
 
-      {isDoctorOnly ? (
-        <DoctorTodayQueueCard
-          appointments={doctorUpcomingAppointments.map((item) => ({
-            id: item.id,
-            code: item.code,
-            patientName: item.patientName,
-            patientPhone: item.patientPhone,
-            serviceType: item.serviceType,
-            dateLabel: formatDisplayDate(item.appointmentDate),
-            timeLabel: `${formatDisplayTime(item.startTime)}–${formatDisplayTime(item.endTime)}`,
-            serialNumber: item.serialNumber,
-            status: item.status,
-            isToday: item.appointmentDate.getTime() === todayUtc.getTime(),
-          }))}
-        />
-      ) : null}
-
       <SectionCard
         className="dashboard-recent-card"
-        title="Recent admin activity"
+        title={isDoctor ? "Recent clinical activity" : "Recent admin activity"}
         action={
           hasPermission(session.user, "system.audit.audit-log.view") ? (
             <ButtonLink href="/admin/audit" variant="quiet">
@@ -1035,7 +1093,7 @@ export default async function AdminPage() {
                   {event.department ? <Badge variant="outline">{event.department}</Badge> : null}
                 </div>
                 <strong className="block truncate text-sm font-semibold text-foreground">
-                  {event.targetType}
+                  {humanizeAuditTarget(event.targetType)}
                 </strong>
               </div>
               <time className="shrink-0 rounded-md border border-border bg-secondary/50 px-2 py-1 text-[11px] font-medium tabular-nums text-muted-foreground">

@@ -3,7 +3,7 @@ import "./doctor-workspace.css";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { adminNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
-import { hasPermission, hidesMemberWorkspace, isDoctorOnlyUser } from "@/lib/auth/session";
+import { hasPermission, hidesMemberWorkspace, isDoctorUser } from "@/lib/auth/session";
 import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
@@ -34,11 +34,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   ]);
   const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;
-  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const isDoctor = isDoctorUser(session.user);
   const hideMember = hidesMemberWorkspace(session.user);
   const roleName = isOwner
     ? "Super Admin"
-    : session.user.roles.find((item) => item.isAdminRole)?.name ?? "Admin";
+    : isDoctor
+      ? "Doctor"
+      : session.user.roles.find((item) => item.isAdminRole)?.name ?? "Admin";
   const role = localizeRoleLabel(preferences.locale, roleName);
 
   const baseNavigation = isOwner
@@ -57,13 +59,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
-      profileHref={isOwner ? "/super-admin" : isDoctorOnly ? "/admin" : "/dashboard/profile"}
+      profileHref={isOwner ? "/super-admin" : isDoctor ? "/admin" : "/dashboard/profile"}
       subtitle={
         isOwner
           ? preferences.locale === "bn"
             ? "মালিকের নিয়ন্ত্রণ কেন্দ্র"
             : "Owner control center"
-          : isDoctorOnly
+          : isDoctor
             ? preferences.locale === "bn"
               ? "ক্লিনিক্যাল কনসালটেশন ও কেয়ার"
               : "Clinical consultations & care"
@@ -78,7 +80,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           ? preferences.locale === "bn"
             ? "সুপার অ্যাডমিন"
             : "Super Admin"
-          : isDoctorOnly
+          : isDoctor
             ? preferences.locale === "bn"
               ? "ডাক্তার প্যানেল"
               : "Doctor panel"

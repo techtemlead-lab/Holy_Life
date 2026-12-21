@@ -18,7 +18,7 @@ import { getUiPreferences } from "@/lib/i18n/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Doctors & Appointment | Holy Life",
+  title: "Doctors & Appointment",
   description: "Choose a Holy Life doctor, select Offline Chamber serial or Online Video consultation, and request an appointment.",
   alternates: { canonical: "/appointment" },
 };
@@ -71,7 +71,6 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
           <h1>{uiText(locale, "appointment.book")}</h1>
           <div className="information-first-actions">
             <span className="information-first-stat"><Icon name="doctor" size={18} /><strong>{new Intl.NumberFormat(numberLocale).format(doctors.length)}</strong> {uiText(locale, "appointment.activeDoctors")}</span>
-            <Link className="public-primary-button" href="#book">{uiText(locale, "appointment.book")}</Link>
             <Link className="public-secondary-button" href="#doctors">{uiText(locale, "appointment.meetDoctors")}</Link>
           </div>
         </div>
@@ -107,17 +106,18 @@ export default async function AppointmentPage({ searchParams }: { searchParams: 
                   <span>{uiText(locale, "appointment.date")}</span>
                   <input min={today} max={maximumDate} defaultValue={selectedDate} name="date" required type="date" />
                 </label>
+
+                <div className="appointment-date-shortcuts" aria-label={uiText(locale, "appointment.nextSevenDays")}>
+                  {dateChoices.map((date) => (
+                    <Link className={date === selectedDate ? "is-active" : ""} href={`/appointment?doctorId=${encodeURIComponent(selectedDoctorId)}&date=${date}${params.department ? `&department=${encodeURIComponent(params.department)}` : ""}#book`} key={date}>
+                      <strong>{new Date(`${date}T00:00:00Z`).toLocaleDateString(numberLocale, { weekday: "short", timeZone: "UTC" })}</strong>
+                      <span>{new Intl.NumberFormat(numberLocale).format(Number(date.slice(8)))}</span>
+                    </Link>
+                  ))}
+                </div>
+
                 <button className="public-primary-button public-button-full" type="submit">{uiText(locale, "appointment.checkLive")}</button>
               </form>
-
-              <div className="appointment-date-shortcuts" aria-label={uiText(locale, "appointment.nextSevenDays")}>
-                {dateChoices.map((date) => (
-                  <Link className={date === selectedDate ? "is-active" : ""} href={`/appointment?doctorId=${encodeURIComponent(selectedDoctorId)}&date=${date}${params.department ? `&department=${encodeURIComponent(params.department)}` : ""}#book`} key={date}>
-                    <strong>{new Date(`${date}T00:00:00Z`).toLocaleDateString(numberLocale, { weekday: "short", timeZone: "UTC" })}</strong>
-                    <span>{new Intl.NumberFormat(numberLocale).format(Number(date.slice(8)))}</span>
-                  </Link>
-                ))}
-              </div>
             </aside>
 
             <div className="appointment-booking-card">

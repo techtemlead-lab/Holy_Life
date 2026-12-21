@@ -3,10 +3,11 @@ import { AppointmentFlash, DoctorAvatar } from "@/components/appointments/appoin
 import { DoctorScheduleSelector } from "@/components/appointments/doctor-schedule-selector";
 import { ScheduleOverrideFields } from "@/components/appointments/schedule-override-fields";
 import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
+import { DoctorVisitingFeeCard } from "@/components/clinical/doctor-visiting-fee-card";
 import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
-import { isDoctorOnlyUser } from "@/lib/auth/session";
+import { isDoctorUser } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { formatDisplayDate, formatDisplayTime, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
@@ -75,7 +76,7 @@ export default async function DoctorSchedulesPage({
   const editingSchedule = selectedDoctor?.schedules.find((schedule) => schedule.id === params.editScheduleId) ?? null;
   const editingOverride = selectedDoctor?.availability.find((override) => override.id === params.editOverrideId) ?? null;
   const basePath = selectedDoctor ? `/admin/healthcare/schedules?doctorId=${encodeURIComponent(selectedDoctor.id)}` : "/admin/healthcare/schedules";
-  const isDoctorOnly = isDoctorOnlyUser(session.user);
+  const isDoctorOnly = isDoctorUser(session.user);
   const activeSchedulesCount = selectedDoctor ? selectedDoctor.schedules.filter((item) => item.isActive).length : 0;
 
   return (
@@ -144,6 +145,7 @@ export default async function DoctorSchedulesPage({
               <div className="schedule-management-summary" aria-label="Schedule summary">
                 <span><strong>{selectedDoctor.schedules.length}</strong> weekly windows</span>
                 <span><strong>{selectedDoctor.availability.length}</strong> upcoming overrides</span>
+                <span><strong>৳{Number(selectedDoctor.consultationFee).toLocaleString("en-BD")}</strong> visiting fee</span>
               </div>
               <Link
                 className="ui-button ui-button-primary schedule-public-availability-button"
@@ -153,6 +155,16 @@ export default async function DoctorSchedulesPage({
               </Link>
             </div>
           </div>
+
+          <DoctorVisitingFeeCard
+            compact
+            departmentName={selectedDoctor.department.name}
+            doctorId={selectedDoctor.id}
+            doctorName={selectedDoctor.name}
+            initialConsultationFee={Number(selectedDoctor.consultationFee)}
+            initialFollowUpFee={Number(selectedDoctor.followUpFee)}
+            returnTo={basePath}
+          />
 
           <div className="content-grid schedule-management-grid">
             <div className="content-stack">

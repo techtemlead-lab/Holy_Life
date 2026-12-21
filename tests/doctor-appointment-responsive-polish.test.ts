@@ -20,12 +20,13 @@ test("doctor management uses auto filters and purpose-built mobile records", () 
 });
 
 test("appointment management uses auto filters and mobile appointment cards", () => {
-  assert.match(appointmentList, /AppointmentDirectoryFilters/);
-  assert.match(appointmentList, /appointment-admin-mobile-directory/);
-  assert.doesNotMatch(appointmentList, />Apply</);
-  assert.doesNotMatch(appointmentList, />Reset</);
-  assert.match(appointmentFilters, /router\.replace/);
-  assert.match(appointmentFilters, /Clear filters/);
+  const workspace = readFileSync("src/components/clinical/appointments-workspace.tsx", "utf8");
+  assert.match(appointmentList, /<AppointmentsWorkspace/);
+  assert.match(workspace, /router\.replace/);
+  assert.match(workspace, /320/);
+  assert.match(workspace, /Clear filters/);
+  assert.doesNotMatch(workspace, />Apply</);
+  assert.doesNotMatch(workspace, />Reset</);
 });
 
 test("mobile healthcare tables switch to records and checkbox sizing is constrained", () => {

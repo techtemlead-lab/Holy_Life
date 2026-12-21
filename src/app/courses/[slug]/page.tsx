@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -31,12 +32,27 @@ import { intlLocale } from "@/lib/i18n/config";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { getCourseEnrollmentPaymentAccess } from "@/lib/learning/access";
+import { humanizeModuleTitle } from "@/lib/clinical/vitals-classification";
 import { resolveCoursePreviewLessonIds } from "@/lib/learning/preview";
 import { getPublishedCourse } from "@/lib/learning/queries";
 import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
 import { listActiveRuntimeGateways } from "@/lib/payments/gateway/runtime";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await getPublishedCourse(slug);
+  if (!course) return { title: "Course" };
+  return {
+    title: course.title,
+    description: course.shortDescription ?? course.description?.slice(0, 160) ?? undefined,
+  };
+}
 
 const TEAL_BUTTON_STYLE = {
   color: "#ffffff",
@@ -128,7 +144,7 @@ export default async function CourseDetail({
 
   const previewModules = course.modules.map((mod) => ({
     id: mod.id,
-    title: localizedText(locale, mod.title, mod.titleBn),
+    title: humanizeModuleTitle(localizedText(locale, mod.title, mod.titleBn)),
     lessons: mod.lessons.map((lesson) => {
       const content = localizedOptionalText(locale, lesson.content, lesson.contentBn);
       return {
@@ -150,6 +166,8 @@ export default async function CourseDetail({
       isRequired: assignment.isRequired,
     })),
   }));
+
+  const totalPreviewCount = (course.trailerUrl ? 1 : 0) + previewLessonIds.size;
 
   const gatewayLabels = activeGateways.length
     ? activeGateways.map((gw) => gw.name)
@@ -177,13 +195,13 @@ export default async function CourseDetail({
                 : isBn ? "পেইড কোর্স" : "Paid course"}
             </Badge>
             <Badge variant="outline">{courseLevelLabel(locale, course.level)}</Badge>
-            {previewLessonIds.size > 0 ? (
+            {totalPreviewCount > 0 ? (
               <Badge className="gap-1" variant="success">
                 <Eye className="size-3" />
                 <span>
                   {isBn
-                    ? `${new Intl.NumberFormat(numberLocale).format(previewLessonIds.size)} টি ফ্রি প্রিভিউ`
-                    : `${new Intl.NumberFormat(numberLocale).format(previewLessonIds.size)} free preview${previewLessonIds.size === 1 ? "" : "s"}`}
+                    ? `${new Intl.NumberFormat(numberLocale).format(totalPreviewCount)} টি ফ্রি প্রিভিউ`
+                    : `${new Intl.NumberFormat(numberLocale).format(totalPreviewCount)} free preview${totalPreviewCount === 1 ? "" : "s"}`}
                 </span>
               </Badge>
             ) : null}
@@ -212,20 +230,32 @@ export default async function CourseDetail({
                 {uiText(locale, "learning.minute")}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1.5">
-              <ClipboardList className="size-4 text-teal-600" />
-              {new Intl.NumberFormat(numberLocale).format(assignmentCount)}{" "}
-              {isBn ? "অ্যাসাইনমেন্ট" : "assignments"}
-            </span>
+            {assignmentCount > 0 ? (
+              <span className="inline-flex items-center gap-1.5">
+                <ClipboardList className="size-4 text-teal-600" />
+                {new Intl.NumberFormat(numberLocale).format(assignmentCount)}{" "}
+                {isBn
+                  ? "অ্যাসাইনমেন্ট"
+                  : assignmentCount === 1
+                    ? "assignment"
+                    : "assignments"}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1.5">
               <Globe className="size-4 text-teal-600" />
               {languageLabel(locale, course.language)}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="size-4 text-teal-600" />
-              {new Intl.NumberFormat(numberLocale).format(course._count.enrollments)}{" "}
-              {isBn ? "শিক্ষার্থী" : "learners"}
-            </span>
+            {course._count.enrollments >= 10 ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="size-4 text-teal-600" />
+                {new Intl.NumberFormat(numberLocale).format(course._count.enrollments)}{" "}
+                {isBn
+                  ? "শিক্ষার্থী"
+                  : course._count.enrollments === 1
+                    ? "learner"
+                    : "learners"}
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -253,20 +283,9 @@ export default async function CourseDetail({
             />
           </div>
 
-          {/* RIGHT 4 Columns: Sticky Enrollment Card, Instructor & Requirements */}
+          {/* RIGHT 4 Columns: Sticky Enrollment Card & Requirements */}
           <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
             <Card className="overflow-hidden border-border bg-card shadow-sm">
-              {course.thumbnailUrl ? (
-                <div className="aspect-video w-full overflow-hidden border-b border-border bg-secondary">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    alt={courseTitle}
-                    className="h-full w-full object-cover"
-                    src={course.thumbnailUrl}
-                  />
-                </div>
-              ) : null}
-
               <div className="space-y-4 p-5">
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <strong className="text-2xl font-bold tabular-nums text-foreground">
@@ -395,13 +414,13 @@ export default async function CourseDetail({
                         : `${course.modules.length} module${course.modules.length === 1 ? "" : "s"} · ${lessonCount} lesson${lessonCount === 1 ? "" : "s"}`}
                     </span>
                   </li>
-                  {previewLessonIds.size > 0 ? (
+                  {totalPreviewCount > 0 ? (
                     <li className="flex items-center gap-2">
                       <Eye className="size-3.5 text-emerald-600" />
                       <span>
                         {isBn
-                          ? `${previewLessonIds.size} টি ফ্রি প্রিভিউ এনরোল ছাড়াই দেখুন`
-                          : `${previewLessonIds.size} free preview${previewLessonIds.size === 1 ? "" : "s"} available instantly`}
+                          ? `${totalPreviewCount} টি ফ্রি প্রিভিউ এনরোল ছাড়াই দেখুন`
+                          : `${totalPreviewCount} free preview${totalPreviewCount === 1 ? "" : "s"} available instantly`}
                       </span>
                     </li>
                   ) : null}
@@ -420,26 +439,6 @@ export default async function CourseDetail({
                     </span>
                   </li>
                 </ul>
-              </div>
-            </Card>
-
-            {/* Instructor Card */}
-            <Card className="border-border bg-card p-5 shadow-2xs">
-              <h2 className="text-sm font-semibold text-foreground">
-                {uiText(locale, "learning.instructor")}
-              </h2>
-              <div className="mt-3 space-y-1.5">
-                <strong className="block text-base font-semibold text-foreground">
-                  {instructorName}
-                </strong>
-                {instructorTitle ? (
-                  <p className="text-xs font-medium text-teal-700 dark:text-teal-300">
-                    {instructorTitle}
-                  </p>
-                ) : null}
-                {instructorBio ? (
-                  <p className="text-xs leading-relaxed text-muted-foreground">{instructorBio}</p>
-                ) : null}
               </div>
             </Card>
 

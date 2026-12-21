@@ -24,7 +24,7 @@ test("Home page delivers polished Shukhee-inspired carousel, photo service tiles
   assert.match(carousel, /Online & In-Clinic/);
   assert.match(carousel, /\/home-hero-clinic\.jpg/);
   assert.match(carousel, /#0D9488/);
-  assert.match(carousel, /#F2FAF7/);
+  assert.match(carousel, /#F7F5EF/);
   assert.match(carousel, /Verified Specialists/);
   assert.match(carousel, /Consultations/);
   assert.match(carousel, /Academy/);

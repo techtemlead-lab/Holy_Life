@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { computeNiceChartTicks, formatCompactNumber } from "@/lib/clinical/vitals-classification";
 import { cn } from "@/lib/utils";
 
 export type FlowChartStep = {
@@ -388,9 +389,7 @@ export function DashboardAreaChart({
   const vals = data.map((d) => d.value);
   const minVal = vals.length ? Math.min(...vals) : 0;
   const maxVal = vals.length ? Math.max(...vals) : 10;
-  const span = Math.max(1, maxVal - minVal);
-  const yMin = Math.max(0, Math.floor(minVal - span * 0.2));
-  const yMax = Math.ceil(maxVal + span * 0.2);
+  const { yMin, yMax, ticks } = computeNiceChartTicks(minVal, maxVal);
   const ySpan = Math.max(1, yMax - yMin);
 
   const coords = data.map((pt, idx) => {
@@ -418,7 +417,7 @@ export function DashboardAreaChart({
         </div>
         {activePoint ? (
           <Badge variant="outline">
-            {activePoint.label}: <strong className="ml-1 tabular-nums">{activePoint.value}{unit}</strong>
+            {activePoint.label}: <strong className="ml-1 tabular-nums">{activePoint.value.toLocaleString("en-BD")}{unit}</strong>
           </Badge>
         ) : null}
       </div>
@@ -436,14 +435,14 @@ export function DashboardAreaChart({
             </linearGradient>
           </defs>
 
-          {[0, 0.5, 1].map((ratio) => {
-            const val = Math.round((yMin + ySpan * ratio) * 10) / 10;
+          {ticks.map((val) => {
+            const ratio = (val - yMin) / ySpan;
             const y = padTop + plotH - ratio * plotH;
             return (
-              <g key={ratio}>
+              <g key={val}>
                 <line stroke="currentColor" strokeDasharray="3 4" strokeOpacity={0.14} x1={padLeft} x2={svgWidth - padRight} y1={y} y2={y} />
                 <text className="fill-muted-foreground text-[10px]" dominantBaseline="middle" textAnchor="end" x={padLeft - 8} y={y}>
-                  {val}
+                  {formatCompactNumber(val)}
                 </text>
               </g>
             );
@@ -582,7 +581,7 @@ export function DashboardDonutChart({
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <strong className="block font-semibold text-foreground tabular-nums">{seg.value}</strong>
+                <strong className="block font-semibold text-foreground tabular-nums">{seg.value.toLocaleString("en-BD")}</strong>
                 <span className="block text-[10px] text-muted-foreground tabular-nums">
                   {total > 0 ? `${Math.round(seg.share * 100)}%` : "0%"}
                 </span>

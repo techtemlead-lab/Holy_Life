@@ -177,11 +177,12 @@ test("meeting link route, doctor time rewrite, and booking mode UI enforce secur
   assert.match(directoryFilters, /value="OFFLINE"/);
 
   const adminList = read("src/components/appointments/admin-appointment-list.tsx");
+  const appointmentsWorkspace = read("src/components/clinical/appointments-workspace.tsx");
   assert.match(adminList, /filters\.consultationMode = consultationMode/);
-  assert.match(adminList, /initialMode=\{consultationMode \?\? ""\}/);
+  assert.match(adminList, /mode: consultationMode \?\? ""/);
   assert.match(adminList, /filters\.status = \{ in: ACTIVE_QUEUE_STATUSES \}/);
-  assert.match(adminList, /Mark done/);
-  assert.match(adminList, /name="returnTo"/);
+  assert.match(appointmentsWorkspace, /Mark done/);
+  assert.match(appointmentsWorkspace, /name="returnTo"/);
 
   const statusRouteSrc = read("src/app/api/admin/healthcare/appointments/[appointmentId]/status/route.ts");
   assert.match(statusRouteSrc, /rawReturnTo\.startsWith\("\/admin\/healthcare\/appointments"\)/);

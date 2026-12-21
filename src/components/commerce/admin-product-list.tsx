@@ -1,10 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
+import { ProductThumbnail } from "@/components/commerce/product-thumbnail";
 import {
   ButtonLink,
   EmptyState,
-  ManagementModeTabs,
   ManagementSearch,
   MetricCard,
   PageHeader,
@@ -15,6 +13,8 @@ import { formatMoney } from "@/lib/commerce/money";
 import { commerceSummary } from "@/lib/commerce/queries";
 import { db } from "@/lib/db";
 
+const PAGE_SIZE = 20;
+
 export async function AdminProductList({
   error,
   success,
@@ -23,6 +23,7 @@ export async function AdminProductList({
   categoryId,
   brandId,
   stock,
+  page = 1,
 }: {
   error?: string;
   success?: string;
@@ -31,6 +32,7 @@ export async function AdminProductList({
   categoryId: string;
   brandId: string;
   stock: string;
+  page?: number;
 }) {
   const q = query.trim().slice(0, 120);
   const selectedStatus = ["ACTIVE", "DRAFT"].includes(status) ? status : "";
@@ -41,14 +43,18 @@ export async function AdminProductList({
     db.product.findMany({
       where: {
         status: { not: "ARCHIVED" },
-        ...(q ? { OR: [
-          { name: { contains: q, mode: "insensitive" } },
-          { nameBn: { contains: q, mode: "insensitive" } },
-          { slug: { contains: q, mode: "insensitive" } },
-          { category: { name: { contains: q, mode: "insensitive" } } },
-          { brand: { name: { contains: q, mode: "insensitive" } } },
-          { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
-        ] } : {}),
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { nameBn: { contains: q, mode: "insensitive" } },
+                { slug: { contains: q, mode: "insensitive" } },
+                { category: { name: { contains: q, mode: "insensitive" } } },
+                { brand: { name: { contains: q, mode: "insensitive" } } },
+                { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
+              ],
+            }
+          : {}),
       },
       include: {
         category: true,
@@ -59,8 +65,18 @@ export async function AdminProductList({
       orderBy: { updatedAt: "desc" },
       take: 250,
     }),
-    db.productCategory.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" }, take: 200 }),
-    db.productBrand.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" }, take: 200 }),
+    db.productCategory.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+      take: 200,
+    }),
+    db.productBrand.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+      take: 200,
+    }),
   ]);
 
   const products = rawProducts.filter((product) => {
@@ -69,27 +85,235 @@ export async function AdminProductList({
     if (brandId === "NONE" && product.brandId) return false;
     if (brandId && brandId !== "NONE" && product.brandId !== brandId) return false;
     const totalStock = product.variants.reduce((sum, item) => sum + item.stockOnHand, 0);
-    const low = product.variants.some((item) => item.stockOnHand > 0 && item.stockOnHand <= item.lowStockAt);
+    const low = product.variants.some(
+      (item) => item.stockOnHand > 0 && item.stockOnHand <= item.lowStockAt,
+    );
     if (selectedStock === "OUT" && totalStock > 0) return false;
     if (selectedStock === "IN" && totalStock <= 0) return false;
     if (selectedStock === "LOW" && !low) return false;
     return true;
   });
-  const activeFilters = Boolean(selectedStatus || categoryId || brandId || selectedStock);
 
-  return <div className="admin-page">
-    <PageHeader eyebrow="E-commerce" title="Product management" description="Catalog, variants, pricing and inventory." />
-    <ManagementModeTabs addHref="/admin/commerce/products/create" addLabel="Add product" baseHref="/admin/commerce/products" dataLabel="Products" mode="data" />
-    <div className="metric-grid"><MetricCard icon="package" label="Products" value={String(summary.products)} helper="Not archived" tone="commerce" /><MetricCard icon="shop" label="Active" value={String(summary.activeProducts)} helper="Visible in shop" tone="success" /><MetricCard icon="inventory" label="Low stock" value={String(summary.lowStock)} helper="Needs attention" tone="warning" /><MetricCard icon="cart" label="Orders" value={String(summary.totalOrders)} helper="All time" tone="neutral" /></div>
-    {error ? <div className="form-alert error">{error}</div> : null}{success ? <div className="form-alert success">{success}</div> : null}
-    <SectionCard title="Catalog" description={`${products.length} matching product record${products.length === 1 ? "" : "s"}`}>
-      <ManagementSearch action="/admin/commerce/products" filterCount={4} hasActiveFilters={activeFilters} placeholder="Search product, SKU, category or brand" query={q} resultLabel={`${products.length} shown`}>
-        <select aria-label="Filter products by status" className="management-filter-control" defaultValue={selectedStatus} name="status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option></select>
-        <select aria-label="Filter products by category" className="management-filter-control" defaultValue={categoryId} name="categoryId"><option value="">All categories</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-        <select aria-label="Filter products by brand" className="management-filter-control" defaultValue={brandId} name="brandId"><option value="">All brands</option><option value="NONE">No brand</option>{brands.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-        <select aria-label="Filter products by stock" className="management-filter-control" defaultValue={selectedStock} name="stock"><option value="">All stock</option><option value="IN">In stock</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option></select>
-      </ManagementSearch>
-      {products.length === 0 ? <EmptyState icon="package" title="No matching products" description="Try changing the search or filters." /> : <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Category</th><th>Default price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>{products.map((product) => { const variant = product.variants[0]; const image = product.images[0] ?? null; return <tr key={product.id}><td><div className="flex items-center gap-3"><Link className="shrink-0" href={`/admin/commerce/products/${product.id}`}>{image ? <img alt={image.altText ?? product.name} className="h-12 w-12 shrink-0 rounded-lg border border-border bg-muted object-cover" decoding="async" loading="lazy" src={image.url} /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground"><Icon name="package" size={18} /></span>}</Link><div className="min-w-0"><strong>{product.name}</strong><span>{variant?.sku ?? "No SKU"}</span></div></div></td><td>{product.category.name}{product.brand ? <span>{product.brand.name}</span> : null}</td><td>{variant ? formatMoney(variant.price.toString()) : "—"}</td><td>{product.variants.reduce((sum,item)=>sum+item.stockOnHand,0)}</td><td><StatusBadge tone={product.status === "ACTIVE" ? "success" : "warning"}>{product.status}</StatusBadge></td><td><Link href={`/admin/commerce/products/${product.id}`}>Manage</Link></td></tr>; })}</tbody></table></div>}
-    </SectionCard>
-  </div>;
+  const activeFilters = Boolean(selectedStatus || categoryId || brandId || selectedStock);
+  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const pageProducts = products.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const buildPageHref = (targetPage: number) => {
+    const qs = new URLSearchParams();
+    if (q) qs.set("q", q);
+    if (selectedStatus) qs.set("status", selectedStatus);
+    if (categoryId) qs.set("categoryId", categoryId);
+    if (brandId) qs.set("brandId", brandId);
+    if (selectedStock) qs.set("stock", selectedStock);
+    if (targetPage > 1) qs.set("page", String(targetPage));
+    return qs.toString() ? `/admin/commerce/products?${qs.toString()}` : "/admin/commerce/products";
+  };
+
+  return (
+    <div className="admin-page">
+      <PageHeader
+        actions={
+          <ButtonLink href="/admin/commerce/products/create" icon="package">
+            Add product
+          </ButtonLink>
+        }
+        breadcrumbs={[
+          { label: "Admin", href: "/admin" },
+          { label: "Commerce", href: "/admin/commerce" },
+          { label: "Products" },
+        ]}
+        description="Catalog, variants, pricing and inventory."
+        eyebrow="E-commerce"
+        title="Product management"
+      />
+      <div className="metric-grid">
+        <MetricCard
+          helper="Not archived"
+          icon="package"
+          label="Products"
+          tone="commerce"
+          value={String(summary.products)}
+        />
+        <MetricCard
+          helper="Visible in shop"
+          icon="shop"
+          label="Active"
+          tone="success"
+          value={String(summary.activeProducts)}
+        />
+        <MetricCard
+          helper="Needs attention"
+          icon="inventory"
+          label="Low stock"
+          tone="warning"
+          value={String(summary.lowStock)}
+        />
+        <MetricCard
+          helper="All time"
+          icon="cart"
+          label="Orders"
+          tone="neutral"
+          value={String(summary.totalOrders)}
+        />
+      </div>
+      {error ? <div className="form-alert error">{error}</div> : null}
+      {success ? <div className="form-alert success">{success}</div> : null}
+      <SectionCard
+        description={`${products.length} matching product record${products.length === 1 ? "" : "s"}`}
+        title="Catalog"
+      >
+        <ManagementSearch
+          action="/admin/commerce/products"
+          filterCount={4}
+          hasActiveFilters={activeFilters}
+          placeholder="Search product or SKU..."
+          query={q}
+          resultLabel={`${pageProducts.length} of ${products.length}`}
+        >
+          <select
+            aria-label="Filter products by status"
+            className="management-filter-control"
+            defaultValue={selectedStatus}
+            name="status"
+          >
+            <option value="">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="DRAFT">Draft</option>
+          </select>
+          <select
+            aria-label="Filter products by category"
+            className="management-filter-control"
+            defaultValue={categoryId}
+            name="categoryId"
+          >
+            <option value="">All categories</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter products by brand"
+            className="management-filter-control"
+            defaultValue={brandId}
+            name="brandId"
+          >
+            <option value="">All brands</option>
+            <option value="NONE">No brand</option>
+            {brands.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter products by stock"
+            className="management-filter-control"
+            defaultValue={selectedStock}
+            name="stock"
+          >
+            <option value="">All stock</option>
+            <option value="IN">In stock</option>
+            <option value="LOW">Low stock</option>
+            <option value="OUT">Out of stock</option>
+          </select>
+        </ManagementSearch>
+        {pageProducts.length === 0 ? (
+          <EmptyState
+            description="Try changing the search or filters."
+            icon="package"
+            title="No matching products"
+          />
+        ) : (
+          <>
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Default price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageProducts.map((product) => {
+                    const variant = product.variants[0];
+                    const image = product.images[0] ?? null;
+                    return (
+                      <tr key={product.id}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <Link className="shrink-0" href={`/admin/commerce/products/${product.id}`}>
+                              <ProductThumbnail
+                                alt={image?.altText ?? product.name}
+                                src={image?.url ?? null}
+                              />
+                            </Link>
+                            <div className="min-w-0">
+                              <strong>{product.name}</strong>
+                              <span>{variant?.sku ?? "No SKU"}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          {product.category.name}
+                          {product.brand ? <span>{product.brand.name}</span> : null}
+                        </td>
+                        <td>{variant ? formatMoney(variant.price.toString()) : "—"}</td>
+                        <td>{product.variants.reduce((sum, item) => sum + item.stockOnHand, 0)}</td>
+                        <td>
+                          <StatusBadge tone={product.status === "ACTIVE" ? "success" : "warning"}>
+                            {product.status}
+                          </StatusBadge>
+                        </td>
+                        <td>
+                          <Link
+                            className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-secondary"
+                            href={`/admin/commerce/products/${product.id}`}
+                          >
+                            Manage
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {totalPages > 1 ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                <span>
+                  Page <strong className="text-foreground">{currentPage}</strong> of{" "}
+                  <strong className="text-foreground">{totalPages}</strong> ({products.length} total)
+                </span>
+                <div className="flex items-center gap-2">
+                  {currentPage > 1 ? (
+                    <Link
+                      className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
+                      href={buildPageHref(currentPage - 1)}
+                    >
+                      Previous
+                    </Link>
+                  ) : null}
+                  {currentPage < totalPages ? (
+                    <Link
+                      className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
+                      href={buildPageHref(currentPage + 1)}
+                    >
+                      Next
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
+      </SectionCard>
+    </div>
+  );
 }

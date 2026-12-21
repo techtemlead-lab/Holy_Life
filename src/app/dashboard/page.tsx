@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DirectPrintPrescriptionButton } from "@/components/clinical/direct-print-prescription-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -302,7 +303,7 @@ export default async function DashboardPage() {
               tone: "amber",
               icon: "activity",
               href: "/dashboard/healthcare/records",
-              percent: summary.vitalCount > 0 ? 100 : 15,
+              percent: Math.min(100, Math.round((summary.vitalCount / Math.max(1, bookedTotal)) * 100)),
             },
           ]}
           title={isBn ? "আমার স্বাস্থ্যসেবা ফ্লো" : "My care journey"}
@@ -520,22 +521,21 @@ export default async function DashboardPage() {
                           <Badge variant="success">SIGNED v{rx.version}</Badge>
                         </div>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {localizedText(locale, rx.doctor.name, rx.doctor.nameBn)} · {formatDisplayDate(rx.appointment.appointmentDate)} · {rx._count.items} {isBn ? "টি ওষুধ" : "medicine(s)"}
+                          {localizedText(locale, rx.doctor.name, rx.doctor.nameBn)} · {formatDisplayDate(rx.appointment.appointmentDate)} · {rx._count.items} {isBn ? "টি ওষুধ" : rx._count.items === 1 ? "medicine" : "medicines"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Link
-                          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
                           href={`/dashboard/healthcare/prescriptions/${rx.id}`}
                         >
                           {isBn ? "দেখুন" : "View"}
                         </Link>
-                        <Link
-                          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-                          href={`/dashboard/healthcare/prescriptions/${rx.id}/print`}
-                        >
-                          {isBn ? "প্রিন্ট" : "Print"}
-                        </Link>
+                        <DirectPrintPrescriptionButton
+                          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
+                          label={isBn ? "প্রিন্ট" : "Print"}
+                          prescriptionId={rx.id}
+                        />
                       </div>
                     </Card>
                   ))}
@@ -639,10 +639,20 @@ export default async function DashboardPage() {
                     {summary.recentOrders.map((order) => (
                       <tr key={order.id}>
                         <td>
-                          <Link href={`/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`}>
-                            <strong>{order.items[0]?.productName ?? order.code}</strong>
-                            <span>
-                              {order.code} · {order._count.items} {isBn ? "টি আইটেম" : "item(s)"}
+                          <Link
+                            className="flex flex-col gap-0.5"
+                            href={`/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`}
+                          >
+                            <strong className="block text-sm font-semibold text-foreground">
+                              {order.items[0]?.productName ?? order.code}
+                            </strong>
+                            <span className="block text-xs text-muted-foreground">
+                              {order.code} · {order._count.items}{" "}
+                              {isBn
+                                ? "টি আইটেম"
+                                : order._count.items === 1
+                                  ? "item"
+                                  : "items"}
                             </span>
                           </Link>
                         </td>
@@ -729,36 +739,6 @@ export default async function DashboardPage() {
                 {isBn ? "এখনো কোনো অ্যাকাউন্ট নোটিফিকেশন নেই।" : "No account notifications yet."}
               </p>
             )}
-          </SectionCard>
-
-          <SectionCard
-            title={isBn ? "প্রোফাইল প্রস্তুতি" : "Profile readiness"}
-            description={
-              isBn
-                ? "একবার প্রোফাইল সম্পন্ন করলে প্রতিটি বিভাগে দ্রুত কাজ করা যায়।"
-                : "Complete your identity once and reuse it across every department."
-            }
-          >
-            <div className="unified-profile-progress">
-              <ProgressBar label={isBn ? "প্রোফাইল সম্পন্ন" : "Profile completion"} value={summary.profileCompletion} />
-              <p>
-                {summary.profileCompletion === 100
-                  ? isBn
-                    ? "আপনার প্রোফাইল স্বাস্থ্যসেবা এবং চেকআউটের জন্য সম্পূর্ণ প্রস্তুত।"
-                    : "Your profile is ready for healthcare and checkout workflows."
-                  : isBn
-                    ? "স্বাস্থ্য তথ্য, জরুরি যোগাযোগ ও ঠিকানা যোগ করলে ভবিষ্যতে কাজ আরও দ্রুত হবে।"
-                    : "Add health details, emergency contact, and an address for faster future actions."}
-              </p>
-              <div className="unified-inline-actions">
-                <ButtonLink href="/dashboard/profile" variant="secondary">
-                  {isBn ? "প্রোফাইল আপডেট" : "Update profile"}
-                </ButtonLink>
-                <ButtonLink href="/dashboard/profile/addresses" variant="quiet">
-                  {isBn ? "ঠিকানা বই" : "Address book"}
-                </ButtonLink>
-              </div>
-            </div>
           </SectionCard>
         </div>
       </div>

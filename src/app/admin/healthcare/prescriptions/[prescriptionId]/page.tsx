@@ -280,15 +280,6 @@ export default async function PrescriptionDetailPage({
 
   const sidebarAfterActions = (
     <div className="rx-pad-rail-lifecycle">
-      {canSign ? (
-        <form action={`/api/admin/healthcare/prescriptions/${prescription.id}/sign`} method="post">
-          <button className="rx-pad-rail-sign-btn" type="submit">
-            <Icon name="shield" size={14} />
-            Sign &amp; lock prescription
-          </button>
-        </form>
-      ) : null}
-
       {canEdit ? (
         <PrescriptionDraftDeleteButton
           prescriptionCode={prescription.code}

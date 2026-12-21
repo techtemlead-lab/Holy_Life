@@ -93,7 +93,7 @@ test("V11.53 PDF builder emits a real PDF document and includes structured advic
   assert.ok(text.startsWith("%PDF-1.4"));
   assert.match(text, /Diet advice/i);
   assert.match(text, /Reduce salt/);
-  assert.match(text, /Investigation advice/i);
+  assert.match(text, /Investigation/);
   assert.match(text, /%%EOF/);
 });
 

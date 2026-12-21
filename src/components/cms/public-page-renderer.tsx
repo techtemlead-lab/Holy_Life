@@ -426,11 +426,11 @@ function ContactSection({
   const whatsappHref =
     whatsappCandidate && normalizeWhatsAppPhone(whatsappCandidate)
       ? buildWhatsAppClickToChatUrl(
-          whatsappCandidate,
-          isBn
-            ? `হ্যালো ${branding.name}, আমি আপনাদের স্বাস্থ্যসেবা ও অ্যাপয়েন্টমেন্ট সম্পর্কে জানতে চাই।`
-            : `Hello ${branding.name}, I would like to ask about your healthcare services and appointments.`,
-        ).toString()
+        whatsappCandidate,
+        isBn
+          ? `হ্যালো ${branding.name}, আমি আপনাদের স্বাস্থ্যসেবা ও অ্যাপয়েন্টমেন্ট সম্পর্কে জানতে চাই।`
+          : `Hello ${branding.name}, I would like to ask about your healthcare services and appointments.`,
+      ).toString()
       : null;
 
   const mapEmbedUrl = safeMapEmbedSrc(branding.mapEmbedUrl, address);

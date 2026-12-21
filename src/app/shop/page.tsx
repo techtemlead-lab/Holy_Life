@@ -157,19 +157,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Link
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold shadow-md transition hover:scale-[1.02]"
-                      href="/cart"
-                      style={{ color: "#066651", backgroundColor: "#ffffff" }}
-                    >
-                      <ShoppingBag className="size-4" />
-                      <span>{uiText(locale, "commerce.viewCart")}</span>
-                      {cartQuantity > 0 ? (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0D9488] px-1.5 text-[10px] font-bold text-white">
-                          {cartQuantity > 99 ? "99+" : cartQuantity}
-                        </span>
-                      ) : null}
-                    </Link>
-                    <Link
                       className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/55 bg-white/15 px-5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/25"
                       href="/dashboard/shopping/orders"
                       style={{ color: "#ffffff" }}

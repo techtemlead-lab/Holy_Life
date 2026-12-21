@@ -62,12 +62,13 @@ test("patient detail keeps all clinical profile, vitals, history, and Telemedici
 });
 
 test("prescription register uses client-side auto filters with no manual Filter or Reset controls", () => {
-  assert.match(
-    prescriptionPage,
-    /<PrescriptionDirectoryFilters[^>]*initialQuery=\{q\}[^>]*initialStatus=\{status \?\? ""\}[^>]*\/>/,
-  );
-  assert.doesNotMatch(prescriptionPage, />Filter<\/button>/);
-  assert.doesNotMatch(prescriptionPage, />Reset<\/Link>/);
+  const workspace = readFileSync("src/components/clinical/prescriptions-workspace.tsx", "utf8");
+  assert.match(prescriptionPage, /<PrescriptionsWorkspace/);
+  assert.doesNotMatch(workspace, />Filter<\/button>/);
+  assert.doesNotMatch(workspace, />Reset<\/Link>/);
+  assert.match(workspace, /router\.replace/);
+  assert.match(workspace, /320/);
+  assert.match(workspace, /Clear filters/);
 
   assert.match(prescriptionFilters, /window\.setTimeout\(\(\) => navigate\(\{ query \}\), 320\)/);
   assert.match(prescriptionFilters, /router\.replace\(/);

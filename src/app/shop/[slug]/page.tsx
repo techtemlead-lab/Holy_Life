@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -36,6 +37,20 @@ import { getUiPreferences } from "@/lib/i18n/server";
 import { listActiveRuntimeGateways } from "@/lib/payments/gateway/runtime";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getStoreProduct(slug);
+  if (!product) return { title: "Product" };
+  return {
+    title: product.name,
+    description: product.shortDescription ?? product.description?.slice(0, 160) ?? undefined,
+  };
+}
 
 export default async function ProductPage({
   params,
@@ -138,20 +153,18 @@ export default async function ProductPage({
 
   const firstShipping = shippingMethods[0] ?? null;
   const shippingChipLabel = firstShipping
-    ? `${localizedText(locale, firstShipping.name, firstShipping.nameBn)} · ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)}`
+    ? isBn
+      ? `সারাদেশে ডেলিভারি · ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)} থেকে`
+      : `Nationwide Delivery · From ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)}`
     : isBn
-      ? "১-পৃষ্ঠার ইনভয়েস"
-      : "1-Page A4 Invoice";
-  const shippingSpecValue = shippingMethods.length
-    ? shippingMethods
-        .map((m) => {
-          const days = localizedOptionalText(locale, m.estimatedDays, m.estimatedDaysBn);
-          return `${localizedText(locale, m.name, m.nameBn)} (${formatMoney(m.fee.toString(), "BDT", numberLocale)}${days ? ` · ${days}` : ""})`;
-        })
-        .join(" / ")
-    : null;
+      ? "ইনভয়েস সহ ডেলিভারি"
+      : "Fast Delivery";
+  const shippingSpecLines = shippingMethods.map((m) => {
+    const days = localizedOptionalText(locale, m.estimatedDays, m.estimatedDaysBn);
+    return `${localizedText(locale, m.name, m.nameBn)} — ${formatMoney(m.fee.toString(), "BDT", numberLocale)}${days ? ` (${days})` : ""}`;
+  });
 
-  const specRows: Array<{ label: string; value: string }> = [
+  const specRows: Array<{ label: string; value: string; lines?: string[] }> = [
     { label: isBn ? "বিভাগ" : "Category", value: categoryName },
     ...(brandName ? [{ label: isBn ? "ব্র্যান্ড" : "Brand", value: brandName }] : []),
     ...(primaryVariant
@@ -176,10 +189,10 @@ export default async function ProductPage({
             ? "স্টক নেই"
             : "Out of stock",
     },
-    ...(shippingSpecValue
-      ? [{ label: isBn ? "ডেলিভারি" : "Delivery", value: shippingSpecValue }]
+    ...(shippingSpecLines.length
+      ? [{ label: isBn ? "ডেলিভারি" : "Delivery", value: shippingSpecLines[0], lines: shippingSpecLines }]
       : []),
-    { label: isBn ? "পেমেন্ট গেটওয়ে" : "Payment gateways", value: paymentSpecValue },
+    { label: isBn ? "পেমেন্ট" : "Payment", value: paymentSpecValue },
   ];
 
   const reviewCount = product.reviews.length;
@@ -407,15 +420,15 @@ export default async function ProductPage({
                       <div className="commerce-trust-list commerce-trust-list-polished flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-slate-600 dark:text-slate-400">
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="size-3.5 text-emerald-600" />
-                          {uiText(locale, "commerce.secureCheckout")}
+                          {isBn ? "নিরাপদ অনলাইন পেমেন্ট" : "Protected online checkout"}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="size-3.5 text-emerald-600" />
-                          {uiText(locale, "commerce.stockVerified")}
+                          {isBn ? "আসল ও স্টকে থাকা পণ্য" : "Authentic wellness essentials"}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="size-3.5 text-emerald-600" />
-                          {uiText(locale, "commerce.priceCaptured")}
+                          {isBn ? "স্বচ্ছ নির্ধারিত মূল্য" : "Transparent final pricing"}
                         </span>
                       </div>
                     </div>
@@ -452,7 +465,15 @@ export default async function ProductPage({
                   <div className="flex items-start justify-between gap-4 py-2.5" key={row.label}>
                     <dt className="shrink-0 text-slate-500 dark:text-slate-400">{row.label}</dt>
                     <dd className="text-right font-semibold text-slate-900 dark:text-white">
-                      {row.value}
+                      {row.lines && row.lines.length > 1 ? (
+                        <ul className="space-y-1 text-xs font-medium">
+                          {row.lines.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        row.value
+                      )}
                     </dd>
                   </div>
                 ))}

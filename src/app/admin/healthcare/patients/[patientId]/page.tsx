@@ -2,9 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppointmentStatusBadge } from "@/components/appointments/appointment-ui";
 import { ClinicalFlash } from "@/components/clinical/clinical-flash";
-import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { PatientAvatar } from "@/components/clinical/patient-avatar";
-import { PatientChartTabs } from "@/components/clinical/patient-chart-tabs";
+import { PatientChartSidePanel, PatientChartTabs } from "@/components/clinical/patient-chart-tabs";
 import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import {
   DoctorPrescriptionPad,
@@ -14,7 +13,7 @@ import {
 } from "@/components/telemedicine/DoctorPrescriptionPad";
 import { PrescriptionPadModalTrigger } from "@/components/telemedicine/PrescriptionPadModal";
 import { Icon } from "@/components/ui/icon";
-import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ButtonLink, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import {
   dateInputToUtc,
   formatDisplayDate,
@@ -93,6 +92,7 @@ export default async function PatientClinicalPage({
     db.doctorProfile.findFirst({
       where: { userId: session.user.id },
       select: {
+        id: true,
         code: true,
         name: true,
         nameBn: true,
@@ -161,9 +161,14 @@ export default async function PatientClinicalPage({
     .filter(
       (item) =>
         !["CANCELLED", "NO_SHOW"].includes(item.status) &&
-        item.prescriptions.length === 0,
+        item.prescriptions.length === 0 &&
+        (!doctorProfile || item.doctorId === doctorProfile.id),
     )
-    .sort((a, b) => padStatusRank(a.status) - padStatusRank(b.status))
+    .sort((a, b) => {
+      const rankDiff = padStatusRank(a.status) - padStatusRank(b.status);
+      if (rankDiff !== 0) return rankDiff;
+      return b.appointmentDate.getTime() - a.appointmentDate.getTime();
+    })
     .map((item) => ({
       id: item.id,
       code: item.code,
@@ -242,34 +247,18 @@ export default async function PatientClinicalPage({
   });
 
   const prescriptionPanel = (
-    <SectionCard
-      action={
-        <PrescriptionPadModalTrigger
-          appointments={padAppointments}
-          canCreatePrescription={canCreatePrescription}
-          defaultDoctor={defaultDoctor}
-          defaultPatient={defaultPatient}
-          initialAppointmentId={query.appointmentId}
-          library={padLibrary}
-          returnTo={padReturnTo}
-          todayLabel={todayLabel}
-        />
-      }
-      className="rx-pad-library-section"
-      description={`Write and print a 2-column A4 prescription directly for ${patient.name} (${patient.patientCode}).`}
+    <DoctorPrescriptionPad
+      appointments={padAppointments}
+      canCreatePrescription={canCreatePrescription}
+      defaultDoctor={defaultDoctor}
+      defaultPatient={defaultPatient}
+      initialAppointmentId={query.appointmentId}
+      library={padLibrary}
+      returnTo={padReturnTo}
+      sidebarMeta={<PatientChartSidePanel />}
       title="Write Prescription"
-    >
-      <DoctorPrescriptionPad
-        appointments={padAppointments}
-        canCreatePrescription={canCreatePrescription}
-        defaultDoctor={defaultDoctor}
-        defaultPatient={defaultPatient}
-        initialAppointmentId={query.appointmentId}
-        library={padLibrary}
-        returnTo={padReturnTo}
-        todayLabel={todayLabel}
-      />
-    </SectionCard>
+      todayLabel={todayLabel}
+    />
   );
 
   const profilePanel = (
@@ -518,6 +507,97 @@ export default async function PatientClinicalPage({
           </div>
         )}
       </SectionCard>
+
+      <div className="patient-bottom-cards-grid">
+        <SectionCard title="Patient identity">
+          <div className="patient-identity-head">
+            <PatientAvatar
+              gender={patient.gender}
+              linked={Boolean(patient.userId)}
+              name={patient.name}
+              patientCode={patient.patientCode}
+              photoUrl={photoUrl}
+              size="md"
+            />
+            <div className="patient-identity-head-copy">
+              <strong>{patient.name}</strong>
+              <span>{patient.patientCode}</span>
+            </div>
+            <StatusBadge tone={patient.status === "ACTIVE" ? "success" : "neutral"}>
+              {patient.status}
+            </StatusBadge>
+          </div>
+
+          <div className={`patient-allergy-banner${allergyAlert ? " is-alert" : ""}`}>
+            <Icon name="shield" size={16} />
+            <div>
+              <span>Allergies</span>
+              <strong>{patient.allergies ?? "Not recorded"}</strong>
+            </div>
+          </div>
+
+          <div className="status-list clinical-identity-list">
+            <div>
+              <span>Phone</span>
+              <strong>{patient.phone}</strong>
+            </div>
+            <div>
+              <span>Email</span>
+              <strong>{patient.email ?? "—"}</strong>
+            </div>
+            <div>
+              <span>Date of birth</span>
+              <strong>{patient.dateOfBirth ? formatDisplayDate(patient.dateOfBirth) : "—"}</strong>
+            </div>
+            <div>
+              <span>Gender</span>
+              <strong>{patient.gender ?? "—"}</strong>
+            </div>
+            <div>
+              <span>Blood group</span>
+              <strong>{patient.bloodGroup ?? "—"}</strong>
+            </div>
+            {patient.address ? (
+              <div>
+                <span>Address</span>
+                <strong>{patient.address}</strong>
+              </div>
+            ) : null}
+          </div>
+        </SectionCard>
+
+        {patient.clinicalProfile?.updatedAt ? (
+          <SectionCard title="Record audit">
+            <div className="status-list">
+              <div>
+                <span>Clinical profile updated</span>
+                <strong>
+                  {patient.clinicalProfile.updatedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}
+                </strong>
+              </div>
+              <div>
+                <span>Updated by</span>
+                <strong>{patient.clinicalProfile.updatedBy?.name ?? "System"}</strong>
+              </div>
+            </div>
+          </SectionCard>
+        ) : (
+          <SectionCard title="Clinical follow-up snapshot">
+            <div className="status-list">
+              <div>
+                <span>Clinical &amp; follow-up notes</span>
+                <strong>{display(patient.clinicalProfile?.clinicalNotes)}</strong>
+              </div>
+              <div>
+                <span>Emergency contact</span>
+                <strong>
+                  {[patient.emergencyContactName, patient.emergencyContactPhone].filter(Boolean).join(" · ") || "—"}
+                </strong>
+              </div>
+            </div>
+          </SectionCard>
+        )}
+      </div>
     </div>
   );
 
@@ -923,167 +1003,149 @@ export default async function PatientClinicalPage({
     </div>
   );
 
+  const sideSummary = (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:underline dark:text-emerald-300"
+          href="/admin/healthcare/patients"
+        >
+          <Icon name="arrow-left" size={12} />
+          Patients
+        </Link>
+        <div className="flex items-center gap-1.5">
+          <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+            {patient.patientCode}
+          </span>
+          <StatusBadge tone={patient.status === "ACTIVE" ? "success" : "neutral"}>
+            {patient.status}
+          </StatusBadge>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <PatientAvatar
+          gender={patient.gender}
+          linked={Boolean(patient.userId)}
+          name={patient.name}
+          patientCode={patient.patientCode}
+          photoUrl={photoUrl}
+          size="md"
+        />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-sm font-bold text-foreground">{patient.name}</h1>
+          <p className="truncate text-[11px] text-muted-foreground">
+            {patient.phone}
+            {formatPatientAge(patient.dateOfBirth) ? ` · ${formatPatientAge(patient.dateOfBirth)}` : ""}
+            {formatGenderShort(patient.gender) ? ` · ${formatGenderShort(patient.gender)}` : ""}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1">
+        {latestVital?.systolicMmHg && latestVital?.diastolicMmHg ? (
+          <span className="rounded-md border border-teal-200 bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-teal-900 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200">
+            BP {latestVital.systolicMmHg}/{latestVital.diastolicMmHg}
+          </span>
+        ) : null}
+        <span
+          className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${
+            allergyAlert
+              ? "border-rose-200 bg-rose-50 font-semibold text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+              : "border-border bg-secondary/60 text-muted-foreground"
+          }`}
+        >
+          Allergy: {patient.allergies?.trim() || "None"}
+        </span>
+        {patient.bloodGroup ? (
+          <span className="rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
+            {patient.bloodGroup}
+          </span>
+        ) : null}
+        {patient.clinicalProfile?.diabetesStatus === "YES" ||
+        patient.clinicalProfile?.diabetesStatus === "CONTROLLED" ? (
+          <span className="rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+            DM
+          </span>
+        ) : null}
+        {patient.clinicalProfile?.hypertensionStatus === "YES" ||
+        patient.clinicalProfile?.hypertensionStatus === "CONTROLLED" ? (
+          <span className="rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800">
+            HTN
+          </span>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-4 gap-1 text-center">
+        <div className="rounded-lg border border-border bg-secondary/40 px-1 py-1.5">
+          <strong className="block text-xs font-bold tabular-nums text-foreground">
+            {eligibleVitalAppointments.length}
+          </strong>
+          <span className="block text-[9px] text-muted-foreground">Visits</span>
+        </div>
+        <div className="rounded-lg border border-border bg-secondary/40 px-1 py-1.5">
+          <strong className="block text-xs font-bold tabular-nums text-foreground">
+            {patient.vitals.length}
+          </strong>
+          <span className="block text-[9px] text-muted-foreground">Vitals</span>
+        </div>
+        <div className="rounded-lg border border-border bg-secondary/40 px-1 py-1.5">
+          <strong className="block text-xs font-bold tabular-nums text-foreground">
+            {patient.prescriptions.length}
+          </strong>
+          <span className="block text-[9px] text-muted-foreground">Rx</span>
+        </div>
+        <div className="rounded-lg border border-border bg-secondary/40 px-1 py-1.5">
+          <strong className="block text-xs font-bold text-foreground">
+            {patient.clinicalProfile ? "OK" : "—"}
+          </strong>
+          <span className="block text-[9px] text-muted-foreground">Profile</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const sideActions = (
+    <div className="grid grid-cols-2 gap-1.5 border-t border-border/70 pt-2.5">
+      <div className="col-span-2 [&>button]:w-full [&>button]:justify-center">
+        <PrescriptionPadModalTrigger
+          appointments={padAppointments}
+          canCreatePrescription={canCreatePrescription}
+          defaultDoctor={defaultDoctor}
+          defaultPatient={defaultPatient}
+          initialAppointmentId={query.appointmentId}
+          library={padLibrary}
+          returnTo={padReturnTo}
+          todayLabel={todayLabel}
+        />
+      </div>
+      <div className="[&>form>button]:w-full [&>form>button]:justify-center">
+        <WhatsAppQuickButton
+          contextId={patient.id}
+          contextType="PATIENT"
+          returnTo={`/admin/healthcare/patients/${patient.id}`}
+        />
+      </div>
+      <ButtonLink href="/admin/healthcare/prescriptions" icon="file" variant="secondary">
+        All Rx
+      </ButtonLink>
+      {canCreatePrescription ? (
+        <div className="col-span-2 [&>a]:w-full [&>a]:justify-center">
+          <ButtonLink
+            href={`/admin/healthcare/prescriptions/create?patientId=${encodeURIComponent(patient.id)}`}
+            icon="file"
+            variant="secondary"
+          >
+            New classic prescription
+          </ButtonLink>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="clinical-workflow-page clinical-patient-detail-page doctor-workspace-page doctor-patient-detail">
-      <PageHeader
-        breadcrumbs={[
-          { label: "Admin", href: "/admin" },
-          { label: "Patients", href: "/admin/healthcare/patients" },
-          { label: patient.patientCode },
-        ]}
-        description={`${patient.patientCode} · ${patient.phone}${patient.email ? ` · ${patient.email}` : ""}`}
-        eyebrow="Patient clinical chart"
-        title={patient.name}
-        actions={
-          <div className="page-action-group">
-            <WhatsAppQuickButton
-              contextId={patient.id}
-              contextType="PATIENT"
-              returnTo={`/admin/healthcare/patients/${patient.id}`}
-            />
-            <PrescriptionPadModalTrigger
-              appointments={padAppointments}
-              canCreatePrescription={canCreatePrescription}
-              defaultDoctor={defaultDoctor}
-              defaultPatient={defaultPatient}
-              initialAppointmentId={query.appointmentId}
-              library={padLibrary}
-              returnTo={padReturnTo}
-              todayLabel={todayLabel}
-            />
-            <ButtonLink href="/admin/healthcare/prescriptions" icon="file" variant="secondary">
-              Prescriptions
-            </ButtonLink>
-            {canCreatePrescription ? (
-              <ButtonLink
-                href={`/admin/healthcare/prescriptions/create?patientId=${encodeURIComponent(patient.id)}`}
-                icon="file"
-                variant="secondary"
-              >
-                New prescription
-              </ButtonLink>
-            ) : null}
-          </div>
-        }
-      />
       <ClinicalFlash error={query.error} success={query.success} />
-
-      <section aria-label="Patient chart summary" className="patient-chart-hero">
-        <div className="patient-chart-hero-top">
-          <div className="patient-chart-hero-main">
-            <PatientAvatar
-              gender={patient.gender}
-              linked={Boolean(patient.userId)}
-              name={patient.name}
-              patientCode={patient.patientCode}
-              photoUrl={photoUrl}
-              size="lg"
-            />
-            <div className="patient-chart-identity">
-              <div className="patient-chart-title-row">
-                <h2>{patient.name}</h2>
-                <span className="patient-code-pill">{patient.patientCode}</span>
-                <StatusBadge tone={patient.status === "ACTIVE" ? "success" : "neutral"}>
-                  {patient.status}
-                </StatusBadge>
-              </div>
-              <p className="patient-chart-meta">
-                <span>{patient.phone}</span>
-                {patient.email ? <span>· {patient.email}</span> : null}
-                {formatPatientAge(patient.dateOfBirth) ? (
-                  <span>· {formatPatientAge(patient.dateOfBirth)}</span>
-                ) : null}
-                {formatGenderShort(patient.gender) ? (
-                  <span>· {formatGenderShort(patient.gender)}</span>
-                ) : null}
-                {patient.dateOfBirth ? (
-                  <span>· DOB {formatDisplayDate(patient.dateOfBirth)}</span>
-                ) : null}
-              </p>
-            </div>
-          </div>
-          {latestVital ? (
-            <div className="patient-hero-vital-glance">
-              <span className="patient-hero-vital-label">Latest vitals</span>
-              <div className="patient-hero-vital-values">
-                {latestVital.systolicMmHg && latestVital.diastolicMmHg ? (
-                  <span>BP {latestVital.systolicMmHg}/{latestVital.diastolicMmHg}</span>
-                ) : null}
-                {latestVital.pulseBpm ? <span>HR {latestVital.pulseBpm}</span> : null}
-                {latestVital.oxygenSaturation !== null ? (
-                  <span>SpO₂ {latestVital.oxygenSaturation}%</span>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-        </div>
-        <div className="patient-risk-pills">
-          <span className={`patient-risk-pill${allergyAlert ? " is-alert" : ""}`}>
-            <Icon name="shield" size={14} />
-            Allergies: {patient.allergies?.trim() || "Not recorded"}
-          </span>
-          <span className={`patient-risk-pill${patient.bloodGroup ? " is-good" : ""}`}>
-            <Icon name="heart" size={14} />
-            Blood: {patient.bloodGroup ?? "Not set"}
-          </span>
-          <span
-            className={`patient-risk-pill${
-              patient.clinicalProfile?.diabetesStatus === "YES"
-                ? " is-alert"
-                : patient.clinicalProfile?.diabetesStatus === "CONTROLLED"
-                  ? " is-good"
-                  : ""
-            }`}
-          >
-            Diabetes: {conditionLabel(patient.clinicalProfile?.diabetesStatus)}
-          </span>
-          <span
-            className={`patient-risk-pill${
-              patient.clinicalProfile?.hypertensionStatus === "YES"
-                ? " is-alert"
-                : patient.clinicalProfile?.hypertensionStatus === "CONTROLLED"
-                  ? " is-good"
-                  : ""
-            }`}
-          >
-            Hypertension: {conditionLabel(patient.clinicalProfile?.hypertensionStatus)}
-          </span>
-        </div>
-      </section>
-
-      <ClinicalStatStrip
-        ariaLabel="Patient clinical overview"
-        items={[
-          {
-            label: "Clinical visits",
-            value: String(eligibleVitalAppointments.length),
-            helper: `${patient.appointments.length} total appointments`,
-            icon: "calendar",
-            tone: "health",
-          },
-          {
-            label: "Vitals recorded",
-            value: String(patient.vitals.length),
-            helper: "Recorded vital sets",
-            icon: "activity",
-            tone: "info",
-          },
-          {
-            label: "Prescriptions",
-            value: String(patient.prescriptions.length),
-            helper: "Medication orders",
-            icon: "file",
-            tone: "warning",
-          },
-          {
-            label: "Clinical profile",
-            value: patient.clinicalProfile ? "Recorded" : "Pending",
-            helper: patient.bloodGroup ? `Blood group ${patient.bloodGroup}` : "Longitudinal profile",
-            icon: "shield",
-            tone: patient.clinicalProfile ? "success" : "neutral",
-          },
-        ]}
-      />
 
       <PatientChartTabs
         counts={{
@@ -1095,99 +1157,10 @@ export default async function PatientClinicalPage({
         initialTab={initialTab}
         prescriptionPanel={prescriptionPanel}
         profilePanel={profilePanel}
+        sideActions={sideActions}
+        sideSummary={sideSummary}
         vitalsPanel={vitalsPanel}
       />
-
-      <div className="patient-bottom-cards-grid">
-        <SectionCard title="Patient identity">
-          <div className="patient-identity-head">
-            <PatientAvatar
-              gender={patient.gender}
-              linked={Boolean(patient.userId)}
-              name={patient.name}
-              patientCode={patient.patientCode}
-              photoUrl={photoUrl}
-              size="md"
-            />
-            <div className="patient-identity-head-copy">
-              <strong>{patient.name}</strong>
-              <span>{patient.patientCode}</span>
-            </div>
-            <StatusBadge tone={patient.status === "ACTIVE" ? "success" : "neutral"}>
-              {patient.status}
-            </StatusBadge>
-          </div>
-
-          <div className={`patient-allergy-banner${allergyAlert ? " is-alert" : ""}`}>
-            <Icon name="shield" size={16} />
-            <div>
-              <span>Allergies</span>
-              <strong>{patient.allergies ?? "Not recorded"}</strong>
-            </div>
-          </div>
-
-          <div className="status-list clinical-identity-list">
-            <div>
-              <span>Phone</span>
-              <strong>{patient.phone}</strong>
-            </div>
-            <div>
-              <span>Email</span>
-              <strong>{patient.email ?? "—"}</strong>
-            </div>
-            <div>
-              <span>Date of birth</span>
-              <strong>{patient.dateOfBirth ? formatDisplayDate(patient.dateOfBirth) : "—"}</strong>
-            </div>
-            <div>
-              <span>Gender</span>
-              <strong>{patient.gender ?? "—"}</strong>
-            </div>
-            <div>
-              <span>Blood group</span>
-              <strong>{patient.bloodGroup ?? "—"}</strong>
-            </div>
-            {patient.address ? (
-              <div>
-                <span>Address</span>
-                <strong>{patient.address}</strong>
-              </div>
-            ) : null}
-          </div>
-        </SectionCard>
-
-        {patient.clinicalProfile?.updatedAt ? (
-          <SectionCard title="Record audit">
-            <div className="status-list">
-              <div>
-                <span>Clinical profile updated</span>
-                <strong>
-                  {patient.clinicalProfile.updatedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}
-                </strong>
-              </div>
-              <div>
-                <span>Updated by</span>
-                <strong>{patient.clinicalProfile.updatedBy?.name ?? "System"}</strong>
-              </div>
-            </div>
-          </SectionCard>
-        ) : (
-          <SectionCard title="Clinical follow-up snapshot">
-            <div className="status-list">
-              <div>
-                <span>Clinical &amp; follow-up notes</span>
-                <strong>{display(patient.clinicalProfile?.clinicalNotes)}</strong>
-              </div>
-              <div>
-                <span>Emergency contact</span>
-                <strong>
-                  {[patient.emergencyContactName, patient.emergencyContactPhone].filter(Boolean).join(" · ") || "—"}
-                </strong>
-              </div>
-            </div>
-          </SectionCard>
-        )}
-      </div>
     </div>
   );
 }
