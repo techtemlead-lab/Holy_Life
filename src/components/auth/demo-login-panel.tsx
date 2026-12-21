@@ -61,7 +61,7 @@ export function DemoLoginPanel({
       <div className="auth-demo-head">
         <strong className="inline-flex items-center gap-1.5">
           <KeyRound className="size-3.5 text-teal-600 dark:text-teal-400" />
-          <span>{isBn ? "ডেমো লগইন (Docker / Local)" : "Demo accounts (Local)"}</span>
+          <span>{isBn ? "ডেমো লগইন" : "Demo accounts"}</span>
         </strong>
         <span>{isBn ? "১-ক্লিকে পূরণ করুন" : "1-click autofill"}</span>
       </div>

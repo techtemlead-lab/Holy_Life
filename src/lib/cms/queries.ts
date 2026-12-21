@@ -64,6 +64,35 @@ export async function getPublishedWebsitePage(slug: string): Promise<PublicWebsi
   }
 }
 
+const DEFAULT_PUBLIC_NAVIGATION: {
+  header: Array<{ href: string; label: string }>;
+  footer: Array<{ href: string; label: string }>;
+} = {
+  header: [
+    { href: "/", label: "Home" },
+    { href: "/about", label: "About" },
+    { href: "/our-expertise", label: "Our Expertise" },
+    { href: "/appointment", label: "Appointment" },
+    { href: "/courses", label: "Courses" },
+    { href: "/shop", label: "Shop" },
+    { href: "/blog", label: "Blog" },
+  ],
+  footer: [
+    { href: "/about", label: "About" },
+    { href: "/our-expertise", label: "Our Expertise" },
+    { href: "/appointment", label: "Appointment" },
+    { href: "/services", label: "Services" },
+    { href: "/programs", label: "Programs" },
+    { href: "/packages", label: "Packages" },
+    { href: "/courses", label: "Courses" },
+    { href: "/shop", label: "Shop" },
+    { href: "/blog", label: "Blog" },
+    { href: "/contact", label: "Contact" },
+    { href: "/privacy", label: "Privacy" },
+    { href: "/terms", label: "Terms" },
+  ],
+};
+
 export async function getWebsiteNavigation(): Promise<{
   header: Array<{ href: string; label: string }>;
   footer: Array<{ href: string; label: string }>;
@@ -76,41 +105,20 @@ export async function getWebsiteNavigation(): Promise<{
     });
     if (pages.length === 0) throw new Error("No published CMS navigation records are available.");
     const href = (slug: string) => (slug === "home" ? "/" : `/${slug}`);
+    const header = pages
+      .filter((page) => page.showInHeader)
+      .sort((a, b) => a.headerOrder - b.headerOrder)
+      .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
+    const footer = pages
+      .filter((page) => page.showInFooter)
+      .sort((a, b) => a.footerOrder - b.footerOrder)
+      .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
     return {
-      header: pages
-        .filter((page) => page.showInHeader)
-        .sort((a, b) => a.headerOrder - b.headerOrder)
-        .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title })),
-      footer: pages
-        .filter((page) => page.showInFooter)
-        .sort((a, b) => a.footerOrder - b.footerOrder)
-        .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title })),
+      header: header.length > 1 ? header : DEFAULT_PUBLIC_NAVIGATION.header,
+      footer: footer.length > 0 ? footer : DEFAULT_PUBLIC_NAVIGATION.footer,
     };
   } catch (error) {
     console.error("Website navigation query failed", error);
-    return {
-      header: [
-        { href: "/", label: "Home" },
-        { href: "/about", label: "About" },
-        { href: "/our-expertise", label: "Our Expertise" },
-        { href: "/appointment", label: "Appointment" },
-        { href: "/courses", label: "Courses" },
-        { href: "/shop", label: "Shop" },
-      ],
-      footer: [
-        { href: "/about", label: "About" },
-        { href: "/our-expertise", label: "Our Expertise" },
-        { href: "/appointment", label: "Appointment" },
-        { href: "/services", label: "Services" },
-        { href: "/programs", label: "Programs" },
-        { href: "/packages", label: "Packages" },
-        { href: "/courses", label: "Courses" },
-        { href: "/shop", label: "Shop" },
-        { href: "/blog", label: "Blog" },
-        { href: "/contact", label: "Contact" },
-        { href: "/privacy", label: "Privacy" },
-        { href: "/terms", label: "Terms" },
-      ],
-    };
+    return DEFAULT_PUBLIC_NAVIGATION;
   }
 }

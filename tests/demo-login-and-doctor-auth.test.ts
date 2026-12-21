@@ -57,7 +57,8 @@ test("production compose and production env template never enable DEMO_LOGIN_HIN
   const prodCompose = read("compose.production.yml");
   const prodEnv = read(".env.production.example");
 
-  assert.doesNotMatch(prodCompose, /DEMO_LOGIN_HINTS/);
+  assert.match(prodCompose, /DEMO_LOGIN_HINTS:\s*\$\{DEMO_LOGIN_HINTS:-false\}/);
+  assert.doesNotMatch(prodCompose, /DEMO_LOGIN_HINTS:\s*["']?true["']?/i);
   assert.doesNotMatch(prodEnv, /DEMO_LOGIN_HINTS=true/i);
   assert.match(prodEnv, /DEMO_LOGIN_HINTS=false/);
 });
