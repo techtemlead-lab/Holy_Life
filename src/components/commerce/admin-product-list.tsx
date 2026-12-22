@@ -10,10 +10,13 @@ import {
   StatusBadge,
 } from "@/components/ui/panel-ui";
 import { formatMoney } from "@/lib/commerce/money";
-import { commerceSummary } from "@/lib/commerce/queries";
+import { buildPageWindow } from "@/lib/commerce/pagination";
+import {
+  ADMIN_PRODUCTS_PAGE_SIZE,
+  commerceSummary,
+  listAdminProductsPaginated,
+} from "@/lib/commerce/queries";
 import { db } from "@/lib/db";
-
-const PAGE_SIZE = 20;
 
 export async function AdminProductList({
   error,
@@ -38,32 +41,16 @@ export async function AdminProductList({
   const selectedStatus = ["ACTIVE", "DRAFT"].includes(status) ? status : "";
   const selectedStock = ["IN", "LOW", "OUT"].includes(stock) ? stock : "";
 
-  const [summary, rawProducts, categories, brands] = await Promise.all([
+  const [summary, pagination, categories, brands] = await Promise.all([
     commerceSummary(),
-    db.product.findMany({
-      where: {
-        status: { not: "ARCHIVED" },
-        ...(q
-          ? {
-              OR: [
-                { name: { contains: q, mode: "insensitive" } },
-                { nameBn: { contains: q, mode: "insensitive" } },
-                { slug: { contains: q, mode: "insensitive" } },
-                { category: { name: { contains: q, mode: "insensitive" } } },
-                { brand: { name: { contains: q, mode: "insensitive" } } },
-                { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
-              ],
-            }
-          : {}),
-      },
-      include: {
-        category: true,
-        brand: true,
-        images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
-        variants: { orderBy: [{ isDefault: "desc" }, { price: "asc" }] },
-      },
-      orderBy: { updatedAt: "desc" },
-      take: 250,
+    listAdminProductsPaginated({
+      q,
+      status: selectedStatus,
+      categoryId,
+      brandId,
+      stock: selectedStock,
+      page,
+      pageSize: ADMIN_PRODUCTS_PAGE_SIZE,
     }),
     db.productCategory.findMany({
       where: { isActive: true },
@@ -79,25 +66,9 @@ export async function AdminProductList({
     }),
   ]);
 
-  const products = rawProducts.filter((product) => {
-    if (selectedStatus && product.status !== selectedStatus) return false;
-    if (categoryId && product.categoryId !== categoryId) return false;
-    if (brandId === "NONE" && product.brandId) return false;
-    if (brandId && brandId !== "NONE" && product.brandId !== brandId) return false;
-    const totalStock = product.variants.reduce((sum, item) => sum + item.stockOnHand, 0);
-    const low = product.variants.some(
-      (item) => item.stockOnHand > 0 && item.stockOnHand <= item.lowStockAt,
-    );
-    if (selectedStock === "OUT" && totalStock > 0) return false;
-    if (selectedStock === "IN" && totalStock <= 0) return false;
-    if (selectedStock === "LOW" && !low) return false;
-    return true;
-  });
-
   const activeFilters = Boolean(selectedStatus || categoryId || brandId || selectedStock);
-  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
-  const currentPage = Math.min(Math.max(1, page), totalPages);
-  const pageProducts = products.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageProducts = pagination.items;
+  const pageWindow = buildPageWindow(pagination.page, pagination.totalPages);
 
   const buildPageHref = (targetPage: number) => {
     const qs = new URLSearchParams();
@@ -160,7 +131,7 @@ export async function AdminProductList({
       {error ? <div className="form-alert error">{error}</div> : null}
       {success ? <div className="form-alert success">{success}</div> : null}
       <SectionCard
-        description={`${products.length} matching product record${products.length === 1 ? "" : "s"}`}
+        description={`${pagination.totalItems} matching product record${pagination.totalItems === 1 ? "" : "s"}`}
         title="Catalog"
       >
         <ManagementSearch
@@ -169,7 +140,7 @@ export async function AdminProductList({
           hasActiveFilters={activeFilters}
           placeholder="Search product or SKU..."
           query={q}
-          resultLabel={`${pageProducts.length} of ${products.length}`}
+          resultLabel={`${pagination.startItem}–${pagination.endItem} of ${pagination.totalItems}`}
         >
           <select
             aria-label="Filter products by status"
@@ -285,31 +256,60 @@ export async function AdminProductList({
                 </tbody>
               </table>
             </div>
-            {totalPages > 1 ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+            {pagination.totalPages > 1 ? (
+              <nav
+                aria-label="Pagination"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 text-xs text-muted-foreground"
+              >
                 <span>
-                  Page <strong className="text-foreground">{currentPage}</strong> of{" "}
-                  <strong className="text-foreground">{totalPages}</strong> ({products.length} total)
+                  Showing <strong className="text-foreground">{pagination.startItem}–{pagination.endItem}</strong> of{" "}
+                  <strong className="text-foreground">{pagination.totalItems}</strong> products
                 </span>
-                <div className="flex items-center gap-2">
-                  {currentPage > 1 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {pagination.hasPreviousPage ? (
                     <Link
                       className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
-                      href={buildPageHref(currentPage - 1)}
+                      href={buildPageHref(pagination.page - 1)}
                     >
                       Previous
                     </Link>
                   ) : null}
-                  {currentPage < totalPages ? (
+                  {pageWindow.map((entry, idx) =>
+                    entry === "ellipsis" ? (
+                      <span
+                        className="inline-flex h-8 min-w-6 items-center justify-center font-mono text-xs text-muted-foreground"
+                        key={`ellipsis-${idx}`}
+                      >
+                        …
+                      </span>
+                    ) : entry === pagination.page ? (
+                      <span
+                        aria-current="page"
+                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-primary px-2.5 font-mono font-semibold text-primary-foreground"
+                        key={entry}
+                      >
+                        {entry}
+                      </span>
+                    ) : (
+                      <Link
+                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-border bg-card px-2.5 font-mono font-semibold text-foreground hover:bg-secondary"
+                        href={buildPageHref(entry)}
+                        key={entry}
+                      >
+                        {entry}
+                      </Link>
+                    ),
+                  )}
+                  {pagination.hasNextPage ? (
                     <Link
                       className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
-                      href={buildPageHref(currentPage + 1)}
+                      href={buildPageHref(pagination.page + 1)}
                     >
                       Next
                     </Link>
                   ) : null}
                 </div>
-              </div>
+              </nav>
             ) : null}
           </>
         )}

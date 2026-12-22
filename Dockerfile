@@ -40,12 +40,20 @@ CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && if [ \"${RUN_SEED
 
 FROM dependencies AS builder
 WORKDIR /app
+ARG BUILD_CPUS=2
+ARG BUILD_MAX_OLD_SPACE_MB=2048
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build?schema=public
-ENV NODE_OPTIONS="--max-old-space-size=3072"
-COPY . .
+ENV NEXT_BUILD_CPUS=${BUILD_CPUS}
+ENV RAYON_NUM_THREADS=${BUILD_CPUS}
+ENV TOKIO_WORKER_THREADS=${BUILD_CPUS}
+ENV UV_THREADPOOL_SIZE=${BUILD_CPUS}
+ENV NODE_OPTIONS="--max-old-space-size=${BUILD_MAX_OLD_SPACE_MB}"
+COPY prisma.config.ts ./
+COPY prisma ./prisma
 RUN npm run db:generate
-RUN npm run build
+COPY . .
+RUN --mount=type=cache,target=/app/.next/cache npm run build
 
 FROM os-security AS runner
 WORKDIR /app

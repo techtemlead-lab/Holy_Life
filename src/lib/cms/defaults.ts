@@ -31,6 +31,7 @@ export const DEFAULT_WEBSITE_BRANDING: WebsiteBranding = {
   whatsappNumber: "",
   mapEmbedUrl: "",
   logoUrl: "/holy-life-logo-hd.png",
+  faviconUrl: "/brand-mark.png",
 };
 
 export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [

@@ -613,6 +613,7 @@ export type PaymentTransactionType = (typeof PaymentTransactionType)[keyof typeo
 
 export const ManualPaymentMethod = {
   CASH: 'CASH',
+  POS_CARD: 'POS_CARD',
   BKASH: 'BKASH',
   NAGAD: 'NAGAD',
   ROCKET: 'ROCKET',
@@ -626,10 +627,100 @@ export type ManualPaymentMethod = (typeof ManualPaymentMethod)[keyof typeof Manu
 export const PaymentTransactionStatus = {
   PENDING: 'PENDING',
   VERIFIED: 'VERIFIED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  VOIDED: 'VOIDED'
 } as const
 
 export type PaymentTransactionStatus = (typeof PaymentTransactionStatus)[keyof typeof PaymentTransactionStatus]
+
+
+export const FinanceFeeType = {
+  NEW_VISIT: 'NEW_VISIT',
+  FOLLOW_UP: 'FOLLOW_UP',
+  REPORT_SHOWING: 'REPORT_SHOWING',
+  ONLINE_CONSULTATION: 'ONLINE_CONSULTATION',
+  EMERGENCY: 'EMERGENCY'
+} as const
+
+export type FinanceFeeType = (typeof FinanceFeeType)[keyof typeof FinanceFeeType]
+
+
+export const CommissionRuleType = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED: 'FIXED'
+} as const
+
+export type CommissionRuleType = (typeof CommissionRuleType)[keyof typeof CommissionRuleType]
+
+
+export const DoctorPayoutStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DoctorPayoutStatus = (typeof DoctorPayoutStatus)[keyof typeof DoctorPayoutStatus]
+
+
+export const DoctorPayoutMethod = {
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  BKASH: 'BKASH',
+  NAGAD: 'NAGAD',
+  ROCKET: 'ROCKET',
+  CASH: 'CASH'
+} as const
+
+export type DoctorPayoutMethod = (typeof DoctorPayoutMethod)[keyof typeof DoctorPayoutMethod]
+
+
+export const FinanceRefundStatus = {
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
+  REFUNDED: 'REFUNDED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type FinanceRefundStatus = (typeof FinanceRefundStatus)[keyof typeof FinanceRefundStatus]
+
+
+export const ExpenseCategory = {
+  RENT: 'RENT',
+  SALARY: 'SALARY',
+  UTILITY: 'UTILITY',
+  MARKETING: 'MARKETING',
+  SOFTWARE: 'SOFTWARE',
+  EQUIPMENT: 'EQUIPMENT',
+  SUPPLIES: 'SUPPLIES',
+  OTHER: 'OTHER'
+} as const
+
+export type ExpenseCategory = (typeof ExpenseCategory)[keyof typeof ExpenseCategory]
+
+
+export const CashRegisterStatus = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED',
+  VERIFIED: 'VERIFIED'
+} as const
+
+export type CashRegisterStatus = (typeof CashRegisterStatus)[keyof typeof CashRegisterStatus]
+
+
+export const FinanceAdjustmentKind = {
+  ADDITIONAL_CHARGE: 'ADDITIONAL_CHARGE',
+  DISCOUNT: 'DISCOUNT'
+} as const
+
+export type FinanceAdjustmentKind = (typeof FinanceAdjustmentKind)[keyof typeof FinanceAdjustmentKind]
+
+
+export const FinanceDiscountMode = {
+  FLAT: 'FLAT',
+  PERCENTAGE: 'PERCENTAGE'
+} as const
+
+export type FinanceDiscountMode = (typeof FinanceDiscountMode)[keyof typeof FinanceDiscountMode]
 
 
 export const PaymentGatewayProvider = {

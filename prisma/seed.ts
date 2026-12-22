@@ -321,6 +321,71 @@ async function seedPermissionsAndRoles(): Promise<void> {
     });
   }
 
+  const clinicFinanceSeed = await prisma.systemSetting.findUnique({
+    where: { key: "clinic-finance-suite.rbac.seed-version" },
+    select: { key: true },
+  });
+  if (!clinicFinanceSeed) {
+    const syncRoles: Array<{ code: string; patterns: readonly string[] }> = [
+      { code: "DOCTOR", patterns: ["system.finance.doctor-wallet.view"] },
+      {
+        code: "RECEPTIONIST",
+        patterns: [
+          "system.finance.payment.view",
+          "system.finance.billing.collect",
+          "system.finance.billing.adjust",
+          "system.finance.cash-register.manage",
+        ],
+      },
+      {
+        code: "FINANCE_MANAGER",
+        patterns: ["system.finance.*", "system.reports.*", "system.audit.audit-log.view"],
+      },
+      {
+        code: "ACCOUNTANT",
+        patterns: [
+          "system.finance.payment.*",
+          "system.finance.fee.manage",
+          "system.finance.billing.*",
+          "system.finance.discount.manage",
+          "system.finance.transaction.void",
+          "system.finance.commission.manage",
+          "system.finance.payout.manage",
+          "system.finance.refund.manage",
+          "system.finance.expense.manage",
+          "system.finance.cash-register.manage",
+          "system.finance.gateway.view",
+          "system.reports.*",
+          "system.audit.audit-log.view",
+        ],
+      },
+    ];
+    for (const target of syncRoles) {
+      const role = await prisma.role.findUnique({
+        where: { code: target.code },
+        select: { id: true },
+      });
+      if (!role) continue;
+      for (const key of permissionKeysForPatterns(target.patterns)) {
+        const permissionId = permissionsByKey.get(key);
+        if (!permissionId) continue;
+        await prisma.rolePermission.upsert({
+          where: { roleId_permissionId: { roleId: role.id, permissionId } },
+          update: { allowed: true },
+          create: { roleId: role.id, permissionId, allowed: true },
+        });
+      }
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "clinic-finance-suite.rbac.seed-version" },
+      update: { value: { version: 1, appliedAt: new Date().toISOString() } },
+      create: {
+        key: "clinic-finance-suite.rbac.seed-version",
+        value: { version: 1, appliedAt: new Date().toISOString() },
+      },
+    });
+  }
+
   await prisma.systemSetting.upsert({
     where: { key: "phase3.rbac.seed-version" },
     update: { value: { version: 1, appliedAt: new Date().toISOString() } },

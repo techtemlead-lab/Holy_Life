@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { CheckCircle2, PackageX, Plus, ShoppingBag, Star } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ArrowRight, ArrowUpRight, Plus, ShoppingBag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/commerce/money";
 import { availableStock } from "@/lib/commerce/stock";
 import { intlLocale, type Locale } from "@/lib/i18n/config";
@@ -30,7 +30,15 @@ type StoreProduct = {
   reviews: Array<{ rating: number }>;
 };
 
-export function ProductCard({ product, locale = "en" }: { product: StoreProduct; locale?: Locale }) {
+export function ProductCard({
+  product,
+  locale = "en",
+  index,
+}: {
+  product: StoreProduct;
+  locale?: Locale;
+  index?: number;
+}) {
   const variant = product.variants[0];
   if (!variant) return null;
 
@@ -44,7 +52,6 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
   const stock = availableStock(variant.stockOnHand, variant.reservedStock);
   const priceNum = Number(variant.price);
   const compareNum = variant.compareAtPrice ? Number(variant.compareAtPrice) : 0;
-  const savings = compareNum > priceNum ? Math.round(compareNum - priceNum) : 0;
   const savingsPct = compareNum > priceNum ? Math.round(((compareNum - priceNum) / compareNum) * 100) : 0;
 
   const name = localizedText(locale, product.name, product.nameBn);
@@ -52,121 +59,137 @@ export function ProductCard({ product, locale = "en" }: { product: StoreProduct;
   const brandName = product.brand ? localizedText(locale, product.brand.name, product.brand.nameBn) : null;
   const imageAlt = image ? localizedOptionalText(locale, image.altText, image.altTextBn) ?? name : name;
   const extraOptions = Math.max(0, product.variants.length - 1);
+  const num = index !== undefined ? String(index + 1).padStart(2, "0") : null;
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg dark:border-slate-800 dark:bg-card">
-      <Link
-        aria-label={name}
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
-        href={`/shop/${product.slug}`}
-      >
-        {image ? (
-          <img
-            alt={imageAlt}
-            className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            decoding="async"
-            loading="eager"
-            src={image.url}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
-            <ShoppingBag className="size-8 text-teal-600/70" />
-            <span className="text-[11px] font-semibold">{categoryName}</span>
+    <article className="group flex h-full flex-col justify-between border-b border-r border-[#E3DFD4] bg-white p-5 transition-colors hover:bg-[#F7F5EF] dark:border-slate-800 dark:bg-card dark:hover:bg-slate-900/50">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex min-w-0 items-center gap-2">
+            {num ? (
+              <span className="font-mono font-semibold text-[#7A8782]">{num}</span>
+            ) : (
+              <span className="truncate font-semibold uppercase tracking-[0.1em] text-[#0D9488]">
+                {categoryName}
+              </span>
+            )}
+            {stock <= 0 ? (
+              <Badge
+                className="h-5 shrink-0 rounded-full border-rose-200 bg-rose-50 px-2 text-[10px] font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+                variant="outline"
+              >
+                {uiText(locale, "commerce.outOfStock")}
+              </Badge>
+            ) : savingsPct >= 5 ? (
+              <Badge
+                className="h-5 shrink-0 rounded-full border-teal-200 bg-teal-50/80 px-2 font-mono text-[10px] font-medium text-[#0F766E] dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-300"
+                variant="outline"
+              >
+                -{formatCount(savingsPct)}%
+              </Badge>
+            ) : stock <= 5 ? (
+              <Badge
+                className="h-5 shrink-0 rounded-full border-amber-200 bg-amber-50 px-2 text-[10px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
+                variant="outline"
+              >
+                {isBn ? `মাত্র ${formatCount(stock)}টি` : `Only ${formatCount(stock)} left`}
+              </Badge>
+            ) : null}
           </div>
-        )}
+          <Link aria-label={name} className="shrink-0" href={`/shop/${product.slug}`}>
+            <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
+          </Link>
+        </div>
 
-        {/* Single clean corner badge */}
-        {stock <= 0 ? (
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-            <PackageX className="size-3" />
-            {uiText(locale, "commerce.outOfStock")}
-          </span>
-        ) : savingsPct >= 5 ? (
-          <span className="absolute left-2 top-2 rounded-full bg-[#DDF7E8] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F7B43] shadow-2xs">
-            -{savingsPct}%
-          </span>
-        ) : stock <= 5 ? (
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-            {isBn ? `মাত্র ${formatCount(stock)}টি বাকি` : `Only ${formatCount(stock)} left`}
-          </span>
-        ) : null}
-      </Link>
+        <Link
+          aria-label={name}
+          className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800"
+          href={`/shop/${product.slug}`}
+        >
+          {image ? (
+            <img
+              alt={imageAlt}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              decoding="async"
+              loading="eager"
+              src={image.url}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
+              <ShoppingBag className="size-7 text-[#0D9488]" />
+              <span className="text-[11px] font-medium">{categoryName}</span>
+            </div>
+          )}
+        </Link>
 
-      <div className="mt-3 flex flex-1 flex-col justify-between gap-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-[10.5px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="truncate text-[#5B6A65] dark:text-slate-400">
               {categoryName}
               {brandName ? ` · ${brandName}` : ""}
             </span>
-            <div
+            <span
               aria-label={`${average.toFixed(1)} out of 5`}
-              className="commerce-rating inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+              className="commerce-rating shrink-0 font-medium text-[#7A8782] dark:text-slate-400"
             >
-              {average ? (
-                <>
-                  <Star className="size-3 fill-amber-500 text-amber-500" />
-                  <span>
-                    {average.toFixed(1)} ({formatCount(product.reviews.length)})
-                  </span>
-                </>
-              ) : (
-                <span>{uiText(locale, "commerce.newProduct")}</span>
-              )}
-            </div>
+              {average
+                ? `★ ${average.toFixed(1)} (${formatCount(product.reviews.length)})`
+                : uiText(locale, "commerce.newProduct")}
+            </span>
           </div>
 
-          <h2 className="line-clamp-2 min-h-[2.6rem] text-[15px] font-bold leading-snug text-slate-950 dark:text-white">
-            <Link className="transition hover:text-[#0D9488]" href={`/shop/${product.slug}`}>
+          <h2 className="line-clamp-2 min-h-[2.65rem] text-[17px] font-semibold leading-snug tracking-tight text-[#111A18] dark:text-white">
+            <Link className="transition-colors hover:text-[#0D9488]" href={`/shop/${product.slug}`}>
               {name}
             </Link>
           </h2>
         </div>
+      </div>
 
-        <div className="space-y-3 pt-1">
-          <div className="commerce-price-row flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <strong className="text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
-                {formatMoney(variant.price.toString(), "BDT", numberLocale)}
-              </strong>
-              {compareNum > priceNum ? (
-                <del className="text-xs font-medium tabular-nums text-slate-400">
-                  {formatMoney(variant.compareAtPrice!.toString(), "BDT", numberLocale)}
-                </del>
-              ) : null}
-            </div>
-            {extraOptions > 0 ? (
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                +{formatCount(extraOptions)} {isBn ? "অপশন" : "opts"}
-              </span>
+      <div className="mt-4 space-y-3 pt-1">
+        <div className="commerce-price-row flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <strong className="text-[15px] font-bold tabular-nums text-[#111A18] dark:text-white">
+              {formatMoney(variant.price.toString(), "BDT", numberLocale)}
+            </strong>
+            {compareNum > priceNum ? (
+              <del className="text-xs tabular-nums text-[#7A8782]">
+                {formatMoney(variant.compareAtPrice!.toString(), "BDT", numberLocale)}
+              </del>
             ) : null}
           </div>
+          {extraOptions > 0 ? (
+            <span className="font-mono text-[10.5px] font-medium text-[#7A8782]">
+              +{formatCount(extraOptions)} {isBn ? "অপশন" : "opts"}
+            </span>
+          ) : null}
+        </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-              href={`/shop/${product.slug}`}
+        <div className="flex items-center justify-between gap-2.5 border-t border-[#ECE8DE] pt-3 dark:border-slate-800">
+          <Link
+            className="inline-flex items-center gap-1 text-xs font-semibold !text-[#0C2E28] transition hover:!text-[#0D9488] dark:!text-teal-300"
+            href={`/shop/${product.slug}`}
+          >
+            <span>{isBn ? "বিস্তারিত" : "Details"}</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
+          <form action="/api/commerce/cart/add" className="m-0" method="post">
+            <input name="variantId" type="hidden" value={variant.id} />
+            <input name="quantity" type="hidden" value="1" />
+            <button
+              className="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-xs font-semibold !text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
+              disabled={stock <= 0}
+              style={{ color: "#ffffff", backgroundColor: stock <= 0 ? "#94a3b8" : "#0D9488" }}
+              type="submit"
             >
-              {isBn ? "বিস্তারিত" : "Details"}
-            </Link>
-
-            <form action="/api/commerce/cart/add" className="m-0" method="post">
-              <input name="variantId" type="hidden" value={variant.id} />
-              <input name="quantity" type="hidden" value="1" />
-              <button
-                className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={stock <= 0}
-                style={{ color: "#ffffff", backgroundColor: stock <= 0 ? "#94a3b8" : "#0D9488" }}
-                type="submit"
-              >
-                <Plus className="size-3.5" />
-                <span>{stock <= 0 ? (isBn ? "স্টক নেই" : "Sold out") : isBn ? "কার্টে যোগ" : "Add"}</span>
-              </button>
-            </form>
-          </div>
+              <Plus className="size-3.5" />
+              <span>{stock <= 0 ? (isBn ? "স্টক নেই" : "Sold out") : isBn ? "কার্টে যোগ" : "Add"}</span>
+            </button>
+          </form>
         </div>
       </div>
-    </Card>
+    </article>
   );
 }

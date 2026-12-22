@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { generateOrderCode } from "@/lib/commerce/code";
 import { couponDiscount, lineTotal, money } from "@/lib/commerce/money";
 import { applyStockDelta, availableStock } from "@/lib/commerce/stock";
@@ -152,6 +153,7 @@ export async function checkout(input: CheckoutInput) {
       if (lowStockItems.length > 0) {
         await notifyLowStockVariants(lowStockItems);
       }
+      invalidateCacheTags(CACHE_TAGS.commerceCatalog);
       return order;
     }
     catch (error) {
@@ -193,8 +195,20 @@ export async function adjustStock(input: { variantId: string; quantity: number; 
   if (result.alert) {
     await notifyLowStockVariants([result.alert]);
   }
+  invalidateCacheTags(CACHE_TAGS.commerceCatalog);
   return result.movement;
 }
+
+export type OrderTrackingPatch = {
+  courierName?: string | null;
+  trackingNumber?: string | null;
+  trackingUrl?: string | null;
+  estimatedDeliveryAt?: Date | null;
+  updateCourierName?: boolean;
+  updateTrackingNumber?: boolean;
+  updateTrackingUrl?: boolean;
+  updateEstimatedDeliveryAt?: boolean;
+};
 
 export async function transitionOrderStatus(input: {
   orderId: string;
@@ -202,8 +216,9 @@ export async function transitionOrderStatus(input: {
   actorId: string;
   note: string | null;
   customerUserId?: string;
+  tracking?: OrderTrackingPatch;
 }) {
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const order = await tx.commerceOrder.findFirst({
       where: {
         id: input.orderId,
@@ -249,6 +264,20 @@ export async function transitionOrderStatus(input: {
       }
     }
 
+    const trackingData: Prisma.CommerceOrderUncheckedUpdateInput = {};
+    if (input.tracking?.updateCourierName) {
+      trackingData.courierName = input.tracking.courierName ?? null;
+    }
+    if (input.tracking?.updateTrackingNumber) {
+      trackingData.trackingNumber = input.tracking.trackingNumber ?? null;
+    }
+    if (input.tracking?.updateTrackingUrl) {
+      trackingData.trackingUrl = input.tracking.trackingUrl ?? null;
+    }
+    if (input.tracking?.updateEstimatedDeliveryAt) {
+      trackingData.estimatedDeliveryAt = input.tracking.estimatedDeliveryAt ?? null;
+    }
+
     const now = new Date();
     const updated = await tx.commerceOrder.update({
       where: { id: order.id },
@@ -260,17 +289,91 @@ export async function transitionOrderStatus(input: {
         deliveredAt: input.nextStatus === "DELIVERED" ? now : order.deliveredAt,
         cancelledAt: input.nextStatus === "CANCELLED" ? now : order.cancelledAt,
         cancellationReason: input.nextStatus === "CANCELLED" ? input.note : order.cancellationReason,
+        ...trackingData,
       },
     });
+    const trackingSummary = [
+      input.tracking?.updateCourierName && input.tracking.courierName
+        ? `Courier: ${input.tracking.courierName}`
+        : null,
+      input.tracking?.updateTrackingNumber && input.tracking.trackingNumber
+        ? `Tracking #: ${input.tracking.trackingNumber}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const historyNote = [input.note, trackingSummary || null].filter(Boolean).join(" — ") || null;
+
     await tx.orderStatusHistory.create({
       data: {
         orderId: order.id,
         fromStatus: order.status,
         toStatus: input.nextStatus,
         actorId: input.actorId,
-        note: input.note,
+        note: historyNote,
       },
     });
     return { order: updated, changed: true, previousStatus: order.status };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+  if (result.changed && input.nextStatus === "CANCELLED") {
+    invalidateCacheTags(CACHE_TAGS.commerceCatalog);
+  }
+  return result;
+}
+
+export async function updateOrderTracking(input: {
+  orderId: string;
+  actorId: string;
+  courierName: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  estimatedDeliveryAt: Date | null;
+  note: string | null;
+}) {
+  return db.$transaction(async (tx) => {
+    const order = await tx.commerceOrder.findUnique({
+      where: { id: input.orderId },
+    });
+    if (!order) throw new CommerceError("Order was not found.");
+    if (order.status === "CANCELLED" || order.status === "REFUNDED") {
+      throw new CommerceError("Tracking cannot be updated on a cancelled or refunded order.");
+    }
+
+    const updated = await tx.commerceOrder.update({
+      where: { id: order.id },
+      data: {
+        courierName: input.courierName,
+        trackingNumber: input.trackingNumber,
+        trackingUrl: input.trackingUrl,
+        estimatedDeliveryAt: input.estimatedDeliveryAt,
+        updatedById: input.actorId,
+      },
+    });
+
+    const summaryParts = [
+      input.courierName ? `Courier: ${input.courierName}` : null,
+      input.trackingNumber ? `Tracking #: ${input.trackingNumber}` : null,
+      input.estimatedDeliveryAt
+        ? `Est. delivery: ${input.estimatedDeliveryAt.toISOString().slice(0, 10)}`
+        : null,
+    ].filter(Boolean);
+    const historyNote =
+      input.note ||
+      (summaryParts.length > 0
+        ? `Tracking updated (${summaryParts.join(" · ")})`
+        : "Shipment tracking details cleared.");
+
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId: order.id,
+        fromStatus: order.status,
+        toStatus: order.status,
+        actorId: input.actorId,
+        note: historyNote,
+      },
+    });
+
+    return { order: updated };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }

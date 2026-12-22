@@ -6,6 +6,8 @@ import { normalizeIdentifier } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeAdminReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
+import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
+import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 import { db } from "@/lib/db";
 
 const DUMMY_PASSWORD_HASH = "scrypt$32768$8$1$QNj8VGIqGMiHL_lR0fcfLw$gA-AoPtgVGRvQIHwygwwoVxicey2dQDzAy60QDBOF0d4pqUMmWtNzqT_QSrkSoEMd9IkZ68hWm0mJ6JTfjckcQ";
@@ -32,6 +34,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const ip = clientIp(request);
+    const activeBlock = await getActiveIpBlock(ip);
+    if (activeBlock.blocked) {
+      return NextResponse.redirect(
+        adminLoginUrl(`Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`, returnTo),
+        303,
+      );
+    }
     const throttleKey = `admin-login:${identifier}:${ip ?? "unknown"}`;
     const ipThrottleKey = ip ? `admin-login-ip:${ip}` : null;
     const [throttle, ipThrottle] = await Promise.all([
@@ -60,14 +69,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (!user || !passwordValid || !hasAdminRole) {
-      const [result, ipResult] = await Promise.all([
+      const [result, ipResult, autoBanResult] = await Promise.all([
         recordLoginFailure(throttleKey),
         ipThrottleKey
           ? recordLoginFailure(ipThrottleKey, authConfig.loginIpMaxAttempts)
           : Promise.resolve({ locked: false }),
+        ip
+          ? recordLoginFailure(`admin-login-autoban:${ip}`, IP_RATE_LIMITS.adminLoginIpAutoBlockThreshold)
+          : Promise.resolve({ locked: false }),
       ]);
       const agent = userAgent(request);
-      const locked = result.locked || ipResult.locked;
+      const locked = result.locked || ipResult.locked || autoBanResult.locked;
+      if ((ipResult.locked || autoBanResult.locked) && ip) {
+        await blockIpAddress({
+          ip,
+          reason: "Repeated failed admin login attempts (brute-force protection)",
+          source: "AUTO",
+          userAgent: agent,
+        });
+      }
       await writeAuditLog({
         action: "LOGIN_FAILED",
         targetType: "AdminLoginAttempt",
@@ -119,7 +139,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     const verified = Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);
-    const destination = authConfig.requireVerifiedContact && !verified
+    const otpActive = verified
+      ? false
+      : await isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE");
+    const destination = authConfig.requireVerifiedContact && otpActive && !verified
       ? `/verify?returnTo=${encodeURIComponent(returnTo)}`
       : returnTo;
     const response = NextResponse.redirect(new URL(destination, appOrigin()), 303);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { authDeliveryAvailable } from "@/lib/auth/delivery";
+import { enforceIpRateLimit, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import {
@@ -8,11 +9,29 @@ import {
   VerificationCooldownError,
 } from "@/lib/auth/verification";
 import { appUrl } from "@/lib/http/redirect";
+import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let selectedChannel: "email" | "phone" = "email";
   try {
     assertSameOrigin(request);
+    const ip = clientIp(request);
+    const agent = userAgent(request);
+    const rateLimit = await enforceIpRateLimit({
+      ip,
+      bucket: "resend",
+      maxAttempts: IP_RATE_LIMITS.resendMaxPerWindow,
+      blockReason: "Excessive OTP resend attempts",
+      userAgent: agent,
+    });
+    if (!rateLimit.allowed) {
+      const url = appUrl("/verify");
+      url.searchParams.set(
+        "error",
+        `Too many resend requests. Blocked for ${Math.max(1, Math.ceil(rateLimit.retryAfterSeconds / 60))} minute(s).`,
+      );
+      return NextResponse.redirect(url, 303);
+    }
     const form = await readForm(request);
     const requestedChannel = String(form.get("channel") ?? "");
     const session = await getCurrentSession();
@@ -23,10 +42,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
+    const phoneReady = (await isLiveOtpProviderConfigured("PHONE")) || authDeliveryAvailable("PHONE");
+    const emailReady = (await isLiveOtpProviderConfigured("EMAIL")) || authDeliveryAvailable("EMAIL");
+
     const { user } = session;
     if (requestedChannel === "phone" && user.phone && !user.phoneVerifiedAt) {
       selectedChannel = "phone";
-      if (!authDeliveryAvailable("PHONE")) {
+      if (!phoneReady) {
         const url = appUrl("/verify");
         url.searchParams.set("error", "Phone verification delivery is not configured. Use email verification or contact support.");
         url.searchParams.set("channel", selectedChannel);
@@ -40,7 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (requestedChannel === "email" && user.email && !user.emailVerifiedAt) {
       selectedChannel = "email";
-      if (!authDeliveryAvailable("EMAIL")) throw new Error("Email verification delivery is not configured.");
+      if (!emailReady) throw new Error("Email verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.email,
@@ -49,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (user.email && !user.emailVerifiedAt) {
       selectedChannel = "email";
-      if (!authDeliveryAvailable("EMAIL")) throw new Error("Email verification delivery is not configured.");
+      if (!emailReady) throw new Error("Email verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.email,
@@ -58,7 +80,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     } else if (user.phone && !user.phoneVerifiedAt) {
       selectedChannel = "phone";
-      if (!authDeliveryAvailable("PHONE")) throw new Error("Phone verification delivery is not configured.");
+      if (!phoneReady) throw new Error("Phone verification delivery is not configured.");
       await createVerificationChallenge({
         userId: user.id,
         target: user.phone,

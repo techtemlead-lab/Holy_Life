@@ -10,6 +10,7 @@ import {
   Globe,
   HardDrive,
   Lock,
+  Mail,
   Megaphone,
   RotateCcw,
   Save,
@@ -18,15 +19,18 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { MessagingProviderPanel } from "@/components/super-admin/messaging-provider-panel";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import type { RuntimeCacheStats } from "@/lib/cache/runtime-cache";
 import type { WebsiteBranding } from "@/lib/cms/types";
+import type { PublicMessagingProviderSettings } from "@/lib/messaging/provider-vault";
 import type {
   AnnouncementBannerTone,
   ApplicationRuntimeSettings,
 } from "@/lib/settings/runtime";
 
-export type SettingsTabId = "features" | "banner" | "branding" | "system";
+export type SettingsTabId = "features" | "messaging" | "banner" | "branding" | "system";
 
 export type SettingsAuditEntry = {
   id: string;
@@ -50,6 +54,7 @@ export type SettingsSystemSnapshot = {
 
 const TABS: Array<{ id: SettingsTabId; label: string; icon: typeof SlidersHorizontal }> = [
   { id: "features", label: "Feature switches", icon: SlidersHorizontal },
+  { id: "messaging", label: "Email & SMS / OTP", icon: Mail },
   { id: "banner", label: "Announcement banner", icon: Megaphone },
   { id: "branding", label: "Brand & clinic", icon: Building2 },
   { id: "system", label: "Control plane & audit", icon: ShieldCheck },
@@ -159,15 +164,42 @@ export function SuperAdminSettingsWorkspace({
   branding,
   system,
   auditLogs,
+  messagingProviders,
+  cacheStats,
 }: {
   initialTab: SettingsTabId;
   initialSettings: ApplicationRuntimeSettings;
   branding: WebsiteBranding;
   system: SettingsSystemSnapshot;
   auditLogs: SettingsAuditEntry[];
+  messagingProviders: PublicMessagingProviderSettings;
+  cacheStats: RuntimeCacheStats;
 }) {
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [liveCacheStats, setLiveCacheStats] = useState<RuntimeCacheStats>(cacheStats);
+  const [purgingCache, setPurgingCache] = useState(false);
+  const [cacheMessage, setCacheMessage] = useState<string | null>(null);
+
+  async function handlePurgeCache() {
+    setPurgingCache(true);
+    setCacheMessage(null);
+    try {
+      const res = await fetch("/api/super-admin/settings/cache", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        stats?: RuntimeCacheStats;
+      };
+      if (data.stats) setLiveCacheStats(data.stats);
+      setCacheMessage(data.ok ? data.message || "Cache cleared." : data.error || "Failed to clear cache.");
+    } catch {
+      setCacheMessage("Network error while purging cache.");
+    } finally {
+      setPurgingCache(false);
+    }
+  }
 
   // Feature switches state
   const [memberRegistration, setMemberRegistration] = useState(
@@ -207,10 +239,26 @@ export function SuperAdminSettingsWorkspace({
     initialSettings.announcementBannerCtaHref,
   );
 
-  // Brand logo preview
+  // Brand identity, logo & favicon preview
+  const [brandName, setBrandName] = useState(branding.name);
+  const [brandTagline, setBrandTagline] = useState(branding.tagline);
   const [logoUrl, setLogoUrl] = useState(
     branding.logoUrl?.trim() || "/holy-life-logo-hd.png",
   );
+  const [faviconUrl, setFaviconUrl] = useState(
+    branding.faviconUrl?.trim() || "/brand-mark.png",
+  );
+  const [logoFilePreview, setLogoFilePreview] = useState<string | null>(null);
+  const [faviconFilePreview, setFaviconFilePreview] = useState<string | null>(null);
+  const [resetLogo, setResetLogo] = useState(false);
+  const [resetFavicon, setResetFavicon] = useState(false);
+
+  const effectiveLogoPreview = resetLogo
+    ? "/holy-life-logo-hd.png"
+    : logoFilePreview || logoUrl || "/holy-life-logo-hd.png";
+  const effectiveFaviconPreview = resetFavicon
+    ? "/brand-mark.png"
+    : faviconFilePreview || faviconUrl || "/brand-mark.png";
 
   const activeToneMeta =
     BANNER_TONES.find((t) => t.id === bannerTone) ?? BANNER_TONES[0]!;
@@ -609,27 +657,46 @@ export function SuperAdminSettingsWorkspace({
         </form>
       ) : null}
 
-      {/* TAB 3: Brand, WhatsApp & Clinic Location */}
+      {/* TAB 3: Brand, Logo, Favicon, WhatsApp & Clinic Location */}
       {activeTab === "branding" ? (
-        <form action="/api/admin/website/settings" className="space-y-5" method="post">
+        <form action="/api/admin/website/settings" className="space-y-5" encType="multipart/form-data" method="post">
           <input name="returnTo" type="hidden" value="/super-admin/settings?tab=branding" />
+          <input name="resetLogo" type="hidden" value={resetLogo ? "true" : "false"} />
+          <input name="resetFavicon" type="hidden" value={resetFavicon ? "true" : "false"} />
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6 space-y-5">
             <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-2xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      alt={`${brandName || branding.name} logo preview`}
+                      className="h-full w-full object-contain"
+                      src={effectiveLogoPreview}
+                    />
+                  </div>
+                  <div>
+                    <strong className="block text-sm font-semibold text-foreground">
+                      {brandName || branding.name}
+                    </strong>
+                    <span className="block text-xs text-muted-foreground">
+                      {brandTagline || branding.tagline}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Browser tab favicon preview */}
+                <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-2xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    alt={`${branding.name} logo preview`}
-                    className="h-full w-full object-contain"
-                    src={logoUrl || "/holy-life-logo-hd.png"}
+                    alt={`${brandName || branding.name} favicon preview`}
+                    className="size-4 shrink-0 object-contain"
+                    src={effectiveFaviconPreview}
                   />
-                </div>
-                <div>
-                  <strong className="block text-sm font-semibold text-foreground">
-                    {branding.name}
-                  </strong>
-                  <span className="block text-xs text-muted-foreground">{branding.tagline}</span>
+                  <span className="max-w-[160px] truncate">
+                    {brandName || branding.name}
+                  </span>
                 </div>
               </div>
               <Badge
@@ -642,36 +709,121 @@ export function SuperAdminSettingsWorkspace({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-foreground">Brand name *</span>
+                <span className="text-xs font-semibold text-foreground">Website / Brand name *</span>
                 <input
                   className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                  defaultValue={branding.name}
                   maxLength={80}
                   name="name"
+                  onChange={(e) => setBrandName(e.currentTarget.value)}
                   required
+                  value={brandName}
                 />
               </label>
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-foreground">Tagline *</span>
                 <input
                   className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                  defaultValue={branding.tagline}
                   maxLength={120}
                   name="tagline"
+                  onChange={(e) => setBrandTagline(e.currentTarget.value)}
                   required
+                  value={brandTagline}
                 />
               </label>
-              <label className="block space-y-1.5 sm:col-span-2">
-                <span className="text-xs font-semibold text-foreground">Logo URL</span>
+
+              {/* Logo upload + URL */}
+              <div className="space-y-2 rounded-xl border border-border bg-muted/15 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">Website logo</span>
+                  <button
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+                    onClick={() => {
+                      setResetLogo(true);
+                      setLogoFilePreview(null);
+                      setLogoUrl("/holy-life-logo-hd.png");
+                    }}
+                    type="button"
+                  >
+                    Reset default
+                  </button>
+                </div>
                 <input
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 font-mono text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-800"
+                  name="logoFile"
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    if (file) {
+                      setResetLogo(false);
+                      setLogoFilePreview(URL.createObjectURL(file));
+                    } else {
+                      setLogoFilePreview(null);
+                    }
+                  }}
+                  type="file"
+                />
+                <input
+                  className="h-9 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                   maxLength={300}
                   name="logoUrl"
-                  onChange={(e) => setLogoUrl(e.currentTarget.value)}
+                  onChange={(e) => {
+                    setResetLogo(false);
+                    setLogoUrl(e.currentTarget.value);
+                  }}
                   placeholder="/holy-life-logo-hd.png or https://..."
                   value={logoUrl}
                 />
-              </label>
+                <p className="text-[11px] text-muted-foreground">
+                  Upload PNG/JPG/WEBP (max 2 MB) or enter a URL/path.
+                </p>
+              </div>
+
+              {/* Favicon upload + URL */}
+              <div className="space-y-2 rounded-xl border border-border bg-muted/15 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">Browser favicon</span>
+                  <button
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+                    onClick={() => {
+                      setResetFavicon(true);
+                      setFaviconFilePreview(null);
+                      setFaviconUrl("/brand-mark.png");
+                    }}
+                    type="button"
+                  >
+                    Reset default
+                  </button>
+                </div>
+                <input
+                  accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp,.ico"
+                  className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-800"
+                  name="faviconFile"
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    if (file) {
+                      setResetFavicon(false);
+                      setFaviconFilePreview(URL.createObjectURL(file));
+                    } else {
+                      setFaviconFilePreview(null);
+                    }
+                  }}
+                  type="file"
+                />
+                <input
+                  className="h-9 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  maxLength={300}
+                  name="faviconUrl"
+                  onChange={(e) => {
+                    setResetFavicon(false);
+                    setFaviconUrl(e.currentTarget.value);
+                  }}
+                  placeholder="/brand-mark.png or https://..."
+                  value={faviconUrl}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Upload PNG/ICO/JPG/WEBP (max 1 MB) or enter a URL/path.
+                </p>
+              </div>
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-foreground">Support email *</span>
                 <input
@@ -817,6 +969,56 @@ export function SuperAdminSettingsWorkspace({
             })}
           </div>
 
+          {/* Runtime Cache Control */}
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-foreground">Runtime query cache</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Bounded in-memory cache with automatic write invalidation for CMS, navigation, doctors, shop catalog, and courses.
+                </p>
+              </div>
+              <button
+                className="ui-button ui-button-secondary inline-flex items-center gap-1.5"
+                disabled={purgingCache}
+                onClick={() => void handlePurgeCache()}
+                type="button"
+              >
+                <RotateCcw className="size-3.5" />
+                {purgingCache ? "Purging..." : "Purge cache"}
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-border bg-muted/25 px-3.5 py-3">
+                <span className="block text-[11px] font-medium text-muted-foreground">Cached entries</span>
+                <strong className="mt-0.5 block text-sm font-bold text-foreground tabular-nums">
+                  {liveCacheStats.entries} / {liveCacheStats.maxEntries}
+                </strong>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/25 px-3.5 py-3">
+                <span className="block text-[11px] font-medium text-muted-foreground">Hit rate</span>
+                <strong className="mt-0.5 block text-sm font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
+                  {liveCacheStats.hitRatePercent}%
+                </strong>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/25 px-3.5 py-3">
+                <span className="block text-[11px] font-medium text-muted-foreground">Hits / misses</span>
+                <strong className="mt-0.5 block text-sm font-bold text-foreground tabular-nums">
+                  {liveCacheStats.hits} / {liveCacheStats.misses}
+                </strong>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/25 px-3.5 py-3">
+                <span className="block text-[11px] font-medium text-muted-foreground">Invalidations</span>
+                <strong className="mt-0.5 block text-sm font-bold text-foreground tabular-nums">
+                  {liveCacheStats.invalidations}
+                </strong>
+              </div>
+            </div>
+            {cacheMessage ? (
+              <p className="mt-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">{cacheMessage}</p>
+            ) : null}
+          </div>
+
           {/* Runtime Posture Snapshot */}
           <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6">
             <h2 className="text-base font-bold text-foreground">Platform runtime posture</h2>
@@ -904,6 +1106,10 @@ export function SuperAdminSettingsWorkspace({
             </div>
           </div>
         </div>
+      ) : null}
+
+      {activeTab === "messaging" ? (
+        <MessagingProviderPanel initial={messagingProviders} />
       ) : null}
     </div>
   );

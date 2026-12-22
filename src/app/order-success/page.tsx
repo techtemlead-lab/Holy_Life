@@ -73,7 +73,15 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
               : uiText(locale, "orderSuccess.fallbackDescription")}
           </p>
           <div className="commerce-success-actions commerce-order-success-actions">
-            <Link className="ui-button ui-button-primary" href="/dashboard/shopping/orders">{uiText(locale, "orderSuccess.viewOrders")}</Link>
+            {order ? (
+              <Link
+                className="ui-button ui-button-primary"
+                href={`/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}#tracking`}
+              >
+                {locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
+              </Link>
+            ) : null}
+            <Link className={order ? "ui-button ui-button-secondary" : "ui-button ui-button-primary"} href="/dashboard/shopping/orders">{uiText(locale, "orderSuccess.viewOrders")}</Link>
             <Link className="ui-button ui-button-secondary" href="/shop">{uiText(locale, "orderSuccess.continueShopping")}</Link>
           </div>
         </section>

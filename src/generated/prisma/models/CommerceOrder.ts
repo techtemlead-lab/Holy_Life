@@ -65,6 +65,10 @@ export type CommerceOrderMinAggregateOutputType = {
   customerEmail: string | null
   customerNote: string | null
   adminNote: string | null
+  courierName: string | null
+  trackingNumber: string | null
+  trackingUrl: string | null
+  estimatedDeliveryAt: Date | null
   confirmedAt: Date | null
   shippedAt: Date | null
   deliveredAt: Date | null
@@ -98,6 +102,10 @@ export type CommerceOrderMaxAggregateOutputType = {
   customerEmail: string | null
   customerNote: string | null
   adminNote: string | null
+  courierName: string | null
+  trackingNumber: string | null
+  trackingUrl: string | null
+  estimatedDeliveryAt: Date | null
   confirmedAt: Date | null
   shippedAt: Date | null
   deliveredAt: Date | null
@@ -132,6 +140,10 @@ export type CommerceOrderCountAggregateOutputType = {
   shippingAddress: number
   customerNote: number
   adminNote: number
+  courierName: number
+  trackingNumber: number
+  trackingUrl: number
+  estimatedDeliveryAt: number
   confirmedAt: number
   shippedAt: number
   deliveredAt: number
@@ -183,6 +195,10 @@ export type CommerceOrderMinAggregateInputType = {
   customerEmail?: true
   customerNote?: true
   adminNote?: true
+  courierName?: true
+  trackingNumber?: true
+  trackingUrl?: true
+  estimatedDeliveryAt?: true
   confirmedAt?: true
   shippedAt?: true
   deliveredAt?: true
@@ -216,6 +232,10 @@ export type CommerceOrderMaxAggregateInputType = {
   customerEmail?: true
   customerNote?: true
   adminNote?: true
+  courierName?: true
+  trackingNumber?: true
+  trackingUrl?: true
+  estimatedDeliveryAt?: true
   confirmedAt?: true
   shippedAt?: true
   deliveredAt?: true
@@ -250,6 +270,10 @@ export type CommerceOrderCountAggregateInputType = {
   shippingAddress?: true
   customerNote?: true
   adminNote?: true
+  courierName?: true
+  trackingNumber?: true
+  trackingUrl?: true
+  estimatedDeliveryAt?: true
   confirmedAt?: true
   shippedAt?: true
   deliveredAt?: true
@@ -371,6 +395,10 @@ export type CommerceOrderGroupByOutputType = {
   shippingAddress: runtime.JsonValue
   customerNote: string | null
   adminNote: string | null
+  courierName: string | null
+  trackingNumber: string | null
+  trackingUrl: string | null
+  estimatedDeliveryAt: Date | null
   confirmedAt: Date | null
   shippedAt: Date | null
   deliveredAt: Date | null
@@ -428,6 +456,10 @@ export type CommerceOrderWhereInput = {
   shippingAddress?: Prisma.JsonFilter<"CommerceOrder">
   customerNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
   adminNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  courierName?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingNumber?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingUrl?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   confirmedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
@@ -472,6 +504,10 @@ export type CommerceOrderOrderByWithRelationInput = {
   shippingAddress?: Prisma.SortOrder
   customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  courierName?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedDeliveryAt?: Prisma.SortOrderInput | Prisma.SortOrder
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -519,6 +555,10 @@ export type CommerceOrderWhereUniqueInput = Prisma.AtLeast<{
   shippingAddress?: Prisma.JsonFilter<"CommerceOrder">
   customerNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
   adminNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  courierName?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingNumber?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingUrl?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   confirmedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
@@ -563,6 +603,10 @@ export type CommerceOrderOrderByWithAggregationInput = {
   shippingAddress?: Prisma.SortOrder
   customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  courierName?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedDeliveryAt?: Prisma.SortOrderInput | Prisma.SortOrder
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -605,6 +649,10 @@ export type CommerceOrderScalarWhereWithAggregatesInput = {
   shippingAddress?: Prisma.JsonWithAggregatesFilter<"CommerceOrder">
   customerNote?: Prisma.StringNullableWithAggregatesFilter<"CommerceOrder"> | string | null
   adminNote?: Prisma.StringNullableWithAggregatesFilter<"CommerceOrder"> | string | null
+  courierName?: Prisma.StringNullableWithAggregatesFilter<"CommerceOrder"> | string | null
+  trackingNumber?: Prisma.StringNullableWithAggregatesFilter<"CommerceOrder"> | string | null
+  trackingUrl?: Prisma.StringNullableWithAggregatesFilter<"CommerceOrder"> | string | null
+  estimatedDeliveryAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommerceOrder"> | Date | string | null
   confirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommerceOrder"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommerceOrder"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommerceOrder"> | Date | string | null
@@ -635,6 +683,10 @@ export type CommerceOrderCreateInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -678,6 +730,10 @@ export type CommerceOrderUncheckedCreateInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -713,6 +769,10 @@ export type CommerceOrderUpdateInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -756,6 +816,10 @@ export type CommerceOrderUncheckedUpdateInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -795,6 +859,10 @@ export type CommerceOrderCreateManyInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -825,6 +893,10 @@ export type CommerceOrderUpdateManyMutationInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -858,6 +930,10 @@ export type CommerceOrderUncheckedUpdateManyInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -907,6 +983,10 @@ export type CommerceOrderCountOrderByAggregateInput = {
   shippingAddress?: Prisma.SortOrder
   customerNote?: Prisma.SortOrder
   adminNote?: Prisma.SortOrder
+  courierName?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  trackingUrl?: Prisma.SortOrder
+  estimatedDeliveryAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
@@ -948,6 +1028,10 @@ export type CommerceOrderMaxOrderByAggregateInput = {
   customerEmail?: Prisma.SortOrder
   customerNote?: Prisma.SortOrder
   adminNote?: Prisma.SortOrder
+  courierName?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  trackingUrl?: Prisma.SortOrder
+  estimatedDeliveryAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
@@ -981,6 +1065,10 @@ export type CommerceOrderMinOrderByAggregateInput = {
   customerEmail?: Prisma.SortOrder
   customerNote?: Prisma.SortOrder
   adminNote?: Prisma.SortOrder
+  courierName?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  trackingUrl?: Prisma.SortOrder
+  estimatedDeliveryAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
@@ -1311,6 +1399,10 @@ export type CommerceOrderCreateWithoutUserInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1352,6 +1444,10 @@ export type CommerceOrderUncheckedCreateWithoutUserInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1397,6 +1493,10 @@ export type CommerceOrderCreateWithoutUpdatedByInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1439,6 +1539,10 @@ export type CommerceOrderUncheckedCreateWithoutUpdatedByInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1506,6 +1610,10 @@ export type CommerceOrderScalarWhereInput = {
   shippingAddress?: Prisma.JsonFilter<"CommerceOrder">
   customerNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
   adminNote?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  courierName?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingNumber?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  trackingUrl?: Prisma.StringNullableFilter<"CommerceOrder"> | string | null
+  estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   confirmedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"CommerceOrder"> | Date | string | null
@@ -1552,6 +1660,10 @@ export type CommerceOrderCreateWithoutAddressInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1593,6 +1705,10 @@ export type CommerceOrderUncheckedCreateWithoutAddressInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1654,6 +1770,10 @@ export type CommerceOrderCreateWithoutShippingMethodInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1695,6 +1815,10 @@ export type CommerceOrderUncheckedCreateWithoutShippingMethodInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1756,6 +1880,10 @@ export type CommerceOrderCreateWithoutCouponInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1797,6 +1925,10 @@ export type CommerceOrderUncheckedCreateWithoutCouponInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1858,6 +1990,10 @@ export type CommerceOrderCreateWithoutCouponRedemptionInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1900,6 +2036,10 @@ export type CommerceOrderUncheckedCreateWithoutCouponRedemptionInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -1950,6 +2090,10 @@ export type CommerceOrderUpdateWithoutCouponRedemptionInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1992,6 +2136,10 @@ export type CommerceOrderUncheckedUpdateWithoutCouponRedemptionInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2026,6 +2174,10 @@ export type CommerceOrderCreateWithoutItemsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2068,6 +2220,10 @@ export type CommerceOrderUncheckedCreateWithoutItemsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2118,6 +2274,10 @@ export type CommerceOrderUpdateWithoutItemsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2160,6 +2320,10 @@ export type CommerceOrderUncheckedUpdateWithoutItemsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2194,6 +2358,10 @@ export type CommerceOrderCreateWithoutStatusHistoryInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2236,6 +2404,10 @@ export type CommerceOrderUncheckedCreateWithoutStatusHistoryInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2286,6 +2458,10 @@ export type CommerceOrderUpdateWithoutStatusHistoryInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2328,6 +2504,10 @@ export type CommerceOrderUncheckedUpdateWithoutStatusHistoryInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2362,6 +2542,10 @@ export type CommerceOrderCreateWithoutRefundRequestsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2404,6 +2588,10 @@ export type CommerceOrderUncheckedCreateWithoutRefundRequestsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2454,6 +2642,10 @@ export type CommerceOrderUpdateWithoutRefundRequestsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2496,6 +2688,10 @@ export type CommerceOrderUncheckedUpdateWithoutRefundRequestsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2530,6 +2726,10 @@ export type CommerceOrderCreateWithoutReviewsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2572,6 +2772,10 @@ export type CommerceOrderUncheckedCreateWithoutReviewsInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2622,6 +2826,10 @@ export type CommerceOrderUpdateWithoutReviewsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2664,6 +2872,10 @@ export type CommerceOrderUncheckedUpdateWithoutReviewsInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2701,6 +2913,10 @@ export type CommerceOrderCreateManyUserInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2735,6 +2951,10 @@ export type CommerceOrderCreateManyUpdatedByInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -2764,6 +2984,10 @@ export type CommerceOrderUpdateWithoutUserInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2805,6 +3029,10 @@ export type CommerceOrderUncheckedUpdateWithoutUserInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2843,6 +3071,10 @@ export type CommerceOrderUncheckedUpdateManyWithoutUserInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2873,6 +3105,10 @@ export type CommerceOrderUpdateWithoutUpdatedByInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2915,6 +3151,10 @@ export type CommerceOrderUncheckedUpdateWithoutUpdatedByInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2953,6 +3193,10 @@ export type CommerceOrderUncheckedUpdateManyWithoutUpdatedByInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2985,6 +3229,10 @@ export type CommerceOrderCreateManyAddressInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -3015,6 +3263,10 @@ export type CommerceOrderUpdateWithoutAddressInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3056,6 +3308,10 @@ export type CommerceOrderUncheckedUpdateWithoutAddressInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3094,6 +3350,10 @@ export type CommerceOrderUncheckedUpdateManyWithoutAddressInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3127,6 +3387,10 @@ export type CommerceOrderCreateManyShippingMethodInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -3157,6 +3421,10 @@ export type CommerceOrderUpdateWithoutShippingMethodInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3198,6 +3466,10 @@ export type CommerceOrderUncheckedUpdateWithoutShippingMethodInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3236,6 +3508,10 @@ export type CommerceOrderUncheckedUpdateManyWithoutShippingMethodInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3269,6 +3545,10 @@ export type CommerceOrderCreateManyCouponInput = {
   shippingAddress: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: string | null
   adminNote?: string | null
+  courierName?: string | null
+  trackingNumber?: string | null
+  trackingUrl?: string | null
+  estimatedDeliveryAt?: Date | string | null
   confirmedAt?: Date | string | null
   shippedAt?: Date | string | null
   deliveredAt?: Date | string | null
@@ -3299,6 +3579,10 @@ export type CommerceOrderUpdateWithoutCouponInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3340,6 +3624,10 @@ export type CommerceOrderUncheckedUpdateWithoutCouponInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3378,6 +3666,10 @@ export type CommerceOrderUncheckedUpdateManyWithoutCouponInput = {
   shippingAddress?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3470,6 +3762,10 @@ export type CommerceOrderSelect<ExtArgs extends runtime.Types.Extensions.Interna
   shippingAddress?: boolean
   customerNote?: boolean
   adminNote?: boolean
+  courierName?: boolean
+  trackingNumber?: boolean
+  trackingUrl?: boolean
+  estimatedDeliveryAt?: boolean
   confirmedAt?: boolean
   shippedAt?: boolean
   deliveredAt?: boolean
@@ -3515,6 +3811,10 @@ export type CommerceOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   shippingAddress?: boolean
   customerNote?: boolean
   adminNote?: boolean
+  courierName?: boolean
+  trackingNumber?: boolean
+  trackingUrl?: boolean
+  estimatedDeliveryAt?: boolean
   confirmedAt?: boolean
   shippedAt?: boolean
   deliveredAt?: boolean
@@ -3554,6 +3854,10 @@ export type CommerceOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   shippingAddress?: boolean
   customerNote?: boolean
   adminNote?: boolean
+  courierName?: boolean
+  trackingNumber?: boolean
+  trackingUrl?: boolean
+  estimatedDeliveryAt?: boolean
   confirmedAt?: boolean
   shippedAt?: boolean
   deliveredAt?: boolean
@@ -3593,6 +3897,10 @@ export type CommerceOrderSelectScalar = {
   shippingAddress?: boolean
   customerNote?: boolean
   adminNote?: boolean
+  courierName?: boolean
+  trackingNumber?: boolean
+  trackingUrl?: boolean
+  estimatedDeliveryAt?: boolean
   confirmedAt?: boolean
   shippedAt?: boolean
   deliveredAt?: boolean
@@ -3603,7 +3911,7 @@ export type CommerceOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CommerceOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "checkoutKey" | "userId" | "addressId" | "shippingMethodId" | "couponId" | "status" | "paymentStatus" | "paymentMethod" | "manualPaymentReference" | "subtotal" | "discountTotal" | "shippingTotal" | "taxTotal" | "grandTotal" | "currency" | "customerName" | "customerPhone" | "customerEmail" | "shippingAddress" | "customerNote" | "adminNote" | "confirmedAt" | "shippedAt" | "deliveredAt" | "cancelledAt" | "cancellationReason" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commerceOrder"]>
+export type CommerceOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "checkoutKey" | "userId" | "addressId" | "shippingMethodId" | "couponId" | "status" | "paymentStatus" | "paymentMethod" | "manualPaymentReference" | "subtotal" | "discountTotal" | "shippingTotal" | "taxTotal" | "grandTotal" | "currency" | "customerName" | "customerPhone" | "customerEmail" | "shippingAddress" | "customerNote" | "adminNote" | "courierName" | "trackingNumber" | "trackingUrl" | "estimatedDeliveryAt" | "confirmedAt" | "shippedAt" | "deliveredAt" | "cancelledAt" | "cancellationReason" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commerceOrder"]>
 export type CommerceOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   address?: boolean | Prisma.CommerceOrder$addressArgs<ExtArgs>
@@ -3670,6 +3978,10 @@ export type $CommerceOrderPayload<ExtArgs extends runtime.Types.Extensions.Inter
     shippingAddress: runtime.JsonValue
     customerNote: string | null
     adminNote: string | null
+    courierName: string | null
+    trackingNumber: string | null
+    trackingUrl: string | null
+    estimatedDeliveryAt: Date | null
     confirmedAt: Date | null
     shippedAt: Date | null
     deliveredAt: Date | null
@@ -4134,6 +4446,10 @@ export interface CommerceOrderFieldRefs {
   readonly shippingAddress: Prisma.FieldRef<"CommerceOrder", 'Json'>
   readonly customerNote: Prisma.FieldRef<"CommerceOrder", 'String'>
   readonly adminNote: Prisma.FieldRef<"CommerceOrder", 'String'>
+  readonly courierName: Prisma.FieldRef<"CommerceOrder", 'String'>
+  readonly trackingNumber: Prisma.FieldRef<"CommerceOrder", 'String'>
+  readonly trackingUrl: Prisma.FieldRef<"CommerceOrder", 'String'>
+  readonly estimatedDeliveryAt: Prisma.FieldRef<"CommerceOrder", 'DateTime'>
   readonly confirmedAt: Prisma.FieldRef<"CommerceOrder", 'DateTime'>
   readonly shippedAt: Prisma.FieldRef<"CommerceOrder", 'DateTime'>
   readonly deliveredAt: Prisma.FieldRef<"CommerceOrder", 'DateTime'>

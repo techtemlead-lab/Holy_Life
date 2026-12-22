@@ -62,6 +62,7 @@ export const ModelName = {
   Session: 'Session',
   VerificationChallenge: 'VerificationChallenge',
   LoginThrottle: 'LoginThrottle',
+  BlockedIp: 'BlockedIp',
   NavigationItem: 'NavigationItem',
   WebsitePage: 'WebsitePage',
   WebsiteSection: 'WebsiteSection',
@@ -141,7 +142,14 @@ export const ModelName = {
   SavedItem: 'SavedItem',
   PaymentAccount: 'PaymentAccount',
   PaymentTransaction: 'PaymentTransaction',
-  PaymentGatewayAttempt: 'PaymentGatewayAttempt'
+  PaymentGatewayAttempt: 'PaymentGatewayAttempt',
+  DoctorFeeRule: 'DoctorFeeRule',
+  PaymentAccountAdjustment: 'PaymentAccountAdjustment',
+  DoctorCommissionRule: 'DoctorCommissionRule',
+  DoctorPayout: 'DoctorPayout',
+  FinanceRefundRequest: 'FinanceRefundRequest',
+  ClinicExpense: 'ClinicExpense',
+  DailyCashRegister: 'DailyCashRegister'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -329,6 +337,21 @@ export const LoginThrottleScalarFieldEnum = {
 } as const
 
 export type LoginThrottleScalarFieldEnum = (typeof LoginThrottleScalarFieldEnum)[keyof typeof LoginThrottleScalarFieldEnum]
+
+
+export const BlockedIpScalarFieldEnum = {
+  id: 'id',
+  ipAddress: 'ipAddress',
+  reason: 'reason',
+  source: 'source',
+  hitCount: 'hitCount',
+  blockedUntil: 'blockedUntil',
+  blockedById: 'blockedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BlockedIpScalarFieldEnum = (typeof BlockedIpScalarFieldEnum)[keyof typeof BlockedIpScalarFieldEnum]
 
 
 export const NavigationItemScalarFieldEnum = {
@@ -1100,6 +1123,10 @@ export const CommerceOrderScalarFieldEnum = {
   shippingAddress: 'shippingAddress',
   customerNote: 'customerNote',
   adminNote: 'adminNote',
+  courierName: 'courierName',
+  trackingNumber: 'trackingNumber',
+  trackingUrl: 'trackingUrl',
+  estimatedDeliveryAt: 'estimatedDeliveryAt',
   confirmedAt: 'confirmedAt',
   shippedAt: 'shippedAt',
   deliveredAt: 'deliveredAt',
@@ -1820,6 +1847,9 @@ export const PaymentTransactionScalarFieldEnum = {
   submittedById: 'submittedById',
   verifiedById: 'verifiedById',
   verifiedAt: 'verifiedAt',
+  voidedById: 'voidedById',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
   gatewayAttemptId: 'gatewayAttemptId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1857,6 +1887,162 @@ export const PaymentGatewayAttemptScalarFieldEnum = {
 } as const
 
 export type PaymentGatewayAttemptScalarFieldEnum = (typeof PaymentGatewayAttemptScalarFieldEnum)[keyof typeof PaymentGatewayAttemptScalarFieldEnum]
+
+
+export const DoctorFeeRuleScalarFieldEnum = {
+  id: 'id',
+  doctorId: 'doctorId',
+  feeType: 'feeType',
+  label: 'label',
+  amount: 'amount',
+  currency: 'currency',
+  isActive: 'isActive',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DoctorFeeRuleScalarFieldEnum = (typeof DoctorFeeRuleScalarFieldEnum)[keyof typeof DoctorFeeRuleScalarFieldEnum]
+
+
+export const PaymentAccountAdjustmentScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  kind: 'kind',
+  label: 'label',
+  chargeCategory: 'chargeCategory',
+  discountMode: 'discountMode',
+  discountValue: 'discountValue',
+  amount: 'amount',
+  couponCode: 'couponCode',
+  reason: 'reason',
+  isVoided: 'isVoided',
+  voidedAt: 'voidedAt',
+  voidedById: 'voidedById',
+  voidReason: 'voidReason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentAccountAdjustmentScalarFieldEnum = (typeof PaymentAccountAdjustmentScalarFieldEnum)[keyof typeof PaymentAccountAdjustmentScalarFieldEnum]
+
+
+export const DoctorCommissionRuleScalarFieldEnum = {
+  id: 'id',
+  doctorId: 'doctorId',
+  ruleType: 'ruleType',
+  clinicShareValue: 'clinicShareValue',
+  onlineClinicShareValue: 'onlineClinicShareValue',
+  notes: 'notes',
+  isActive: 'isActive',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DoctorCommissionRuleScalarFieldEnum = (typeof DoctorCommissionRuleScalarFieldEnum)[keyof typeof DoctorCommissionRuleScalarFieldEnum]
+
+
+export const DoctorPayoutScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  doctorId: 'doctorId',
+  amount: 'amount',
+  currency: 'currency',
+  method: 'method',
+  accountDetails: 'accountDetails',
+  transferDate: 'transferDate',
+  transactionRef: 'transactionRef',
+  status: 'status',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  note: 'note',
+  createdById: 'createdById',
+  processedById: 'processedById',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DoctorPayoutScalarFieldEnum = (typeof DoctorPayoutScalarFieldEnum)[keyof typeof DoctorPayoutScalarFieldEnum]
+
+
+export const FinanceRefundRequestScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  accountId: 'accountId',
+  appointmentId: 'appointmentId',
+  requestedAmount: 'requestedAmount',
+  approvedAmount: 'approvedAmount',
+  policyRule: 'policyRule',
+  cancelledBy: 'cancelledBy',
+  reason: 'reason',
+  status: 'status',
+  refundMethod: 'refundMethod',
+  transactionReference: 'transactionReference',
+  reviewNote: 'reviewNote',
+  requestedById: 'requestedById',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  refundedById: 'refundedById',
+  refundedAt: 'refundedAt',
+  paymentTransactionId: 'paymentTransactionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FinanceRefundRequestScalarFieldEnum = (typeof FinanceRefundRequestScalarFieldEnum)[keyof typeof FinanceRefundRequestScalarFieldEnum]
+
+
+export const ClinicExpenseScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  category: 'category',
+  title: 'title',
+  vendor: 'vendor',
+  amount: 'amount',
+  currency: 'currency',
+  paymentMethod: 'paymentMethod',
+  expenseDate: 'expenseDate',
+  referenceNo: 'referenceNo',
+  note: 'note',
+  isVoided: 'isVoided',
+  voidedAt: 'voidedAt',
+  voidedById: 'voidedById',
+  voidReason: 'voidReason',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicExpenseScalarFieldEnum = (typeof ClinicExpenseScalarFieldEnum)[keyof typeof ClinicExpenseScalarFieldEnum]
+
+
+export const DailyCashRegisterScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  registerDate: 'registerDate',
+  cashierUserId: 'cashierUserId',
+  openingCash: 'openingCash',
+  systemCashCollected: 'systemCashCollected',
+  systemPosCollected: 'systemPosCollected',
+  systemMfsCollected: 'systemMfsCollected',
+  cashExpenses: 'cashExpenses',
+  cashRefunds: 'cashRefunds',
+  expectedClosingCash: 'expectedClosingCash',
+  countedClosingCash: 'countedClosingCash',
+  variance: 'variance',
+  handoverTo: 'handoverTo',
+  handoverNote: 'handoverNote',
+  status: 'status',
+  closedAt: 'closedAt',
+  verifiedById: 'verifiedById',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyCashRegisterScalarFieldEnum = (typeof DailyCashRegisterScalarFieldEnum)[keyof typeof DailyCashRegisterScalarFieldEnum]
 
 
 export const SortOrder = {

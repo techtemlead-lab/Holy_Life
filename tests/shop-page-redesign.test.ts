@@ -15,7 +15,6 @@ test("Healthy Shop page delivers modern shadcn storefront with category pills, s
   assert.match(page, /AutoFilterForm/);
   assert.match(page, /name="sort"/);
   assert.match(page, /name="stock"/);
-  assert.match(page, /\/home\/service-shop\.jpg/);
   assert.match(page, /Verified Inventory & Stock/);
   assert.match(page, /1-Page Official A4 Invoices/);
   assert.doesNotMatch(page, /commerce\.shopTitle/);

@@ -5,6 +5,7 @@ import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-butto
 import { requirePermission } from "@/lib/auth/authorization";
 import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
 import { formatMoney } from "@/lib/commerce/money";
+import { hasPermission } from "@/lib/auth/session";
 import {
   availableOrderTransitions,
   availableRefundTransitions,
@@ -12,6 +13,7 @@ import {
   type CommerceOrderState,
   type RefundState,
 } from "@/lib/commerce/status";
+import { COMMON_COURIERS, formatDateInputValue } from "@/lib/commerce/tracking";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +63,7 @@ export default async function Page({
 }) {
   const session = await requirePermission("commerce.orders.order.view", "/admin/commerce/orders");
   const canViewFinance = canFinanceDomainAction(session.user, "COMMERCE", "view");
+  const canUpdateStatus = hasPermission(session.user, "commerce.orders.order.update-status");
   const { orderId } = await params;
   const query = await searchParams;
 
@@ -100,6 +103,9 @@ export default async function Page({
 
   const orderState = order.status as CommerceOrderState;
   const orderTransitions = availableOrderTransitions(orderState).filter((status) => status !== "REFUNDED");
+  const canEditTracking =
+    canUpdateStatus && orderState !== "CANCELLED" && orderState !== "REFUNDED";
+  const estimatedDeliveryValue = formatDateInputValue(order.estimatedDeliveryAt);
   const netPaid = paymentAccount
     ? Math.max(0, Number(paymentAccount.paidAmount) - Number(paymentAccount.refundedAmount))
     : null;
@@ -135,6 +141,7 @@ export default async function Page({
               contextType="ORDER"
               returnTo={`/admin/commerce/orders/${order.id}`}
             />
+            <Link className="ui-button ui-button-secondary" href={`/track-order?code=${encodeURIComponent(order.code)}`}>Track view</Link>
             <Link className="ui-button ui-button-secondary" href="/admin/commerce/orders">Back</Link>
             <Link className="ui-button ui-button-primary" href={`/admin/commerce/orders/${order.id}/invoice`}>Invoice</Link>
           </div>
@@ -261,8 +268,13 @@ export default async function Page({
               </div>
             </div>
 
-            {orderTransitions.length > 0 ? (
+            {orderTransitions.length > 0 && canUpdateStatus ? (
               <form action={`/api/admin/commerce/orders/${order.id}/status`} method="post">
+                <datalist id="holy-life-couriers">
+                  {COMMON_COURIERS.map((courier) => (
+                    <option key={courier} value={courier} />
+                  ))}
+                </datalist>
                 <label>
                   Next status
                   <select defaultValue="" name="status" required>
@@ -272,13 +284,52 @@ export default async function Page({
                     ))}
                   </select>
                 </label>
-                <input maxLength={500} name="note" placeholder="Operational note" />
+                <input maxLength={500} name="note" placeholder="Operational / customer-visible note" />
+                <details className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-xs">
+                  <summary className="cursor-pointer font-semibold text-slate-700">
+                    Attach courier &amp; tracking (optional)
+                  </summary>
+                  <div className="mt-2.5 grid gap-2">
+                    <input
+                      defaultValue={order.courierName ?? ""}
+                      list="holy-life-couriers"
+                      maxLength={120}
+                      name="courierName"
+                      placeholder="Courier name (e.g. Steadfast Courier)"
+                    />
+                    <input
+                      defaultValue={order.trackingNumber ?? ""}
+                      maxLength={120}
+                      name="trackingNumber"
+                      placeholder="Tracking number / consignment ID"
+                    />
+                    <input
+                      defaultValue={order.trackingUrl ?? ""}
+                      maxLength={500}
+                      name="trackingUrl"
+                      placeholder="Tracking URL (https://...)"
+                      type="url"
+                    />
+                    <label className="grid gap-1 text-[11px] font-medium text-slate-600">
+                      Estimated delivery date
+                      <input
+                        defaultValue={estimatedDeliveryValue}
+                        name="estimatedDeliveryAt"
+                        type="date"
+                      />
+                    </label>
+                  </div>
+                </details>
                 <button className="ui-button ui-button-primary" type="submit">Update status</button>
               </form>
             ) : (
               <div className="commerce-terminal-state" role="status">
-                <strong>Workflow closed</strong>
-                <span>{terminalOrderCopy(orderState)}</span>
+                <strong>{orderTransitions.length > 0 ? "Read-only access" : "Workflow closed"}</strong>
+                <span>
+                  {orderTransitions.length > 0
+                    ? "Order status update permission is required to change status."
+                    : terminalOrderCopy(orderState)}
+                </span>
               </div>
             )}
 
@@ -358,6 +409,95 @@ export default async function Page({
                   <p>{order.customerNote}</p>
                 </div>
               ) : null}
+
+              <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    Shipment &amp; courier tracking
+                  </strong>
+                  {order.trackingUrl ? (
+                    <a
+                      className="text-xs font-semibold text-teal-700 hover:underline"
+                      href={order.trackingUrl}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Open courier link
+                    </a>
+                  ) : null}
+                </div>
+
+                <dl className="commerce-delivery-grid">
+                  <div>
+                    <dt>Courier</dt>
+                    <dd>{order.courierName || "Not assigned"}</dd>
+                  </div>
+                  <div>
+                    <dt>Tracking #</dt>
+                    <dd>{order.trackingNumber || "Not added"}</dd>
+                  </div>
+                  <div>
+                    <dt>Est. delivery</dt>
+                    <dd>
+                      {order.estimatedDeliveryAt
+                        ? order.estimatedDeliveryAt.toLocaleDateString("en-BD", {
+                            dateStyle: "medium",
+                            timeZone: "Asia/Dhaka",
+                          })
+                        : "Not set"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {canEditTracking ? (
+                  <form
+                    action={`/api/admin/commerce/orders/${order.id}/status`}
+                    className="grid gap-2 pt-2"
+                    method="post"
+                  >
+                    <input name="intent" type="hidden" value="tracking" />
+                    <input
+                      className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                      defaultValue={order.courierName ?? ""}
+                      list="holy-life-couriers"
+                      maxLength={120}
+                      name="courierName"
+                      placeholder="Courier name"
+                    />
+                    <input
+                      className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                      defaultValue={order.trackingNumber ?? ""}
+                      maxLength={120}
+                      name="trackingNumber"
+                      placeholder="Tracking number"
+                    />
+                    <input
+                      className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                      defaultValue={order.trackingUrl ?? ""}
+                      maxLength={500}
+                      name="trackingUrl"
+                      placeholder="Tracking URL (https://...)"
+                      type="url"
+                    />
+                    <input
+                      aria-label="Estimated delivery date"
+                      className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                      defaultValue={estimatedDeliveryValue}
+                      name="estimatedDeliveryAt"
+                      type="date"
+                    />
+                    <input
+                      className="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                      maxLength={500}
+                      name="note"
+                      placeholder="Tracking update note for customer (optional)"
+                    />
+                    <button className="ui-button ui-button-secondary" type="submit">
+                      Save tracking details
+                    </button>
+                  </form>
+                ) : null}
+              </div>
             </div>
           </SectionCard>
         </aside>

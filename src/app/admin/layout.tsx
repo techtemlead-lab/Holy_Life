@@ -4,6 +4,8 @@ import { PanelShell } from "@/components/layout/panel-shell";
 import { adminNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission, hidesMemberWorkspace, isDoctorUser } from "@/lib/auth/session";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
@@ -27,10 +29,29 @@ function withMemberWorkspace(
     : [memberWorkspace];
 }
 
+function withDoctorFinanceLink(
+  navigation: NavigationItem[],
+  locale: "en" | "bn",
+): NavigationItem[] {
+  if (navigation.some((item) => item.href === "/admin/healthcare/finance")) {
+    return navigation;
+  }
+  const financeItem: NavigationItem = {
+    id: "doctor-finance-wallet",
+    label: locale === "bn" ? "ফাইন্যান্স ও ওয়ালেট" : "Finance & wallet",
+    href: "/admin/healthcare/finance",
+    icon: "reports",
+  };
+  return navigation.length
+    ? [navigation[0], financeItem, ...navigation.slice(1)]
+    : [financeItem];
+}
+
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const [session, preferences] = await Promise.all([
+  const [session, preferences, branding] = await Promise.all([
     requireAdminSession("/admin"),
     getUiPreferences(),
+    getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
   ]);
   const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;
@@ -54,11 +75,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ? baseNavigation
     : withMemberWorkspace(baseNavigation, preferences.locale);
 
+  const finalNavigation = isDoctor && !isOwner
+    ? withDoctorFinanceLink(navigation, preferences.locale)
+    : navigation;
+
   return (
     <PanelShell
+      brandLogoUrl={branding.logoUrl}
+      brandName={branding.name}
       initialUnreadCount={unread}
       locale={preferences.locale}
-      navigation={navigation}
+      navigation={finalNavigation}
       profileHref={isOwner ? "/super-admin" : isDoctor ? "/admin" : "/dashboard/profile"}
       subtitle={
         isOwner

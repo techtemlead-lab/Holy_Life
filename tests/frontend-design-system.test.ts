@@ -53,7 +53,7 @@ test("mobile public navigation is truly off canvas and page-level horizontal ove
   assert.match(css, /\.public-mobile-drawer \{[\s\S]*max-width: 320px;[\s\S]*visibility: hidden;[\s\S]*pointer-events: none;[\s\S]*translate3d\(104%,0,0\)/);
   assert.match(css, /\.public-mobile-drawer\.is-open \{[\s\S]*visibility: visible;[\s\S]*pointer-events: auto;[\s\S]*translate3d\(0,0,0\)/);
   assert.match(menu, /inert=\{!open \? true : undefined\}/);
-  assert.match(menu, /document\.body\.style\.overflow = "hidden"/);
+  assert.match(menu, /document\.documentElement\.style\.overflowY = "hidden"/);
 });
 
 test("doctor cards cannot overlap action buttons and the course catalog keeps the shop-style purchasable grid", () => {

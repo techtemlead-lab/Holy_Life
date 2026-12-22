@@ -4,6 +4,7 @@ import { hashOpaqueToken } from "@/lib/auth/crypto";
 import { assertSameOrigin, clientIp, readForm, safeAdminReturnTo, safeMemberReturnTo, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { consumeChallenge } from "@/lib/auth/verification";
+import { enforceIpRateLimit, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
 
@@ -17,6 +18,23 @@ function verifyRedirect(request: NextRequest, key: "error" | "success", value: s
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
+    const ip = clientIp(request);
+    const agent = userAgent(request);
+    const rateLimit = await enforceIpRateLimit({
+      ip,
+      bucket: "verify",
+      maxAttempts: IP_RATE_LIMITS.verifyMaxPerWindow,
+      blockReason: "Excessive OTP verification attempts",
+      userAgent: agent,
+    });
+    if (!rateLimit.allowed) {
+      return verifyRedirect(
+        request,
+        "error",
+        `Too many verification attempts. Blocked for ${Math.max(1, Math.ceil(rateLimit.retryAfterSeconds / 60))} minute(s).`,
+        "/dashboard",
+      );
+    }
     const form = await readForm(request);
     const token = String(form.get("token") ?? "").trim() || null;
     const code = String(form.get("code") ?? "").trim() || null;

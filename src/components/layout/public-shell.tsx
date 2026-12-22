@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRight, ShoppingBag } from "lucide-react";
+import { ChevronRight, PackageSearch, ShoppingBag } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { ActivityTracker } from "@/components/layout/activity-tracker";
 import { PublicDesktopNav } from "@/components/layout/public-desktop-nav";
@@ -86,7 +86,7 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
       <div className="public-container public-header-row-v20">
         <Link className="public-brand public-brand-v20" href="/">
           <span className="public-brand-mark-v20" aria-hidden="true">
-            <HolyLifeMark size={34} />
+            <HolyLifeMark size={34} src={branding.logoUrl} />
           </span>
           <span className="public-brand-wordmark"><strong>{branding.name}</strong></span>
         </Link>
@@ -98,6 +98,18 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
         </div>
 
         <div className="public-header-actions-v20">
+          <Link
+            aria-label={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
+            className="public-track-shortcut"
+            href="/track-order"
+            title={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
+          >
+            <PackageSearch className="size-4 shrink-0" />
+            <span className="public-track-label">
+              {locale === "bn" ? "ট্র্যাক" : "Track"}
+            </span>
+          </Link>
+
           <Link
             aria-label={`${uiText(locale, "commerce.cart")}${cartQuantity ? ` (${cartQuantity})` : ""}`}
             className="public-cart-shortcut"
@@ -141,6 +153,8 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
 
           <PublicMobileMenu
             accountHref={accountHref}
+            brandLogoUrl={branding.logoUrl}
+            brandName={branding.name}
             locale={locale}
             navigation={localizedNavigation}
             signedIn={Boolean(session)}
@@ -167,7 +181,7 @@ async function PublicFooter({ locale }: { locale: Locale }) {
       <div className="public-container public-footer-grid">
         <div className="public-footer-brand">
           <Link className="public-brand" href="/">
-            <span className="public-footer-brand-mark" aria-hidden="true"><HolyLifeMark size={34} /></span>
+            <span className="public-footer-brand-mark" aria-hidden="true"><HolyLifeMark size={34} src={branding.logoUrl} /></span>
             <span><strong>{branding.name}</strong></span>
           </Link>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -193,6 +207,9 @@ async function PublicFooter({ locale }: { locale: Locale }) {
       <div className="public-container public-footer-bottom">
         <span>© {new Date().getFullYear()} {branding.name}. {uiText(locale, "public.rights")}</span>
         <div>
+          <Link href="/track-order">
+            {locale === "bn" ? "অর্ডার ট্র্যাক" : "Track order"}
+          </Link>
           <Link href="/verify-certificate">
             {locale === "bn" ? "সার্টিফিকেট যাচাই" : "Verify certificate"}
           </Link>

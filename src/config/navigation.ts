@@ -287,6 +287,11 @@ export const adminNavigation: NavigationItem[] = [
         label: "Wellness programs",
         href: "/admin/healthcare/programs",
       },
+      {
+        id: "admin-doctor-finance-wallet",
+        label: "My finance & wallet",
+        href: "/admin/healthcare/finance",
+      },
     ],
   },
   {
@@ -463,9 +468,34 @@ export const adminNavigation: NavigationItem[] = [
         href: "/admin/finance",
       },
       {
+        id: "admin-finance-billing",
+        label: "Billing & fees",
+        href: "/admin/finance/billing",
+      },
+      {
+        id: "admin-finance-payouts",
+        label: "Doctor payouts",
+        href: "/admin/finance/payouts",
+      },
+      {
+        id: "admin-finance-refunds",
+        label: "Refunds",
+        href: "/admin/finance/refunds",
+      },
+      {
+        id: "admin-finance-expenses",
+        label: "Expenses & cash",
+        href: "/admin/finance/expenses",
+      },
+      {
         id: "admin-finance-transactions",
         label: "Overall transactions",
         href: "/admin/finance/transactions",
+      },
+      {
+        id: "admin-finance-audit",
+        label: "Finance audit",
+        href: "/admin/finance/audit",
       },
       {
         id: "admin-finance-reports",
@@ -521,7 +551,7 @@ export const adminNavigation: NavigationItem[] = [
   },
 ];
 
-export const superAdminNavigation: NavigationItem[] = [
+export const superAdminOwnerTopNavigation: NavigationItem[] = [
   {
     id: "super-admin-overview",
     label: "System overview",
@@ -554,11 +584,6 @@ export const superAdminNavigation: NavigationItem[] = [
             id: "super-admin-admin-list",
             label: "Admins",
             href: "/super-admin/administration/admins",
-          },
-          {
-            id: "super-admin-admin-sessions",
-            label: "Sessions",
-            href: "/super-admin/security",
           },
         ],
       },
@@ -628,29 +653,26 @@ export const superAdminNavigation: NavigationItem[] = [
       },
     ],
   },
-  {
-    id: "super-admin-master-operations",
-    label: "Master Admin operations",
-    icon: "dashboard",
-    children: adminNavigation,
-  },
-  {
-    id: "super-admin-audit",
-    label: "Audit logs",
-    href: "/super-admin/audit",
-    icon: "clipboard",
-  },
+];
+
+const SUPER_ADMIN_DEDUPED_ADMIN_IDS = new Set([
+  "admin-overview",
+  "admin-payment-gateways",
+  "admin-settings",
+]);
+
+export function superAdminOperationalNavigation(
+  items: readonly NavigationItem[] = adminNavigation,
+): NavigationItem[] {
+  return items.filter((item) => !SUPER_ADMIN_DEDUPED_ADMIN_IDS.has(item.id));
+}
+
+export const superAdminOwnerBottomNavigation: NavigationItem[] = [
   {
     id: "super-admin-security",
     label: "Security",
     href: "/super-admin/security",
     icon: "shield",
-  },
-  {
-    id: "super-admin-backup",
-    label: "Backup",
-    href: "/super-admin/backup",
-    icon: "file",
   },
   {
     id: "super-admin-payment-gateways",
@@ -664,4 +686,10 @@ export const superAdminNavigation: NavigationItem[] = [
     href: "/super-admin/settings",
     icon: "settings",
   },
+];
+
+export const superAdminNavigation: NavigationItem[] = [
+  ...superAdminOwnerTopNavigation,
+  ...superAdminOperationalNavigation(adminNavigation),
+  ...superAdminOwnerBottomNavigation,
 ];

@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/panel-ui";
 import { formatMoney } from "@/lib/commerce/money";
 import { listCustomerOrders } from "@/lib/commerce/queries";
-import { orderStatusLabel } from "@/lib/commerce/status";
+import { orderStatusLabel, type CommerceOrderState } from "@/lib/commerce/status";
+import { computeOrderTrackingProgress } from "@/lib/commerce/tracking";
 import { cn } from "@/lib/utils";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en-BD", {
@@ -97,14 +98,23 @@ export async function CustomerOrderList({
     <div className="dashboard-page member-page-stack space-y-6">
       <PageHeader
         actions={
-          <Link
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white! shadow-xs transition hover:bg-teal-800"
-            href="/shop"
-            style={{ color: "#ffffff" }}
-          >
-            Shop now
-            <ArrowRight className="size-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              href="/track-order"
+            >
+              <Truck className="size-4 text-teal-700" />
+              Track by code
+            </Link>
+            <Link
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white! shadow-xs transition hover:bg-teal-800"
+              href="/shop"
+              style={{ color: "#ffffff" }}
+            >
+              Shop now
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
         }
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },
@@ -180,6 +190,7 @@ export async function CustomerOrderList({
             const remainingCount = Math.max(0, order.items.length - visibleItems.length);
             const primarySlug = order.items[0]?.product?.slug ?? null;
             const deliveryLocation = extractLocation(order.shippingAddress);
+            const trackingProgress = computeOrderTrackingProgress(order.status as CommerceOrderState);
 
             return (
               <Card
@@ -335,7 +346,39 @@ export async function CustomerOrderList({
                   ) : null}
                 </div>
 
-                {/* Band 3: Footer Bar */}
+                {/* Band 3: Delivery Progress Strip */}
+                {!trackingProgress.isTerminalNegative ? (
+                  <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                        <Truck className="size-3.5 text-teal-700" />
+                        <span>
+                          Step {trackingProgress.currentIndex + 1} of {trackingProgress.steps.length}:{" "}
+                          {orderStatusLabel(order.status)}
+                        </span>
+                      </span>
+                      {order.courierName || order.trackingNumber ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
+                          {order.courierName ? <span>{order.courierName}</span> : null}
+                          {order.courierName && order.trackingNumber ? <span>·</span> : null}
+                          {order.trackingNumber ? (
+                            <span className="font-mono font-semibold">#{order.trackingNumber}</span>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500">Courier assignment pending</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                      <div
+                        className="h-full rounded-full bg-teal-600 transition-all"
+                        style={{ width: `${trackingProgress.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Band 4: Footer Bar */}
                 <div className="flex flex-col gap-3 border-t border-slate-100 bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
@@ -351,6 +394,13 @@ export async function CustomerOrderList({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    <Link
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                      href={`${detailHref}#tracking`}
+                    >
+                      <Truck className="size-3.5 text-teal-700" />
+                      Track order
+                    </Link>
                     {primarySlug ? (
                       <Link
                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"

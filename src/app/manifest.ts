@@ -1,10 +1,20 @@
 import type { MetadataRoute } from "next";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = "force-dynamic";
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const branding = await getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING);
+  const siteName = branding.name?.trim() || "Holy Life";
+  const faviconUrl = branding.faviconUrl?.trim() || "/brand-mark.png";
+  const isIco = faviconUrl.toLowerCase().endsWith(".ico");
+
   return {
-    name: "Holy Life",
-    short_name: "Holy Life",
+    name: siteName,
+    short_name: siteName.slice(0, 20),
     description:
+      branding.tagline?.trim() ||
       "Doctor appointments, wellness learning, and selected healthy products in one member experience.",
     start_url: "/",
     display: "standalone",
@@ -12,9 +22,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0a6e61",
     icons: [
       {
-        src: "/brand-mark.png",
+        src: faviconUrl,
         sizes: "512x512",
-        type: "image/png",
+        type: isIco ? "image/x-icon" : "image/png",
       },
     ],
   };

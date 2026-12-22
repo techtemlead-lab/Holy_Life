@@ -9,6 +9,11 @@ import {
   deliverSmsViaProvider,
   isSmsProviderConfigured,
 } from "@/lib/messaging/providers";
+import {
+  getRuntimeEmailProviderConfig,
+  getRuntimeSmsProviderConfig,
+  type RuntimeEmailProviderConfig,
+} from "@/lib/messaging/provider-vault";
 
 export type AuthDelivery = {
   channel: "EMAIL" | "PHONE";
@@ -122,22 +127,45 @@ ${showCode ? `<div style="margin:0 0 22px;padding:18px;text-align:center;backgro
   return { subject: copy.subject, html, text };
 }
 
-async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Promise<void> {
+async function deliverBySmtp(
+  input: AuthDelivery,
+  verificationUrl: string,
+  runtimeSmtp?: Extract<RuntimeEmailProviderConfig, { configured: true }>,
+): Promise<void> {
   if (input.channel !== "EMAIL") {
     throw new Error("SMTP auth delivery supports email only. Configure an SMS provider for phone verification.");
   }
-  if (!authConfig.smtpHost || !authConfig.smtpUser || !authConfig.smtpPassword || !authConfig.smtpFromEmail) {
+  const envPass = authConfig.smtpPassword;
+  const smtp = runtimeSmtp ?? (
+    authConfig.smtpHost && authConfig.smtpUser && envPass && authConfig.smtpFromEmail
+      ? {
+          configured: true as const,
+          source: "env" as const,
+          autoEmailNotifications: true,
+          host: authConfig.smtpHost,
+          port: authConfig.smtpPort,
+          secure: authConfig.smtpSecure,
+          user: authConfig.smtpUser,
+          password: envPass,
+          fromName: authConfig.smtpFromName,
+          fromEmail: authConfig.smtpFromEmail,
+          replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail,
+          timeoutMs: authConfig.smtpTimeoutMs,
+        }
+      : null
+  );
+  if (!smtp) {
     throw new Error("SMTP auth delivery is missing required configuration.");
   }
 
   const transporter = nodemailer.createTransport({
-    host: authConfig.smtpHost,
-    port: authConfig.smtpPort,
-    secure: authConfig.smtpSecure,
-    requireTLS: !authConfig.smtpSecure,
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    requireTLS: !smtp.secure,
     auth: {
-      user: authConfig.smtpUser,
-      pass: authConfig.smtpPassword,
+      user: smtp.user,
+      pass: smtp.password,
     },
     connectionTimeout: authConfig.smtpTimeoutMs,
     greetingTimeout: authConfig.smtpTimeoutMs,
@@ -147,9 +175,9 @@ async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Prom
   const branding = await getWebsiteBranding().catch(() => undefined);
   const content = buildAuthEmailContent(input, verificationUrl, resolveAuthEmailSupport(branding));
   const info = await transporter.sendMail({
-    from: { name: authConfig.smtpFromName, address: authConfig.smtpFromEmail },
+    from: { name: smtp.fromName, address: smtp.fromEmail },
     to: input.target,
-    replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail,
+    replyTo: smtp.replyTo || smtp.fromEmail,
     subject: content.subject,
     text: content.text,
     html: content.html,
@@ -158,6 +186,57 @@ async function deliverBySmtp(input: AuthDelivery, verificationUrl: string): Prom
   if (!info.accepted.map(String).some((address) => address.toLowerCase() === input.target.toLowerCase())) {
     throw new Error("SMTP provider did not accept the authentication email recipient.");
   }
+}
+
+export async function deliverNotificationEmailViaRuntimeSmtp(input: {
+  to: string;
+  title: string;
+  message?: string | null;
+  href?: string | null;
+}): Promise<boolean> {
+  const smtp = await getRuntimeEmailProviderConfig();
+  if (!smtp.configured || !smtp.autoEmailNotifications) return false;
+  const fullUrl = input.href
+    ? `${appOrigin()}${input.href.startsWith("/") ? input.href : `/${input.href}`}`
+    : null;
+  const safeTitle = escapeHtml(input.title);
+  const safeMessage = input.message ? escapeHtml(input.message).replaceAll("\n", "<br>") : "";
+  const safeUrl = fullUrl ? escapeHtml(fullUrl) : null;
+  const safeBrand = escapeHtml(smtp.fromName || "Holy Life");
+
+  const html = `<!doctype html>
+<html><body style="margin:0;background:#f3f7f6;font-family:Arial,sans-serif;color:#172624">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:24px 12px;background:#f3f7f6"><tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #dfe9e6;border-radius:16px;overflow:hidden">
+<tr><td style="padding:20px 28px;background:#13272b;color:#fff;font-size:18px;font-weight:700">${safeBrand}</td></tr>
+<tr><td style="padding:28px">
+<h2 style="margin:0 0 10px;font-size:20px;line-height:1.3;color:#13272b">${safeTitle}</h2>
+${safeMessage ? `<p style="margin:0 0 20px;color:#4a5d59;font-size:14px;line-height:1.65">${safeMessage}</p>` : ""}
+${safeUrl ? `<a href="${safeUrl}" style="display:inline-block;padding:11px 18px;background:#0e5a4c;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:700">Open details</a>` : ""}
+</td></tr>
+<tr><td style="padding:14px 28px;border-top:1px solid #e4ecea;color:#71817e;font-size:11px">Sent automatically by ${safeBrand}.</td></tr>
+</table></td></tr></table></body></html>`;
+
+  const text = [input.title, input.message ?? "", fullUrl ?? ""].filter(Boolean).join("\n\n");
+  const transporter = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    requireTLS: !smtp.secure,
+    auth: { user: smtp.user, pass: smtp.password },
+    connectionTimeout: authConfig.smtpTimeoutMs,
+    greetingTimeout: authConfig.smtpTimeoutMs,
+    socketTimeout: authConfig.smtpTimeoutMs,
+  });
+  await transporter.sendMail({
+    from: { name: smtp.fromName, address: smtp.fromEmail },
+    to: input.to,
+    replyTo: smtp.replyTo || smtp.fromEmail,
+    subject: input.title,
+    text,
+    html,
+  });
+  return true;
 }
 
 async function deliverPhoneByWebhook(input: AuthDelivery, verificationUrl: string): Promise<void> {
@@ -224,6 +303,18 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
       : `${appOrigin()}/verify?token=${encodeURIComponent(input.token)}`;
 
   if (input.channel === "PHONE") {
+    const runtimeSms = await getRuntimeSmsProviderConfig();
+    if (runtimeSms.configured && runtimeSms.source === "vault") {
+      await deliverSmsViaProvider(
+        {
+          target: input.target,
+          body: buildAuthSmsMessage(input),
+          referenceId: input.purpose,
+        },
+        runtimeSms.config,
+      );
+      return;
+    }
     if (authConfig.phoneDeliveryMode === "webhook") {
       await deliverPhoneByWebhook(input, verificationUrl);
       return;
@@ -250,6 +341,12 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
       return;
     }
     throw new Error("Phone authentication delivery is disabled. Configure AUTH_PHONE_DELIVERY_MODE.");
+  }
+
+  const runtimeEmail = await getRuntimeEmailProviderConfig();
+  if (runtimeEmail.configured && runtimeEmail.source === "vault") {
+    await deliverBySmtp(input, verificationUrl, runtimeEmail);
+    return;
   }
 
   if (authConfig.deliveryMode === "log") {

@@ -7,6 +7,7 @@ import { normalizeEmail } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
+import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { db } from "@/lib/db";
 
 function configuredOwnerEmail(): string {
@@ -55,6 +56,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const ip = clientIp(request);
+    const activeBlock = await getActiveIpBlock(ip);
+    if (activeBlock.blocked) {
+      return redirectToLogin(
+        request,
+        `Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`,
+        returnTo,
+      );
+    }
     const throttleKey = `super-admin-login:${email}:${ip ?? "unknown"}`;
     const ipThrottleKey = ip ? `super-admin-login-ip:${ip}` : null;
     const [throttle, ipThrottle] = await Promise.all([
@@ -76,14 +85,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       constantTimeEqual(email, expectedEmail) && constantTimeEqual(password, expectedPassword);
 
     if (!credentialsValid) {
-      const [result, ipResult] = await Promise.all([
+      const [result, ipResult, autoBanResult] = await Promise.all([
         recordLoginFailure(throttleKey),
         ipThrottleKey
           ? recordLoginFailure(ipThrottleKey, authConfig.loginIpMaxAttempts)
           : Promise.resolve({ locked: false }),
+        ip
+          ? recordLoginFailure(`super-admin-login-autoban:${ip}`, IP_RATE_LIMITS.adminLoginIpAutoBlockThreshold)
+          : Promise.resolve({ locked: false }),
       ]);
       const agent = userAgent(request);
-      const locked = result.locked || ipResult.locked;
+      const locked = result.locked || ipResult.locked || autoBanResult.locked;
+      if ((ipResult.locked || autoBanResult.locked) && ip) {
+        await blockIpAddress({
+          ip,
+          reason: "Repeated failed Super Admin login attempts (brute-force protection)",
+          source: "AUTO",
+          userAgent: agent,
+        });
+      }
       await writeAuditLog({
         action: "LOGIN_FAILED",
         targetType: "SuperAdminLoginAttempt",

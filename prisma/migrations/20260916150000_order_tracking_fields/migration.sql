@@ -1,0 +1,5 @@
+ALTER TABLE "CommerceOrder"
+  ADD COLUMN IF NOT EXISTS "courierName" TEXT,
+  ADD COLUMN IF NOT EXISTS "trackingNumber" TEXT,
+  ADD COLUMN IF NOT EXISTS "trackingUrl" TEXT,
+  ADD COLUMN IF NOT EXISTS "estimatedDeliveryAt" TIMESTAMP(3);

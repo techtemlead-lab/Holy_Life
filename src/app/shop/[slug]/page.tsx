@@ -9,10 +9,8 @@ import {
   ChevronRight,
   CreditCard,
   FileText,
-  Package,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Star,
 } from "lucide-react";
 import { ProductCard } from "@/components/commerce/product-card";
@@ -154,8 +152,8 @@ export default async function ProductPage({
   const firstShipping = shippingMethods[0] ?? null;
   const shippingChipLabel = firstShipping
     ? isBn
-      ? `সারাদেশে ডেলিভারি · ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)} থেকে`
-      : `Nationwide Delivery · From ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)}`
+      ? `${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)} থেকে ডেলিভারি`
+      : `From ${formatMoney(firstShipping.fee.toString(), "BDT", numberLocale)}`
     : isBn
       ? "ইনভয়েস সহ ডেলিভারি"
       : "Fast Delivery";
@@ -202,46 +200,48 @@ export default async function ProductPage({
 
   return (
     <PublicShell>
-      <div className="product-detail-v2 bg-slate-50/40 dark:bg-background">
-        <div className="mx-auto w-full max-w-[1440px] space-y-8 px-3 pb-16 pt-5 sm:px-4 lg:px-5">
-          {/* 1. Breadcrumb & Back Navigation */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="product-detail-v2 bg-white text-[#111A18] dark:bg-background dark:text-foreground">
+        {/* 1. Calm Warm-Stone Breadcrumb Strip */}
+        <div className="border-b border-[#E3DFD4] bg-[#FAF9F5] py-3.5 dark:border-slate-800 dark:bg-card/30">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
+              className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#5B6A65] dark:text-slate-400"
             >
-              <Link className="hover:text-[#0D9488]" href="/">
+              <Link className="transition hover:text-[#0C2E28]" href="/">
                 {isBn ? "হোম" : "Home"}
               </Link>
-              <ChevronRight className="size-3.5 text-slate-400" />
-              <Link className="hover:text-[#0D9488]" href="/shop">
+              <ChevronRight className="size-3.5 text-[#86928D]" />
+              <Link className="transition hover:text-[#0C2E28]" href="/shop">
                 {uiText(locale, "commerce.shopEyebrow")}
               </Link>
-              <ChevronRight className="size-3.5 text-slate-400" />
+              <ChevronRight className="size-3.5 text-[#86928D]" />
               <Link
-                className="hover:text-[#0D9488]"
+                className="transition hover:text-[#0C2E28]"
                 href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
               >
                 {categoryName}
               </Link>
-              <ChevronRight className="size-3.5 text-slate-400" />
-              <span className="max-w-[260px] truncate font-semibold text-slate-900 dark:text-white">
+              <ChevronRight className="size-3.5 text-[#86928D]" />
+              <span className="max-w-[260px] truncate font-semibold text-[#111A18] dark:text-white">
                 {productName}
               </span>
             </nav>
 
             <Link
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-900 dark:border-slate-700 dark:bg-card dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 border-b border-[#0C2E28]/35 pb-0.5 text-xs font-semibold !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
               href="/shop"
             >
               <ArrowLeft className="size-3.5" />
               <span>{uiText(locale, "commerce.backShop")}</span>
             </Link>
           </div>
+        </div>
 
-          {/* 2. Primary 2-Column Product Showcase */}
-          <section className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
-            {/* Left Gallery + Trust Badges */}
+        {/* 2. Primary 2-Column Editorial Product Showcase */}
+        <section className="border-b border-[#E3DFD4] bg-white py-10 sm:py-14 dark:border-slate-800 dark:bg-background">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+            {/* Left Gallery + Unified Hairline Trust Strip */}
             <div className="space-y-4 lg:col-span-6">
               <ProductDetailGallery
                 fallbackLabel={categoryName}
@@ -252,10 +252,11 @@ export default async function ProductPage({
                 stock={primaryVariant?.stock ?? 0}
               />
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-[#FAF9F5] sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
                 {[
                   {
                     Icon: ShieldCheck,
+                    kicker: isBn ? "স্টক" : "Inventory",
                     label:
                       totalAvailableStock > 0
                         ? isBn
@@ -264,91 +265,80 @@ export default async function ProductPage({
                         : isBn
                           ? "স্টক নেই"
                           : "Out of Stock",
-                    tint:
-                      totalAvailableStock > 0
-                        ? "text-emerald-700 bg-emerald-50 border-emerald-100"
-                        : "text-rose-700 bg-rose-50 border-rose-100",
                   },
                   {
                     Icon: CreditCard,
+                    kicker: isBn ? "পেমেন্ট" : "Payment",
                     label: paymentChipLabel,
-                    tint: "text-sky-700 bg-sky-50 border-sky-100",
                   },
                   {
                     Icon: FileText,
+                    kicker: isBn ? "ডেলিভারি" : "Delivery",
                     label: shippingChipLabel,
-                    tint: "text-[#86198F] bg-purple-50 border-purple-100",
                   },
                 ].map((chip) => {
                   const ChipIcon = chip.Icon;
                   return (
-                    <div
-                      className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs dark:border-slate-800 dark:bg-card"
-                      key={chip.label}
-                    >
-                      <span
-                        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border ${chip.tint}`}
-                      >
-                        <ChipIcon className="size-4" />
-                      </span>
-                      <span className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
-                        {chip.label}
-                      </span>
+                    <div className="flex items-start gap-3 p-4" key={chip.kicker}>
+                      <ChipIcon className="mt-0.5 size-4 shrink-0 text-[#0D9488]" strokeWidth={1.7} />
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A8782]">
+                          {chip.kicker}
+                        </span>
+                        <strong className="mt-0.5 block truncate text-xs font-semibold text-[#111A18] dark:text-slate-100">
+                          {chip.label}
+                        </strong>
+                      </div>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Right Interactive Purchase Panel */}
+            {/* Right Clean Purchase Panel */}
             <div className="lg:col-span-6">
-              <Card className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-card">
-                <div className="space-y-4">
-                  {/* Category / Brand / Rating Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+              <Card className="rounded-xl border border-[#E3DFD4] bg-white p-6 shadow-none sm:p-8 dark:border-slate-800 dark:bg-card">
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
-                        className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-teal-800 transition hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300"
+                        className="font-semibold uppercase tracking-[0.14em] text-[#0D9488] transition hover:text-[#0C2E28]"
                         href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
                       >
-                        <Sparkles className="size-3" />
                         {categoryName}
                       </Link>
                       {brandName ? (
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                          {brandName}
-                        </span>
+                        <span className="text-[#7A8782]">· {brandName}</span>
                       ) : null}
                     </div>
 
                     <a
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 transition hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300"
+                      className="font-medium text-[#5B6A65] transition hover:text-[#0C2E28] dark:text-slate-400"
                       href="#reviews"
                     >
-                      <Star className="size-3.5 fill-amber-500 text-amber-500" />
                       {averageRating
-                        ? `${averageRating.toFixed(1)} (${formatCount(reviewCount)})`
+                        ? `★ ${averageRating.toFixed(1)} (${formatCount(reviewCount)})`
                         : uiText(locale, "commerce.newProduct")}
                     </a>
                   </div>
 
                   <div>
-                    <h1 className="text-balance text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl lg:text-[34px] lg:leading-[1.15] dark:text-white">
+                    <h1 className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[38px] sm:leading-[1.1] dark:text-[#F5F3EE]">
                       {productName}
                     </h1>
                     {productShort ? (
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#4F5E59] sm:text-[15px] dark:text-slate-300">
                         {productShort}
                       </p>
                     ) : null}
                   </div>
 
-                  <Separator className="bg-slate-100 dark:bg-slate-800" />
+                  <Separator className="bg-[#ECE8DE] dark:bg-slate-800" />
 
-                  <div className="commerce-purchase-panel space-y-4">
+                  <div className="commerce-purchase-panel space-y-5">
                     {query.error ? (
                       <div
-                        className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                        className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
                         role="alert"
                       >
                         <AlertCircle className="size-4 shrink-0 text-rose-600" />
@@ -359,7 +349,7 @@ export default async function ProductPage({
                     {query.success ? (
                       <div
                         aria-live="polite"
-                        className="commerce-product-feedback flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                        className="commerce-product-feedback flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                         role="status"
                       >
                         <div className="flex items-center gap-2">
@@ -367,9 +357,9 @@ export default async function ProductPage({
                           <span>{query.success}</span>
                         </div>
                         <Link
-                          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white transition hover:opacity-95"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D9488] px-3.5 py-1.5 text-xs font-semibold !text-white transition hover:opacity-95"
                           href="/cart"
-                          style={{ color: "#ffffff", backgroundColor: "#047857" }}
+                          style={{ color: "#ffffff", backgroundColor: "#0D9488" }}
                         >
                           <ShoppingBag className="size-3.5" />
                           <span>{uiText(locale, "commerce.viewCart")} →</span>
@@ -391,7 +381,7 @@ export default async function ProductPage({
                       />
 
                       <button
-                        className="commerce-add-cart-button inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold text-white shadow-md shadow-teal-900/15 transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
+                        className="commerce-add-cart-button inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold !text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
                         disabled={!anyInStock}
                         style={{
                           color: "#ffffff",
@@ -410,24 +400,24 @@ export default async function ProductPage({
 
                     <div className="commerce-purchase-support space-y-3 pt-1">
                       <SaveButton
-                        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D7D2C5] bg-white px-4 text-xs font-semibold text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         itemType="PRODUCT"
                         referenceId={product.id}
                         returnTo={`/shop/${product.slug}`}
                         saved={saved}
                       />
 
-                      <div className="commerce-trust-list commerce-trust-list-polished flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+                      <div className="commerce-trust-list commerce-trust-list-polished flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#5B6A65] dark:text-slate-400">
                         <span className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 className="size-3.5 text-emerald-600" />
+                          <CheckCircle2 className="size-3.5 text-[#0D9488]" />
                           {isBn ? "নিরাপদ অনলাইন পেমেন্ট" : "Protected online checkout"}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 className="size-3.5 text-emerald-600" />
+                          <CheckCircle2 className="size-3.5 text-[#0D9488]" />
                           {isBn ? "আসল ও স্টকে থাকা পণ্য" : "Authentic wellness essentials"}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 className="size-3.5 text-emerald-600" />
+                          <CheckCircle2 className="size-3.5 text-[#0D9488]" />
                           {isBn ? "স্বচ্ছ নির্ধারিত মূল্য" : "Transparent final pricing"}
                         </span>
                       </div>
@@ -436,59 +426,76 @@ export default async function ProductPage({
                 </div>
               </Card>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* 3. About & Specifications (100% Dashboard / DB driven) */}
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {productDescription ? (
-              <Card className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7 dark:border-slate-800 dark:bg-card">
-                <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
-                  <Package className="size-5 text-[#0D9488]" />
-                  <span>{isBn ? "পণ্যের বিস্তারিত বিবরণ" : "About this product"}</span>
+        {/* 3. Unified About & Specifications Split */}
+        <section className="border-b border-[#E3DFD4] bg-[#FAF9F5] py-12 sm:py-14 dark:border-slate-800 dark:bg-card/25">
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
+              {productDescription ? (
+                <div className="p-6 sm:p-8 lg:col-span-7">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                    {isBn ? "সংক্ষিপ্ত বিবরণ" : "Overview"}
+                  </span>
+                  <h2 className="mt-1.5 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]">
+                    {isBn ? "পণ্যের বিস্তারিত বিবরণ" : "About this product"}
+                  </h2>
+                  <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#4F5E59] sm:text-[15px] dark:text-slate-300">
+                    {productDescription}
+                  </p>
+                </div>
+              ) : null}
+
+              <div
+                className={`bg-[#FCFBF8] p-6 sm:p-8 dark:bg-card ${
+                  productDescription ? "lg:col-span-5" : "lg:col-span-12"
+                }`}
+              >
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                  {isBn ? "বৈশিষ্ট্য" : "Details"}
+                </span>
+                <h2 className="mt-1.5 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]">
+                  {isBn ? "পণ্যের তথ্য" : "Product specifications"}
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-[15px] dark:text-slate-300">
-                  {productDescription}
-                </p>
-              </Card>
-            ) : null}
-
-            <Card
-              className={`rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-card ${
-                productDescription ? "lg:col-span-5" : "lg:col-span-12"
-              }`}
-            >
-              <h2 className="text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
-                {isBn ? "পণ্যের তথ্য" : "Product specifications"}
-              </h2>
-              <dl className="mt-4 divide-y divide-slate-100 text-sm dark:divide-slate-800">
-                {specRows.map((row) => (
-                  <div className="flex items-start justify-between gap-4 py-2.5" key={row.label}>
-                    <dt className="shrink-0 text-slate-500 dark:text-slate-400">{row.label}</dt>
-                    <dd className="text-right font-semibold text-slate-900 dark:text-white">
-                      {row.lines && row.lines.length > 1 ? (
-                        <ul className="space-y-1 text-xs font-medium">
-                          {row.lines.map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        row.value
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+                <dl className="mt-4 divide-y divide-[#EAE5DA] text-sm dark:divide-slate-800">
+                  {specRows.map((row) => (
+                    <div className="flex items-start justify-between gap-4 py-3" key={row.label}>
+                      <dt className="shrink-0 text-[#5B6A65] dark:text-slate-400">{row.label}</dt>
+                      <dd className="text-right font-semibold text-[#111A18] dark:text-white">
+                        {row.lines && row.lines.length > 1 ? (
+                          <ul className="space-y-1 text-xs font-medium">
+                            {row.lines.map((line) => (
+                              <li key={line}>{line}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          row.value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </Card>
-          </section>
+          </div>
+        </section>
 
-          {/* 4. Customer Reviews */}
-          <section className="space-y-4" id="reviews">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+        {/* 4. Editorial Customer Reviews */}
+        <section
+          className="border-b border-[#E3DFD4] bg-white py-12 sm:py-14 dark:border-slate-800 dark:bg-background"
+          id="reviews"
+        >
+          <div className="mx-auto w-full max-w-[1440px] space-y-8 px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3DFD4] pb-5 dark:border-slate-800">
+              <div className="space-y-1.5">
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                  {isBn ? "মতামত" : "Feedback"}
+                </span>
+                <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] dark:text-[#F5F3EE]">
                   {uiText(locale, "commerce.customerReviews")}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-sm text-[#5B6A65] dark:text-slate-400">
                   {reviewCount
                     ? isBn
                       ? `${formatCount(reviewCount)}টি যাচাইকৃত রিভিউ`
@@ -498,8 +505,8 @@ export default async function ProductPage({
               </div>
 
               {reviewCount > 0 ? (
-                <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-2 dark:border-amber-900/50 dark:bg-amber-950/30">
-                  <strong className="text-2xl font-extrabold tabular-nums text-amber-800 dark:text-amber-300">
+                <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#E3DFD4] bg-[#FAF9F5] px-4 py-2.5 dark:border-slate-800 dark:bg-card">
+                  <strong className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tabular-nums text-[#111A18] dark:text-white">
                     {averageRating.toFixed(1)}
                   </strong>
                   <div className="flex items-center gap-0.5">
@@ -508,7 +515,7 @@ export default async function ProductPage({
                         className={
                           star <= Math.round(averageRating)
                             ? "size-4 fill-amber-500 text-amber-500"
-                            : "size-4 text-amber-200"
+                            : "size-4 text-[#DDD8CB]"
                         }
                         key={star}
                       />
@@ -519,94 +526,93 @@ export default async function ProductPage({
             </div>
 
             {product.reviews.length ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 overflow-hidden rounded-xl border-l border-t border-[#E3DFD4] bg-white md:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-card">
                 {product.reviews.map((review) => {
-                  const initials = review.user.name
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((p) => p[0]?.toUpperCase() ?? "")
-                    .join("") || "U";
+                  const initials =
+                    review.user.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() ?? "")
+                      .join("") || "U";
                   return (
-                    <Card
-                      className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-card"
+                    <div
+                      className="border-b border-r border-[#E3DFD4] p-6 dark:border-slate-800"
                       key={review.id}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="inline-flex size-9 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex size-9 items-center justify-center rounded-full bg-[#0C2E28] font-[family-name:var(--font-editorial),Georgia,serif] text-xs font-medium text-white">
                             {initials}
                           </span>
                           <div>
-                            <strong className="block text-sm font-bold text-slate-900 dark:text-white">
+                            <strong className="block text-sm font-semibold text-[#111A18] dark:text-white">
                               {review.user.name}
                             </strong>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-[#7A8782]">
                               {new Intl.DateTimeFormat(numberLocale, {
                                 dateStyle: "medium",
                               }).format(new Date(review.createdAt))}
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <Star
-                              className={
-                                s <= review.rating
-                                  ? "size-3.5 fill-amber-500 text-amber-500"
-                                  : "size-3.5 text-slate-200"
-                              }
-                              key={s}
-                            />
-                          ))}
-                        </div>
+                        <span className="font-mono text-xs font-semibold text-amber-700 dark:text-amber-400">
+                          ★ {review.rating}.0
+                        </span>
                       </div>
                       {review.title ? (
-                        <h3 className="mt-3 text-sm font-bold text-slate-950 dark:text-white">
+                        <h3 className="mt-3.5 text-sm font-semibold text-[#111A18] dark:text-white">
                           {review.title}
                         </h3>
                       ) : null}
                       {review.body ? (
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#4F5E59] dark:text-slate-300">
                           {review.body}
                         </p>
                       ) : null}
-                    </Card>
+                    </div>
                   );
                 })}
               </div>
             ) : (
-              <Card className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center dark:border-slate-700 dark:bg-card">
-                <Star className="mx-auto size-7 text-slate-300" />
-                <p className="mt-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+              <div className="rounded-xl border border-dashed border-[#D7D2C5] bg-[#FAF9F5] px-6 py-10 text-center dark:border-slate-700 dark:bg-card">
+                <Star className="mx-auto size-6 text-[#86928D]" />
+                <p className="mt-2 text-sm font-medium text-[#5B6A65] dark:text-slate-400">
                   {uiText(locale, "commerce.noReviews")}
                 </p>
-              </Card>
+              </div>
             )}
-          </section>
+          </div>
+        </section>
 
-          {/* 5. Related Products */}
-          {relatedProducts.length ? (
-            <section className="space-y-4 pt-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-                  {isBn ? "আপনার আরও পছন্দ হতে পারে" : "You may also like"}
-                </h2>
+        {/* 5. Related Products in Unified Hairline Strip */}
+        {relatedProducts.length ? (
+          <section className="bg-[#FAF9F5] py-12 sm:py-16 dark:bg-card/25">
+            <div className="mx-auto w-full max-w-[1440px] space-y-8 px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3DFD4] pb-5 dark:border-slate-800">
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                    {isBn ? "হেলথস্টোর" : "Apothecary"}
+                  </span>
+                  <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] dark:text-[#F5F3EE]">
+                    {isBn ? "আপনার আরও পছন্দ হতে পারে" : "You may also like"}
+                  </h2>
+                </div>
                 <Link
-                  className="inline-flex items-center gap-1 rounded-full border border-[#0D9488] bg-white px-4 py-1.5 text-xs font-bold text-[#0D9488] transition hover:bg-teal-50"
+                  className="group inline-flex items-center gap-1.5 border-b border-[#0C2E28]/40 pb-1 text-xs font-semibold uppercase tracking-[0.1em] !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
                   href="/shop"
                 >
                   <span>{isBn ? "সব পণ্য দেখুন" : "Browse all"}</span>
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {relatedProducts.map((item) => (
-                  <ProductCard key={item.id} locale={locale} product={item} />
+              <div className="grid grid-cols-1 overflow-hidden rounded-xl border-l border-t border-[#E3DFD4] bg-white sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-800 dark:bg-card">
+                {relatedProducts.map((item, idx) => (
+                  <ProductCard index={idx} key={item.id} locale={locale} product={item} />
                 ))}
               </div>
-            </section>
-          ) : null}
-        </div>
+            </div>
+          </section>
+        ) : null}
       </div>
     </PublicShell>
   );

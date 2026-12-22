@@ -7,6 +7,7 @@ import type {
 
 export const MANUAL_PAYMENT_METHODS = [
   "CASH",
+  "POS_CARD",
   "BKASH",
   "NAGAD",
   "ROCKET",
@@ -30,6 +31,7 @@ export const PAYMENT_TRANSACTION_STATUSES = [
   "PENDING",
   "VERIFIED",
   "REJECTED",
+  "VOIDED",
 ] as const satisfies readonly PaymentTransactionStatus[];
 
 export function positiveMoney(value: FormDataEntryValue | string | null, field = "amount"): number {

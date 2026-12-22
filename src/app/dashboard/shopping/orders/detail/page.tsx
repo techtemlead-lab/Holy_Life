@@ -319,7 +319,7 @@ export default async function OrderDetailPage({
           </Link>
         </Card>
       ) : (
-        <Card className="border-slate-200/90 bg-white p-5 shadow-xs">
+        <Card className="border-slate-200/90 bg-white p-5 shadow-xs" id="tracking">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-900">Order progress</h2>
@@ -391,6 +391,61 @@ export default async function OrderDetailPage({
               );
             })}
           </ol>
+
+          <div className="mt-5 grid gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:grid-cols-3">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Courier / Carrier
+              </p>
+              <p className="text-sm font-bold text-slate-900">
+                {order.courierName || "Pending courier assignment"}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Tracking number
+              </p>
+              {order.trackingNumber ? (
+                <p className="font-mono text-sm font-bold text-teal-800">{order.trackingNumber}</p>
+              ) : (
+                <p className="text-xs text-slate-500">Available once dispatched</p>
+              )}
+            </div>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Estimated delivery
+              </p>
+              <p className="text-sm font-bold text-slate-900">
+                {order.estimatedDeliveryAt
+                  ? order.estimatedDeliveryAt.toLocaleDateString("en-BD", {
+                      dateStyle: "medium",
+                      timeZone: "Asia/Dhaka",
+                    })
+                  : order.shippingMethod?.estimatedDays || "To be confirmed"}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-3 sm:col-span-3">
+              {order.trackingUrl ? (
+                <a
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white! transition hover:bg-teal-800"
+                  href={order.trackingUrl}
+                  rel="noopener noreferrer"
+                  style={{ color: "#ffffff" }}
+                  target="_blank"
+                >
+                  Track with courier
+                  <ExternalLink className="size-3.5" />
+                </a>
+              ) : null}
+              <Link
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                href={`/track-order?code=${encodeURIComponent(order.code)}`}
+              >
+                <Truck className="size-3.5 text-teal-700" />
+                Open public tracker
+              </Link>
+            </div>
+          </div>
         </Card>
       )}
 

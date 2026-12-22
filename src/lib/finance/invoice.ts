@@ -182,6 +182,10 @@ async function loadAccount(accountId: string) {
     where: { id: accountId },
     include: {
       user: { select: { id: true, name: true, email: true, phone: true } },
+      adjustments: {
+        where: { isVoided: false },
+        orderBy: { createdAt: "asc" },
+      },
       transactions: {
         orderBy: { createdAt: "asc" },
         include: {
@@ -282,6 +286,10 @@ export async function loadCommerceOrderInvoiceForUser(userId: string, orderCode:
     },
     include: {
       user: { select: { id: true, name: true, email: true, phone: true } },
+      adjustments: {
+        where: { isVoided: false },
+        orderBy: { createdAt: "asc" },
+      },
       transactions: {
         orderBy: { createdAt: "asc" },
         include: { gatewayAttempt: { select: { provider: true, bankTransactionId: true, providerPaymentId: true } } },
@@ -302,6 +310,10 @@ export async function loadCommerceOrderInvoiceForAdmin(orderId: string): Promise
     },
     include: {
       user: { select: { id: true, name: true, email: true, phone: true } },
+      adjustments: {
+        where: { isVoided: false },
+        orderBy: { createdAt: "asc" },
+      },
       transactions: {
         orderBy: { createdAt: "asc" },
         include: { gatewayAttempt: { select: { provider: true, bankTransactionId: true, providerPaymentId: true } } },
@@ -336,7 +348,7 @@ export async function loadFinanceInvoice(accountId: string): Promise<FinanceInvo
     transactions: transactionRows(account),
   } as const;
 
-  if (account.referenceType === "Appointment") {
+    if (account.referenceType === "Appointment") {
     const appointment = await db.appointment.findUnique({
       where: { id: account.referenceId },
       include: {
@@ -345,6 +357,18 @@ export async function loadFinanceInvoice(accountId: string): Promise<FinanceInvo
       },
     });
     if (!appointment) return null;
+    const extraCharges = account.adjustments.filter((a) => a.kind === "ADDITIONAL_CHARGE");
+    const discounts = account.adjustments.filter((a) => a.kind === "DISCOUNT");
+    const baseFee = money(appointment.fee);
+    const chargeLines: InvoiceLine[] = extraCharges.map((c) => ({
+      description: c.label,
+      detail: c.chargeCategory ? paymentStatusLabel(c.chargeCategory) : "Additional charge",
+      quantity: 1,
+      unitAmount: money(c.amount),
+      lineTotal: money(c.amount),
+    }));
+    const subtotal = money(baseFee + chargeLines.reduce((sum, l) => sum + l.lineTotal, 0));
+    const discountTotal = money(discounts.reduce((sum, d) => sum + money(d.amount), 0));
     return {
       ...common,
       referenceType: "Appointment",
@@ -362,10 +386,25 @@ export async function loadFinanceInvoice(accountId: string): Promise<FinanceInvo
         { label: "Service", value: appointment.serviceType },
         { label: "Appointment date", value: appointment.appointmentDate.toLocaleDateString("en-BD") },
         { label: "Time", value: `${appointment.startTime} – ${appointment.endTime}` },
+        ...(discounts.length
+          ? [{
+              label: "Discount reason",
+              value: discounts.map((d) => d.reason || d.label).join("; ").slice(0, 80),
+            }]
+          : []),
       ],
-      lines: [{ description: `${appointment.doctor.name} · ${appointment.serviceType}`, detail: appointment.department.name, quantity: 1, unitAmount: money(account.amountDue), lineTotal: money(account.amountDue) }],
-      subtotal: money(account.amountDue),
-      discount: 0,
+      lines: [
+        {
+          description: `${appointment.doctor.name} · ${appointment.serviceType}`,
+          detail: appointment.department.name,
+          quantity: 1,
+          unitAmount: baseFee,
+          lineTotal: baseFee,
+        },
+        ...chargeLines,
+      ],
+      subtotal,
+      discount: discountTotal,
       shipping: 0,
       tax: 0,
       total: money(account.amountDue),

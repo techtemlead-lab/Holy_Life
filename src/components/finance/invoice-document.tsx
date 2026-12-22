@@ -695,10 +695,12 @@ export function InvoiceDocument({
   invoice,
   backHref,
   receiptBaseHref,
+  pdfHref,
 }: {
   invoice: FinanceInvoice;
   backHref: string;
   receiptBaseHref?: string;
+  pdfHref?: string;
 }) {
   return (
     <main className="invoice-document-shell space-y-4 py-6 sm:py-8">
@@ -715,7 +717,18 @@ export function InvoiceDocument({
             {invoice.invoiceNumber}
           </span>
         </div>
-        <PrintDocumentButton />
+        <div className="flex flex-wrap items-center gap-2">
+          {pdfHref ? (
+            <Link
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3.5 text-sm font-semibold text-teal-800 shadow-2xs transition hover:bg-teal-100"
+              href={pdfHref}
+            >
+              <ReceiptText className="size-4" />
+              Download PDF
+            </Link>
+          ) : null}
+          <PrintDocumentButton />
+        </div>
       </div>
 
       <InvoiceSheet invoice={invoice} receiptBaseHref={receiptBaseHref} />

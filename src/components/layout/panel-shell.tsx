@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { PackageSearch } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { ActivityTracker } from "@/components/layout/activity-tracker";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -37,6 +38,8 @@ type PanelShellProps = {
   initialUnreadCount?: number;
   locale: Locale;
   themePreference: ThemePreference;
+  brandName?: string;
+  brandLogoUrl?: string;
 };
 
 function withLiveNotificationBadge(
@@ -63,6 +66,7 @@ const HUB_EXACT_MATCH_HREFS = new Set([
   "/admin/healthcare",
   "/admin/commerce",
   "/admin/blog",
+  "/admin/finance",
 ]);
 
 function pathMatches(pathname: string, href?: string): boolean {
@@ -122,7 +126,6 @@ type ContextualTabGroup = {
 function contextualTabGroups(
   navigation: readonly NavigationItem[],
   pathname: string,
-  surface: PanelSurface,
 ): ContextualTabGroup[] {
   const mainSection = navigation.find((item) => itemContainsPath(item, pathname));
   if (!mainSection?.children?.length) return [];
@@ -130,15 +133,9 @@ function contextualTabGroups(
   const selectedSubsection = mostSpecificMatchingItem(mainSection.children, pathname);
   if (!selectedSubsection?.children?.length) return [];
 
-  const groups: ContextualTabGroup[] = [];
-  const ownerOperationsSidebar =
-    surface === "super-admin" && mainSection.id === "super-admin-master-operations";
-
-  // In the Super Admin owner shell, Master Admin modules are expanded one level
-  // deeper in the sidebar. Avoid repeating that same module row as workspace tabs.
-  if (!ownerOperationsSidebar) {
-    groups.push({ label: selectedSubsection.label, items: selectedSubsection.children });
-  }
+  const groups: ContextualTabGroup[] = [
+    { label: selectedSubsection.label, items: selectedSubsection.children },
+  ];
 
   const selectedChild = mostSpecificMatchingItem(selectedSubsection.children, pathname);
   if (selectedChild?.children?.length) {
@@ -148,25 +145,7 @@ function contextualTabGroups(
   return groups;
 }
 
-function activeNestedSectionId(
-  navigation: readonly NavigationItem[],
-  pathname: string,
-  surface: PanelSurface,
-): string | null {
-  if (surface !== "super-admin") return null;
-
-  const masterOperations = navigation.find(
-    (item) => item.id === "super-admin-master-operations" && itemContainsPath(item, pathname),
-  );
-
-  return (
-    masterOperations?.children?.find(
-      (item) => Boolean(item.children?.length) && itemContainsPath(item, pathname),
-    )?.id ?? null
-  );
-}
-
-function SidebarNestedItem({
+function SidebarSubsection({
   item,
   pathname,
   onNavigate,
@@ -178,16 +157,25 @@ function SidebarNestedItem({
   locale: Locale;
 }) {
   const href = primaryDestination(item);
-  if (!href) return null;
-
   const isBranchActive = itemContainsPath(item, pathname);
   const label = localizeNavigationLabel(locale, item.label);
+  const className = [
+    "sidebar-link",
+    "sidebar-link-depth-1",
+    isBranchActive ? "is-active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (!href) {
+    return null;
+  }
 
   return (
-    <li className="sidebar-item sidebar-nested-item">
+    <li className="sidebar-item sidebar-subsection-item">
       <Link
         aria-current={isBranchActive ? "page" : undefined}
-        className={`sidebar-link sidebar-link-depth-2 ${isBranchActive ? "is-active" : ""}`}
+        className={className}
         href={href}
         onClick={onNavigate}
       >
@@ -199,96 +187,6 @@ function SidebarNestedItem({
   );
 }
 
-function SidebarSubsection({
-  item,
-  pathname,
-  onNavigate,
-  locale,
-  expandChildren,
-  isOpen,
-  onToggleChildren,
-}: {
-  item: NavigationItem;
-  pathname: string;
-  onNavigate: () => void;
-  locale: Locale;
-  expandChildren: boolean;
-  isOpen: boolean;
-  onToggleChildren: (id: string) => void;
-}) {
-  const hasExpandableChildren = expandChildren && Boolean(item.children?.length);
-  const href = primaryDestination(item);
-  const isBranchActive = itemContainsPath(item, pathname);
-  const label = localizeNavigationLabel(locale, item.label);
-  const className = [
-    "sidebar-link",
-    "sidebar-link-depth-1",
-    hasExpandableChildren ? "sidebar-subsection-trigger" : "",
-    isBranchActive ? "is-active" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  if (!href) {
-    return null;
-  }
-
-  const content = (
-    <>
-      <span className="sidebar-link-marker" aria-hidden="true" />
-      <span className="sidebar-link-label">{label}</span>
-      {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
-      {hasExpandableChildren ? (
-        <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
-          <Icon name="chevron-right" size={13} />
-        </span>
-      ) : null}
-    </>
-  );
-
-  return (
-    <li
-      className={`sidebar-item sidebar-subsection-item ${
-        hasExpandableChildren ? "has-nested-children" : ""
-      } ${isOpen ? "is-open" : ""}`}
-    >
-      {hasExpandableChildren ? (
-        <button
-          aria-expanded={isOpen}
-          className={className}
-          onClick={() => onToggleChildren(item.id)}
-          type="button"
-        >
-          {content}
-        </button>
-      ) : (
-        <Link
-          aria-current={isBranchActive ? "page" : undefined}
-          className={className}
-          href={href}
-          onClick={onNavigate}
-        >
-          {content}
-        </Link>
-      )}
-
-      {hasExpandableChildren && isOpen ? (
-        <ul className="sidebar-submenu sidebar-submenu-depth-2">
-          {item.children?.map((child) => (
-            <SidebarNestedItem
-              item={child}
-              key={child.id}
-              locale={locale}
-              onNavigate={onNavigate}
-              pathname={pathname}
-            />
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  );
-}
-
 function SidebarMainSection({
   item,
   pathname,
@@ -296,9 +194,6 @@ function SidebarMainSection({
   onToggle,
   onNavigate,
   locale,
-  nestedChildrenEnabled,
-  nestedOpenId,
-  onToggleNested,
 }: {
   item: NavigationItem;
   pathname: string;
@@ -306,9 +201,6 @@ function SidebarMainSection({
   onToggle: (id: string) => void;
   onNavigate: () => void;
   locale: Locale;
-  nestedChildrenEnabled: boolean;
-  nestedOpenId: string | null;
-  onToggleNested: (id: string) => void;
 }) {
   const hasChildren = Boolean(item.children?.length);
   const isBranchActive = itemContainsPath(item, pathname);
@@ -344,11 +236,7 @@ function SidebarMainSection({
   );
 
   return (
-    <li
-      className={`sidebar-item sidebar-main-item ${
-        item.id === "super-admin-master-operations" ? "sidebar-master-operations" : ""
-      } ${isOpen ? "is-open" : ""}`}
-    >
+    <li className={`sidebar-item sidebar-main-item ${isOpen ? "is-open" : ""}`}>
       <div className="sidebar-link-row">
         {hasChildren ? (
           <button
@@ -375,13 +263,10 @@ function SidebarMainSection({
         <ul className="sidebar-submenu sidebar-submenu-depth-1">
           {item.children?.map((child) => (
             <SidebarSubsection
-              expandChildren={nestedChildrenEnabled}
-              isOpen={nestedOpenId === child.id}
               item={child}
               key={child.id}
               locale={locale}
               onNavigate={onNavigate}
-              onToggleChildren={onToggleNested}
               pathname={pathname}
             />
           ))}
@@ -395,12 +280,10 @@ function WorkspaceContextTabs({
   navigation,
   pathname,
   locale,
-  surface,
 }: {
   navigation: readonly NavigationItem[];
   pathname: string;
   locale: Locale;
-  surface: PanelSurface;
 }) {
   if (
     pathname.endsWith("/print") ||
@@ -420,7 +303,7 @@ function WorkspaceContextTabs({
     return null;
   }
 
-  const groups = contextualTabGroups(navigation, pathname, surface)
+  const groups = contextualTabGroups(navigation, pathname)
     .map((group) => {
       const activeHref = group.items
         .flatMap((item) => {
@@ -496,6 +379,8 @@ export function PanelShell({
   initialUnreadCount = 0,
   locale,
   themePreference,
+  brandName = "Holy Life",
+  brandLogoUrl,
 }: PanelShellProps) {
   const pathname = usePathname();
   const [liveUnreadCount, setLiveUnreadCount] = useState<number | null>(null);
@@ -507,31 +392,37 @@ export function PanelShell({
     () => activeMainSectionId(navigation, pathname),
     [navigation, pathname],
   );
-  const activeNestedId = useMemo(
-    () => activeNestedSectionId(navigation, pathname, surface),
-    [navigation, pathname, surface],
-  );
   const [openMainOverride, setOpenMainOverride] = useState<{ pathname: string; id: string | null } | null>(null);
-  const [openNestedOverride, setOpenNestedOverride] = useState<{ pathname: string; id: string | null } | null>(null);
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
+  const mobileOpenedAtRef = useRef(0);
   const [compact, setCompact] = useState(false);
   const mobileOpen = mobileOpenPath === pathname;
   const openMainId =
     openMainOverride?.pathname === pathname ? openMainOverride.id : activeMainId;
-  const openNestedId =
-    openNestedOverride?.pathname === pathname ? openNestedOverride.id : activeNestedId;
   const closeMobileNavigation = () => setMobileOpenPath(null);
+  const toggleMobileNavigation = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (!mobileOpen) {
+      mobileOpenedAtRef.current = Date.now();
+    }
+    setMobileOpenPath((current) => (current === pathname ? null : pathname));
+  };
+  const handleBackdropClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (Date.now() - mobileOpenedAtRef.current < 250) return;
+    closeMobileNavigation();
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const previous = document.documentElement.style.overflowY;
+    document.documentElement.style.overflowY = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeMobileNavigation();
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previous;
+      document.documentElement.style.overflowY = previous;
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
@@ -544,18 +435,11 @@ export function PanelShell({
     });
   };
 
-  const toggleNestedSection = (id: string) => {
-    setOpenNestedOverride((current) => {
-      const currentOpenId =
-        current?.pathname === pathname ? current.id : activeNestedId;
-      return { pathname, id: currentOpenId === id ? null : id };
-    });
-  };
-
   const lockHorizontalPan =
     pathname.startsWith("/admin/healthcare") ||
     pathname.startsWith("/admin/commerce") ||
-    pathname.startsWith("/admin/learning");
+    pathname.startsWith("/admin/learning") ||
+    pathname.startsWith("/admin/finance");
 
   const isDedicatedPrintRoute =
     pathname.includes("/prescriptions/") && pathname.endsWith("/print");
@@ -578,7 +462,7 @@ export function PanelShell({
       <button
         aria-label={`${uiText(locale, "common.close")} navigation`}
         className={`sidebar-backdrop ${mobileOpen ? "is-visible" : ""}`}
-        onClick={closeMobileNavigation}
+        onClick={handleBackdropClick}
         tabIndex={mobileOpen ? 0 : -1}
         type="button"
       />
@@ -590,10 +474,10 @@ export function PanelShell({
               className="brand-mark brand-mark-holy-life flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-200/80 bg-teal-50/90 dark:border-teal-800/60 dark:bg-teal-950/50"
               aria-hidden="true"
             >
-              <HolyLifeMark size={34} className="size-6 object-contain" />
+              <HolyLifeMark size={34} className="size-6 object-contain" src={brandLogoUrl} />
             </span>
             <span className="sidebar-brand-copy">
-              <strong>Holy Life</strong>
+              <strong>{brandName}</strong>
               <SidebarSurfaceBadge label={title} surface={surface} />
             </span>
           </Link>
@@ -620,13 +504,8 @@ export function PanelShell({
                 item={item}
                 key={item.id}
                 locale={locale}
-                nestedChildrenEnabled={
-                  surface === "super-admin" && item.id === "super-admin-master-operations"
-                }
-                nestedOpenId={openNestedId}
                 onNavigate={closeMobileNavigation}
                 onToggle={toggleMainSection}
-                onToggleNested={toggleNestedSection}
                 pathname={pathname}
               />
             ))}
@@ -660,9 +539,10 @@ export function PanelShell({
         <header className="panel-topbar">
           <div className="topbar-leading">
             <button
+              aria-expanded={mobileOpen}
               aria-label={`${uiText(locale, "common.open")} navigation`}
               className="icon-button topbar-mobile-menu"
-              onClick={() => setMobileOpenPath(pathname)}
+              onClick={toggleMobileNavigation}
               type="button"
             >
               <Icon name="menu" size={21} />
@@ -680,6 +560,17 @@ export function PanelShell({
 
           <div className="topbar-actions">
             <PreferencesMenu locale={locale} themePreference={themePreference} />
+            {surface === "dashboard" ? (
+              <Link
+                aria-label={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
+                className="topbar-public-link"
+                href="/track-order"
+                title={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
+              >
+                <PackageSearch className="size-4 shrink-0" />
+                <span>{locale === "bn" ? "অর্ডার ট্র্যাক" : "Track order"}</span>
+              </Link>
+            ) : null}
             <Link className="topbar-public-link" href="/">
               <Icon name="globe" size={17} />
               <span>{uiText(locale, "common.publicSite")}</span>
@@ -701,7 +592,6 @@ export function PanelShell({
             locale={locale}
             navigation={navigation}
             pathname={pathname}
-            surface={surface}
           />
           {children}
         </main>

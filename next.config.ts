@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
+const parsedBuildCpus = Number.parseInt(process.env.NEXT_BUILD_CPUS ?? "", 10);
+const configuredBuildCpus =
+  Number.isFinite(parsedBuildCpus) && parsedBuildCpus > 0 ? parsedBuildCpus : undefined;
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -64,17 +67,42 @@ const privateRoutes = [
   "/api/payments/:path*",
 ];
 
+const staticAssetCacheHeaders = [
+  { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+];
+
+const staticAssetRoutes = [
+  "/home/:path*",
+  "/images/:path*",
+  "/fonts/:path*",
+  "/holy-life-logo-hd.png",
+  "/favicon.ico",
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  images: {
+    minimumCacheTTL: 3600,
+  },
   serverExternalPackages: ["harfbuzzjs"],
+  ...(configuredBuildCpus
+    ? {
+        experimental: {
+          cpus: configuredBuildCpus,
+          workerThreads: false,
+        },
+      }
+    : {}),
   async headers() {
     return [
       {
         source: "/:path*",
         headers: securityHeaders,
       },
+      ...staticAssetRoutes.map((source) => ({ source, headers: staticAssetCacheHeaders })),
       ...privateRoutes.map((source) => ({ source, headers: noStoreHeaders })),
     ];
   },

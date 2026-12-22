@@ -1,7 +1,8 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { authDeliveryAvailable } from "@/lib/auth/delivery";
+import { enforceIpRateLimit, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
-import { assertSameOrigin, clientIp, readForm } from "@/lib/auth/request";
+import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
 import {
   createVerificationChallenge,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
+import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 
 function recoverySurface(value: FormDataEntryValue | null): "member" | "admin" {
   return value === "admin" ? "admin" : "member";
@@ -63,12 +65,32 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     assertSameOrigin(request);
+    const ip = clientIp(request);
+    const agent = userAgent(request);
     const form = await readForm(request);
     identifier = normalizeIdentifier(String(form.get("identifier") ?? ""));
     surface = recoverySurface(form.get("surface"));
+    const rateLimit = await enforceIpRateLimit({
+      ip,
+      bucket: "recovery",
+      maxAttempts: IP_RATE_LIMITS.recoveryMaxPerWindow,
+      blockReason: "Excessive password recovery requests",
+      userAgent: agent,
+    });
+    if (!rateLimit.allowed) {
+      const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password");
+      url.searchParams.set(
+        "error",
+        `Too many requests. Blocked for ${Math.max(1, Math.ceil(rateLimit.retryAfterSeconds / 60))} minute(s).`,
+      );
+      return NextResponse.redirect(url, 303);
+    }
     const requestedChannel = identifier.includes("@") ? "EMAIL" : "PHONE";
+    const channelReady = identifier
+      ? (await isLiveOtpProviderConfigured(requestedChannel)) || authDeliveryAvailable(requestedChannel)
+      : false;
 
-    if (identifier && !authDeliveryAvailable(requestedChannel)) {
+    if (identifier && !channelReady) {
       const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password");
       url.searchParams.set(
         "error",

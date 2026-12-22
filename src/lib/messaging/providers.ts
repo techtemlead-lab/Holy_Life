@@ -336,29 +336,55 @@ export async function deliverMessagingEmailViaSmtp(input: {
   target: string;
   subject: string | null;
   body: string;
+  html?: string;
+  smtpOverride?: {
+    host: string;
+    port: number;
+    secure: boolean;
+    user: string;
+    password: string;
+    fromName: string;
+    fromEmail: string;
+    replyTo?: string;
+    timeoutMs?: number;
+  };
 }): Promise<ProviderDeliveryResult> {
-  if (!authConfig.smtpHost || !authConfig.smtpUser || !authConfig.smtpPassword || !authConfig.smtpFromEmail) {
-    throw new Error("SMTP email delivery is missing required configuration.");
-  }
-  const transporter = nodemailer.createTransport({
-    host: authConfig.smtpHost,
+  const envPass = authConfig.smtpPassword ?? "";
+  const cfg = input.smtpOverride ?? {
+    host: authConfig.smtpHost ?? "",
     port: authConfig.smtpPort,
     secure: authConfig.smtpSecure,
-    requireTLS: !authConfig.smtpSecure,
+    user: authConfig.smtpUser ?? "",
+    password: envPass,
+    fromName: authConfig.smtpFromName,
+    fromEmail: authConfig.smtpFromEmail ?? "",
+    replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail || "",
+    timeoutMs: authConfig.smtpTimeoutMs,
+  };
+  if (!cfg.host || !cfg.user || !cfg.password || !cfg.fromEmail) {
+    throw new Error("SMTP email delivery is missing required configuration.");
+  }
+  const timeoutMs = cfg.timeoutMs ?? authConfig.smtpTimeoutMs;
+  const transporter = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    requireTLS: !cfg.secure,
     auth: {
-      user: authConfig.smtpUser,
-      pass: authConfig.smtpPassword,
+      user: cfg.user,
+      pass: cfg.password,
     },
-    connectionTimeout: authConfig.smtpTimeoutMs,
-    greetingTimeout: authConfig.smtpTimeoutMs,
-    socketTimeout: authConfig.smtpTimeoutMs,
+    connectionTimeout: timeoutMs,
+    greetingTimeout: timeoutMs,
+    socketTimeout: timeoutMs,
   });
   const info = await transporter.sendMail({
-    from: { name: authConfig.smtpFromName, address: authConfig.smtpFromEmail },
+    from: { name: cfg.fromName, address: cfg.fromEmail },
     to: input.target,
-    replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail,
+    replyTo: cfg.replyTo || cfg.fromEmail,
     subject: input.subject?.trim() || "Holy Life notification",
     text: input.body,
+    ...(input.html ? { html: input.html } : {}),
   });
   if (!info.accepted.map(String).some((address) => address.toLowerCase() === input.target.toLowerCase())) {
     throw new Error("SMTP provider did not accept the message recipient.");

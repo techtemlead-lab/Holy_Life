@@ -62,4 +62,5 @@ export type WebsiteBranding = {
   whatsappNumber?: string;
   mapEmbedUrl?: string;
   logoUrl?: string;
+  faviconUrl?: string;
 };

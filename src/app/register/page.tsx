@@ -43,6 +43,10 @@ export default async function RegisterPage({
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       <AuthRedirectForm action="/api/auth/register" className="auth-form">
         <input name="returnTo" type="hidden" value={returnTo} />
+        <div aria-hidden="true" className="sr-only">
+          <label htmlFor="reg-website">Website</label>
+          <input autoComplete="off" id="reg-website" name="website" tabIndex={-1} type="text" />
+        </div>
         <label className="auth-field">
           <span>{uiText(locale, "auth.fullName")}</span>
           <input autoComplete="name" maxLength={100} minLength={2} name="name" placeholder={uiText(locale, "auth.yourFullName")} required />

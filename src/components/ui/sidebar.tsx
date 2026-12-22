@@ -14,6 +14,7 @@ export function Sidebar({
   className,
   surface,
   children,
+  onClick,
   ...props
 }: SidebarProps) {
   return (
@@ -21,6 +22,10 @@ export function Sidebar({
       className={cn("panel-sidebar shadcn-sidebar", className)}
       data-shadcn-sidebar="true"
       data-surface={surface}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick?.(event);
+      }}
       {...props}
     >
       {children}

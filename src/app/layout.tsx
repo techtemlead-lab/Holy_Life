@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import "./tailwind.css";
 import "./shadcn-theme.css";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 import { htmlLanguage } from "@/lib/i18n/config";
 import { getUiPreferences } from "@/lib/i18n/server";
 
@@ -50,32 +52,41 @@ const fontVariables = [
 
 const productionOrigin = process.env.APP_URL ?? "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(productionOrigin),
-  applicationName: "Holy Life",
-  title: {
-    default: "Holy Life",
-    template: "%s | Holy Life",
-  },
-  description:
-    "Holy Life is a doctor-led integrated health, fitness and wellness platform focused on preventive healthcare, lifestyle medicine, fitness, nutrition, and wellness coaching.",
-  icons: {
-    icon: [{ url: "/brand-mark.png", type: "image/png", sizes: "512x512" }],
-  },
-  openGraph: {
-    type: "website",
-    siteName: "Holy Life",
-    title: "Holy Life",
-    description:
-      "Doctor-led preventive healthcare, lifestyle medicine, fitness, nutrition, wellness coaching, learning, and selected healthy products in one integrated member experience.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Holy Life",
-    description:
-      "Doctor-led preventive healthcare, lifestyle medicine, fitness, nutrition, wellness coaching, learning, and selected healthy products in one integrated member experience.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING);
+  const siteName = branding.name?.trim() || "Holy Life";
+  const siteDescription =
+    branding.tagline?.trim() ||
+    "Doctor-led integrated health, fitness and wellness platform focused on preventive healthcare, lifestyle medicine, fitness, nutrition, and wellness coaching.";
+  const faviconUrl = branding.faviconUrl?.trim() || "/brand-mark.png";
+  const isIco = faviconUrl.toLowerCase().endsWith(".ico");
+
+  return {
+    metadataBase: new URL(productionOrigin),
+    applicationName: siteName,
+    title: {
+      default: siteName,
+      template: `%s | ${siteName}`,
+    },
+    description: siteDescription,
+    icons: {
+      icon: [{ url: faviconUrl, ...(isIco ? { type: "image/x-icon" } : { sizes: "512x512" }) }],
+      shortcut: faviconUrl,
+      apple: faviconUrl,
+    },
+    openGraph: {
+      type: "website",
+      siteName,
+      title: siteName,
+      description: siteDescription,
+    },
+    twitter: {
+      card: "summary",
+      title: siteName,
+      description: siteDescription,
+    },
+  };
+}
 
 const themeBootScript = `(() => {
   try {

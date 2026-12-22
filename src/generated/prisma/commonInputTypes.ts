@@ -1531,6 +1531,176 @@ export type EnumPaymentGatewayAttemptStatusWithAggregatesFilter<$PrismaModel = n
   _max?: Prisma.NestedEnumPaymentGatewayAttemptStatusFilter<$PrismaModel>
 }
 
+export type EnumFinanceFeeTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceFeeType | Prisma.EnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel> | $Enums.FinanceFeeType
+}
+
+export type EnumFinanceFeeTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceFeeType | Prisma.EnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceFeeTypeWithAggregatesFilter<$PrismaModel> | $Enums.FinanceFeeType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel>
+}
+
+export type EnumFinanceAdjustmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceAdjustmentKind | Prisma.EnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel> | $Enums.FinanceAdjustmentKind
+}
+
+export type EnumFinanceDiscountModeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceDiscountMode | Prisma.EnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel> | $Enums.FinanceDiscountMode | null
+}
+
+export type EnumFinanceAdjustmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceAdjustmentKind | Prisma.EnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceAdjustmentKindWithAggregatesFilter<$PrismaModel> | $Enums.FinanceAdjustmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel>
+}
+
+export type EnumFinanceDiscountModeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceDiscountMode | Prisma.EnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumFinanceDiscountModeNullableWithAggregatesFilter<$PrismaModel> | $Enums.FinanceDiscountMode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel>
+}
+
+export type EnumCommissionRuleTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommissionRuleType | Prisma.EnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel> | $Enums.CommissionRuleType
+}
+
+export type EnumCommissionRuleTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommissionRuleType | Prisma.EnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommissionRuleTypeWithAggregatesFilter<$PrismaModel> | $Enums.CommissionRuleType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel>
+}
+
+export type EnumDoctorPayoutMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutMethod | Prisma.EnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel> | $Enums.DoctorPayoutMethod
+}
+
+export type EnumDoctorPayoutStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutStatus | Prisma.EnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel> | $Enums.DoctorPayoutStatus
+}
+
+export type EnumDoctorPayoutMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutMethod | Prisma.EnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutMethodWithAggregatesFilter<$PrismaModel> | $Enums.DoctorPayoutMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel>
+}
+
+export type EnumDoctorPayoutStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutStatus | Prisma.EnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutStatusWithAggregatesFilter<$PrismaModel> | $Enums.DoctorPayoutStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel>
+}
+
+export type EnumFinanceRefundStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceRefundStatus | Prisma.EnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel> | $Enums.FinanceRefundStatus
+}
+
+export type EnumFinanceRefundStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceRefundStatus | Prisma.EnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceRefundStatusWithAggregatesFilter<$PrismaModel> | $Enums.FinanceRefundStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel>
+}
+
+export type EnumExpenseCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategory | Prisma.EnumExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel> | $Enums.ExpenseCategory
+}
+
+export type EnumManualPaymentMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.ManualPaymentMethod | Prisma.EnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel> | $Enums.ManualPaymentMethod
+}
+
+export type EnumExpenseCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategory | Prisma.EnumExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ExpenseCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel>
+}
+
+export type EnumManualPaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ManualPaymentMethod | Prisma.EnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumManualPaymentMethodWithAggregatesFilter<$PrismaModel> | $Enums.ManualPaymentMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel>
+}
+
+export type EnumCashRegisterStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashRegisterStatus | Prisma.EnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel> | $Enums.CashRegisterStatus
+}
+
+export type EnumCashRegisterStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashRegisterStatus | Prisma.EnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCashRegisterStatusWithAggregatesFilter<$PrismaModel> | $Enums.CashRegisterStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -3005,6 +3175,176 @@ export type NestedEnumPaymentGatewayAttemptStatusWithAggregatesFilter<$PrismaMod
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaymentGatewayAttemptStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaymentGatewayAttemptStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumFinanceFeeTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceFeeType | Prisma.EnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel> | $Enums.FinanceFeeType
+}
+
+export type NestedEnumFinanceFeeTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceFeeType | Prisma.EnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceFeeType[] | Prisma.ListEnumFinanceFeeTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceFeeTypeWithAggregatesFilter<$PrismaModel> | $Enums.FinanceFeeType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceFeeTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumFinanceAdjustmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceAdjustmentKind | Prisma.EnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel> | $Enums.FinanceAdjustmentKind
+}
+
+export type NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceDiscountMode | Prisma.EnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel> | $Enums.FinanceDiscountMode | null
+}
+
+export type NestedEnumFinanceAdjustmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceAdjustmentKind | Prisma.EnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceAdjustmentKind[] | Prisma.ListEnumFinanceAdjustmentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceAdjustmentKindWithAggregatesFilter<$PrismaModel> | $Enums.FinanceAdjustmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceAdjustmentKindFilter<$PrismaModel>
+}
+
+export type NestedEnumFinanceDiscountModeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceDiscountMode | Prisma.EnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.FinanceDiscountMode[] | Prisma.ListEnumFinanceDiscountModeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumFinanceDiscountModeNullableWithAggregatesFilter<$PrismaModel> | $Enums.FinanceDiscountMode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceDiscountModeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumCommissionRuleTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommissionRuleType | Prisma.EnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel> | $Enums.CommissionRuleType
+}
+
+export type NestedEnumCommissionRuleTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CommissionRuleType | Prisma.EnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CommissionRuleType[] | Prisma.ListEnumCommissionRuleTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCommissionRuleTypeWithAggregatesFilter<$PrismaModel> | $Enums.CommissionRuleType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCommissionRuleTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumDoctorPayoutMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutMethod | Prisma.EnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel> | $Enums.DoctorPayoutMethod
+}
+
+export type NestedEnumDoctorPayoutStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutStatus | Prisma.EnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel> | $Enums.DoctorPayoutStatus
+}
+
+export type NestedEnumDoctorPayoutMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutMethod | Prisma.EnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutMethod[] | Prisma.ListEnumDoctorPayoutMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutMethodWithAggregatesFilter<$PrismaModel> | $Enums.DoctorPayoutMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDoctorPayoutMethodFilter<$PrismaModel>
+}
+
+export type NestedEnumDoctorPayoutStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DoctorPayoutStatus | Prisma.EnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DoctorPayoutStatus[] | Prisma.ListEnumDoctorPayoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDoctorPayoutStatusWithAggregatesFilter<$PrismaModel> | $Enums.DoctorPayoutStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDoctorPayoutStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumFinanceRefundStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceRefundStatus | Prisma.EnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel> | $Enums.FinanceRefundStatus
+}
+
+export type NestedEnumFinanceRefundStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinanceRefundStatus | Prisma.EnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinanceRefundStatus[] | Prisma.ListEnumFinanceRefundStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinanceRefundStatusWithAggregatesFilter<$PrismaModel> | $Enums.FinanceRefundStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinanceRefundStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumExpenseCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategory | Prisma.EnumExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel> | $Enums.ExpenseCategory
+}
+
+export type NestedEnumManualPaymentMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.ManualPaymentMethod | Prisma.EnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel> | $Enums.ManualPaymentMethod
+}
+
+export type NestedEnumExpenseCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategory | Prisma.EnumExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategory[] | Prisma.ListEnumExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ExpenseCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExpenseCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumManualPaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ManualPaymentMethod | Prisma.EnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ManualPaymentMethod[] | Prisma.ListEnumManualPaymentMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumManualPaymentMethodWithAggregatesFilter<$PrismaModel> | $Enums.ManualPaymentMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumManualPaymentMethodFilter<$PrismaModel>
+}
+
+export type NestedEnumCashRegisterStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashRegisterStatus | Prisma.EnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel> | $Enums.CashRegisterStatus
+}
+
+export type NestedEnumCashRegisterStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashRegisterStatus | Prisma.EnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CashRegisterStatus[] | Prisma.ListEnumCashRegisterStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCashRegisterStatusWithAggregatesFilter<$PrismaModel> | $Enums.CashRegisterStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
 }
 
 

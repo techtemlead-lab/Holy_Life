@@ -10,13 +10,14 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
   await requireWebsitePermission("website.cms.content.edit", "/admin/website/settings");
   const branding = await getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING);
   const logoPreview = branding.logoUrl?.trim() || "/holy-life-logo-hd.png";
+  const faviconPreview = branding.faviconUrl?.trim() || "/brand-mark.png";
 
   return (
     <div className="content-stack">
       <PageHeader
         eyebrow="Website configuration"
-        title="Brand, WhatsApp & clinic location settings"
-        description="These values drive the public header, footer, Contact page map, WhatsApp support CTAs, and client delivery defaults."
+        title="Brand, logo, favicon & clinic settings"
+        description="These values drive the website name, browser tab title & favicon, public header, footer, Contact page map, WhatsApp support CTAs, and sidebars."
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Website", href: "/admin/website" },
@@ -26,38 +27,49 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       {query.success ? <div className="panel-inline-alert panel-inline-alert-success">{query.success}</div> : null}
 
-      <form action="/api/admin/website/settings" className="content-stack" method="post">
+      <form action="/api/admin/website/settings" className="content-stack" encType="multipart/form-data" method="post">
         <SectionCard
-          title="1. Brand identity"
-          description="Public brand name, tagline, and primary logo shown across website headers and printed headers."
+          title="1. Brand identity, logo & favicon"
+          description="Update the website name, upload or link a primary logo, and upload or link a browser tab favicon."
         >
           <div className="rbac-form">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-muted/30 p-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-xs">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt={`${branding.name} logo preview`} className="h-full w-full object-contain" src={logoPreview} />
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img alt={`${branding.name} logo preview`} className="h-full w-full object-contain" src={logoPreview} />
+                  </div>
+                  <div>
+                    <strong className="block text-sm font-semibold text-foreground">{branding.name}</strong>
+                    <span className="block text-xs text-muted-foreground">Active logo preview</span>
+                  </div>
                 </div>
-                <div>
-                  <strong className="block text-sm font-semibold text-foreground">{branding.name}</strong>
-                  <span className="block text-xs text-muted-foreground">Active logo preview</span>
+                <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img alt={`${branding.name} favicon preview`} className="size-4 object-contain" src={faviconPreview} />
+                  <span className="max-w-[140px] truncate">{branding.name}</span>
                 </div>
               </div>
               <span className="inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
-                Live on public site
+                Live across site &amp; tabs
               </span>
             </div>
 
             <div className="rbac-form-grid">
               <label>
-                <span>Brand name *</span>
+                <span>Website / Brand name *</span>
                 <input defaultValue={branding.name} maxLength={80} name="name" required />
               </label>
               <label>
                 <span>Tagline *</span>
                 <input defaultValue={branding.tagline} maxLength={120} name="tagline" required />
               </label>
-              <label className="sm:col-span-2">
+              <label>
+                <span>Upload logo (PNG, JPG, WEBP · max 2 MB)</span>
+                <input accept="image/png,image/jpeg,image/webp" name="logoFile" type="file" />
+              </label>
+              <label>
                 <span>Logo URL</span>
                 <input
                   defaultValue={logoPreview}
@@ -65,9 +77,19 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
                   name="logoUrl"
                   placeholder="/holy-life-logo-hd.png or https://..."
                 />
-                <small className="block mt-1 text-xs text-muted-foreground">
-                  Upload custom artwork under Website &rarr; Media and paste its relative path (e.g. <code>/api/media/...</code>) or HTTPS URL.
-                </small>
+              </label>
+              <label>
+                <span>Upload favicon (PNG, ICO, JPG, WEBP · max 1 MB)</span>
+                <input accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp,.ico" name="faviconFile" type="file" />
+              </label>
+              <label>
+                <span>Favicon URL</span>
+                <input
+                  defaultValue={faviconPreview}
+                  maxLength={300}
+                  name="faviconUrl"
+                  placeholder="/brand-mark.png or https://..."
+                />
               </label>
             </div>
           </div>

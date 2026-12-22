@@ -1,25 +1,36 @@
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
+import { CACHE_TAGS, cachedQuery } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 import { buildAppointmentSlots, buildOfflineChamberSessions } from "@/lib/appointments/availability";
 import { dateInputToUtc, nowMinutesInDhaka, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 
 export async function listActiveDoctors(department?: string | null, accessWhere: Prisma.DoctorProfileWhereInput = {}) {
-  return db.doctorProfile.findMany({
-    where: {
-      AND: [
-        accessWhere,
-        {
-          status: "ACTIVE",
-          department: {
-            isActive: true,
-            ...(department ? { slug: department } : {}),
+  const loader = () =>
+    db.doctorProfile.findMany({
+      where: {
+        AND: [
+          accessWhere,
+          {
+            status: "ACTIVE",
+            department: {
+              isActive: true,
+              ...(department ? { slug: department } : {}),
+            },
           },
-        },
-      ],
-    },
-    include: { department: true },
-    orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { name: "asc" }],
-  });
+        ],
+      },
+      include: { department: true },
+      orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { name: "asc" }],
+    });
+
+  if (Object.keys(accessWhere).length === 0) {
+    return cachedQuery(
+      `healthcare:doctors:${department ?? "all"}`,
+      { ttlMs: 60_000, tags: [CACHE_TAGS.healthcareDoctors] },
+      loader,
+    );
+  }
+  return loader();
 }
 
 export async function getDoctorAvailability(doctorId: string, date: string) {

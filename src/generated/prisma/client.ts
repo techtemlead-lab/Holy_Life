@@ -97,6 +97,11 @@ export type VerificationChallenge = Prisma.VerificationChallengeModel
  */
 export type LoginThrottle = Prisma.LoginThrottleModel
 /**
+ * Model BlockedIp
+ * 
+ */
+export type BlockedIp = Prisma.BlockedIpModel
+/**
  * Model NavigationItem
  * 
  */
@@ -496,3 +501,38 @@ export type PaymentTransaction = Prisma.PaymentTransactionModel
  * 
  */
 export type PaymentGatewayAttempt = Prisma.PaymentGatewayAttemptModel
+/**
+ * Model DoctorFeeRule
+ * 
+ */
+export type DoctorFeeRule = Prisma.DoctorFeeRuleModel
+/**
+ * Model PaymentAccountAdjustment
+ * 
+ */
+export type PaymentAccountAdjustment = Prisma.PaymentAccountAdjustmentModel
+/**
+ * Model DoctorCommissionRule
+ * 
+ */
+export type DoctorCommissionRule = Prisma.DoctorCommissionRuleModel
+/**
+ * Model DoctorPayout
+ * 
+ */
+export type DoctorPayout = Prisma.DoctorPayoutModel
+/**
+ * Model FinanceRefundRequest
+ * 
+ */
+export type FinanceRefundRequest = Prisma.FinanceRefundRequestModel
+/**
+ * Model ClinicExpense
+ * 
+ */
+export type ClinicExpense = Prisma.ClinicExpenseModel
+/**
+ * Model DailyCashRegister
+ * 
+ */
+export type DailyCashRegister = Prisma.DailyCashRegisterModel

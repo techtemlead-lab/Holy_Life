@@ -4,11 +4,12 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("Super Admin navigation includes user control and every Master Admin operation", () => {
+test("Super Admin navigation includes user control and every unique admin operation at top level", () => {
   const navigation = read("src/config/navigation.ts");
   assert.match(navigation, /label: "Users & access"/);
   assert.match(navigation, /href: "\/super-admin\/administration\/users"/);
-  assert.match(navigation, /label: "Master Admin operations"[\s\S]*children: adminNavigation/);
+  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminOperationalNavigation\(adminNavigation\),\s*\.\.\.superAdminOwnerBottomNavigation,/);
+  assert.doesNotMatch(navigation, /label: "Master Admin operations"/);
 });
 
 test("user control has server-side filters and owner-only lifecycle actions", () => {

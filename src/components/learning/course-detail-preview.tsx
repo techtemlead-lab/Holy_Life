@@ -53,8 +53,8 @@ type ActiveSelection =
 
 const TEAL_BUTTON_STYLE = {
   color: "#ffffff",
-  backgroundColor: "#0f766e",
-  borderColor: "#0f766e",
+  backgroundColor: "#0D9488",
+  borderColor: "#0D9488",
 } as const;
 
 export function CourseDetailInteractive({
@@ -146,280 +146,288 @@ export function CourseDetailInteractive({
     <div className="space-y-6">
       {/* Course Poster & Live Free Preview Player Stage */}
       <div ref={stageRef}>
-      <Card
-        className="overflow-hidden border-border bg-card shadow-sm"
-      >
-        <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
-          {selection.kind === "trailer" && trailerUrl ? (
-            <CourseVideoPlayer
-              compact={false}
-              src={trailerUrl}
-              title={isBn ? `${courseTitle} — ট্রেইলার` : `${courseTitle} — Course trailer`}
-            />
-          ) : selection.kind === "lesson" && activeLesson ? (
-            activeLesson.videoUrl ? (
+        <Card className="overflow-hidden rounded-xl border-[#E3DFD4] bg-white shadow-none dark:border-slate-800 dark:bg-card">
+          <div className="relative aspect-video w-full overflow-hidden bg-[#0C2E28]">
+            {selection.kind === "trailer" && trailerUrl ? (
               <CourseVideoPlayer
                 compact={false}
-                src={activeLesson.videoUrl}
-                title={activeLesson.title}
+                src={trailerUrl}
+                title={isBn ? `${courseTitle} — ট্রেইলার` : `${courseTitle} — Course trailer`}
               />
+            ) : selection.kind === "lesson" && activeLesson ? (
+              activeLesson.videoUrl ? (
+                <CourseVideoPlayer
+                  compact={false}
+                  src={activeLesson.videoUrl}
+                  title={activeLesson.title}
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#0C2E28] via-[#0F3F36] to-[#0B231E] p-6 text-white sm:p-8">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/30 bg-teal-500/20 px-3 py-1 text-[11px] font-semibold text-teal-100">
+                      <FileText className="size-3.5" />
+                      <span>{isBn ? "ফ্রি প্রিভিউ পাঠ" : "Free preview lesson"}</span>
+                    </span>
+                    <button
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20"
+                      onClick={() => setSelection({ kind: "poster" })}
+                      type="button"
+                    >
+                      <ImageIcon className="size-3.5" />
+                      <span>{isBn ? "কভার দেখুন" : "Show cover"}</span>
+                    </button>
+                  </div>
+                  <div className="my-auto space-y-3 py-4">
+                    <h3 className="font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium leading-snug sm:text-3xl">
+                      {activeLesson.title}
+                    </h3>
+                    {activeLesson.summary ? (
+                      <p className="text-sm font-medium text-teal-100/90">
+                        {activeLesson.summary}
+                      </p>
+                    ) : null}
+                    {activeLesson.contentExcerpt ? (
+                      <p className="line-clamp-5 text-sm leading-relaxed text-slate-200/90">
+                        {activeLesson.contentExcerpt}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
+                    <span>
+                      {isBn
+                        ? `মডিউল ${activeLesson.moduleNumber}: ${activeLesson.moduleTitle}`
+                        : `Module ${activeLesson.moduleNumber}: ${activeLesson.moduleTitle}`}
+                    </span>
+                    {activeLesson.durationMinutes > 0 ? (
+                      <span>{formatDuration(activeLesson.durationMinutes)}</span>
+                    ) : null}
+                  </div>
+                </div>
+              )
             ) : (
-              <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 p-6 text-white sm:p-8">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/20 px-3 py-1 text-[11px] font-semibold text-teal-100">
-                    <FileText className="size-3.5" />
-                    <span>{isBn ? "ফ্রি প্রিভিউ পাঠ" : "Free preview lesson"}</span>
-                  </span>
+              <>
+                {posterUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    alt={courseTitle}
+                    className="h-full w-full object-cover"
+                    src={posterUrl}
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#EFECE3] text-[#0C2E28] dark:bg-slate-900 dark:text-teal-200">
+                    <BookOpen className="size-12 text-[#0D9488] opacity-75" />
+                    <span className="mt-3 text-sm font-medium opacity-80">{courseTitle}</span>
+                  </div>
+                )}
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C2E28]/65 via-[#0C2E28]/15 to-transparent" />
+
+                {totalPreviewCount > 0 ? (
+                  <div className="absolute right-4 top-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0C2E28]/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                      <Eye className="size-3.5 text-teal-300" />
+                      <span>
+                        {previewVideoCount > 0
+                          ? isBn
+                            ? `${previewVideoCount} টি ফ্রি প্রিভিউ ভিডিও`
+                            : `${previewVideoCount} free preview video${previewVideoCount === 1 ? "" : "s"}`
+                          : isBn
+                            ? `${totalPreviewCount} টি ফ্রি প্রিভিউ পাঠ`
+                            : `${totalPreviewCount} free preview${totalPreviewCount === 1 ? "" : "s"}`}
+                      </span>
+                    </span>
+                  </div>
+                ) : null}
+
+                {totalPreviewCount > 0 ? (
                   <button
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20"
+                    aria-label={isBn ? "ফ্রি প্রিভিউ চালান" : "Watch free preview"}
+                    className="group absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 bg-transparent transition-colors hover:bg-[#0C2E28]/20"
+                    onClick={openFirstPreview}
+                    type="button"
+                  >
+                    <span
+                      className="flex size-16 items-center justify-center rounded-full border-2 border-white/95 shadow-lg transition-transform group-hover:scale-105 sm:size-20"
+                      style={TEAL_BUTTON_STYLE}
+                    >
+                      <Play className="ml-1 size-7 fill-white text-white sm:size-8" />
+                    </span>
+                    <span className="rounded-full border border-white/25 bg-[#0C2E28]/85 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs sm:text-sm">
+                      {isBn ? "এনরোল ছাড়াই ফ্রি প্রিভিউ দেখুন" : "Watch free preview"}
+                    </span>
+                  </button>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          {/* Warm-Stone Free Preview Playlist Strip */}
+          {totalPreviewCount > 0 ? (
+            <div className="space-y-3 border-t border-[#E3DFD4] bg-[#FAF9F5] p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-7 items-center justify-center rounded-lg border border-[#E3DFD4] bg-white text-[#0D9488] dark:border-slate-700 dark:bg-slate-900">
+                    <PlayCircle className="size-4" />
+                  </span>
+                  <div>
+                    <strong className="block text-xs font-semibold text-[#111A18] dark:text-white">
+                      {isBn ? "ফ্রি প্রিভিউ প্লেলিস্ট" : "Free preview playlist"}
+                    </strong>
+                    <span className="block text-[11px] text-[#5B6A65] dark:text-slate-400">
+                      {isFreeCourse
+                        ? isBn
+                          ? "ভর্তির আগেই নির্বাচিত পাঠ ও ভিডিওগুলো দেখুন।"
+                          : "Sample these lessons and videos directly before enrolling."
+                        : isBn
+                          ? "কেনার আগেই নির্বাচিত ফ্রি প্রিভিউ ভিডিওগুলো দেখুন।"
+                          : "Sample preview videos free before buying this course."}
+                    </span>
+                  </div>
+                </div>
+                {selection.kind !== "poster" ? (
+                  <button
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D7D2C5] bg-white px-3 text-xs font-medium text-[#111A18] transition-colors hover:border-[#0C2E28] hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-card dark:text-slate-200"
                     onClick={() => setSelection({ kind: "poster" })}
                     type="button"
                   >
                     <ImageIcon className="size-3.5" />
-                    <span>{isBn ? "পোস্টার দেখুন" : "Show poster"}</span>
+                    <span>{isBn ? "কভার দেখুন" : "Show cover"}</span>
                   </button>
-                </div>
-                <div className="my-auto space-y-3 py-4">
-                  <h3 className="text-xl font-bold leading-snug sm:text-2xl">
-                    {activeLesson.title}
-                  </h3>
-                  {activeLesson.summary ? (
-                    <p className="text-sm font-medium text-teal-100/90">
-                      {activeLesson.summary}
-                    </p>
-                  ) : null}
-                  {activeLesson.contentExcerpt ? (
-                    <p className="line-clamp-5 text-sm leading-relaxed text-slate-200/90">
-                      {activeLesson.contentExcerpt}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
-                  <span>
-                    {isBn
-                      ? `মডিউল ${activeLesson.moduleNumber}: ${activeLesson.moduleTitle}`
-                      : `Module ${activeLesson.moduleNumber}: ${activeLesson.moduleTitle}`}
-                  </span>
-                  {activeLesson.durationMinutes > 0 ? (
-                    <span>{formatDuration(activeLesson.durationMinutes)}</span>
-                  ) : null}
-                </div>
-              </div>
-            )
-          ) : (
-            <>
-              {posterUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  alt={courseTitle}
-                  className="h-full w-full object-cover"
-                  src={posterUrl}
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-teal-950 via-slate-900 to-teal-900 text-teal-100">
-                  <BookOpen className="size-14 opacity-60" />
-                  <span className="mt-3 text-sm font-medium opacity-80">{courseTitle}</span>
-                </div>
-              )}
-
-              {/* Subtle gradient overlay for readability */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/25" />
-
-              {/* Top Badges */}
-              <div className="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/65 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                  <ImageIcon className="size-3.5 text-teal-300" />
-                  <span>{isBn ? "কোর্স পোস্টার" : "Course poster"}</span>
-                </span>
-                {totalPreviewCount > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-600/90 px-3 py-1 text-[11px] font-semibold text-white shadow-xs">
-                    <Eye className="size-3.5" />
-                    <span>
-                      {previewVideoCount > 0
-                        ? isBn
-                          ? `${previewVideoCount} টি ফ্রি প্রিভিউ ভিডিও`
-                          : `${previewVideoCount} free preview video${previewVideoCount === 1 ? "" : "s"}`
-                        : isBn
-                          ? `${totalPreviewCount} টি ফ্রি প্রিভিউ পাঠ`
-                          : `${totalPreviewCount} free preview${totalPreviewCount === 1 ? "" : "s"}`}
-                    </span>
-                  </span>
                 ) : null}
               </div>
 
-              {/* Center Play CTA when previews exist */}
-              {totalPreviewCount > 0 ? (
-                <button
-                  aria-label={isBn ? "ফ্রি প্রিভিউ চালান" : "Watch free preview"}
-                  className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-transparent transition-colors hover:bg-slate-950/20"
-                  onClick={openFirstPreview}
-                  type="button"
-                >
-                  <span
-                    className="flex size-16 items-center justify-center rounded-full border-2 border-white/90 shadow-xl transition-transform group-hover:scale-105 sm:size-20"
-                    style={TEAL_BUTTON_STYLE}
-                  >
-                    <Play className="ml-1 size-7 fill-white text-white sm:size-8" />
-                  </span>
-                  <span className="rounded-full border border-white/25 bg-slate-950/75 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs sm:text-sm">
-                    {isBn ? "এনরোল ছাড়াই ফ্রি প্রিভিউ দেখুন" : "Watch free preview without enrolling"}
-                  </span>
-                </button>
-              ) : null}
-            </>
-          )}
-        </div>
-
-        {/* Active Preview Bar + Free Preview Playlist */}
-        {totalPreviewCount > 0 ? (
-          <div className="space-y-3 border-t border-border bg-secondary/20 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex size-6 items-center justify-center rounded-md bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                  <PlayCircle className="size-3.5" />
-                </span>
-                <div>
-                  <strong className="block text-xs font-semibold text-foreground">
-                    {isBn ? "ফ্রি প্রিভিউ প্লেলিস্ট" : "Free preview playlist"}
-                  </strong>
-                  <span className="block text-[11px] text-muted-foreground">
-                    {isFreeCourse
-                      ? isBn
-                        ? "ফ্রি কোর্স — ভর্তির আগেই নির্বাচিত পাঠ ও ভিডিওগুলো দেখুন।"
-                        : "Free course — sample these lessons and videos directly before enrolling."
-                      : isBn
-                        ? "কেনার আগেই নির্বাচিত ফ্রি প্রিভিউ ভিডিওগুলো দেখুন।"
-                        : "Sample admin-selected preview videos free before buying this course."}
-                  </span>
-                </div>
-              </div>
-              {selection.kind !== "poster" ? (
-                <button
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
-                  onClick={() => setSelection({ kind: "poster" })}
-                  type="button"
-                >
-                  <ImageIcon className="size-3.5" />
-                  <span>{isBn ? "পোস্টার দেখুন" : "Show poster"}</span>
-                </button>
-              ) : null}
-            </div>
-
-            <div className="flex gap-2.5 overflow-x-auto pb-1">
-              {trailerUrl ? (
-                <button
-                  className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-all",
-                    selection.kind === "trailer"
-                      ? "border-teal-600 bg-teal-50 text-teal-900 ring-1 ring-teal-500/20 dark:bg-teal-950/40 dark:text-teal-100"
-                      : "border-border bg-card text-foreground hover:border-teal-400 hover:bg-secondary/40",
-                  )}
-                  onClick={() => setSelection({ kind: "trailer" })}
-                  type="button"
-                >
-                  <Video className="size-4 shrink-0 text-teal-600" />
-                  <div className="min-w-0">
-                    <strong className="block truncate font-semibold">
-                      {isBn ? "কোর্স ট্রেইলার" : "Course trailer"}
-                    </strong>
-                    <span className="block text-[10.5px] text-muted-foreground">
-                      {isBn ? "ইন্ট্রো ভিডিও" : "Intro preview"}
-                    </span>
-                  </div>
-                </button>
-              ) : null}
-
-              {previewLessons.map((item, idx) => {
-                const isActive = selection.kind === "lesson" && selection.lessonId === item.id;
-                return (
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
+                {trailerUrl ? (
                   <button
                     className={cn(
-                      "flex max-w-[260px] shrink-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs transition-all",
-                      isActive
-                        ? "border-teal-600 bg-teal-50 text-teal-900 ring-1 ring-teal-500/20 dark:bg-teal-950/40 dark:text-teal-100"
-                        : "border-border bg-card text-foreground hover:border-teal-400 hover:bg-secondary/40",
+                      "flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-all",
+                      selection.kind === "trailer"
+                        ? "border-[#0D9488] bg-teal-50/75 text-[#0C2E28] dark:bg-teal-950/40 dark:text-teal-100"
+                        : "border-[#E3DFD4] bg-white text-[#111A18] hover:border-[#0C2E28]/50 hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-card dark:text-slate-200",
                     )}
-                    key={item.id}
-                    onClick={() => setSelection({ kind: "lesson", lessonId: item.id })}
+                    onClick={() => setSelection({ kind: "trailer" })}
                     type="button"
                   >
                     <span
                       className={cn(
-                        "inline-flex size-7 shrink-0 items-center justify-center rounded-lg",
-                        isActive
-                          ? "bg-teal-600 text-white"
-                          : "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300",
+                        "inline-flex size-7 shrink-0 items-center justify-center rounded-md",
+                        selection.kind === "trailer"
+                          ? "bg-[#0D9488] text-white"
+                          : "bg-[#EFECE3] text-[#0C2E28] dark:bg-slate-800 dark:text-teal-300",
                       )}
-                      style={isActive ? TEAL_BUTTON_STYLE : undefined}
+                      style={selection.kind === "trailer" ? TEAL_BUTTON_STYLE : undefined}
                     >
-                      {item.videoUrl ? (
-                        <Play className="ml-0.5 size-3.5 fill-current" />
-                      ) : (
-                        <FileText className="size-3.5" />
-                      )}
+                      <Video className="size-3.5" />
                     </span>
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
-                        {isBn ? `প্রিভিউ ${idx + 1}` : `Preview ${idx + 1}`}
-                        {item.durationMinutes > 0 ? ` · ${formatDuration(item.durationMinutes)}` : ""}
+                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-wide text-[#0D9488]">
+                        00
                       </span>
-                      <strong className="block truncate font-semibold text-foreground">
-                        {item.title}
+                      <strong className="block truncate font-semibold">
+                        {isBn ? "কোর্স ট্রেইলার" : "Course trailer"}
                       </strong>
                     </div>
                   </button>
-                );
-              })}
+                ) : null}
+
+                {previewLessons.map((item, idx) => {
+                  const isActive = selection.kind === "lesson" && selection.lessonId === item.id;
+                  const num = String(idx + 1).padStart(2, "0");
+                  return (
+                    <button
+                      className={cn(
+                        "flex max-w-[260px] shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-all",
+                        isActive
+                          ? "border-[#0D9488] bg-teal-50/75 text-[#0C2E28] dark:bg-teal-950/40 dark:text-teal-100"
+                          : "border-[#E3DFD4] bg-white text-[#111A18] hover:border-[#0C2E28]/50 hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-card dark:text-slate-200",
+                      )}
+                      key={item.id}
+                      onClick={() => setSelection({ kind: "lesson", lessonId: item.id })}
+                      type="button"
+                    >
+                      <span
+                        className={cn(
+                          "inline-flex size-7 shrink-0 items-center justify-center rounded-md",
+                          isActive
+                            ? "bg-[#0D9488] text-white"
+                            : "bg-[#EFECE3] text-[#0C2E28] dark:bg-slate-800 dark:text-teal-300",
+                        )}
+                        style={isActive ? TEAL_BUTTON_STYLE : undefined}
+                      >
+                        {item.videoUrl ? (
+                          <Play className="ml-0.5 size-3.5 fill-current" />
+                        ) : (
+                          <FileText className="size-3.5" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block font-mono text-[10px] font-semibold uppercase tracking-wide text-[#0D9488]">
+                          {num}
+                          {item.durationMinutes > 0 ? ` · ${formatDuration(item.durationMinutes)}` : ""}
+                        </span>
+                        <strong className="block truncate font-semibold text-[#111A18] dark:text-white">
+                          {item.title}
+                        </strong>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ) : null}
-      </Card>
+          ) : null}
+        </Card>
       </div>
 
-      {/* What You'll Learn */}
+      {/* What You Will Learn */}
       {learningOutcomes.length > 0 ? (
-        <Card className="border-border bg-card p-5 shadow-2xs sm:p-6">
-          <h2 className="text-lg font-bold tracking-tight text-foreground">
+        <section className="rounded-xl border border-[#E3DFD4] bg-[#FAF9F5] p-6 dark:border-slate-800 dark:bg-card">
+          <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] dark:text-[#F5F3EE]">
             {isBn ? "আপনি যা শিখবেন" : "What you will learn"}
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {learningOutcomes.map((item) => (
-              <li className="flex items-start gap-2.5 text-sm text-foreground/90" key={item}>
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <li
+                className="flex items-start gap-2.5 text-sm leading-relaxed text-[#2F3C37] dark:text-slate-200"
+                key={item}
+              >
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0D9488]" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       ) : null}
 
       {/* Full Description */}
       {fullDescription ? (
-        <Card className="border-border bg-card p-5 shadow-2xs sm:p-6">
-          <h2 className="text-lg font-bold tracking-tight text-foreground">
+        <section className="rounded-xl border border-[#E3DFD4] bg-white p-6 dark:border-slate-800 dark:bg-card">
+          <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] dark:text-[#F5F3EE]">
             {isBn ? "কোর্স সম্পর্কে বিস্তারিত" : "About this course"}
           </h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#4F5D58] dark:text-slate-300">
             {fullDescription}
           </p>
-        </Card>
+        </section>
       ) : null}
 
-      {/* Curriculum with Direct Watch Preview Buttons */}
-      <Card className="border-border bg-card p-5 shadow-2xs sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      {/* Course Curriculum */}
+      <section className="rounded-xl border border-[#E3DFD4] bg-white p-6 dark:border-slate-800 dark:bg-card">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[#ECE8DE] pb-4 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
+            <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] dark:text-[#F5F3EE]">
               {isBn ? "কোর্স কারিকুলাম" : "Course curriculum"}
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-[#5B6A65] dark:text-slate-400">
               {isBn
-                ? `${modules.length} টি মডিউল · প্রিভিউ চিহ্নিত ভিডিওগুলো এনরোল ছাড়াই দেখতে পারবেন।`
-                : `${modules.length} module${modules.length === 1 ? "" : "s"} · Lessons marked Free preview can be watched immediately without enrolling.`}
+                ? `${modules.length} টি মডিউল · প্রিভিউ চিহ্নিত পাঠগুলো এনরোল ছাড়াই দেখতে পারবেন।`
+                : `${modules.length} module${modules.length === 1 ? "" : "s"} · Lessons marked Free preview can be watched immediately.`}
             </p>
           </div>
           {totalPreviewCount > 0 ? (
-            <Badge variant="success">
+            <Badge
+              className="border-emerald-200 bg-emerald-50/90 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+              variant="outline"
+            >
               {isBn
                 ? `${totalPreviewCount} টি ফ্রি প্রিভিউ`
                 : `${totalPreviewCount} free preview${totalPreviewCount === 1 ? "" : "s"}`}
@@ -429,27 +437,37 @@ export function CourseDetailInteractive({
 
         <div className="space-y-3">
           {courseAssignments.length > 0 ? (
-            <details className="group overflow-hidden rounded-xl border border-border bg-card" open>
-              <summary className="flex cursor-pointer items-center justify-between gap-2 bg-secondary/35 px-4 py-3 text-sm font-semibold text-foreground">
+            <details
+              className="group overflow-hidden rounded-xl border border-[#E3DFD4] bg-white dark:border-slate-800 dark:bg-card"
+              open
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 bg-[#FAF9F5] px-4 py-3 text-sm font-semibold text-[#111A18] dark:bg-slate-900/50 dark:text-white">
                 <span className="flex items-center gap-2">
-                  <ClipboardList className="size-4 text-teal-600" />
+                  <ClipboardList className="size-4 text-[#0D9488]" />
                   <span>{isBn ? "কোর্স অ্যাসাইনমেন্টসমূহ" : "Course assignments"}</span>
                 </span>
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="font-mono text-xs font-medium text-[#5B6A65] dark:text-slate-400">
                   {courseAssignments.length} {isBn ? "টি অ্যাসাইনমেন্ট" : "assignments"}
                 </span>
               </summary>
-              <div className="divide-y divide-border/60">
+              <div className="divide-y divide-[#ECE8DE] dark:divide-slate-800">
                 {courseAssignments.map((assignment) => (
                   <div
                     className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
                     key={assignment.id}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Badge variant="secondary">{isBn ? "অ্যাসাইনমেন্ট" : "ASSIGNMENT"}</Badge>
-                      <strong className="font-medium text-foreground">{assignment.title}</strong>
+                      <Badge
+                        className="border-[#E3DFD4] bg-[#FAF9F5] text-[#5B6A65] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        variant="outline"
+                      >
+                        {isBn ? "অ্যাসাইনমেন্ট" : "ASSIGNMENT"}
+                      </Badge>
+                      <strong className="font-medium text-[#111A18] dark:text-white">
+                        {assignment.title}
+                      </strong>
                     </div>
-                    <span className="text-muted-foreground">
+                    <span className="text-[#5B6A65] dark:text-slate-400">
                       {assignment.maxScore} {isBn ? "পয়েন্ট" : "points"} ·{" "}
                       {assignment.isRequired
                         ? isBn ? "আবশ্যিক" : "Required"
@@ -463,22 +481,23 @@ export function CourseDetailInteractive({
 
           {modules.map((mod, modIdx) => {
             const modMinutes = mod.lessons.reduce((sum, l) => sum + l.durationMinutes, 0);
+            const modNum = String(modIdx + 1).padStart(2, "0");
             return (
               <details
-                className="group overflow-hidden rounded-xl border border-border bg-card"
+                className="group overflow-hidden rounded-xl border border-[#E3DFD4] bg-white dark:border-slate-800 dark:bg-card"
                 key={mod.id}
                 open={modIdx < 2 || mod.lessons.some((l) => l.isPreviewable)}
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-secondary/35 px-4 py-3 transition-colors hover:bg-secondary/55">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-teal-600 text-[11px] font-bold text-white">
-                      {modIdx + 1}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[#FAF9F5] px-4 py-3.5 transition-colors hover:bg-[#F7F5EF] dark:bg-slate-900/50 dark:hover:bg-slate-900">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[#0C2E28] font-mono text-[11px] font-semibold text-white">
+                      {modNum}
                     </span>
-                    <strong className="truncate text-sm font-semibold text-foreground">
+                    <strong className="truncate text-sm font-semibold text-[#111A18] dark:text-white">
                       {mod.title}
                     </strong>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex shrink-0 items-center gap-2 text-xs text-[#5B6A65] dark:text-slate-400">
                     <span>
                       {isBn
                         ? `${mod.lessons.length} টি পাঠ`
@@ -489,41 +508,41 @@ export function CourseDetailInteractive({
                   </div>
                 </summary>
 
-                <div className="divide-y divide-border/60">
+                <div className="divide-y divide-[#ECE8DE] dark:divide-slate-800">
                   {mod.lessons.map((lesson) => {
                     const isPlaying =
                       selection.kind === "lesson" && selection.lessonId === lesson.id;
                     return (
                       <div
                         className={cn(
-                          "flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition-colors",
+                          "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs transition-colors",
                           isPlaying
-                            ? "bg-teal-50/75 dark:bg-teal-950/35"
-                            : "hover:bg-secondary/20",
+                            ? "bg-teal-50/70 dark:bg-teal-950/35"
+                            : "hover:bg-[#FAF9F5] dark:hover:bg-slate-900/40",
                         )}
                         key={lesson.id}
                       >
-                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                           {hasFullAccess || lesson.isPreviewable ? (
-                            <PlayCircle className="size-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                            <PlayCircle className="size-4 shrink-0 text-[#0D9488]" />
                           ) : (
-                            <Lock className="size-3.5 shrink-0 text-muted-foreground/75" />
+                            <Lock className="size-3.5 shrink-0 text-[#86928D]" />
                           )}
                           <div className="min-w-0">
                             {hasFullAccess ? (
                               <Link
-                                className="block truncate text-sm font-medium text-foreground hover:text-teal-700 hover:underline dark:hover:text-teal-300"
+                                className="block truncate text-sm font-medium text-[#111A18] hover:text-[#0D9488] hover:underline dark:text-white"
                                 href={`/courses/${courseSlug}/learn/${lesson.id}`}
                               >
                                 {lesson.title}
                               </Link>
                             ) : (
-                              <strong className="block truncate text-sm font-medium text-foreground">
+                              <strong className="block truncate text-sm font-medium text-[#111A18] dark:text-white">
                                 {lesson.title}
                               </strong>
                             )}
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                              <span>{lesson.type}</span>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#5B6A65] dark:text-slate-400">
+                              <span className="uppercase tracking-wide">{lesson.type}</span>
                               {lesson.durationMinutes > 0 ? (
                                 <span className="inline-flex items-center gap-1">
                                   <Clock className="size-3" />
@@ -538,10 +557,10 @@ export function CourseDetailInteractive({
                           {lesson.isPreviewable ? (
                             <button
                               className={cn(
-                                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
+                                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
                                 isPlaying
-                                  ? "border-teal-600 bg-teal-600 text-white"
-                                  : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200",
+                                  ? "border-[#0D9488] bg-[#0D9488] text-white"
+                                  : "border-teal-200 bg-teal-50/75 text-[#0F766E] hover:bg-teal-100/80 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200",
                               )}
                               onClick={() => watchLessonPreview(lesson.id)}
                               style={isPlaying ? TEAL_BUTTON_STYLE : undefined}
@@ -560,13 +579,13 @@ export function CourseDetailInteractive({
                             </button>
                           ) : hasFullAccess ? (
                             <Link
-                              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-secondary"
+                              className="inline-flex h-8 items-center rounded-lg border border-[#D7D2C5] bg-white px-3 text-xs font-medium text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-card dark:text-slate-200"
                               href={`/courses/${courseSlug}/learn/${lesson.id}`}
                             >
                               {isBn ? "পাঠ খুলুন" : "Open lesson"}
                             </Link>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7A8782] dark:text-slate-400">
                               <Lock className="size-3" />
                               <span>{isBn ? "এনরোল করে আনলক করুন" : "Enroll to unlock"}</span>
                             </span>
@@ -578,14 +597,21 @@ export function CourseDetailInteractive({
 
                   {mod.assignments.map((assignment) => (
                     <div
-                      className="flex flex-wrap items-center justify-between gap-2 bg-secondary/10 px-4 py-3 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF9F5]/60 px-4 py-3 text-xs dark:bg-slate-900/30"
                       key={assignment.id}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Badge variant="secondary">{isBn ? "অ্যাসাইনমেন্ট" : "ASSIGNMENT"}</Badge>
-                        <strong className="font-medium text-foreground">{assignment.title}</strong>
+                        <Badge
+                          className="border-[#E3DFD4] bg-white text-[#5B6A65] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          variant="outline"
+                        >
+                          {isBn ? "অ্যাসাইনমেন্ট" : "ASSIGNMENT"}
+                        </Badge>
+                        <strong className="font-medium text-[#111A18] dark:text-white">
+                          {assignment.title}
+                        </strong>
                       </div>
-                      <span className="text-muted-foreground">
+                      <span className="text-[#5B6A65] dark:text-slate-400">
                         {assignment.maxScore} {isBn ? "পয়েন্ট" : "points"} ·{" "}
                         {assignment.isRequired
                           ? isBn ? "আবশ্যিক" : "Required"
@@ -598,7 +624,7 @@ export function CourseDetailInteractive({
             );
           })}
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

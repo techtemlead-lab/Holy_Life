@@ -25,6 +25,7 @@ import { utcDateToInput } from "@/lib/appointments/time";
 import { formLongText, formText, meetingPlatformLabel, validateMeetingUrl } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
+import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
 
 class AppointmentStatusUpdateError extends Error {
   constructor(
@@ -237,6 +238,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (!result) throw new AppointmentStatusUpdateError("NOT_FOUND", "Appointment not found.");
+    if (statusRaw === "CONFIRMED") {
+      try {
+        await reconcilePaymentAccountForReference({
+          domain: "HEALTHCARE",
+          referenceType: "Appointment",
+          referenceId: appointmentId,
+        });
+      } catch (invoiceError) {
+        console.error("Auto-invoice generation on appointment confirmation failed", invoiceError);
+      }
+    }
     const attachedPlatform =
       result.appointment.consultationMode === "ONLINE" && result.appointment.meetingUrl
         ? meetingPlatformLabel(result.appointment.meetingUrl)

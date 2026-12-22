@@ -1,55 +1,83 @@
+# Dependencies & build output
 node_modules
 .next
-.env
-.env.local
-.env.production
-*.log
-coverage
 out
+dist
+build
+coverage
+.turbo
+.cache
+*.tsbuildinfo
+
+# Environment files & cryptographic material (keep safe templates tracked)
+.env
+.env.*
+!.env.example
+!.env.production.example
+ops.env
+*.restic-password
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Deployment, backups, reports & runtime artifacts
 .vercel
+.deploy.lock
+backups/
+releases/
+security-reports/
+diagnostics/
+tmp/
+/*.sql
+*.sql.gz
+*.dump
+*.zip
+*.tar.gz
+*.log
+
+# Terraform state & generated HCP binding
 .terraform
+**/.terraform/*
 *.tfstate
 *.tfstate.*
 *.tfplan
 *.tfvars
 !*.tfvars.example
+**/cloud.auto.tf
+**/.state-migration-backup/
+
+# Rollback snapshots
 .phase3-rollback
 .phase4-rollback
 .phase5-rollback
 .phase6-rollback
 .phase7-rollback
 .phase8-rollback
+
+# Local credentials & generated inspection reports
 Holy-Life-Initial-Credentials.txt
-*.tsbuildinfo
-
-# Terraform state and generated HCP binding
-**/.terraform/*
-**/*.tfstate
-**/*.tfstate.*
-**/*.tfplan
-**/cloud.auto.tf
-**/.state-migration-backup/
-
-# Operations credentials and reports
-ops.env
-*.restic-password
 Holy-Life-Operations-Credentials*.txt
 Holy-Life-Phase4-Hardening-Report*.txt
+Dockerfile.backup-*
+FILE_INDEX.txt
+.VSCodeCounter/
+
+# Large local PDF manuals (keep out of git history)
+docs/manuals/
 
 # Python cache
 __pycache__/
 *.pyc
-
-# Local VS Code Counter reports
-.VSCodeCounter/
-# Generated build/cache artifacts
-.turbo/
-.cache/
-dist/
-build/
 .pytest_cache/
 
-# Editor / OS / temporary artifacts
+# IDE & agent tool directories
+.vscode/
+.claude/
+.gemini/
+.cursor/
+
+# OS & editor temporary artifacts
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -61,7 +89,3 @@ desktop.ini
 *.swp
 *.swo
 *.stackdump
-
-# Local/generated project inspection artifacts
-Dockerfile.backup-*
-FILE_INDEX.txt

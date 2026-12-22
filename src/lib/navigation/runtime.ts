@@ -1,4 +1,5 @@
 import type { NavigationItem } from "@/config/navigation";
+import { CACHE_TAGS, cachedQuery, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 
 export type ConfigurableNavigationSurface = "PUBLIC_SITE" | "USER_DASHBOARD" | "ADMIN_PANEL";
@@ -22,16 +23,22 @@ function normalizeHiddenList(value: unknown): string[] {
 }
 
 export async function navigationVisibility(): Promise<NavigationVisibilityValue> {
-  const record = await db.systemSetting.findUnique({ where: { key: NAVIGATION_VISIBILITY_SETTING_KEY }, select: { value: true } });
-  const value = record?.value;
-  if (!value || typeof value !== "object" || Array.isArray(value)) return { version: 1 };
-  const data = value as Record<string, unknown>;
-  return {
-    version: 1,
-    PUBLIC_SITE: normalizeHiddenList(data.PUBLIC_SITE),
-    USER_DASHBOARD: normalizeHiddenList(data.USER_DASHBOARD),
-    ADMIN_PANEL: normalizeHiddenList(data.ADMIN_PANEL),
-  };
+  return cachedQuery(
+    "navigation:visibility",
+    { ttlMs: 120_000, tags: [CACHE_TAGS.navigationVisibility] },
+    async () => {
+      const record = await db.systemSetting.findUnique({ where: { key: NAVIGATION_VISIBILITY_SETTING_KEY }, select: { value: true } });
+      const value = record?.value;
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { version: 1 };
+      const data = value as Record<string, unknown>;
+      return {
+        version: 1,
+        PUBLIC_SITE: normalizeHiddenList(data.PUBLIC_SITE),
+        USER_DASHBOARD: normalizeHiddenList(data.USER_DASHBOARD),
+        ADMIN_PANEL: normalizeHiddenList(data.ADMIN_PANEL),
+      };
+    },
+  );
 }
 
 export async function hiddenNavigationHrefs(surface: ConfigurableNavigationSurface): Promise<Set<string>> {
@@ -74,6 +81,7 @@ export async function setNavigationVisibility(surface: ConfigurableNavigationSur
     update: { value: { ...config, version: 1, [surface]: [...hidden].sort() } },
     create: { key: NAVIGATION_VISIBILITY_SETTING_KEY, value: { ...config, version: 1, [surface]: [...hidden].sort() } },
   });
+  invalidateCacheTags(CACHE_TAGS.navigationVisibility);
 }
 
 export async function setManyNavigationVisibility(
@@ -111,4 +119,5 @@ export async function setManyNavigationVisibility(
       },
     },
   });
+  invalidateCacheTags(CACHE_TAGS.navigationVisibility);
 }

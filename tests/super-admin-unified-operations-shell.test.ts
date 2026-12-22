@@ -17,7 +17,7 @@ test("Super Admin keeps the owner shell while using /admin operational routes", 
   assert.match(adminLayout, /"Super Admin"/);
 });
 
-test("owner and owner-operation pages share one dynamically configured navigation tree", () => {
+test("owner and owner-operation pages share one deduplicated top-level configured navigation tree", () => {
   const ownerLayout = read("src/app/super-admin/layout.tsx");
   const runtime = read("src/lib/navigation/super-admin-runtime.ts");
   const navigation = read("src/config/navigation.ts");
@@ -29,9 +29,12 @@ test("owner and owner-operation pages share one dynamically configured navigatio
   assert.match(ownerLayout, /navigation=\{navigation\}/);
   assert.match(ownerLayout, /profileHref="\/super-admin"/);
   assert.match(runtime, /configuredNavigation\("ADMIN_PANEL", adminNavigation\)/);
-  assert.match(runtime, /item\.id === "super-admin-master-operations"/);
-  assert.match(runtime, /\{ \.\.\.item, children: configuredAdmin \}/);
-  assert.match(navigation, /id: "super-admin-master-operations"[\s\S]*children: adminNavigation/);
+  assert.match(runtime, /\.\.\.superAdminOwnerTopNavigation/);
+  assert.match(runtime, /\.\.\.superAdminOperationalNavigation\(configuredAdmin\)/);
+  assert.match(runtime, /\.\.\.superAdminOwnerBottomNavigation/);
+  assert.doesNotMatch(runtime, /super-admin-master-operations/);
+  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminOperationalNavigation\(adminNavigation\),\s*\.\.\.superAdminOwnerBottomNavigation,/);
+  assert.doesNotMatch(navigation, /id: "super-admin-master-operations"/);
 });
 
 test("normal Admin accounts still use permission-filtered Admin navigation", () => {

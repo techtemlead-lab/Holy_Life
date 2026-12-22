@@ -7,20 +7,16 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
-  BookOpen,
   Brain,
   Calendar,
   ChevronDown,
-  Clock,
   Dumbbell,
   GraduationCap,
   HeartPulse,
   Leaf,
-  MapPin,
   Scale,
   Search,
   ShoppingBag,
-  Star,
   Stethoscope,
   Users,
   Video,
@@ -686,99 +682,105 @@ export async function HomeExperience() {
               title={isBn ? "জনপ্রিয় হেলদি পণ্যসমূহ" : "Trending Healthy Products"}
             />
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {trendingProducts.map((product) => {
+            <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
+              {trendingProducts.map((product, index) => {
                 const variant = product.variants[0];
                 if (!variant) return null;
+                const num = String(index + 1).padStart(2, "0");
                 const prodImage = product.images[0] ?? null;
                 const name = localizedText(locale, product.name, product.nameBn);
                 const categoryName = localizedText(locale, product.category.name, product.category.nameBn);
                 const priceNum = Number(variant.price);
                 const compareNum = variant.compareAtPrice ? Number(variant.compareAtPrice) : 0;
                 const savings = compareNum > priceNum ? Math.round(compareNum - priceNum) : 0;
+                const discountPct = compareNum > priceNum ? Math.round((savings / compareNum) * 100) : 0;
                 const stock = availableStock(variant.stockOnHand, variant.reservedStock);
                 const avgRating = product.reviews.length
                   ? product.reviews.reduce((sum, rev) => sum + rev.rating, 0) / product.reviews.length
                   : 0;
 
                 return (
-                  <Card
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border-[#E3DFD4] bg-white p-3.5 shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
+                  <Link
+                    className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
+                    href={`/shop/${product.slug}`}
                     key={product.id}
                   >
-                    <Link
-                      aria-label={name}
-                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F4F1EA] dark:bg-slate-900"
-                      href={`/shop/${product.slug}`}
-                    >
-                      {prodImage ? (
-                        <img
-                          alt={prodImage.altText ?? name}
-                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                          decoding="async"
-                          loading="eager"
-                          src={prodImage.url}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
-                          <ShoppingBag className="size-6 text-[#0D9488]" />
-                          <span className="text-[11px] font-medium">{categoryName}</span>
-                        </div>
-                      )}
-                    </Link>
-
-                    <div className="mt-4 flex flex-1 flex-col justify-between">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-[10.5px]">
-                          <span className="truncate font-semibold uppercase tracking-[0.1em] text-[#667570]">
-                            {categoryName}
-                          </span>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-semibold text-[#7A8782]">{num}</span>
                           {stock <= 0 ? (
-                            <span className="shrink-0 font-semibold text-rose-700">
+                            <Badge
+                              className="h-5 rounded-full border-rose-200 bg-rose-50 px-2 text-[10px] font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+                              variant="outline"
+                            >
                               {uiText(locale, "commerce.outOfStock")}
-                            </span>
+                            </Badge>
                           ) : savings > 0 ? (
-                            <span className="shrink-0 font-mono font-semibold text-[#0F766E]">
-                              -৳{formatCount(savings)}
-                            </span>
-                          ) : avgRating > 0 ? (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-700">
-                              <Star className="size-3 fill-amber-500 text-amber-500" />
-                              {avgRating.toFixed(1)}
-                            </span>
+                            <Badge
+                              className="h-5 rounded-full border-teal-200 bg-teal-50/80 px-2 font-mono text-[10px] font-medium text-[#0F766E] dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-300"
+                              variant="outline"
+                            >
+                              {discountPct >= 5
+                                ? `-${formatCount(discountPct)}%`
+                                : isBn
+                                  ? `ছাড় ৳${formatCount(savings)}`
+                                  : `Save ৳${formatCount(savings)}`}
+                            </Badge>
                           ) : null}
                         </div>
-                        <h3 className="line-clamp-2 min-h-[2.6rem] text-[15px] font-semibold leading-snug text-[#111A18] dark:text-white">
-                          <Link className="transition hover:text-[#0D9488]" href={`/shop/${product.slug}`}>
-                            {name}
-                          </Link>
-                        </h3>
+                        <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
                       </div>
 
-                      <div className="mt-4 space-y-3 border-t border-[#ECE8DE] pt-3 dark:border-slate-800">
-                        <div className="flex flex-wrap items-baseline gap-2">
-                          <strong className="text-[15px] font-bold tabular-nums text-[#111A18] dark:text-white">
-                            {formatMoney(variant.price.toString(), "BDT", numberLocale)}
-                          </strong>
-                          {compareNum > priceNum ? (
-                            <del className="text-xs tabular-nums text-[#7F8C87]">
-                              {formatMoney(variant.compareAtPrice!.toString(), "BDT", numberLocale)}
-                            </del>
-                          ) : null}
-                        </div>
-                        <Link
-                          className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#0C2E28] hover:!text-white dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
-                          href={`/shop/${product.slug}`}
-                        >
-                          {isBn ? "পণ্য দেখুন" : "View Product"}
-                        </Link>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800">
+                        {prodImage ? (
+                          <img
+                            alt={prodImage.altText ?? name}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            decoding="async"
+                            loading="eager"
+                            src={prodImage.url}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-400">
+                            <ShoppingBag className="size-7 text-[#0D9488]" />
+                            <span className="text-[11px] font-medium">{categoryName}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-[#111A18] dark:text-white">
+                          {name}
+                        </h3>
+                        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#5B6A65] dark:text-slate-400">
+                          <span>{categoryName}</span>
+                          {avgRating > 0 ? <span>· ★ {avgRating.toFixed(1)}</span> : null}
+                        </p>
                       </div>
                     </div>
-                  </Card>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 pt-1">
+                      <div className="flex items-baseline gap-1.5">
+                        <strong className="text-sm font-bold tabular-nums text-[#111A18] dark:text-white">
+                          {formatMoney(variant.price.toString(), "BDT", numberLocale)}
+                        </strong>
+                        {compareNum > priceNum ? (
+                          <del className="text-[11px] tabular-nums text-[#7A8782]">
+                            {formatMoney(variant.compareAtPrice!.toString(), "BDT", numberLocale)}
+                          </del>
+                        ) : null}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C2E28] dark:text-teal-300">
+                        {isBn ? "পণ্য দেখুন" : "View Product"}
+                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
                 );
               })}
-            </div>
+            </Card>
           </div>
         </section>
       ) : null}
@@ -867,8 +869,9 @@ export async function HomeExperience() {
               title={isBn ? "আমাদের অভিজ্ঞ চিকিৎসকবৃন্দ" : "Our Experienced Specialists"}
             />
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredDoctors.map((doctor) => {
+            <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
+              {featuredDoctors.map((doctor, index) => {
+                const num = String(index + 1).padStart(2, "0");
                 const name = localizedText(locale, doctor.name, doctor.nameBn);
                 const departmentName = localizedText(locale, doctor.department.name, doctor.department.nameBn);
                 const designation = localizedText(locale, doctor.designation, doctor.designationBn);
@@ -881,90 +884,93 @@ export async function HomeExperience() {
                 const validPhoto = doctor.imageUrl?.startsWith("/api/doctors/") ? doctor.imageUrl : null;
                 const feeLabel = formatMoney(doctor.consultationFee.toString(), "BDT", numberLocale);
                 const bookingHref = `/appointment?doctorId=${encodeURIComponent(doctor.id)}&date=${encodeURIComponent(selectedDate)}`;
+                const profileHref = `/our-expertise/${doctor.slug}`;
 
                 return (
-                  <Card
-                    className="group flex h-full flex-col justify-between rounded-xl border-[#E3DFD4] bg-white p-6 shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
+                  <div
+                    className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
                     key={doctor.id}
                   >
-                    <div className="flex flex-1 flex-col gap-4">
-                      <div className="flex items-start gap-4">
-                        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#0C2E28]">
-                          {validPhoto ? (
-                            <img
-                              alt={name}
-                              className="h-full w-full object-cover object-top"
-                              decoding="async"
-                              loading="eager"
-                              src={validPhoto}
-                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center font-[family-name:var(--font-editorial),Georgia,serif] text-lg font-medium text-white">
-                              {doctorInitials(name)}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <span className="block truncate text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0D9488]">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="font-mono font-semibold text-[#7A8782]">{num}</span>
+                          <span className="truncate text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#0D9488]">
                             {departmentName}
                           </span>
-                          <h3 className="truncate text-[17px] font-semibold text-[#111A18] dark:text-white">
-                            <Link className="transition hover:text-[#0C2E28]" href={`/doctors/${doctor.slug}`}>
-                              {name}
-                            </Link>
-                          </h3>
-                          <p className="line-clamp-1 text-xs text-[#5E6D68]">{designation}</p>
                         </div>
+                        <Link aria-label={name} href={profileHref}>
+                          <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
+                        </Link>
                       </div>
 
-                      {qualifications ? (
-                        <p className="line-clamp-2 text-xs leading-relaxed text-[#50605B] dark:text-slate-400">
-                          {qualifications}
-                        </p>
-                      ) : null}
+                      <Link
+                        aria-label={name}
+                        className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800"
+                        href={profileHref}
+                      >
+                        {validPhoto ? (
+                          <img
+                            alt={name}
+                            className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
+                            decoding="async"
+                            loading="eager"
+                            src={validPhoto}
+                            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 18%" }}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#EAF4F1] to-[#DCEBE7] dark:from-slate-800 dark:to-teal-950/50">
+                            <span className="flex size-16 items-center justify-center rounded-full bg-[#0C2E28] font-[family-name:var(--font-editorial),Georgia,serif] text-xl font-medium text-white">
+                              {doctorInitials(name)}
+                            </span>
+                          </div>
+                        )}
+                      </Link>
 
-                      <div className="mt-auto space-y-1.5 rounded-lg border border-[#E6E2D8] bg-[#F7F5EF] p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900/50">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[#50605B] dark:text-slate-400">
-                            <Clock className="size-3.5 text-[#0D9488]" />
-                            {isBn
-                              ? `${formatCount(doctor.experienceYears)} বছর অভিজ্ঞতা`
-                              : `${formatCount(doctor.experienceYears)} yrs experience`}
-                          </span>
-                          <strong className="text-sm font-bold tabular-nums text-[#111A18] dark:text-white">
-                            {feeLabel}
-                          </strong>
-                        </div>
-                        {location ? (
-                          <p className="flex items-center gap-1.5 truncate text-[#5E6D68]">
-                            <MapPin className="size-3.5 shrink-0 text-[#86928D]" />
-                            <span className="truncate">{location}</span>
+                      <div>
+                        <h3 className="truncate text-[17px] font-semibold tracking-tight text-[#111A18] dark:text-white">
+                          <Link className="transition-colors hover:text-[#0D9488]" href={profileHref}>
+                            {name}
+                          </Link>
+                        </h3>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-[#5B6A65] dark:text-slate-400">
+                          {designation} ·{" "}
+                          {isBn
+                            ? `${formatCount(doctor.experienceYears)} বছর অভিজ্ঞতা`
+                            : `${formatCount(doctor.experienceYears)} yrs exp`}
+                        </p>
+                        {qualifications || location ? (
+                          <p className="mt-0.5 line-clamp-1 text-xs text-[#7A8782] dark:text-slate-500">
+                            {qualifications ?? location}
                           </p>
                         ) : null}
                       </div>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-2 gap-2.5">
-                      <Link
-                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
-                        href={`/doctors/${doctor.slug}`}
-                      >
-                        {isBn ? "প্রোফাইল" : "View Profile"}
-                      </Link>
-                      <Link
-                        className="inline-flex h-10 items-center justify-center rounded-lg text-xs font-semibold !text-white transition hover:opacity-95"
-                        href={bookingHref}
-                        style={{ color: "#ffffff", backgroundColor: "#0D9488" }}
-                      >
-                        {isBn ? "বুক করুন" : "Book Now"}
-                      </Link>
+                    <div className="mt-4 flex items-center justify-between gap-3 pt-1">
+                      <strong className="text-sm font-bold tabular-nums text-[#111A18] dark:text-white">
+                        {feeLabel}
+                      </strong>
+                      <div className="flex items-center gap-3.5 text-xs font-semibold">
+                        <Link
+                          className="!text-[#5B6A65] transition hover:!text-[#0C2E28] dark:!text-slate-400 dark:hover:!text-teal-200"
+                          href={profileHref}
+                        >
+                          {isBn ? "প্রোফাইল" : "Profile"}
+                        </Link>
+                        <Link
+                          className="inline-flex items-center gap-1 !text-[#0C2E28] transition hover:!text-[#0D9488] dark:!text-teal-300"
+                          href={bookingHref}
+                        >
+                          <span>{isBn ? "বুক করুন" : "Book Now"}</span>
+                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </Link>
+                      </div>
                     </div>
-                  </Card>
+                  </div>
                 );
               })}
-            </div>
+            </Card>
           </div>
         </section>
       ) : null}
@@ -989,8 +995,9 @@ export async function HomeExperience() {
               title={isBn ? "স্বাস্থ্য ও ওয়েলনেস কোর্সসমূহ" : "Health & Wellness Courses"}
             />
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredCourses.map((course) => {
+            <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
+              {featuredCourses.map((course, index) => {
+                const num = String(index + 1).padStart(2, "0");
                 const title = localizedText(locale, course.title, course.titleBn);
                 const categoryName = localizedText(locale, course.category.name, course.category.nameBn);
                 const lessons = course.modules.reduce((sum, mod) => sum + mod.lessons.length, 0);
@@ -1006,87 +1013,84 @@ export async function HomeExperience() {
                       ? "ফ্রি"
                       : "Free"
                     : formatMoney(course.price.toString(), course.currency, numberLocale);
+                const courseAvgRating = course.reviews.length
+                  ? course.reviews.reduce((sum, rev) => sum + rev.rating, 0) / course.reviews.length
+                  : 0;
 
                 return (
-                  <Card
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border-[#E3DFD4] bg-white shadow-none transition-colors hover:border-[#0C2E28]/50 dark:border-slate-800 dark:bg-card"
+                  <Link
+                    className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
+                    href={`/courses/${course.slug}`}
                     key={course.id}
                   >
-                    <Link
-                      aria-label={title}
-                      className="relative block aspect-[16/10] w-full overflow-hidden border-b border-[#E6E2D8] bg-[#132925]"
-                      href={`/courses/${course.slug}`}
-                    >
-                      {course.thumbnailUrl ? (
-                        <img
-                          alt={title}
-                          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                          decoding="async"
-                          loading="eager"
-                          src={course.thumbnailUrl}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-white">
-                          <GraduationCap className="size-10 text-teal-200" />
-                        </div>
-                      )}
-                    </Link>
-
-                    <div className="flex flex-1 flex-col justify-between p-5">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="truncate font-semibold uppercase tracking-[0.1em] text-[#0D9488]">
-                            {categoryName} · {courseLevelLabel(locale, course.level)}
-                          </span>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="font-mono font-semibold text-[#7A8782]">{num}</span>
                           <Badge
                             className={cn(
-                              "font-mono text-[10.5px]",
+                              "h-5 rounded-full px-2 text-[10px] font-medium",
                               priceNum <= 0
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                : "border-[#D8D3C6] bg-[#F7F5EF] text-[#111A18]",
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                : "border-[#E3DFD4] bg-[#F7F5EF] text-[#4F5E59] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
                             )}
                             variant="outline"
                           >
-                            {priceText}
+                            {courseLevelLabel(locale, course.level)}
                           </Badge>
                         </div>
-                        <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-[#111A18] dark:text-white">
-                          <Link className="transition hover:text-[#0C2E28]" href={`/courses/${course.slug}`}>
-                            {title}
-                          </Link>
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-3.5 pt-1 text-xs text-[#5E6D68]">
-                          <span className="inline-flex items-center gap-1">
-                            <BookOpen className="size-3.5" />
-                            {formatCount(lessons)} {isBn ? "লেসন" : "lessons"}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="size-3.5" />
-                            {formatCount(hours)}h
-                          </span>
-                          {course._count.enrollments >= 10 ? (
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="size-3.5" />
-                              {formatCount(course._count.enrollments)}
-                            </span>
-                          ) : null}
-                        </div>
+                        <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
                       </div>
 
-                      <div className="mt-5 border-t border-[#ECE8DE] pt-3.5 dark:border-slate-800">
-                        <Link
-                          className="inline-flex h-9.5 w-full items-center justify-center rounded-lg border border-[#D4CFC2] bg-white text-xs font-semibold !text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#0C2E28] hover:!text-white dark:border-slate-700 dark:bg-transparent dark:!text-slate-100"
-                          href={`/courses/${course.slug}`}
-                        >
-                          {isBn ? "কোর্স দেখুন" : "Explore Course"}
-                        </Link>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800">
+                        {course.thumbnailUrl ? (
+                          <img
+                            alt={title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            decoding="async"
+                            loading="eager"
+                            src={course.thumbnailUrl}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0C2E28] to-[#13423A] text-white">
+                            <GraduationCap className="size-10 text-teal-200" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-[#111A18] dark:text-white">
+                          {title}
+                        </h3>
+                        <p className="mt-1 line-clamp-1 text-xs text-[#5B6A65] dark:text-slate-400">
+                          {categoryName} · {formatCount(lessons)} {isBn ? "লেসন" : "lessons"} ·{" "}
+                          {formatCount(hours)}h
+                          {courseAvgRating > 0 ? ` · ★ ${courseAvgRating.toFixed(1)}` : ""}
+                        </p>
                       </div>
                     </div>
-                  </Card>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 pt-1">
+                      <strong
+                        className={cn(
+                          "text-sm font-bold tabular-nums",
+                          priceNum <= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-[#111A18] dark:text-white",
+                        )}
+                      >
+                        {priceText}
+                      </strong>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C2E28] dark:text-teal-300">
+                        {isBn ? "কোর্স দেখুন" : "Explore Course"}
+                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
                 );
               })}
-            </div>
+            </Card>
           </div>
         </section>
       ) : null}

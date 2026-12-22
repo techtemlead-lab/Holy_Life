@@ -113,6 +113,9 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runner
+      args:
+        BUILD_CPUS: ${DOCKER_BUILD_CPUS:-2}
+        BUILD_MAX_OLD_SPACE_MB: ${DOCKER_BUILD_MEMORY_MB:-2048}
     restart: unless-stopped
     environment:
       <<: *auth-environment

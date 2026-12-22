@@ -47,6 +47,9 @@ export type PaymentTransactionMinAggregateOutputType = {
   submittedById: string | null
   verifiedById: string | null
   verifiedAt: Date | null
+  voidedById: string | null
+  voidedAt: Date | null
+  voidReason: string | null
   gatewayAttemptId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +68,9 @@ export type PaymentTransactionMaxAggregateOutputType = {
   submittedById: string | null
   verifiedById: string | null
   verifiedAt: Date | null
+  voidedById: string | null
+  voidedAt: Date | null
+  voidReason: string | null
   gatewayAttemptId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -83,6 +89,9 @@ export type PaymentTransactionCountAggregateOutputType = {
   submittedById: number
   verifiedById: number
   verifiedAt: number
+  voidedById: number
+  voidedAt: number
+  voidReason: number
   gatewayAttemptId: number
   createdAt: number
   updatedAt: number
@@ -111,6 +120,9 @@ export type PaymentTransactionMinAggregateInputType = {
   submittedById?: true
   verifiedById?: true
   verifiedAt?: true
+  voidedById?: true
+  voidedAt?: true
+  voidReason?: true
   gatewayAttemptId?: true
   createdAt?: true
   updatedAt?: true
@@ -129,6 +141,9 @@ export type PaymentTransactionMaxAggregateInputType = {
   submittedById?: true
   verifiedById?: true
   verifiedAt?: true
+  voidedById?: true
+  voidedAt?: true
+  voidReason?: true
   gatewayAttemptId?: true
   createdAt?: true
   updatedAt?: true
@@ -147,6 +162,9 @@ export type PaymentTransactionCountAggregateInputType = {
   submittedById?: true
   verifiedById?: true
   verifiedAt?: true
+  voidedById?: true
+  voidedAt?: true
+  voidReason?: true
   gatewayAttemptId?: true
   createdAt?: true
   updatedAt?: true
@@ -252,6 +270,9 @@ export type PaymentTransactionGroupByOutputType = {
   submittedById: string | null
   verifiedById: string | null
   verifiedAt: Date | null
+  voidedById: string | null
+  voidedAt: Date | null
+  voidReason: string | null
   gatewayAttemptId: string | null
   createdAt: Date
   updatedAt: Date
@@ -293,13 +314,18 @@ export type PaymentTransactionWhereInput = {
   submittedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
+  voidedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidReason?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   gatewayAttemptId?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
   account?: Prisma.XOR<Prisma.PaymentAccountScalarRelationFilter, Prisma.PaymentAccountWhereInput>
   submittedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  voidedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gatewayAttempt?: Prisma.XOR<Prisma.PaymentGatewayAttemptNullableScalarRelationFilter, Prisma.PaymentGatewayAttemptWhereInput> | null
+  financeRefundRequest?: Prisma.XOR<Prisma.FinanceRefundRequestNullableScalarRelationFilter, Prisma.FinanceRefundRequestWhereInput> | null
 }
 
 export type PaymentTransactionOrderByWithRelationInput = {
@@ -315,13 +341,18 @@ export type PaymentTransactionOrderByWithRelationInput = {
   submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidReason?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayAttemptId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   account?: Prisma.PaymentAccountOrderByWithRelationInput
   submittedBy?: Prisma.UserOrderByWithRelationInput
   verifiedBy?: Prisma.UserOrderByWithRelationInput
+  voidedBy?: Prisma.UserOrderByWithRelationInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptOrderByWithRelationInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestOrderByWithRelationInput
 }
 
 export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -341,12 +372,17 @@ export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
   submittedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
+  voidedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidReason?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
   account?: Prisma.XOR<Prisma.PaymentAccountScalarRelationFilter, Prisma.PaymentAccountWhereInput>
   submittedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  voidedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gatewayAttempt?: Prisma.XOR<Prisma.PaymentGatewayAttemptNullableScalarRelationFilter, Prisma.PaymentGatewayAttemptWhereInput> | null
+  financeRefundRequest?: Prisma.XOR<Prisma.FinanceRefundRequestNullableScalarRelationFilter, Prisma.FinanceRefundRequestWhereInput> | null
 }, "id" | "code" | "gatewayAttemptId">
 
 export type PaymentTransactionOrderByWithAggregationInput = {
@@ -362,6 +398,9 @@ export type PaymentTransactionOrderByWithAggregationInput = {
   submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  voidReason?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayAttemptId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -388,6 +427,9 @@ export type PaymentTransactionScalarWhereWithAggregatesInput = {
   submittedById?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PaymentTransaction"> | Date | string | null
+  voidedById?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
+  voidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PaymentTransaction"> | Date | string | null
+  voidReason?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   gatewayAttemptId?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PaymentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PaymentTransaction"> | Date | string
@@ -403,12 +445,16 @@ export type PaymentTransactionCreateInput = {
   transactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
   submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateInput = {
@@ -424,9 +470,13 @@ export type PaymentTransactionUncheckedCreateInput = {
   submittedById?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUpdateInput = {
@@ -439,12 +489,16 @@ export type PaymentTransactionUpdateInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
   submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateInput = {
@@ -460,9 +514,13 @@ export type PaymentTransactionUncheckedUpdateInput = {
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionCreateManyInput = {
@@ -478,6 +536,9 @@ export type PaymentTransactionCreateManyInput = {
   submittedById?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -493,6 +554,8 @@ export type PaymentTransactionUpdateManyMutationInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -510,6 +573,9 @@ export type PaymentTransactionUncheckedUpdateManyInput = {
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -538,6 +604,9 @@ export type PaymentTransactionCountOrderByAggregateInput = {
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  voidedById?: Prisma.SortOrder
+  voidedAt?: Prisma.SortOrder
+  voidReason?: Prisma.SortOrder
   gatewayAttemptId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -560,6 +629,9 @@ export type PaymentTransactionMaxOrderByAggregateInput = {
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  voidedById?: Prisma.SortOrder
+  voidedAt?: Prisma.SortOrder
+  voidReason?: Prisma.SortOrder
   gatewayAttemptId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -578,6 +650,9 @@ export type PaymentTransactionMinOrderByAggregateInput = {
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  voidedById?: Prisma.SortOrder
+  voidedAt?: Prisma.SortOrder
+  voidReason?: Prisma.SortOrder
   gatewayAttemptId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -606,6 +681,13 @@ export type PaymentTransactionCreateNestedManyWithoutVerifiedByInput = {
   connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
 }
 
+export type PaymentTransactionCreateNestedManyWithoutVoidedByInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput> | Prisma.PaymentTransactionCreateWithoutVoidedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput[]
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput[]
+  createMany?: Prisma.PaymentTransactionCreateManyVoidedByInputEnvelope
+  connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+}
+
 export type PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput = {
   create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutSubmittedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutSubmittedByInput> | Prisma.PaymentTransactionCreateWithoutSubmittedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutSubmittedByInput[]
   connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutSubmittedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutSubmittedByInput[]
@@ -617,6 +699,13 @@ export type PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput = 
   create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVerifiedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVerifiedByInput> | Prisma.PaymentTransactionCreateWithoutVerifiedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutVerifiedByInput[]
   connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutVerifiedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutVerifiedByInput[]
   createMany?: Prisma.PaymentTransactionCreateManyVerifiedByInputEnvelope
+  connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+}
+
+export type PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput> | Prisma.PaymentTransactionCreateWithoutVoidedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput[]
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput[]
+  createMany?: Prisma.PaymentTransactionCreateManyVoidedByInputEnvelope
   connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
 }
 
@@ -648,6 +737,20 @@ export type PaymentTransactionUpdateManyWithoutVerifiedByNestedInput = {
   deleteMany?: Prisma.PaymentTransactionScalarWhereInput | Prisma.PaymentTransactionScalarWhereInput[]
 }
 
+export type PaymentTransactionUpdateManyWithoutVoidedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput> | Prisma.PaymentTransactionCreateWithoutVoidedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput[]
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput[]
+  upsert?: Prisma.PaymentTransactionUpsertWithWhereUniqueWithoutVoidedByInput | Prisma.PaymentTransactionUpsertWithWhereUniqueWithoutVoidedByInput[]
+  createMany?: Prisma.PaymentTransactionCreateManyVoidedByInputEnvelope
+  set?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  disconnect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  delete?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  update?: Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVoidedByInput | Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVoidedByInput[]
+  updateMany?: Prisma.PaymentTransactionUpdateManyWithWhereWithoutVoidedByInput | Prisma.PaymentTransactionUpdateManyWithWhereWithoutVoidedByInput[]
+  deleteMany?: Prisma.PaymentTransactionScalarWhereInput | Prisma.PaymentTransactionScalarWhereInput[]
+}
+
 export type PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput = {
   create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutSubmittedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutSubmittedByInput> | Prisma.PaymentTransactionCreateWithoutSubmittedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutSubmittedByInput[]
   connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutSubmittedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutSubmittedByInput[]
@@ -673,6 +776,20 @@ export type PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput = 
   connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
   update?: Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVerifiedByInput | Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVerifiedByInput[]
   updateMany?: Prisma.PaymentTransactionUpdateManyWithWhereWithoutVerifiedByInput | Prisma.PaymentTransactionUpdateManyWithWhereWithoutVerifiedByInput[]
+  deleteMany?: Prisma.PaymentTransactionScalarWhereInput | Prisma.PaymentTransactionScalarWhereInput[]
+}
+
+export type PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput> | Prisma.PaymentTransactionCreateWithoutVoidedByInput[] | Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput[]
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput | Prisma.PaymentTransactionCreateOrConnectWithoutVoidedByInput[]
+  upsert?: Prisma.PaymentTransactionUpsertWithWhereUniqueWithoutVoidedByInput | Prisma.PaymentTransactionUpsertWithWhereUniqueWithoutVoidedByInput[]
+  createMany?: Prisma.PaymentTransactionCreateManyVoidedByInputEnvelope
+  set?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  disconnect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  delete?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  connect?: Prisma.PaymentTransactionWhereUniqueInput | Prisma.PaymentTransactionWhereUniqueInput[]
+  update?: Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVoidedByInput | Prisma.PaymentTransactionUpdateWithWhereUniqueWithoutVoidedByInput[]
+  updateMany?: Prisma.PaymentTransactionUpdateManyWithWhereWithoutVoidedByInput | Prisma.PaymentTransactionUpdateManyWithWhereWithoutVoidedByInput[]
   deleteMany?: Prisma.PaymentTransactionScalarWhereInput | Prisma.PaymentTransactionScalarWhereInput[]
 }
 
@@ -762,6 +879,22 @@ export type PaymentTransactionUncheckedUpdateOneWithoutGatewayAttemptNestedInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentTransactionUpdateToOneWithWhereWithoutGatewayAttemptInput, Prisma.PaymentTransactionUpdateWithoutGatewayAttemptInput>, Prisma.PaymentTransactionUncheckedUpdateWithoutGatewayAttemptInput>
 }
 
+export type PaymentTransactionCreateNestedOneWithoutFinanceRefundRequestInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput>
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutFinanceRefundRequestInput
+  connect?: Prisma.PaymentTransactionWhereUniqueInput
+}
+
+export type PaymentTransactionUpdateOneWithoutFinanceRefundRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput>
+  connectOrCreate?: Prisma.PaymentTransactionCreateOrConnectWithoutFinanceRefundRequestInput
+  upsert?: Prisma.PaymentTransactionUpsertWithoutFinanceRefundRequestInput
+  disconnect?: Prisma.PaymentTransactionWhereInput | boolean
+  delete?: Prisma.PaymentTransactionWhereInput | boolean
+  connect?: Prisma.PaymentTransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentTransactionUpdateToOneWithWhereWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUpdateWithoutFinanceRefundRequestInput>, Prisma.PaymentTransactionUncheckedUpdateWithoutFinanceRefundRequestInput>
+}
+
 export type PaymentTransactionCreateWithoutSubmittedByInput = {
   id?: string
   code: string
@@ -772,11 +905,15 @@ export type PaymentTransactionCreateWithoutSubmittedByInput = {
   transactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutSubmittedByInput = {
@@ -791,9 +928,13 @@ export type PaymentTransactionUncheckedCreateWithoutSubmittedByInput = {
   note?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutSubmittedByInput = {
@@ -816,11 +957,15 @@ export type PaymentTransactionCreateWithoutVerifiedByInput = {
   transactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
   submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutVerifiedByInput = {
@@ -835,9 +980,13 @@ export type PaymentTransactionUncheckedCreateWithoutVerifiedByInput = {
   note?: string | null
   submittedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutVerifiedByInput = {
@@ -847,6 +996,58 @@ export type PaymentTransactionCreateOrConnectWithoutVerifiedByInput = {
 
 export type PaymentTransactionCreateManyVerifiedByInputEnvelope = {
   data: Prisma.PaymentTransactionCreateManyVerifiedByInput | Prisma.PaymentTransactionCreateManyVerifiedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type PaymentTransactionCreateWithoutVoidedByInput = {
+  id?: string
+  code: string
+  type: $Enums.PaymentTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: $Enums.ManualPaymentMethod | null
+  status?: $Enums.PaymentTransactionStatus
+  transactionReference?: string | null
+  note?: string | null
+  verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
+  submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
+}
+
+export type PaymentTransactionUncheckedCreateWithoutVoidedByInput = {
+  id?: string
+  code: string
+  accountId: string
+  type: $Enums.PaymentTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: $Enums.ManualPaymentMethod | null
+  status?: $Enums.PaymentTransactionStatus
+  transactionReference?: string | null
+  note?: string | null
+  submittedById?: string | null
+  verifiedById?: string | null
+  verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  gatewayAttemptId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
+}
+
+export type PaymentTransactionCreateOrConnectWithoutVoidedByInput = {
+  where: Prisma.PaymentTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput>
+}
+
+export type PaymentTransactionCreateManyVoidedByInputEnvelope = {
+  data: Prisma.PaymentTransactionCreateManyVoidedByInput | Prisma.PaymentTransactionCreateManyVoidedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -882,6 +1083,9 @@ export type PaymentTransactionScalarWhereInput = {
   submittedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
+  voidedAt?: Prisma.DateTimeNullableFilter<"PaymentTransaction"> | Date | string | null
+  voidReason?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   gatewayAttemptId?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaymentTransaction"> | Date | string
@@ -903,6 +1107,22 @@ export type PaymentTransactionUpdateManyWithWhereWithoutVerifiedByInput = {
   data: Prisma.XOR<Prisma.PaymentTransactionUpdateManyMutationInput, Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByInput>
 }
 
+export type PaymentTransactionUpsertWithWhereUniqueWithoutVoidedByInput = {
+  where: Prisma.PaymentTransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedUpdateWithoutVoidedByInput>
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedCreateWithoutVoidedByInput>
+}
+
+export type PaymentTransactionUpdateWithWhereUniqueWithoutVoidedByInput = {
+  where: Prisma.PaymentTransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutVoidedByInput, Prisma.PaymentTransactionUncheckedUpdateWithoutVoidedByInput>
+}
+
+export type PaymentTransactionUpdateManyWithWhereWithoutVoidedByInput = {
+  where: Prisma.PaymentTransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.PaymentTransactionUpdateManyMutationInput, Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByInput>
+}
+
 export type PaymentTransactionCreateWithoutAccountInput = {
   id?: string
   code: string
@@ -913,11 +1133,15 @@ export type PaymentTransactionCreateWithoutAccountInput = {
   transactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutAccountInput = {
@@ -932,9 +1156,13 @@ export type PaymentTransactionUncheckedCreateWithoutAccountInput = {
   submittedById?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutAccountInput = {
@@ -973,11 +1201,15 @@ export type PaymentTransactionCreateWithoutGatewayAttemptInput = {
   transactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
   submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionUncheckedCreateWithoutGatewayAttemptInput = {
@@ -993,8 +1225,12 @@ export type PaymentTransactionUncheckedCreateWithoutGatewayAttemptInput = {
   submittedById?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedCreateNestedOneWithoutPaymentTransactionInput
 }
 
 export type PaymentTransactionCreateOrConnectWithoutGatewayAttemptInput = {
@@ -1023,11 +1259,15 @@ export type PaymentTransactionUpdateWithoutGatewayAttemptInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
   submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutGatewayAttemptInput = {
@@ -1043,6 +1283,110 @@ export type PaymentTransactionUncheckedUpdateWithoutGatewayAttemptInput = {
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
+}
+
+export type PaymentTransactionCreateWithoutFinanceRefundRequestInput = {
+  id?: string
+  code: string
+  type: $Enums.PaymentTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: $Enums.ManualPaymentMethod | null
+  status?: $Enums.PaymentTransactionStatus
+  transactionReference?: string | null
+  note?: string | null
+  verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account: Prisma.PaymentAccountCreateNestedOneWithoutTransactionsInput
+  submittedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsSubmittedInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVerifiedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutPaymentTransactionsVoidedInput
+  gatewayAttempt?: Prisma.PaymentGatewayAttemptCreateNestedOneWithoutTransactionInput
+}
+
+export type PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput = {
+  id?: string
+  code: string
+  accountId: string
+  type: $Enums.PaymentTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: $Enums.ManualPaymentMethod | null
+  status?: $Enums.PaymentTransactionStatus
+  transactionReference?: string | null
+  note?: string | null
+  submittedById?: string | null
+  verifiedById?: string | null
+  verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  gatewayAttemptId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PaymentTransactionCreateOrConnectWithoutFinanceRefundRequestInput = {
+  where: Prisma.PaymentTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput>
+}
+
+export type PaymentTransactionUpsertWithoutFinanceRefundRequestInput = {
+  update: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedUpdateWithoutFinanceRefundRequestInput>
+  create: Prisma.XOR<Prisma.PaymentTransactionCreateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput>
+  where?: Prisma.PaymentTransactionWhereInput
+}
+
+export type PaymentTransactionUpdateToOneWithWhereWithoutFinanceRefundRequestInput = {
+  where?: Prisma.PaymentTransactionWhereInput
+  data: Prisma.XOR<Prisma.PaymentTransactionUpdateWithoutFinanceRefundRequestInput, Prisma.PaymentTransactionUncheckedUpdateWithoutFinanceRefundRequestInput>
+}
+
+export type PaymentTransactionUpdateWithoutFinanceRefundRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentTransactionTypeFieldUpdateOperationsInput | $Enums.PaymentTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
+  gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+}
+
+export type PaymentTransactionUncheckedUpdateWithoutFinanceRefundRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentTransactionTypeFieldUpdateOperationsInput | $Enums.PaymentTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1059,6 +1403,9 @@ export type PaymentTransactionCreateManySubmittedByInput = {
   note?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1076,6 +1423,29 @@ export type PaymentTransactionCreateManyVerifiedByInput = {
   note?: string | null
   submittedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  gatewayAttemptId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PaymentTransactionCreateManyVoidedByInput = {
+  id?: string
+  code: string
+  accountId: string
+  type: $Enums.PaymentTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: $Enums.ManualPaymentMethod | null
+  status?: $Enums.PaymentTransactionStatus
+  transactionReference?: string | null
+  note?: string | null
+  submittedById?: string | null
+  verifiedById?: string | null
+  verifiedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1091,11 +1461,15 @@ export type PaymentTransactionUpdateWithoutSubmittedByInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutSubmittedByInput = {
@@ -1110,9 +1484,13 @@ export type PaymentTransactionUncheckedUpdateWithoutSubmittedByInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutSubmittedByInput = {
@@ -1127,6 +1505,9 @@ export type PaymentTransactionUncheckedUpdateManyWithoutSubmittedByInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1142,11 +1523,15 @@ export type PaymentTransactionUpdateWithoutVerifiedByInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
   submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutVerifiedByInput = {
@@ -1161,9 +1546,13 @@ export type PaymentTransactionUncheckedUpdateWithoutVerifiedByInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutVerifiedByInput = {
@@ -1178,6 +1567,71 @@ export type PaymentTransactionUncheckedUpdateManyWithoutVerifiedByInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PaymentTransactionUpdateWithoutVoidedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentTransactionTypeFieldUpdateOperationsInput | $Enums.PaymentTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.PaymentAccountUpdateOneRequiredWithoutTransactionsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
+}
+
+export type PaymentTransactionUncheckedUpdateWithoutVoidedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentTransactionTypeFieldUpdateOperationsInput | $Enums.PaymentTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
+}
+
+export type PaymentTransactionUncheckedUpdateManyWithoutVoidedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentTransactionTypeFieldUpdateOperationsInput | $Enums.PaymentTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
+  status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
+  transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1195,6 +1649,9 @@ export type PaymentTransactionCreateManyAccountInput = {
   submittedById?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
   gatewayAttemptId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1210,11 +1667,15 @@ export type PaymentTransactionUpdateWithoutAccountInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   submittedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsSubmittedNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVerifiedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutPaymentTransactionsVoidedNestedInput
   gatewayAttempt?: Prisma.PaymentGatewayAttemptUpdateOneWithoutTransactionNestedInput
+  financeRefundRequest?: Prisma.FinanceRefundRequestUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateWithoutAccountInput = {
@@ -1229,9 +1690,13 @@ export type PaymentTransactionUncheckedUpdateWithoutAccountInput = {
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financeRefundRequest?: Prisma.FinanceRefundRequestUncheckedUpdateOneWithoutPaymentTransactionNestedInput
 }
 
 export type PaymentTransactionUncheckedUpdateManyWithoutAccountInput = {
@@ -1246,6 +1711,9 @@ export type PaymentTransactionUncheckedUpdateManyWithoutAccountInput = {
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayAttemptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1266,13 +1734,18 @@ export type PaymentTransactionSelect<ExtArgs extends runtime.Types.Extensions.In
   submittedById?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
+  voidedById?: boolean
+  voidedAt?: boolean
+  voidReason?: boolean
   gatewayAttemptId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
+  financeRefundRequest?: boolean | Prisma.PaymentTransaction$financeRefundRequestArgs<ExtArgs>
 }, ExtArgs["result"]["paymentTransaction"]>
 
 export type PaymentTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1288,12 +1761,16 @@ export type PaymentTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.
   submittedById?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
+  voidedById?: boolean
+  voidedAt?: boolean
+  voidReason?: boolean
   gatewayAttemptId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
 }, ExtArgs["result"]["paymentTransaction"]>
 
@@ -1310,12 +1787,16 @@ export type PaymentTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   submittedById?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
+  voidedById?: boolean
+  voidedAt?: boolean
+  voidReason?: boolean
   gatewayAttemptId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
 }, ExtArgs["result"]["paymentTransaction"]>
 
@@ -1332,28 +1813,35 @@ export type PaymentTransactionSelectScalar = {
   submittedById?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
+  voidedById?: boolean
+  voidedAt?: boolean
+  voidReason?: boolean
   gatewayAttemptId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PaymentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "accountId" | "type" | "amount" | "method" | "status" | "transactionReference" | "note" | "submittedById" | "verifiedById" | "verifiedAt" | "gatewayAttemptId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentTransaction"]>
+export type PaymentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "accountId" | "type" | "amount" | "method" | "status" | "transactionReference" | "note" | "submittedById" | "verifiedById" | "verifiedAt" | "voidedById" | "voidedAt" | "voidReason" | "gatewayAttemptId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentTransaction"]>
 export type PaymentTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
+  financeRefundRequest?: boolean | Prisma.PaymentTransaction$financeRefundRequestArgs<ExtArgs>
 }
 export type PaymentTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
 }
 export type PaymentTransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>
+  voidedBy?: boolean | Prisma.PaymentTransaction$voidedByArgs<ExtArgs>
   gatewayAttempt?: boolean | Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>
 }
 
@@ -1363,7 +1851,9 @@ export type $PaymentTransactionPayload<ExtArgs extends runtime.Types.Extensions.
     account: Prisma.$PaymentAccountPayload<ExtArgs>
     submittedBy: Prisma.$UserPayload<ExtArgs> | null
     verifiedBy: Prisma.$UserPayload<ExtArgs> | null
+    voidedBy: Prisma.$UserPayload<ExtArgs> | null
     gatewayAttempt: Prisma.$PaymentGatewayAttemptPayload<ExtArgs> | null
+    financeRefundRequest: Prisma.$FinanceRefundRequestPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1378,6 +1868,9 @@ export type $PaymentTransactionPayload<ExtArgs extends runtime.Types.Extensions.
     submittedById: string | null
     verifiedById: string | null
     verifiedAt: Date | null
+    voidedById: string | null
+    voidedAt: Date | null
+    voidReason: string | null
     gatewayAttemptId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1778,7 +2271,9 @@ export interface Prisma__PaymentTransactionClient<T, Null = never, ExtArgs exten
   account<T extends Prisma.PaymentAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__PaymentAccountClient<runtime.Types.Result.GetResult<Prisma.$PaymentAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   submittedBy<T extends Prisma.PaymentTransaction$submittedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$submittedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   verifiedBy<T extends Prisma.PaymentTransaction$verifiedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$verifiedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  voidedBy<T extends Prisma.PaymentTransaction$voidedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$voidedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   gatewayAttempt<T extends Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$gatewayAttemptArgs<ExtArgs>>): Prisma.Prisma__PaymentGatewayAttemptClient<runtime.Types.Result.GetResult<Prisma.$PaymentGatewayAttemptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  financeRefundRequest<T extends Prisma.PaymentTransaction$financeRefundRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTransaction$financeRefundRequestArgs<ExtArgs>>): Prisma.Prisma__FinanceRefundRequestClient<runtime.Types.Result.GetResult<Prisma.$FinanceRefundRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1820,6 +2315,9 @@ export interface PaymentTransactionFieldRefs {
   readonly submittedById: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly verifiedById: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly verifiedAt: Prisma.FieldRef<"PaymentTransaction", 'DateTime'>
+  readonly voidedById: Prisma.FieldRef<"PaymentTransaction", 'String'>
+  readonly voidedAt: Prisma.FieldRef<"PaymentTransaction", 'DateTime'>
+  readonly voidReason: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly gatewayAttemptId: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly createdAt: Prisma.FieldRef<"PaymentTransaction", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PaymentTransaction", 'DateTime'>
@@ -2262,6 +2760,25 @@ export type PaymentTransaction$verifiedByArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * PaymentTransaction.voidedBy
+ */
+export type PaymentTransaction$voidedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
  * PaymentTransaction.gatewayAttempt
  */
 export type PaymentTransaction$gatewayAttemptArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2278,6 +2795,25 @@ export type PaymentTransaction$gatewayAttemptArgs<ExtArgs extends runtime.Types.
    */
   include?: Prisma.PaymentGatewayAttemptInclude<ExtArgs> | null
   where?: Prisma.PaymentGatewayAttemptWhereInput
+}
+
+/**
+ * PaymentTransaction.financeRefundRequest
+ */
+export type PaymentTransaction$financeRefundRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FinanceRefundRequest
+   */
+  select?: Prisma.FinanceRefundRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FinanceRefundRequest
+   */
+  omit?: Prisma.FinanceRefundRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FinanceRefundRequestInclude<ExtArgs> | null
+  where?: Prisma.FinanceRefundRequestWhereInput
 }
 
 /**

@@ -3,7 +3,9 @@ import type {
   DepartmentCode,
   MessagingAutomationKind,
 } from "@/generated/prisma/client";
+import { deliverNotificationEmailViaRuntimeSmtp } from "@/lib/auth/delivery";
 import { db } from "@/lib/db";
+import { getRuntimeEmailProviderConfig } from "@/lib/messaging/provider-vault";
 import { queueAutomaticMessaging } from "@/lib/messaging/service";
 import {
   publishNotificationEvent,
@@ -111,6 +113,34 @@ export async function createDashboardNotification(input: {
       });
     } catch (error) {
       console.error("External messaging queue failed", error);
+    }
+
+    try {
+      const emailConfig = await getRuntimeEmailProviderConfig();
+      if (emailConfig.configured && emailConfig.autoEmailNotifications) {
+        const recipient = await db.user.findUnique({
+          where: { id: input.userId },
+          select: {
+            email: true,
+            status: true,
+            messagingPreference: { select: { emailEnabled: true } },
+          },
+        });
+        if (
+          recipient?.status === "ACTIVE" &&
+          recipient.email &&
+          recipient.messagingPreference?.emailEnabled !== false
+        ) {
+          await deliverNotificationEmailViaRuntimeSmtp({
+            to: recipient.email,
+            title: input.title,
+            message: input.message,
+            href: input.href,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Automatic email notification failed", error);
     }
   } catch (error) {
     // Notifications are supplemental. A failed inbox write must never undo a

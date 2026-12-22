@@ -1,5 +1,6 @@
-import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
+import { IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { db } from "@/lib/db";
 
 const formatter = new Intl.DateTimeFormat("en-BD", {
@@ -15,29 +16,195 @@ export default async function SuperAdminSecurityPage({
 }) {
   const params = await searchParams;
   await requireSuperAdminSession();
-  const users = await db.user.findMany({
-    where: { isSuperAdmin: false, status: { not: "ARCHIVED" } },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-    include: {
-      roles: { include: { role: true } },
-      sessions: {
-        where: { revokedAt: null, expiresAt: { gt: new Date() } },
-        select: { id: true },
+  const now = new Date();
+
+  const [users, blockedIps] = await Promise.all([
+    db.user.findMany({
+      where: { isSuperAdmin: false, status: { not: "ARCHIVED" } },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      include: {
+        roles: { include: { role: true } },
+        sessions: {
+          where: { revokedAt: null, expiresAt: { gt: now } },
+          select: { id: true },
+        },
       },
-    },
-  });
+    }),
+    db.blockedIp.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 100,
+      include: {
+        blockedBy: { select: { name: true } },
+      },
+    }),
+  ]);
+
+  const activeBlockedCount = blockedIps.filter(
+    (item) => item.blockedUntil === null || item.blockedUntil > now,
+  ).length;
 
   return (
-    <>
+    <div className="admin-page space-y-5">
       <PageHeader
         breadcrumbs={[{ label: "Super Admin", href: "/super-admin" }, { label: "Security" }]}
-        description="Owner-only account status, session revocation, and verification overview."
+        description="Owner-only account status, session revocation, anti-bot rate limits, and blocked IP control."
         eyebrow="Owner security control"
-        title="Accounts & active sessions"
+        title="Security & IP protection"
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
+
+      <div className="metric-grid metric-grid-four">
+        <MetricCard
+          helper="Escalating auto-bans"
+          icon="shield"
+          label="Active blocked IPs"
+          tone={activeBlockedCount > 0 ? "warning" : "success"}
+          value={String(activeBlockedCount)}
+        />
+        <MetricCard
+          helper={`Per ${IP_RATE_LIMITS.windowMinutes} min window + honeypot`}
+          icon="lock"
+          label="Registration limit"
+          tone="neutral"
+          value={`${IP_RATE_LIMITS.registerMaxPerWindow} / IP`}
+        />
+        <MetricCard
+          helper={`Admin auto-ban at ${IP_RATE_LIMITS.adminLoginIpAutoBlockThreshold} fails`}
+          icon="activity"
+          label="Login auto-ban"
+          tone="neutral"
+          value={`${IP_RATE_LIMITS.loginIpAutoBlockThreshold} fails`}
+        />
+        <MetricCard
+          helper={`Resend limit ${IP_RATE_LIMITS.resendMaxPerWindow} / 15m`}
+          icon="check"
+          label="OTP verify limit"
+          tone="neutral"
+          value={`${IP_RATE_LIMITS.verifyMaxPerWindow} / IP`}
+        />
+      </div>
+
+      <SectionCard
+        description="Bots and repeated brute-force login, registration, or OTP attackers are blocked automatically with escalating bans (1h → 6h → 24h). You can also block or unblock IPs manually."
+        title="Blocked IPs & anti-bot firewall"
+      >
+        <form
+          action="/api/super-admin/security/ip-blocks"
+          className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:grid-cols-12 md:items-end"
+          method="post"
+        >
+          <input name="action" type="hidden" value="block" />
+          <label className="space-y-1 text-xs font-semibold text-slate-700 md:col-span-3">
+            <span>IP Address</span>
+            <input
+              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+              name="ipAddress"
+              placeholder="e.g. 203.0.113.10"
+              required
+              type="text"
+            />
+          </label>
+          <label className="space-y-1 text-xs font-semibold text-slate-700 md:col-span-3">
+            <span>Duration</span>
+            <select
+              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-normal text-slate-900"
+              defaultValue="1440"
+              name="durationMinutes"
+            >
+              <option value="60">1 hour</option>
+              <option value="360">6 hours</option>
+              <option value="1440">24 hours</option>
+              <option value="10080">7 days</option>
+              <option value="permanent">Permanent</option>
+            </select>
+          </label>
+          <label className="space-y-1 text-xs font-semibold text-slate-700 md:col-span-4">
+            <span>Reason</span>
+            <input
+              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"
+              maxLength={300}
+              name="reason"
+              placeholder="Suspicious bot or brute-force activity"
+              type="text"
+            />
+          </label>
+          <div className="md:col-span-2">
+            <button className="ui-button ui-button-primary w-full justify-center" type="submit">
+              Block IP
+            </button>
+          </div>
+        </form>
+
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>IP Address</th>
+                <th>Source</th>
+                <th>Reason</th>
+                <th>Hits</th>
+                <th>Status / Expires</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {blockedIps.map((entry) => {
+                const isActive = entry.blockedUntil === null || entry.blockedUntil > now;
+                return (
+                  <tr key={entry.id}>
+                    <td>
+                      <strong className="font-mono">{entry.ipAddress}</strong>
+                      <span>Updated {formatter.format(entry.updatedAt)}</span>
+                    </td>
+                    <td>
+                      <StatusBadge tone={entry.source === "AUTO" ? "warning" : "info"}>
+                        {entry.source}
+                      </StatusBadge>
+                    </td>
+                    <td>
+                      <span>{entry.reason}</span>
+                      {entry.blockedBy?.name ? (
+                        <small className="block text-slate-400">By {entry.blockedBy.name}</small>
+                      ) : null}
+                    </td>
+                    <td className="tabular-nums"><strong>{entry.hitCount}</strong></td>
+                    <td>
+                      {isActive ? (
+                        <StatusBadge tone="danger">
+                          {entry.blockedUntil
+                            ? `Until ${formatter.format(entry.blockedUntil)}`
+                            : "Permanent"}
+                        </StatusBadge>
+                      ) : (
+                        <StatusBadge tone="neutral">Expired</StatusBadge>
+                      )}
+                    </td>
+                    <td>
+                      <form action="/api/super-admin/security/ip-blocks" method="post">
+                        <input name="action" type="hidden" value="unblock" />
+                        <input name="id" type="hidden" value={entry.id} />
+                        <button className="ui-button ui-button-secondary" type="submit">
+                          Unblock
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+              {blockedIps.length === 0 ? (
+                <tr>
+                  <td colSpan={6}>
+                    <span>No IP addresses are currently blocked. Auto-protection is active.</span>
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
       <SectionCard
         title="User and admin accounts"
         description="Suspending an account immediately revokes all active sessions. Owner accounts are protected from this interface."
@@ -92,6 +259,6 @@ export default async function SuperAdminSecurityPage({
           </table>
         </div>
       </SectionCard>
-    </>
+    </div>
   );
 }

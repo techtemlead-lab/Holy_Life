@@ -508,6 +508,13 @@ export default async function AdminPage({
               tone: "info",
             },
             {
+              label: "Finance & wallet",
+              helper: "Income, fees & payouts",
+              href: "/admin/healthcare/finance",
+              icon: "reports",
+              tone: "health",
+            },
+            {
               label: "Pending requests",
               helper: `${pendingAppointments} awaiting action`,
               href: "/admin/healthcare/appointments/pending",

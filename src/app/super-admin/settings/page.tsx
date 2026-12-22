@@ -7,17 +7,19 @@ import {
 import { ButtonLink, PageHeader } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getRuntimeCacheStats } from "@/lib/cache/runtime-cache";
 import { getWebsiteBranding } from "@/lib/cms/queries";
 import { formatAuditTimeDhaka } from "@/lib/dashboard/activity-audit-utils";
 import { db } from "@/lib/db";
 import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
+import { getPublicMessagingProviderSettings } from "@/lib/messaging/provider-vault";
 import { listGatewayRecords } from "@/lib/payments/gateway/vault";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 export const dynamic = "force-dynamic";
 
 function resolveTab(raw: string | undefined): SettingsTabId {
-  if (raw === "banner" || raw === "branding" || raw === "system" || raw === "features") {
+  if (raw === "messaging" || raw === "banner" || raw === "branding" || raw === "system" || raw === "features") {
     return raw;
   }
   return "features";
@@ -60,6 +62,7 @@ export default async function SuperAdminSettingsPage({
     activeAdmins,
     rbacRoles,
     gateways,
+    messagingProviders,
     rawAuditLogs,
   ] = await Promise.all([
     applicationRuntimeSettings(),
@@ -77,6 +80,7 @@ export default async function SuperAdminSettingsPage({
     }),
     db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
     listGatewayRecords({ scope: "platform" }).catch(() => []),
+    getPublicMessagingProviderSettings(),
     db.auditLog.findMany({
       where: { targetType: { in: ["ApplicationRuntimeSettings", "WebsiteBranding"] } },
       include: { actor: { select: { name: true, email: true } } },
@@ -95,6 +99,7 @@ export default async function SuperAdminSettingsPage({
   ].filter(Boolean).length;
 
   const activeGateways = gateways.filter((g) => g.is_active).length;
+  const cacheStats = getRuntimeCacheStats();
 
   const auditLogs: SettingsAuditEntry[] = rawAuditLogs.map((log) => ({
     id: log.id,
@@ -209,8 +214,10 @@ export default async function SuperAdminSettingsPage({
       <SuperAdminSettingsWorkspace
         auditLogs={auditLogs}
         branding={branding}
+        cacheStats={cacheStats}
         initialSettings={settings}
         initialTab={initialTab}
+        messagingProviders={messagingProviders}
         system={{
           activeUsers,
           activeAdmins,

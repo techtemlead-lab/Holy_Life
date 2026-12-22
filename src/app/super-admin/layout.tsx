@@ -2,14 +2,17 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { configuredSuperAdminNavigation } from "@/lib/navigation/super-admin-runtime";
 
 export default async function SuperAdminLayout({ children }: { children: ReactNode }) {
-  const [session, preferences] = await Promise.all([
+  const [session, preferences, branding] = await Promise.all([
     getCurrentSession(),
     getUiPreferences(),
+    getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
   ]);
 
   if (!session) return <>{children}</>;
@@ -27,6 +30,8 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
 
   return (
     <PanelShell
+      brandLogoUrl={branding.logoUrl}
+      brandName={branding.name}
       initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}

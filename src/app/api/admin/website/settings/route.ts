@@ -1,6 +1,8 @@
+import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, safeReturnTo, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
@@ -10,6 +12,10 @@ import { db } from "@/lib/db";
 import { normalizeWhatsAppPhone } from "@/lib/messaging/whatsapp";
 
 const ALLOWED_MAP_HOSTS = ["google.com", "maps.google.com", "openstreetmap.org"];
+const DEFAULT_LOGO_URL = DEFAULT_WEBSITE_BRANDING.logoUrl || "/holy-life-logo-hd.png";
+const DEFAULT_FAVICON_URL = DEFAULT_WEBSITE_BRANDING.faviconUrl || "/brand-mark.png";
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+const FAVICON_MAX_BYTES = 1 * 1024 * 1024;
 
 function isValidMapEmbedUrl(raw: string): boolean {
   try {
@@ -22,13 +28,97 @@ function isValidMapEmbedUrl(raw: string): boolean {
   }
 }
 
-function isValidLogoUrl(raw: string): boolean {
+function isValidBrandAssetUrl(raw: string): boolean {
   if (raw.startsWith("/") && !raw.startsWith("//")) return true;
   try {
     return new URL(raw).protocol === "https:";
   } catch {
     return false;
   }
+}
+
+function detectBrandAssetMime(
+  bytes: Uint8Array,
+  allowIco: boolean,
+): "image/png" | "image/jpeg" | "image/webp" | "image/x-icon" | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    bytes.length >= 8 &&
+    [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((value, idx) => bytes[idx] === value)
+  ) {
+    return "image/png";
+  }
+  if (
+    bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  if (
+    allowIco &&
+    bytes.length >= 4 &&
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x00 &&
+    bytes[2] === 0x01 &&
+    bytes[3] === 0x00
+  ) {
+    return "image/x-icon";
+  }
+  return null;
+}
+
+function safeFileName(value: string, fallback: string): string {
+  const clean = value.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "").slice(-120);
+  return clean || fallback;
+}
+
+async function readBrandUploadFile(
+  form: FormData,
+  fieldName: string,
+  options: { allowIco: boolean; maxBytes: number; keyPrefix: string },
+): Promise<string | null> {
+  const entry = form.get(fieldName);
+  if (!entry || typeof entry === "string" || entry.size <= 0) return null;
+  if (entry.size > options.maxBytes) {
+    throw new Error(
+      `${fieldName === "faviconFile" ? "Favicon" : "Logo"} must be ${Math.floor(options.maxBytes / (1024 * 1024))} MB or smaller.`,
+    );
+  }
+  const bytes = new Uint8Array(await entry.arrayBuffer()) as Uint8Array<ArrayBuffer>;
+  const detectedMime = detectBrandAssetMime(bytes, options.allowIco);
+  if (!detectedMime) {
+    throw new Error(
+      options.allowIco
+        ? "Favicon must be a valid PNG, JPG, WEBP, or ICO file."
+        : "Logo must be a valid PNG, JPG, or WEBP file.",
+    );
+  }
+
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const existing = await db.storedMediaAsset.findFirst({
+    where: { sha256, mimeType: detectedMime, isPublic: true },
+    select: { key: true },
+  });
+  if (existing) {
+    return `/api/media/${encodeURIComponent(existing.key)}`;
+  }
+
+  const key = `${options.keyPrefix}-${Date.now()}-${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+  await db.storedMediaAsset.create({
+    data: {
+      key,
+      data: bytes,
+      mimeType: detectedMime,
+      fileName: safeFileName(entry.name, `${options.keyPrefix}.png`),
+      fileSize: bytes.byteLength,
+      sha256,
+      isPublic: true,
+    },
+  });
+  return `/api/media/${encodeURIComponent(key)}`;
 }
 
 function resolveBrandReturnTo(raw: string, isSuperAdmin: boolean): string {
@@ -58,9 +148,37 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (mapEmbedRaw && !isValidMapEmbedUrl(mapEmbedRaw)) {
       return cmsRedirect(request, redirectPath, "error", "Map embed URL must be an HTTPS Google Maps or OpenStreetMap URL.");
     }
-    const logoRaw = formString(form, "logoUrl", 300) || DEFAULT_WEBSITE_BRANDING.logoUrl || "/holy-life-logo-hd.png";
-    if (!isValidLogoUrl(logoRaw)) {
+
+    const resetLogo = String(form.get("resetLogo") ?? "") === "true";
+    const resetFavicon = String(form.get("resetFavicon") ?? "") === "true";
+
+    const uploadedLogoUrl = resetLogo
+      ? null
+      : await readBrandUploadFile(form, "logoFile", {
+          allowIco: false,
+          maxBytes: LOGO_MAX_BYTES,
+          keyPrefix: "brand-logo",
+        });
+    const uploadedFaviconUrl = resetFavicon
+      ? null
+      : await readBrandUploadFile(form, "faviconFile", {
+          allowIco: true,
+          maxBytes: FAVICON_MAX_BYTES,
+          keyPrefix: "brand-favicon",
+        });
+
+    const logoRaw = resetLogo
+      ? DEFAULT_LOGO_URL
+      : uploadedLogoUrl || formString(form, "logoUrl", 300) || DEFAULT_LOGO_URL;
+    if (!isValidBrandAssetUrl(logoRaw)) {
       return cmsRedirect(request, redirectPath, "error", "Logo URL must be a relative path (/) or HTTPS URL.");
+    }
+
+    const faviconRaw = resetFavicon
+      ? DEFAULT_FAVICON_URL
+      : uploadedFaviconUrl || formString(form, "faviconUrl", 300) || DEFAULT_FAVICON_URL;
+    if (!isValidBrandAssetUrl(faviconRaw)) {
+      return cmsRedirect(request, redirectPath, "error", "Favicon URL must be a relative path (/) or HTTPS URL.");
     }
 
     const core = {
@@ -80,12 +198,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       whatsappNumber: whatsappRaw,
       mapEmbedUrl: mapEmbedRaw,
       logoUrl: logoRaw,
+      faviconUrl: faviconRaw,
     };
     await db.systemSetting.upsert({
       where: { key: "website.branding" },
       update: { value: value as Prisma.InputJsonValue },
       create: { key: "website.branding", value: value as Prisma.InputJsonValue },
     });
+    invalidateCacheTags(CACHE_TAGS.cmsBranding);
+
     await writeAuditLog({
       actorId: session.user.id,
       action: "UPDATE",
@@ -97,16 +218,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         supportEmail: core.supportEmail,
         hasWhatsApp: Boolean(whatsappRaw),
         hasCustomMap: Boolean(mapEmbedRaw),
+        hasCustomLogo: logoRaw !== DEFAULT_LOGO_URL,
+        hasCustomFavicon: faviconRaw !== DEFAULT_FAVICON_URL,
       },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    for (const path of ["/", "/contact", "/about", "/about-dr-kawsar-ahmed", "/dashboard/support", "/admin/website/settings", "/super-admin/settings"]) {
+
+    revalidatePath("/", "layout");
+    for (const path of ["/", "/contact", "/about", "/about-dr-kawsar-ahmed", "/dashboard/support", "/admin/website/settings", "/super-admin/settings", "/manifest.webmanifest"]) {
       revalidatePath(path);
     }
     return cmsRedirect(request, redirectPath, "success", "Brand settings saved.");
   } catch (error) {
     console.error("Website settings update failed", error);
-    return cmsRedirect(request, redirectPath, "error", "Brand settings could not be saved.");
+    return cmsRedirect(
+      request,
+      redirectPath,
+      "error",
+      error instanceof Error ? error.message : "Brand settings could not be saved.",
+    );
   }
 }

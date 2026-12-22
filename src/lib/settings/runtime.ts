@@ -1,3 +1,4 @@
+import { CACHE_TAGS, cachedQuery, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 
 export const APPLICATION_SETTINGS_KEY = "application.runtime-settings.v1";
@@ -62,33 +63,39 @@ export function sanitizeBannerHref(raw: unknown): string {
 }
 
 export async function applicationRuntimeSettings(): Promise<ApplicationRuntimeSettings> {
-  try {
-    const record = await db.systemSetting.findUnique({
-      where: { key: APPLICATION_SETTINGS_KEY },
-      select: { value: true },
-    });
-    const value = record?.value;
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      return DEFAULT_APPLICATION_SETTINGS;
-    }
-    const data = value as Record<string, unknown>;
-    return {
-      memberRegistrationEnabled: bool(data.memberRegistrationEnabled, true),
-      supportTicketsEnabled: bool(data.supportTicketsEnabled, true),
-      wellnessSelfEnrollmentEnabled: bool(data.wellnessSelfEnrollmentEnabled, true),
-      maxOpenSupportTicketsPerMember: boundedInteger(data.maxOpenSupportTicketsPerMember, 5, 1, 50),
-      publicAppointmentsEnabled: bool(data.publicAppointmentsEnabled, true),
-      storeCheckoutEnabled: bool(data.storeCheckoutEnabled, true),
-      courseEnrollmentEnabled: bool(data.courseEnrollmentEnabled, true),
-      announcementBannerEnabled: bool(data.announcementBannerEnabled, false),
-      announcementBannerText: boundedText(data.announcementBannerText, 240),
-      announcementBannerTone: sanitizeBannerTone(data.announcementBannerTone),
-      announcementBannerCtaLabel: boundedText(data.announcementBannerCtaLabel, 40),
-      announcementBannerCtaHref: sanitizeBannerHref(data.announcementBannerCtaHref),
-    };
-  } catch {
-    return DEFAULT_APPLICATION_SETTINGS;
-  }
+  return cachedQuery(
+    "settings:runtime",
+    { ttlMs: 60_000, tags: [CACHE_TAGS.runtimeSettings] },
+    async () => {
+      try {
+        const record = await db.systemSetting.findUnique({
+          where: { key: APPLICATION_SETTINGS_KEY },
+          select: { value: true },
+        });
+        const value = record?.value;
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+          return DEFAULT_APPLICATION_SETTINGS;
+        }
+        const data = value as Record<string, unknown>;
+        return {
+          memberRegistrationEnabled: bool(data.memberRegistrationEnabled, true),
+          supportTicketsEnabled: bool(data.supportTicketsEnabled, true),
+          wellnessSelfEnrollmentEnabled: bool(data.wellnessSelfEnrollmentEnabled, true),
+          maxOpenSupportTicketsPerMember: boundedInteger(data.maxOpenSupportTicketsPerMember, 5, 1, 50),
+          publicAppointmentsEnabled: bool(data.publicAppointmentsEnabled, true),
+          storeCheckoutEnabled: bool(data.storeCheckoutEnabled, true),
+          courseEnrollmentEnabled: bool(data.courseEnrollmentEnabled, true),
+          announcementBannerEnabled: bool(data.announcementBannerEnabled, false),
+          announcementBannerText: boundedText(data.announcementBannerText, 240),
+          announcementBannerTone: sanitizeBannerTone(data.announcementBannerTone),
+          announcementBannerCtaLabel: boundedText(data.announcementBannerCtaLabel, 40),
+          announcementBannerCtaHref: sanitizeBannerHref(data.announcementBannerCtaHref),
+        };
+      } catch {
+        return DEFAULT_APPLICATION_SETTINGS;
+      }
+    },
+  );
 }
 
 export async function saveApplicationRuntimeSettings(
@@ -99,4 +106,5 @@ export async function saveApplicationRuntimeSettings(
     update: { value: settings },
     create: { key: APPLICATION_SETTINGS_KEY, value: settings },
   });
+  invalidateCacheTags(CACHE_TAGS.runtimeSettings);
 }

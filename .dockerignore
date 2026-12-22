@@ -1,17 +1,75 @@
+# Dependencies, VCS & build output
 node_modules
 .next
 .git
-.env
-*.log
+.gitignore
+.dockerignore
+out
+dist
+build
 coverage
-README.md
-docs
+.turbo
+.cache
 *.tsbuildinfo
-.phase3-rollback
-.VSCodeCounter
+*.log
+
+# Environment files, secrets & certificates
+.env
+.env.*
+ops.env
+*.restic-password
+*.pem
+*.key
+*.p12
+*.pfx
+Holy-Life-*.txt
+
+# Compose & non-runtime repo directories
+compose*.yml
+compose*.yaml
+docker-compose*.yml
+tests
+scripts
+.github
+infrastructure
+infrastructure/terraform/**/.terraform
+deploy
+ops
+security-reports
+diagnostics
 backups
 releases
-*.zip
-*.sql
+tmp
+docs
+README.md
+*.md
+
+# Generated Prisma client (regenerated inside the Docker image)
+src/generated
+
+# Database dumps, archives & rollback snapshots
+/*.sql
+!prisma/migrations/**/*.sql
 *.sql.gz
-infrastructure/terraform/**/.terraform
+*.dump
+*.zip
+*.tar.gz
+.phase*-rollback
+.deploy.lock
+Dockerfile.backup-*
+FILE_INDEX.txt
+.VSCodeCounter
+
+# Python cache
+__pycache__
+.pytest_cache
+
+# IDE, agent & OS temporary files
+.vscode
+.claude
+.gemini
+.cursor
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

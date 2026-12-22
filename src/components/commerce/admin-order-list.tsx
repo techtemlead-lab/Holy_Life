@@ -1,13 +1,341 @@
 import Link from "next/link";
-import { EmptyState, ManagementSearch, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { Truck } from "lucide-react";
+import {
+  EmptyState,
+  ManagementSearch,
+  MetricCard,
+  PageHeader,
+  SectionCard,
+  StatusBadge,
+} from "@/components/ui/panel-ui";
+import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import { commerceSummary } from "@/lib/commerce/queries";
-import { orderStatusLabel } from "@/lib/commerce/status";
+import {
+  availableOrderTransitions,
+  orderStatusLabel,
+  type CommerceOrderState,
+} from "@/lib/commerce/status";
 import { db } from "@/lib/db";
-function tone(status:string):"neutral"|"success"|"warning"|"danger"|"info"{if(status==="DELIVERED")return"success";if(["CANCELLED","REFUNDED"].includes(status))return"danger";if(["PENDING","CONFIRMED"].includes(status))return"warning";return"info";}
-export async function AdminOrderList({ mode="all", error, success, query="", status="", payment="" }: { mode?: "all"|"pending"; error?: string; success?: string; query?: string; status?: string; payment?: string }) {
-  const q=query.trim().slice(0,120); const selectedStatus=status.trim().slice(0,40); const selectedPayment=payment.trim().slice(0,40);
-  const [summary,rawOrders]=await Promise.all([commerceSummary(),db.commerceOrder.findMany({where:{...(mode==="pending"?{status:{in:["PENDING","CONFIRMED","PROCESSING"]}}:{}),...(q?{OR:[{code:{contains:q,mode:"insensitive"}},{customerName:{contains:q,mode:"insensitive"}},{customerPhone:{contains:q}}]}:{})},include:{items:true},orderBy:{createdAt:"desc"},take:300})]);
-  const orders=rawOrders.filter(order=>(!selectedStatus||order.status===selectedStatus)&&(!selectedPayment||order.paymentStatus===selectedPayment));
-  return <div className="admin-page"><PageHeader eyebrow="E-commerce" title={mode==="pending"?"Pending orders":"Order management"} description="Process orders with audited status and payment transitions."/><div className="metric-grid"><MetricCard icon="cart" label="Pending work" value={String(summary.pendingOrders)} helper="Open workflow" tone="warning"/><MetricCard icon="package" label="All orders" value={String(summary.totalOrders)} helper="Lifetime" tone="commerce"/><MetricCard icon="reports" label="Order value" value={formatMoney(summary.revenue)} helper="Non-cancelled" tone="success"/></div>{error?<div className="form-alert error">{error}</div>:null}{success?<div className="form-alert success">{success}</div>:null}<SectionCard title="Orders" description={`${orders.length} order${orders.length===1?"":"s"}`}><ManagementSearch action={mode==="pending"?"/admin/commerce/orders/pending":"/admin/commerce/orders"} filterCount={2} hasActiveFilters={Boolean(selectedStatus||selectedPayment)} placeholder="Search order code, customer or phone" query={q} resultLabel={`${orders.length} shown`}><select aria-label="Filter orders by status" className="management-filter-control" defaultValue={selectedStatus} name="status"><option value="">All statuses</option><option value="PENDING">Pending</option><option value="CONFIRMED">Confirmed</option><option value="PROCESSING">Processing</option><option value="SHIPPED">Shipped</option><option value="DELIVERED">Delivered</option><option value="CANCELLED">Cancelled</option><option value="REFUNDED">Refunded</option></select><select aria-label="Filter orders by payment status" className="management-filter-control" defaultValue={selectedPayment} name="payment"><option value="">All payments</option><option value="UNPAID">Unpaid</option><option value="PENDING">Pending</option><option value="PAID">Paid</option><option value="REFUNDED">Refunded</option><option value="PARTIALLY_REFUNDED">Partially refunded</option></select></ManagementSearch>{orders.length===0?<EmptyState icon="cart" title="No matching orders" description="Change the search or filters."/>:<div className="data-table-wrap"><table className="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody>{orders.map(order=><tr key={order.id}><td><strong>{order.code}</strong><span>{order.createdAt.toLocaleString("en-BD")}</span></td><td>{order.customerName}<span>{order.customerPhone}</span></td><td><StatusBadge tone={tone(order.status)}>{orderStatusLabel(order.status)}</StatusBadge></td><td>{order.paymentStatus.replaceAll("_"," ")}</td><td>{formatMoney(order.grandTotal.toString())}</td><td><Link href={`/admin/commerce/orders/${order.id}`}>Open</Link></td></tr>)}</tbody></table></div>}</SectionCard></div>;
+import { cn } from "@/lib/utils";
+
+function tone(status: string): "neutral" | "success" | "warning" | "danger" | "info" {
+  if (status === "DELIVERED") return "success";
+  if (["CANCELLED", "REFUNDED"].includes(status)) return "danger";
+  if (["PENDING", "CONFIRMED"].includes(status)) return "warning";
+  return "info";
+}
+
+const PIPELINE_FILTERS = [
+  { key: "", label: "All" },
+  { key: "PENDING", label: "Pending" },
+  { key: "CONFIRMED", label: "Confirmed" },
+  { key: "PROCESSING", label: "Processing" },
+  { key: "SHIPPED", label: "Shipped" },
+  { key: "DELIVERED", label: "Delivered" },
+  { key: "CANCELLED", label: "Cancelled" },
+] as const;
+
+export async function AdminOrderList({
+  mode = "all",
+  error,
+  success,
+  query = "",
+  status = "",
+  payment = "",
+}: {
+  mode?: "all" | "pending";
+  error?: string;
+  success?: string;
+  query?: string;
+  status?: string;
+  payment?: string;
+}) {
+  const q = query.trim().slice(0, 120);
+  const selectedStatus = status.trim().slice(0, 40);
+  const selectedPayment = payment.trim().slice(0, 40);
+  const basePath = mode === "pending" ? "/admin/commerce/orders/pending" : "/admin/commerce/orders";
+
+  const [session, summary, rawOrders, statusCounts] = await Promise.all([
+    getCurrentSession(),
+    commerceSummary(),
+    db.commerceOrder.findMany({
+      where: {
+        ...(mode === "pending" ? { status: { in: ["PENDING", "CONFIRMED", "PROCESSING"] } } : {}),
+        ...(q
+          ? {
+              OR: [
+                { code: { contains: q, mode: "insensitive" } },
+                { customerName: { contains: q, mode: "insensitive" } },
+                { customerPhone: { contains: q } },
+                { trackingNumber: { contains: q, mode: "insensitive" } },
+                { courierName: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+      take: 300,
+    }),
+    db.commerceOrder.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+    }),
+  ]);
+
+  const canUpdateStatus = Boolean(
+    session && hasPermission(session.user, "commerce.orders.order.update-status"),
+  );
+  const countByStatus = new Map(statusCounts.map((row) => [row.status, row._count._all]));
+  const totalCount = statusCounts.reduce((sum, row) => sum + row._count._all, 0);
+
+  const orders = rawOrders.filter(
+    (order) =>
+      (!selectedStatus || order.status === selectedStatus) &&
+      (!selectedPayment || order.paymentStatus === selectedPayment),
+  );
+
+  const currentQueryParams = new URLSearchParams();
+  if (q) currentQueryParams.set("q", q);
+  if (selectedStatus) currentQueryParams.set("status", selectedStatus);
+  if (selectedPayment) currentQueryParams.set("payment", selectedPayment);
+  const currentListPath = currentQueryParams.toString()
+    ? `${basePath}?${currentQueryParams.toString()}`
+    : basePath;
+
+  const filterHref = (statusKey: string) => {
+    const sp = new URLSearchParams();
+    if (q) sp.set("q", q);
+    if (statusKey) sp.set("status", statusKey);
+    if (selectedPayment) sp.set("payment", selectedPayment);
+    const qs = sp.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  return (
+    <div className="admin-page">
+      <PageHeader
+        actions={
+          <Link className="ui-button ui-button-secondary" href="/track-order">
+            <Truck className="size-4" />
+            Customer tracker
+          </Link>
+        }
+        description="Process orders, attach courier tracking numbers, and keep customers updated in real time."
+        eyebrow="E-commerce"
+        title={mode === "pending" ? "Pending orders" : "Order management"}
+      />
+
+      <div className="metric-grid">
+        <MetricCard
+          helper="Open workflow"
+          icon="cart"
+          label="Pending work"
+          tone="warning"
+          value={String(summary.pendingOrders)}
+        />
+        <MetricCard
+          helper="Lifetime"
+          icon="package"
+          label="All orders"
+          tone="commerce"
+          value={String(summary.totalOrders)}
+        />
+        <MetricCard
+          helper="Non-cancelled"
+          icon="reports"
+          label="Order value"
+          tone="success"
+          value={formatMoney(summary.revenue)}
+        />
+      </div>
+
+      {error ? <div className="form-alert error">{error}</div> : null}
+      {success ? <div className="form-alert success">{success}</div> : null}
+
+      <SectionCard
+        description={`${orders.length} order${orders.length === 1 ? "" : "s"}`}
+        title="Orders"
+      >
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 px-1">
+          {PIPELINE_FILTERS.map((item) => {
+            const active = selectedStatus === item.key;
+            const count = item.key ? (countByStatus.get(item.key as CommerceOrderState) ?? 0) : totalCount;
+            return (
+              <Link
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition",
+                  active
+                    ? "border-teal-700 bg-teal-700 text-white!"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
+                )}
+                href={filterHref(item.key)}
+                key={item.key || "all"}
+                style={active ? { color: "#ffffff" } : undefined}
+              >
+                <span>{item.label}</span>
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums",
+                    active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600",
+                  )}
+                >
+                  {count}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <ManagementSearch
+          action={basePath}
+          filterCount={2}
+          hasActiveFilters={Boolean(selectedStatus || selectedPayment)}
+          placeholder="Search order code, customer, phone or tracking #"
+          query={q}
+          resultLabel={`${orders.length} shown`}
+        >
+          <select
+            aria-label="Filter orders by status"
+            className="management-filter-control"
+            defaultValue={selectedStatus}
+            name="status"
+          >
+            <option value="">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="SHIPPED">Shipped</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="REFUNDED">Refunded</option>
+          </select>
+          <select
+            aria-label="Filter orders by payment status"
+            className="management-filter-control"
+            defaultValue={selectedPayment}
+            name="payment"
+          >
+            <option value="">All payments</option>
+            <option value="UNPAID">Unpaid</option>
+            <option value="PENDING_VERIFICATION">Pending verification</option>
+            <option value="PAID">Paid</option>
+            <option value="FAILED">Failed</option>
+            <option value="REFUNDED">Refunded</option>
+            <option value="PARTIALLY_PAID">Partially paid</option>
+          </select>
+        </ManagementSearch>
+
+        {orders.length === 0 ? (
+          <EmptyState
+            description="Change the search or filters."
+            icon="cart"
+            title="No matching orders"
+          />
+        ) : (
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Status</th>
+                  <th>Tracking</th>
+                  <th>Payment</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order) => {
+                  const transitions = availableOrderTransitions(
+                    order.status as CommerceOrderState,
+                  ).filter((next) => next !== "REFUNDED");
+
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <strong>{order.code}</strong>
+                        <span>{order.createdAt.toLocaleString("en-BD")}</span>
+                      </td>
+                      <td>
+                        {order.customerName}
+                        <span>{order.customerPhone}</span>
+                      </td>
+                      <td>
+                        <StatusBadge tone={tone(order.status)}>
+                          {orderStatusLabel(order.status)}
+                        </StatusBadge>
+                      </td>
+                      <td>
+                        {order.courierName || order.trackingNumber ? (
+                          <div className="space-y-0.5 text-xs">
+                            {order.courierName ? (
+                              <strong className="block text-slate-800">{order.courierName}</strong>
+                            ) : null}
+                            {order.trackingNumber ? (
+                              <span className="font-mono text-[11px] text-slate-600">
+                                {order.trackingNumber}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">Not assigned</span>
+                        )}
+                      </td>
+                      <td>{order.paymentStatus.replaceAll("_", " ")}</td>
+                      <td className="tabular-nums">{formatMoney(order.grandTotal.toString())}</td>
+                      <td>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {canUpdateStatus && transitions.length > 0 ? (
+                            <form
+                              action={`/api/admin/commerce/orders/${order.id}/status`}
+                              className="flex items-center gap-1.5"
+                              method="post"
+                            >
+                              <input name="returnTo" type="hidden" value={currentListPath} />
+                              <select
+                                aria-label={`Change status for ${order.code}`}
+                                className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800"
+                                defaultValue=""
+                                name="status"
+                                required
+                              >
+                                <option disabled value="">
+                                  Move to…
+                                </option>
+                                {transitions.map((next) => (
+                                  <option key={next} value={next}>
+                                    {orderStatusLabel(next)}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                className="h-8 rounded-md bg-teal-700 px-2.5 text-xs font-semibold text-white! transition hover:bg-teal-800"
+                                style={{ color: "#ffffff" }}
+                                type="submit"
+                              >
+                                Update
+                              </button>
+                            </form>
+                          ) : null}
+                          <Link
+                            className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            href={`/admin/commerce/orders/${order.id}`}
+                          >
+                            Open
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </SectionCard>
+    </div>
+  );
 }

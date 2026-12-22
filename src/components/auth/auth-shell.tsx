@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
@@ -24,8 +26,12 @@ export async function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const { locale, themePreference } = await getUiPreferences();
+  const [{ locale, themePreference }, branding] = await Promise.all([
+    getUiPreferences(),
+    getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
+  ]);
   const isBn = locale === "bn";
+  const siteName = branding.name?.trim() || "Holy Life";
 
   const highlights = [
     {
@@ -51,11 +57,11 @@ export async function AuthShell({
         <section className="auth-brand-panel">
           <Link className="public-brand auth-brand" href="/">
             <span className="auth-brand-mark" aria-hidden="true">
-              <HolyLifeMark size={42} />
+              <HolyLifeMark size={42} src={branding.logoUrl} />
             </span>
             <span className="auth-brand-wordmark">
-              <strong>Holy Life</strong>
-              <small>{isBn ? "ইন্টিগ্রেটেড হেলথ ও ওয়েলনেস" : "Integrated Health & Wellness"}</small>
+              <strong>{siteName}</strong>
+              <small>{isBn ? "ইন্টিগ্রেটেড হেলথ ও ওয়েলনেস" : branding.tagline || "Integrated Health & Wellness"}</small>
             </span>
           </Link>
 
@@ -125,8 +131,8 @@ export async function AuthShell({
 
           <p className="auth-legal-note">
             {isBn
-              ? "Holy Life · সুরক্ষিত HttpOnly সেশন অথেনটিকেশন"
-              : "Holy Life · Protected HttpOnly session authentication"}
+              ? `${siteName} · সুরক্ষিত HttpOnly সেশন অথেনটিকেশন`
+              : `${siteName} · Protected HttpOnly session authentication`}
           </p>
         </section>
       </div>

@@ -4,6 +4,8 @@ import { PanelShell } from "@/components/layout/panel-shell";
 import { dashboardNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { isAdminUser, isDoctorUser } from "@/lib/auth/session";
+import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { getWebsiteBranding } from "@/lib/cms/queries";
 import { dashboardNavigationWithUnread, dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { localizeRoleLabel } from "@/lib/i18n/navigation";
@@ -36,9 +38,10 @@ function withAdminWorkspace(
 }
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const [session, preferences] = await Promise.all([
+  const [session, preferences, branding] = await Promise.all([
     requireAuthenticatedSession("/dashboard"),
     getUiPreferences(),
+    getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
   ]);
   if (session.user.isSuperAdmin) {
     redirect("/super-admin");
@@ -63,6 +66,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <PanelShell
+      brandLogoUrl={branding.logoUrl}
+      brandName={branding.name}
       initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
