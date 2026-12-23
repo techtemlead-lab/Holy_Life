@@ -32,7 +32,8 @@ test("Appointment management delivers real-time alerts, payment status, patient 
   assert.match(src, /data-realtime-appointment-alert="true"/);
   assert.match(src, /router\.refresh\(\)/);
   assert.match(src, /Review history/);
-  assert.match(src, /Confirm online consultation/);
+  assert.match(src, /Confirm online/);
+  assert.match(src, /\/consultation\//);
   assert.match(src, /Patient requirement/);
   assert.match(src, /Payment review/);
   assert.match(src, /Write Rx/);

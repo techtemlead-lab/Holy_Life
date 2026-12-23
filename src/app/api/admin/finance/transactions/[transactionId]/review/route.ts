@@ -4,7 +4,12 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { financeRedirect } from "@/lib/finance/api";
-import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
+import { isAssignedDoctorForAppointment } from "@/lib/finance/appointment-doctor-access";
+import {
+  canFinanceDomainAction,
+  paymentWorkspacePath,
+  resolveSafeFinanceReturnTo,
+} from "@/lib/finance/department-access";
 import { reviewPendingTransaction } from "@/lib/finance/service";
 import { optionalFinanceText } from "@/lib/finance/validation";
 
@@ -23,17 +28,36 @@ export async function POST(
     const { transactionId } = await params;
     const current = await db.paymentTransaction.findUnique({
       where: { id: transactionId },
-      select: { account: { select: { domain: true } } },
+      select: {
+        account: {
+          select: {
+            domain: true,
+            referenceType: true,
+            referenceId: true,
+          },
+        },
+      },
     });
     if (!current) {
       return financeRedirect(request, path, "error", "Payment transaction was not found.");
     }
-    path = paymentWorkspacePath(current.account.domain, "manual");
-    if (!canFinanceDomainAction(session.user, current.account.domain, "verify")) {
+
+    const form = await readForm(request);
+    path = resolveSafeFinanceReturnTo(
+      String(form.get("returnTo") ?? ""),
+      paymentWorkspacePath(current.account.domain, "manual"),
+    );
+
+    const hasDepartmentVerify = canFinanceDomainAction(session.user, current.account.domain, "verify");
+    const isDoctorOwner =
+      !hasDepartmentVerify &&
+      current.account.domain === "HEALTHCARE" &&
+      current.account.referenceType === "Appointment" &&
+      (await isAssignedDoctorForAppointment(session.user.id, current.account.referenceId));
+    if (!hasDepartmentVerify && !isDoctorOwner) {
       return financeRedirect(request, path, "error", "Payment verification permission is required for this department.");
     }
 
-    const form = await readForm(request);
     const raw = String(form.get("status") ?? "");
     if (!["VERIFIED", "REJECTED"].includes(raw)) {
       return financeRedirect(request, path, "error", "Review status is invalid.");

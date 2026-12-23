@@ -2680,9 +2680,10 @@ model PaymentTransaction {
   type                 PaymentTransactionType
   amount               Decimal                  @db.Decimal(12, 2)
   method               ManualPaymentMethod?
-  status               PaymentTransactionStatus @default(PENDING)
-  transactionReference String?
-  note                 String?
+  status                         PaymentTransactionStatus @default(PENDING)
+  transactionReference           String?
+  normalizedTransactionReference String?                  @unique
+  note                           String?
   submittedById        String?
   verifiedById         String?
   verifiedAt           DateTime?

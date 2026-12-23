@@ -276,7 +276,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       title: `Appointment ${statusRaw.replaceAll("_", " ").toLowerCase()}`,
       message: attachedPlatform
         ? `${result.appointment.code} · Join via ${attachedPlatform}`
-        : result.appointment.code,
+        : statusRaw === "CONFIRMED" && result.appointment.consultationMode === "ONLINE"
+          ? `${result.appointment.code} · Free video consultation room is ready`
+          : result.appointment.code,
       href: `/dashboard/healthcare/appointments/${appointmentId}`,
     });
     return appointmentRedirect(
@@ -285,9 +287,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       "success",
       attachedPlatform
         ? `Appointment confirmed and ${attachedPlatform} link shared with the patient.`
-        : statusRaw === "COMPLETED"
-          ? "Patient visit marked as done and removed from the active queue."
-          : `Appointment status changed to ${statusRaw.replaceAll("_", " ").toLowerCase()}.`,
+        : statusRaw === "CONFIRMED" && result.appointment.consultationMode === "ONLINE"
+          ? "Appointment confirmed! Free built-in video consultation room is now ready."
+          : statusRaw === "COMPLETED"
+            ? "Patient visit marked as done and removed from the active queue."
+            : `Appointment status changed to ${statusRaw.replaceAll("_", " ").toLowerCase()}.`,
     );
   } catch (error) {
     if (error instanceof AppointmentStatusUpdateError) {

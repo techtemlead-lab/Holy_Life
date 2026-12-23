@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { ManualPaymentReviewCard } from "@/components/finance/manual-payment-review-card";
 import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { requirePermission } from "@/lib/auth/authorization";
 import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
@@ -63,6 +64,7 @@ export default async function Page({
 }) {
   const session = await requirePermission("commerce.orders.order.view", "/admin/commerce/orders");
   const canViewFinance = canFinanceDomainAction(session.user, "COMMERCE", "view");
+  const canVerifyFinance = canFinanceDomainAction(session.user, "COMMERCE", "verify");
   const canUpdateStatus = hasPermission(session.user, "commerce.orders.order.update-status");
   const { orderId } = await params;
   const query = await searchParams;
@@ -94,6 +96,22 @@ export default async function Page({
             refundedAmount: true,
             currency: true,
             status: true,
+            transactions: {
+              where: { type: "PAYMENT" },
+              orderBy: { createdAt: "desc" },
+              take: 10,
+              select: {
+                id: true,
+                code: true,
+                amount: true,
+                method: true,
+                status: true,
+                transactionReference: true,
+                note: true,
+                createdAt: true,
+                verifiedAt: true,
+              },
+            },
           },
         })
       : Promise.resolve(null),
@@ -364,6 +382,13 @@ export default async function Page({
                     </Link>
                     <Link className="ui-button ui-button-quiet" href={`/admin/finance/invoices/${paymentAccount.id}`}>Payment invoice</Link>
                   </div>
+                  <ManualPaymentReviewCard
+                    canVerify={canVerifyFinance}
+                    currency={paymentAccount.currency}
+                    manualReferenceHint={order.manualPaymentReference}
+                    returnTo={`/admin/commerce/orders/${order.id}`}
+                    transactions={paymentAccount.transactions}
+                  />
                 </>
               ) : canViewFinance ? (
                 <>

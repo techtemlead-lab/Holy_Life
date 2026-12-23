@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Truck } from "lucide-react";
+import { CopyTrxButton } from "@/components/finance/copy-trx-button";
 import {
   EmptyState,
   ManagementSearch,
@@ -17,6 +18,8 @@ import {
   type CommerceOrderState,
 } from "@/lib/commerce/status";
 import { db } from "@/lib/db";
+import { canFinanceDomainAction } from "@/lib/finance/department-access";
+import { paymentStatusLabel } from "@/lib/finance/status";
 import { cn } from "@/lib/utils";
 
 function tone(status: string): "neutral" | "success" | "warning" | "danger" | "info" {
@@ -24,6 +27,21 @@ function tone(status: string): "neutral" | "success" | "warning" | "danger" | "i
   if (["CANCELLED", "REFUNDED"].includes(status)) return "danger";
   if (["PENDING", "CONFIRMED"].includes(status)) return "warning";
   return "info";
+}
+
+function orderMethodPillClass(method: string | null | undefined): string {
+  switch (method) {
+    case "BKASH":
+      return "border-pink-200 bg-pink-50 text-pink-800";
+    case "NAGAD":
+      return "border-orange-200 bg-orange-50 text-orange-800";
+    case "ROCKET":
+      return "border-purple-200 bg-purple-50 text-purple-800";
+    case "CASH":
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+    default:
+      return "border-slate-200 bg-slate-100 text-slate-800";
+  }
 }
 
 const PIPELINE_FILTERS = [
@@ -56,6 +74,28 @@ export async function AdminOrderList({
   const selectedPayment = payment.trim().slice(0, 40);
   const basePath = mode === "pending" ? "/admin/commerce/orders/pending" : "/admin/commerce/orders";
 
+  const normalizedTrx = q ? q.replace(/\s+/g, "").toUpperCase() : "";
+  const matchedOrderAccounts = q
+    ? await db.paymentAccount.findMany({
+        where: {
+          domain: "COMMERCE",
+          referenceType: "CommerceOrder",
+          transactions: {
+            some: {
+              OR: [
+                { transactionReference: { contains: q, mode: "insensitive" } },
+                { normalizedTransactionReference: { contains: normalizedTrx } },
+                { note: { contains: q, mode: "insensitive" } },
+              ],
+            },
+          },
+        },
+        select: { referenceId: true },
+        take: 100,
+      })
+    : [];
+  const matchedOrderIds = matchedOrderAccounts.map((acc) => acc.referenceId);
+
   const [session, summary, rawOrders, statusCounts] = await Promise.all([
     getCurrentSession(),
     commerceSummary(),
@@ -68,8 +108,10 @@ export async function AdminOrderList({
                 { code: { contains: q, mode: "insensitive" } },
                 { customerName: { contains: q, mode: "insensitive" } },
                 { customerPhone: { contains: q } },
+                { manualPaymentReference: { contains: q, mode: "insensitive" } },
                 { trackingNumber: { contains: q, mode: "insensitive" } },
                 { courierName: { contains: q, mode: "insensitive" } },
+                ...(matchedOrderIds.length > 0 ? [{ id: { in: matchedOrderIds } }] : []),
               ],
             }
           : {}),
@@ -87,6 +129,9 @@ export async function AdminOrderList({
   const canUpdateStatus = Boolean(
     session && hasPermission(session.user, "commerce.orders.order.update-status"),
   );
+  const canVerifyFinance = Boolean(
+    session && canFinanceDomainAction(session.user, "COMMERCE", "verify"),
+  );
   const countByStatus = new Map(statusCounts.map((row) => [row.status, row._count._all]));
   const totalCount = statusCounts.reduce((sum, row) => sum + row._count._all, 0);
 
@@ -94,6 +139,35 @@ export async function AdminOrderList({
     (order) =>
       (!selectedStatus || order.status === selectedStatus) &&
       (!selectedPayment || order.paymentStatus === selectedPayment),
+  );
+
+  const orderIds = orders.map((order) => order.id);
+  const orderPaymentAccounts = orderIds.length
+    ? await db.paymentAccount.findMany({
+        where: {
+          domain: "COMMERCE",
+          referenceType: "CommerceOrder",
+          referenceId: { in: orderIds },
+        },
+        select: {
+          referenceId: true,
+          transactions: {
+            where: { type: "PAYMENT" },
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            select: {
+              id: true,
+              method: true,
+              status: true,
+              transactionReference: true,
+              note: true,
+            },
+          },
+        },
+      })
+    : [];
+  const paymentAccountByOrderId = new Map(
+    orderPaymentAccounts.map((acc) => [acc.referenceId, acc]),
   );
 
   const currentQueryParams = new URLSearchParams();
@@ -192,7 +266,7 @@ export async function AdminOrderList({
           action={basePath}
           filterCount={2}
           hasActiveFilters={Boolean(selectedStatus || selectedPayment)}
-          placeholder="Search order code, customer, phone or tracking #"
+          placeholder="Search order code, customer, phone, TrxID or tracking #"
           query={q}
           resultLabel={`${orders.length} shown`}
         >
@@ -284,7 +358,94 @@ export async function AdminOrderList({
                           <span className="text-xs text-slate-400">Not assigned</span>
                         )}
                       </td>
-                      <td>{order.paymentStatus.replaceAll("_", " ")}</td>
+                      <td>
+                        {(() => {
+                          const acc = paymentAccountByOrderId.get(order.id);
+                          const pendingTx = acc?.transactions.find((t) => t.status === "PENDING") ?? null;
+                          const refTx =
+                            pendingTx ??
+                            acc?.transactions.find((t) => Boolean(t.transactionReference)) ??
+                            null;
+                          const trxDisplay = refTx?.transactionReference ?? order.manualPaymentReference;
+                          return (
+                            <div className="space-y-1.5 text-xs">
+                              <span className="inline-block font-semibold text-foreground">
+                                {order.paymentStatus.replaceAll("_", " ")}
+                              </span>
+                              {trxDisplay || refTx?.note ? (
+                                <div
+                                  className={cn(
+                                    "max-w-[225px] space-y-1.5 rounded-lg border p-2 text-[10px]",
+                                    pendingTx
+                                      ? "border-amber-200 bg-amber-50/70"
+                                      : "border-slate-200 bg-slate-50/90",
+                                  )}
+                                >
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    {refTx?.method ? (
+                                      <span
+                                        className={cn(
+                                          "rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide",
+                                          orderMethodPillClass(refTx.method),
+                                        )}
+                                      >
+                                        {paymentStatusLabel(refTx.method)}
+                                      </span>
+                                    ) : (
+                                      <span className="text-[9px] font-bold uppercase text-slate-500">Manual</span>
+                                    )}
+                                    <span
+                                      className={cn(
+                                        "text-[9px] font-bold uppercase",
+                                        pendingTx ? "text-amber-800" : "text-slate-500",
+                                      )}
+                                    >
+                                      {pendingTx ? "Review" : refTx?.status ?? ""}
+                                    </span>
+                                  </div>
+                                  {trxDisplay ? (
+                                    <div className="flex items-center justify-between gap-1 rounded border border-slate-200/90 bg-white px-1.5 py-1">
+                                      <code className="min-w-0 break-all font-mono font-bold text-slate-900">
+                                        {trxDisplay}
+                                      </code>
+                                      <CopyTrxButton className="px-1 text-[9px]" value={trxDisplay} />
+                                    </div>
+                                  ) : null}
+                                  {refTx?.note ? (
+                                    <p className="line-clamp-2 text-slate-600">{refTx.note}</p>
+                                  ) : null}
+                                  {pendingTx && canVerifyFinance ? (
+                                    <form
+                                      action={`/api/admin/finance/transactions/${pendingTx.id}/review`}
+                                      className="flex items-center gap-1.5 pt-0.5"
+                                      method="post"
+                                    >
+                                      <input name="returnTo" type="hidden" value={currentListPath} />
+                                      <button
+                                        className="inline-flex h-6 flex-1 cursor-pointer items-center justify-center rounded-md bg-emerald-700 px-2 text-[10px] font-semibold !text-white hover:bg-emerald-800"
+                                        name="status"
+                                        style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                                        type="submit"
+                                        value="VERIFIED"
+                                      >
+                                        Verify
+                                      </button>
+                                      <button
+                                        className="inline-flex h-6 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-white px-2 text-[10px] font-semibold text-rose-700 hover:bg-rose-50"
+                                        name="status"
+                                        type="submit"
+                                        value="REJECTED"
+                                      >
+                                        Reject
+                                      </button>
+                                    </form>
+                                  ) : null}
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        })()}
+                      </td>
                       <td className="tabular-nums">{formatMoney(order.grandTotal.toString())}</td>
                       <td>
                         <div className="flex flex-wrap items-center gap-2">

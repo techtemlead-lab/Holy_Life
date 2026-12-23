@@ -16,17 +16,17 @@ test("checkout summary uses total cart units instead of product-line count", () 
   assert.doesNotMatch(checkout, /uiText\(locale, "checkout\.items"\)[\s\S]{0,200}format\(items\.length\)/);
 });
 
-test("checkout preserves the existing commerce endpoint with COD and online gateways only", () => {
+test("checkout preserves the existing commerce endpoint with COD, manual TrxID payment, and online gateways", () => {
   const checkout = read("src/app/checkout/page.tsx");
   const payment = read("src/components/commerce/checkout-payment-fields.tsx");
   assert.match(checkout, /action="\/api\/commerce\/checkout"/);
   assert.match(checkout, /CheckoutPaymentFields/);
   assert.match(payment, /name="paymentMethod"/);
   assert.match(payment, /value="CASH_ON_DELIVERY"/);
+  assert.match(payment, /value="MANUAL_PAYMENT"/);
+  assert.match(payment, /name="manualPaymentMethod"/);
+  assert.match(payment, /name="manualPaymentReference"/);
   assert.match(payment, /value="ONLINE_GATEWAY"/);
-  assert.doesNotMatch(payment, /MANUAL_PAYMENT/);
-  assert.doesNotMatch(payment, /manualPaymentReference/);
-  assert.doesNotMatch(payment, /manualPaymentMethod/);
 });
 
 test("order confirmation is a public-shell page with real order summary data", () => {

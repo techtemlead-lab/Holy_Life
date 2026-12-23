@@ -13,6 +13,8 @@ import {
 import { hasPermission, type AuthSession } from "@/lib/auth/session";
 import { loadPatientPhotoVersions, patientPhotoUrl } from "@/lib/clinical/patient-photo";
 import { db } from "@/lib/db";
+import { canFinanceDomainAction } from "@/lib/finance/department-access";
+import { paymentStatusLabel } from "@/lib/finance/status";
 
 export type AppointmentListSearch = {
   status?: string;
@@ -98,10 +100,31 @@ export async function AdminAppointmentList({
   if (params.doctorId) filters.doctorId = params.doctorId;
   if (selectedDate) filters.appointmentDate = dateInputToUtc(selectedDate);
   if (q) {
+    const normalizedTrx = q.replace(/\s+/g, "").toUpperCase();
+    const matchedPaymentAccounts = await db.paymentAccount.findMany({
+      where: {
+        domain: "HEALTHCARE",
+        referenceType: "Appointment",
+        transactions: {
+          some: {
+            OR: [
+              { transactionReference: { contains: q, mode: "insensitive" } },
+              { normalizedTransactionReference: { contains: normalizedTrx } },
+              { note: { contains: q, mode: "insensitive" } },
+            ],
+          },
+        },
+      },
+      select: { referenceId: true },
+      take: 100,
+    });
+    const matchedApptIds = matchedPaymentAccounts.map((acc) => acc.referenceId);
+
     filters.OR = [
       { code: { contains: q, mode: "insensitive" } },
       { patientName: { contains: q, mode: "insensitive" } },
       { patientPhone: { contains: q } },
+      ...(matchedApptIds.length > 0 ? [{ id: { in: matchedApptIds } }] : []),
     ];
   }
 
@@ -128,7 +151,7 @@ export async function AdminAppointmentList({
     db.appointment.findMany({
       where,
       include: {
-        doctor: { select: { id: true, name: true } },
+        doctor: { select: { id: true, name: true, userId: true } },
         department: { select: { name: true } },
         clinicalEncounter: { select: { symptoms: true } },
         prescriptions: {
@@ -198,15 +221,26 @@ export async function AdminAppointmentList({
       ? db.paymentAccount.findMany({
           where: { referenceType: "Appointment", referenceId: { in: appointmentIds } },
           select: {
+            id: true,
             referenceId: true,
             amountDue: true,
             paidAmount: true,
             refundedAmount: true,
             status: true,
             transactions: {
-              where: { status: "PENDING" },
-              select: { id: true },
-              take: 1,
+              where: { type: "PAYMENT" },
+              orderBy: { createdAt: "desc" },
+              take: 5,
+              select: {
+                id: true,
+                code: true,
+                amount: true,
+                method: true,
+                status: true,
+                transactionReference: true,
+                note: true,
+                createdAt: true,
+              },
             },
           },
         })
@@ -215,14 +249,33 @@ export async function AdminAppointmentList({
   ]);
 
   const paymentByAppt = new Map(paymentAccounts.map((acc) => [acc.referenceId, acc]));
+  const hasHealthcareVerify = canFinanceDomainAction(session.user, "HEALTHCARE", "verify");
+  const hasHealthcareRecord = canFinanceDomainAction(session.user, "HEALTHCARE", "record");
 
   const items: AppointmentWorkspaceItem[] = rawAppointments.map((appt) => {
     const account = paymentByAppt.get(appt.id);
+    const isAssignedDoctor = Boolean(appt.doctor.userId && appt.doctor.userId === session.user.id);
     const fee = Number(appt.fee);
     const amountPaid = account ? Number(account.paidAmount) : appt.paymentStatus === "PAID" ? fee : 0;
     const balanceDue = account
       ? Math.max(0, Number(account.amountDue) - Number(account.paidAmount))
       : Math.max(0, fee - amountPaid);
+    const pendingTx = account?.transactions.find((t) => t.status === "PENDING") ?? null;
+    const refTx =
+      pendingTx ??
+      account?.transactions.find((t) => Boolean(t.transactionReference)) ??
+      null;
+    const latestSubmission = refTx
+      ? {
+          id: refTx.id,
+          code: refTx.code,
+          amount: Number(refTx.amount),
+          methodLabel: refTx.method ? paymentStatusLabel(refTx.method) : "Manual",
+          transactionReference: refTx.transactionReference,
+          note: refTx.note,
+          status: refTx.status,
+        }
+      : null;
     const latestVital = appt.patient.vitals[0] ?? null;
     const photoVersion = photoVersions.get(appt.patient.id);
 
@@ -242,11 +295,15 @@ export async function AdminAppointmentList({
       departmentName: appt.department.name,
       meetingUrl: appt.meetingUrl,
       payment: {
+        accountId: account?.id ?? null,
         fee,
         amountPaid,
         balanceDue,
         status: appt.paymentStatus,
-        pendingVerification: Boolean(account && account.transactions.length > 0),
+        pendingVerification: Boolean(pendingTx),
+        canVerify: hasHealthcareVerify || isAssignedDoctor,
+        canRecord: hasHealthcareRecord || isAssignedDoctor,
+        latestSubmission,
       },
       prescription: appt.prescriptions[0] ?? null,
       patient: {
@@ -342,6 +399,7 @@ export async function AdminAppointmentList({
         canCreateAppointment: hasPermission(session.user, "healthcare.appointments.appointment.create"),
         canCreatePrescription: hasPermission(session.user, "healthcare.prescriptions.prescription.create"),
         canViewClinical: hasPermission(session.user, "healthcare.patients.clinical-record.view"),
+        canVerifyPayment: hasHealthcareVerify || items.some((i) => i.payment.canVerify),
       }}
     />
   );

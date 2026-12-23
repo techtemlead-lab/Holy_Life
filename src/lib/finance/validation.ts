@@ -85,6 +85,41 @@ export function manualPaymentMethod(value: FormDataEntryValue | string | null): 
   return raw as ManualPaymentMethod;
 }
 
+export function normalizeTransactionReference(
+  raw: string | null | undefined,
+): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/\s+/g, "").toUpperCase();
+  return cleaned || null;
+}
+
+export function validateManualTransactionReference(
+  value: FormDataEntryValue | string | null,
+  method: ManualPaymentMethod,
+): { raw: string | null; normalized: string | null } {
+  const raw = optionalFinanceText(value, 120);
+  const normalized = normalizeTransactionReference(raw);
+
+  if (method === "CASH") {
+    return { raw, normalized };
+  }
+
+  if (!raw || !normalized) {
+    throw new Error("Transaction ID (TrxID) is required for manual mobile/bank payments.");
+  }
+
+  if (normalized.length < 4 || normalized.length > 120) {
+    throw new Error("Transaction ID (TrxID) must be between 4 and 120 characters.");
+  }
+
+  const alnumCount = (normalized.match(/[A-Z0-9]/g) ?? []).length;
+  if (alnumCount < 4) {
+    throw new Error("Enter a valid Transaction ID (TrxID) with at least 4 letters or numbers.");
+  }
+
+  return { raw: normalized, normalized };
+}
+
 export function reportDate(value: string | undefined, endOfDay = false): Date | null {
   if (!value) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Report date is invalid.");

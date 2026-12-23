@@ -3,13 +3,17 @@ import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
+import { notifySuperAdmins } from "@/lib/dashboard/notifications";
+import { db } from "@/lib/db";
 import { financeRedirect } from "@/lib/finance/api";
+import { paymentWorkspacePath } from "@/lib/finance/department-access";
 import { submitManualPayment } from "@/lib/finance/service";
 import {
   manualPaymentMethod,
   optionalFinanceText,
   positiveMoney,
   requiredFinanceText,
+  validateManualTransactionReference,
 } from "@/lib/finance/validation";
 
 function safeReturnTo(value: FormDataEntryValue | null): string {
@@ -19,6 +23,8 @@ function safeReturnTo(value: FormDataEntryValue | null): string {
     path === "/dashboard/healthcare/appointments/upcoming" ||
     path === "/dashboard/healthcare/appointments/history" ||
     /^\/dashboard\/healthcare\/appointments\/[a-zA-Z0-9_-]+$/.test(path) ||
+    path === "/dashboard/shopping/orders" ||
+    /^\/dashboard\/shopping\/orders\/detail(?:\?[a-zA-Z0-9_=&%-]+)?$/.test(path) ||
     path === "/dashboard/payments"
   ) {
     return path;
@@ -38,25 +44,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const accountId = requiredFinanceText(form.get("accountId"), 120, "Payment account");
     const amount = positiveMoney(form.get("amount"), "Payment amount");
     const method = manualPaymentMethod(form.get("method"));
-    const transactionReference = optionalFinanceText(form.get("transactionReference"), 160);
+    const validatedRef = validateManualTransactionReference(
+      form.get("transactionReference"),
+      method,
+    );
     const note = optionalFinanceText(form.get("note"), 500);
-    if (method !== "CASH" && !transactionReference) {
-      return financeRedirect(request, path, "error", "A transaction/reference number is required for non-cash payments.");
-    }
 
     const transaction = await submitManualPayment({
       accountId,
       userId: session.user.id,
       amount,
       method,
-      transactionReference,
+      transactionReference: validatedRef.normalized,
       note,
+    });
+
+    const account = await db.paymentAccount.findUnique({
+      where: { id: accountId },
+      select: { domain: true, referenceCode: true, currency: true },
     });
 
     await writeAuditLog({
       actorId: session.user.id,
       action: "CREATE",
-      department: "SYSTEM",
+      department: account?.domain ?? "SYSTEM",
       targetType: "PaymentTransaction",
       targetId: transaction.id,
       metadata: {
@@ -64,13 +75,31 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         accountId,
         amount,
         method,
+        transactionReference: validatedRef.normalized,
         status: transaction.status,
       },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
 
-    return financeRedirect(request, path, "success", "Payment reference submitted for manual verification.");
+    if (account) {
+      await notifySuperAdmins({
+        dedupeKey: `payment:${transaction.id}:manual-submitted`,
+        kind: "ACTION",
+        department: account.domain,
+        title: `Manual ${method} payment submitted (verify TrxID)`,
+        message: `${account.referenceCode} · TrxID: ${validatedRef.normalized ?? "N/A"} · ${account.currency} ${amount.toFixed(2)}`,
+        href: `${paymentWorkspacePath(account.domain, "manual")}?search=${encodeURIComponent(validatedRef.normalized ?? account.referenceCode)}`,
+        excludeUserId: session.user.id,
+      });
+    }
+
+    return financeRedirect(
+      request,
+      path,
+      "success",
+      `Transaction ID ${validatedRef.normalized ?? ""} submitted for admin verification.`,
+    );
   } catch (error) {
     console.error("Manual payment submission failed", error);
     return financeRedirect(

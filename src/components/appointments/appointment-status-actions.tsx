@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, CheckCircle2, Video, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,17 +21,12 @@ export function AppointmentStatusActions({
   appointmentCode,
   consultationMode,
   transitions,
-  existingMeetingUrl,
-  existingMeetingNotes,
 }: {
   appointmentId: string;
   appointmentCode: string;
   consultationMode: "OFFLINE" | "ONLINE";
   transitions: AppointmentStatusValue[];
-  existingMeetingUrl: string | null;
-  existingMeetingNotes: string | null;
 }) {
-  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const statusUrl = `/api/admin/healthcare/appointments/${appointmentId}/status`;
 
@@ -41,29 +36,31 @@ export function AppointmentStatusActions({
         {transitions.map((status) => {
           if (status === "CONFIRMED" && consultationMode === "ONLINE") {
             return (
-              <Button
-                key={status}
-                onClick={() => setConfirmModalOpen(true)}
-                type="button"
-                variant="default"
-              >
-                <Icon name="check" size={15} />
-                Confirm &amp; add meeting link
-              </Button>
+              <form action={statusUrl} key={status} method="post">
+                <input name="status" type="hidden" value="CONFIRMED" />
+                <button
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 !text-xs !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
+                  style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                  type="submit"
+                >
+                  <Video className="size-3.5" />
+                  Confirm &amp; activate video room
+                </button>
+              </form>
             );
           }
 
           if (status === "CANCELLED") {
             return (
-              <Button
-                className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40"
+              <button
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 bg-background px-4 !text-xs !font-semibold !leading-none text-rose-700 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/40"
                 key={status}
                 onClick={() => setCancelModalOpen(true)}
                 type="button"
-                variant="outline"
               >
+                <XCircle className="size-3.5" />
                 Cancel appointment
-              </Button>
+              </button>
             );
           }
 
@@ -71,13 +68,14 @@ export function AppointmentStatusActions({
             return (
               <form action={statusUrl} key={status} method="post">
                 <input name="status" type="hidden" value="COMPLETED" />
-                <Button
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
+                <button
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 !text-xs !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
+                  style={{ backgroundColor: "#047857", color: "#ffffff" }}
                   type="submit"
                 >
-                  <Icon name="check" size={15} />
+                  <CheckCircle2 className="size-3.5" />
                   Mark as Done
-                </Button>
+                </button>
               </form>
             );
           }
@@ -86,64 +84,31 @@ export function AppointmentStatusActions({
           return (
             <form action={statusUrl} key={status} method="post">
               <input name="status" type="hidden" value={status} />
-              <Button
-                type="submit"
-                variant={isPrimary ? "default" : "outline"}
-              >
-                {appointmentStatusLabel(status)}
-              </Button>
+              {isPrimary ? (
+                <button
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-4 !text-xs !font-semibold !leading-none !text-white shadow-2xs transition hover:opacity-95"
+                  style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
+                  type="submit"
+                >
+                  <Check className="size-3.5" />
+                  {appointmentStatusLabel(status)}
+                </button>
+              ) : (
+                <button
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-4 !text-xs !font-semibold !leading-none text-foreground transition hover:bg-secondary"
+                  type="submit"
+                >
+                  {appointmentStatusLabel(status)}
+                </button>
+              )}
             </form>
           );
         })}
       </div>
 
-      {/* Confirm Online Appointment + Paste Zoom / Google Meet Link Modal */}
-      <Dialog onOpenChange={setConfirmModalOpen} open={confirmModalOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Confirm online appointment &amp; add meeting link</DialogTitle>
-            <DialogDescription>
-              Paste the Zoom or Google Meet URL for <strong>{appointmentCode}</strong>. Confirming notifies the patient and activates the Join button in their portal.
-            </DialogDescription>
-          </DialogHeader>
-          <form action={statusUrl} className="space-y-4" method="post">
-            <input name="status" type="hidden" value="CONFIRMED" />
-            <div className="space-y-2">
-              <Label htmlFor="confirm-meeting-url">Zoom or Google Meet link (https://) *</Label>
-              <Input
-                defaultValue={existingMeetingUrl ?? ""}
-                id="confirm-meeting-url"
-                maxLength={500}
-                name="meetingUrl"
-                placeholder="https://meet.google.com/xxx-xxxx-xxx or https://zoom.us/j/..."
-                required
-                type="url"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-meeting-notes">Meeting passcode / instructions (optional)</Label>
-              <Textarea
-                defaultValue={existingMeetingNotes ?? ""}
-                id="confirm-meeting-notes"
-                maxLength={500}
-                name="meetingNotes"
-                placeholder="Passcode, waiting room note, or join 5 min early..."
-                rows={2}
-              />
-            </div>
-            <DialogFooter>
-              <Button onClick={() => setConfirmModalOpen(false)} type="button" variant="outline">
-                Close
-              </Button>
-              <Button type="submit">Confirm &amp; share meeting link</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
       {/* Cancel Appointment Modal */}
       <Dialog onOpenChange={setCancelModalOpen} open={cancelModalOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Cancel appointment</DialogTitle>
             <DialogDescription>
@@ -155,6 +120,7 @@ export function AppointmentStatusActions({
             <div className="space-y-2">
               <Label htmlFor="cancel-modal-reason">Cancellation reason *</Label>
               <Textarea
+                className="rounded-lg"
                 id="cancel-modal-reason"
                 maxLength={500}
                 name="cancellationReason"
@@ -163,16 +129,17 @@ export function AppointmentStatusActions({
                 rows={3}
               />
             </div>
-            <DialogFooter>
-              <Button onClick={() => setCancelModalOpen(false)} type="button" variant="outline">
+            <DialogFooter className="gap-2">
+              <Button className="rounded-lg" onClick={() => setCancelModalOpen(false)} type="button" variant="outline">
                 Back
               </Button>
-              <Button
-                className="bg-red-600 text-white hover:bg-red-700"
+              <button
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-red-600 px-4 !text-sm !font-semibold !leading-none !text-white transition hover:bg-red-700"
+                style={{ backgroundColor: "#dc2626", color: "#ffffff" }}
                 type="submit"
               >
                 Confirm cancellation
-              </Button>
+              </button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -198,11 +165,11 @@ export function EditMeetingLinkModal({
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} size="sm" type="button" variant="outline">
+      <Button className="h-9 rounded-lg text-xs" onClick={() => setOpen(true)} size="sm" type="button" variant="outline">
         {label}
       </Button>
       <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="rounded-2xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Online meeting link</DialogTitle>
             <DialogDescription>
@@ -217,6 +184,7 @@ export function EditMeetingLinkModal({
             <div className="space-y-2">
               <Label htmlFor="edit-meeting-url">Zoom or Google Meet link (https://)</Label>
               <Input
+                className="rounded-lg"
                 defaultValue={existingMeetingUrl ?? ""}
                 id="edit-meeting-url"
                 maxLength={500}
@@ -228,6 +196,7 @@ export function EditMeetingLinkModal({
             <div className="space-y-2">
               <Label htmlFor="edit-meeting-notes">Meeting passcode / instructions (optional)</Label>
               <Textarea
+                className="rounded-lg"
                 defaultValue={existingMeetingNotes ?? ""}
                 id="edit-meeting-notes"
                 maxLength={500}
@@ -236,11 +205,17 @@ export function EditMeetingLinkModal({
                 rows={2}
               />
             </div>
-            <DialogFooter>
-              <Button onClick={() => setOpen(false)} type="button" variant="outline">
+            <DialogFooter className="gap-2">
+              <Button className="rounded-lg" onClick={() => setOpen(false)} type="button" variant="outline">
                 Close
               </Button>
-              <Button type="submit">Save meeting link</Button>
+              <button
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 !text-sm !font-semibold !leading-none !text-white transition hover:opacity-95"
+                style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
+                type="submit"
+              >
+                Save meeting link
+              </button>
             </DialogFooter>
           </form>
         </DialogContent>

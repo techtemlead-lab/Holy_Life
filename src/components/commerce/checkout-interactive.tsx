@@ -51,8 +51,8 @@ type CheckoutLiveContextValue = {
   shippingCost: number;
   appliedCoupon: AppliedCoupon | null;
   setAppliedCoupon: (coupon: AppliedCoupon | null) => void;
-  paymentMethod: "CASH_ON_DELIVERY" | "ONLINE_GATEWAY";
-  setPaymentMethod: (method: "CASH_ON_DELIVERY" | "ONLINE_GATEWAY") => void;
+  paymentMethod: "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY";
+  setPaymentMethod: (method: "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY") => void;
   selectedGatewayName: string | null;
   setSelectedGatewayName: (name: string | null) => void;
   grandTotal: number;
@@ -82,9 +82,9 @@ export function CheckoutLiveProvider({
     shippingOptions[0]?.id ?? "",
   );
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"CASH_ON_DELIVERY" | "ONLINE_GATEWAY">(
-    "CASH_ON_DELIVERY",
-  );
+  const [paymentMethod, setPaymentMethod] = useState<
+    "CASH_ON_DELIVERY" | "MANUAL_PAYMENT" | "ONLINE_GATEWAY"
+  >("CASH_ON_DELIVERY");
   const [selectedGatewayName, setSelectedGatewayName] = useState<string | null>(null);
 
   const formatter = useMemo(
@@ -591,7 +591,9 @@ export function CheckoutLiveTotals({
         <span>
           {ctx.paymentMethod === "ONLINE_GATEWAY"
             ? `Redirecting to ${ctx.selectedGatewayName || "online gateway"} after order verification`
-            : "Pay cash upon verified delivery at your doorstep"}
+            : ctx.paymentMethod === "MANUAL_PAYMENT"
+              ? "Order will be placed as Pending Verification until admin matches your TrxID"
+              : "Pay cash upon verified delivery at your doorstep"}
         </span>
       </div>
     </div>
@@ -627,7 +629,9 @@ export function CheckoutSubmitButton({
     : ctx
       ? ctx.paymentMethod === "ONLINE_GATEWAY"
         ? `Pay ${ctx.formatBdt(ctx.grandTotal)}`
-        : `${placeOrderLabel} · ${ctx.formatBdt(ctx.grandTotal)}`
+        : ctx.paymentMethod === "MANUAL_PAYMENT"
+          ? `Submit order & TrxID · ${ctx.formatBdt(ctx.grandTotal)}`
+          : `${placeOrderLabel} · ${ctx.formatBdt(ctx.grandTotal)}`
       : placeOrderLabel;
 
   return (

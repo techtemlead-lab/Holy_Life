@@ -10,8 +10,17 @@ import {
   createDashboardNotification,
   notifySuperAdmins,
 } from "@/lib/dashboard/notifications";
-import { ensurePaymentAccount, submitManualPayment } from "@/lib/finance/service";
-import { manualPaymentMethod } from "@/lib/finance/validation";
+import {
+  assertManualTransactionReferenceAvailable,
+  ensurePaymentAccount,
+  FinanceError,
+  submitManualPayment,
+} from "@/lib/finance/service";
+import {
+  manualPaymentMethod,
+  validateManualTransactionReference,
+} from "@/lib/finance/validation";
+import { db } from "@/lib/db";
 import { isSupportedGatewayProvider, type GatewayProviderId } from "@/lib/payments/gateway/catalog";
 import { paymentGatewayProviderAvailable, type PaymentGatewayProviderCode } from "@/lib/payments/gateway/config";
 import { initiateExternalGatewayPayment, isRuntimeGatewayAvailable } from "@/lib/payments/gateway/runtime";
@@ -40,13 +49,29 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return commerceRedirect(request, "/checkout", "error", "Payment method is invalid.");
     }
 
-    const manualPaymentReference = optionalText(form, "manualPaymentReference", 120);
+    let manualPaymentReference = optionalText(form, "manualPaymentReference", 120);
+    const manualPaymentNote = optionalText(form, "manualPaymentNote", 300);
     const manualMethod =
       paymentMethod === "MANUAL_PAYMENT"
-        ? manualPaymentMethod(form.get("manualPaymentMethod"))
+        ? manualPaymentMethod(form.get("manualPaymentMethod") ?? "BKASH")
         : null;
-    if (paymentMethod === "MANUAL_PAYMENT" && !manualPaymentReference) {
-      return commerceRedirect(request, "/checkout", "error", "Manual payment reference is required.");
+    if (paymentMethod === "MANUAL_PAYMENT" && manualMethod) {
+      let validatedRef: { raw: string | null; normalized: string | null };
+      try {
+        validatedRef = validateManualTransactionReference(manualPaymentReference, manualMethod);
+        // Check global TrxID uniqueness BEFORE creating the order to prevent orphan orders
+        await assertManualTransactionReferenceAvailable(db, validatedRef.normalized);
+      } catch (refError) {
+        return commerceRedirect(
+          request,
+          "/checkout",
+          "error",
+          refError instanceof Error
+            ? refError.message
+            : "Enter a unique Transaction ID (TrxID).",
+        );
+      }
+      manualPaymentReference = validatedRef.normalized;
     }
 
     let gatewayProvider: PaymentGatewayProviderCode | null = null;
@@ -134,10 +159,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     await notifySuperAdmins({
       dedupeKey: `order:${order.id}:owner-created`,
-      kind: "INFO",
+      kind: paymentMethod === "MANUAL_PAYMENT" ? "ACTION" : "INFO",
       department: "COMMERCE",
-      title: "New shop order placed",
-      message: `${order.code} · ${order.currency} ${order.grandTotal.toString()}`,
+      title:
+        paymentMethod === "MANUAL_PAYMENT"
+          ? `New order with ${manualMethod ?? "manual"} payment (verify TrxID)`
+          : "New shop order placed",
+      message:
+        paymentMethod === "MANUAL_PAYMENT" && manualPaymentReference
+          ? `${order.code} · TrxID: ${manualPaymentReference} · ${order.currency} ${order.grandTotal.toString()}`
+          : `${order.code} · ${order.currency} ${order.grandTotal.toString()}`,
       href: `/admin/commerce/orders/${order.id}`,
       excludeUserId: session.user.id,
     });
@@ -162,11 +193,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           amount: Number(order.grandTotal),
           method: manualMethod,
           transactionReference: manualPaymentReference,
-          note: "Submitted during checkout.",
+          note: manualPaymentNote
+            ? `Submitted during checkout · ${manualPaymentNote}`
+            : "Submitted during checkout.",
         });
       }
     } catch (financeError) {
       console.error("Order payment account sync failed", financeError);
+      if (financeError instanceof FinanceError && paymentMethod === "MANUAL_PAYMENT") {
+        const orderUrl = appUrl(`/dashboard/shopping/orders/detail`);
+        orderUrl.searchParams.set("code", order.code);
+        orderUrl.searchParams.set("error", financeError.message);
+        return NextResponse.redirect(orderUrl, 303);
+      }
     }
 
     if (paymentMethod === "ONLINE_GATEWAY" && paymentAccount) {

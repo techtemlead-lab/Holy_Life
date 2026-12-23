@@ -4,8 +4,16 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { financeRedirect } from "@/lib/finance/api";
-import { canFinanceDomainAction, paymentWorkspacePath } from "@/lib/finance/department-access";
-import { recordVerifiedTransaction } from "@/lib/finance/service";
+import { isAssignedDoctorForAppointment } from "@/lib/finance/appointment-doctor-access";
+import {
+  canFinanceDomainAction,
+  paymentWorkspacePath,
+  resolveSafeFinanceReturnTo,
+} from "@/lib/finance/department-access";
+import {
+  reconcilePaymentAccountForReference,
+  recordVerifiedTransaction,
+} from "@/lib/finance/service";
 import {
   manualPaymentMethod,
   optionalFinanceText,
@@ -23,19 +31,62 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const form = await readForm(request);
-    const accountId = requiredFinanceText(form.get("accountId"), 120, "Payment account");
-    const account = await db.paymentAccount.findUnique({
-      where: { id: accountId },
-      select: { domain: true },
-    });
+    const rawAccountId = String(form.get("accountId") ?? "").trim();
+    const rawAppointmentId = String(form.get("appointmentId") ?? "").trim();
+    const rawReturnTo = String(form.get("returnTo") ?? "").trim();
+    const type = String(form.get("type") ?? "PAYMENT") === "REFUND" ? "REFUND" : "PAYMENT";
+    const action = type === "REFUND" ? "refund" : "record";
+
+    let account: {
+      id: string;
+      domain: "HEALTHCARE" | "COMMERCE" | "LEARNING";
+      referenceType: string;
+      referenceId: string;
+    } | null = null;
+
+    if (rawAccountId) {
+      account = await db.paymentAccount.findUnique({
+        where: { id: rawAccountId },
+        select: { id: true, domain: true, referenceType: true, referenceId: true },
+      });
+    } else if (rawAppointmentId) {
+      const canPreAuthorize =
+        canFinanceDomainAction(session.user, "HEALTHCARE", action) ||
+        (type === "PAYMENT" && (await isAssignedDoctorForAppointment(session.user.id, rawAppointmentId)));
+      path = resolveSafeFinanceReturnTo(rawReturnTo, paymentWorkspacePath("HEALTHCARE", "manual"));
+      if (!canPreAuthorize) {
+        return financeRedirect(request, path, "error", "You do not have permission for this department payment action.");
+      }
+      const reconciled = await reconcilePaymentAccountForReference({
+        domain: "HEALTHCARE",
+        referenceType: "Appointment",
+        referenceId: rawAppointmentId,
+      });
+      account = reconciled
+        ? {
+            id: reconciled.id,
+            domain: reconciled.domain,
+            referenceType: reconciled.referenceType,
+            referenceId: reconciled.referenceId,
+          }
+        : null;
+    } else {
+      requiredFinanceText(form.get("accountId"), 120, "Payment account");
+    }
+
     if (!account) {
       return financeRedirect(request, path, "error", "Payment account was not found.");
     }
-    path = paymentWorkspacePath(account.domain, "manual");
+    path = resolveSafeFinanceReturnTo(rawReturnTo, paymentWorkspacePath(account.domain, "manual"));
 
-    const type = String(form.get("type") ?? "PAYMENT") === "REFUND" ? "REFUND" : "PAYMENT";
-    const action = type === "REFUND" ? "refund" : "record";
-    if (!canFinanceDomainAction(session.user, account.domain, action)) {
+    const hasDepartmentPermission = canFinanceDomainAction(session.user, account.domain, action);
+    const isDoctorOwnerPayment =
+      !hasDepartmentPermission &&
+      type === "PAYMENT" &&
+      account.domain === "HEALTHCARE" &&
+      account.referenceType === "Appointment" &&
+      (await isAssignedDoctorForAppointment(session.user.id, account.referenceId));
+    if (!hasDepartmentPermission && !isDoctorOwnerPayment) {
       return financeRedirect(request, path, "error", "You do not have permission for this department payment action.");
     }
 
@@ -45,7 +96,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const note = optionalFinanceText(form.get("note"), 500);
 
     const result = await recordVerifiedTransaction({
-      accountId,
+      accountId: account.id,
       actorId: session.user.id,
       type,
       amount,
@@ -62,7 +113,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       targetId: result.transaction.id,
       metadata: {
         code: result.transaction.code,
-        accountId,
+        accountId: account.id,
         amount,
         type,
         status: result.refreshed.status,
@@ -75,7 +126,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       request,
       path,
       "success",
-      type === "REFUND" ? "Manual refund recorded." : "Manual payment recorded.",
+      type === "REFUND" ? "Manual refund recorded." : "Payment recorded and marked as paid.",
     );
   } catch (error) {
     console.error("Admin finance transaction failed", error);

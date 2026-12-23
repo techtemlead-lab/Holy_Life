@@ -199,7 +199,14 @@ export async function DepartmentManualPaymentsWorkspace({
                     <form action={`/api/admin/finance/transactions/${transaction.id}/review`} className="finance-review-row" key={transaction.id} method="post">
                       <div>
                         <strong>{transaction.code} · {formatMoney(transaction.amount, account.currency)}</strong>
-                        <span>{transaction.method ? paymentStatusLabel(transaction.method) : "Manual"} · {transaction.transactionReference ?? "No reference"}</span>
+                        <span>
+                          <span className="font-semibold">{transaction.method ? paymentStatusLabel(transaction.method) : "Manual"}</span>
+                          {" · TrxID: "}
+                          <code className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs font-bold text-foreground">
+                            {transaction.transactionReference ?? "No reference"}
+                          </code>
+                          {transaction.note ? ` · ${transaction.note}` : ""}
+                        </span>
                       </div>
                       <input maxLength={500} name="note" placeholder="Review note" />
                       <button className="ui-button ui-button-primary" name="status" type="submit" value="VERIFIED">Verify</button>
@@ -209,11 +216,34 @@ export async function DepartmentManualPaymentsWorkspace({
                     <div className="finance-review-row finance-review-row-readonly" key={transaction.id}>
                       <div>
                         <strong>{transaction.code} · {formatMoney(transaction.amount, account.currency)}</strong>
-                        <span>{transaction.method ? paymentStatusLabel(transaction.method) : "Manual"} · {transaction.transactionReference ?? "No reference"}</span>
+                        <span>
+                          <span className="font-semibold">{transaction.method ? paymentStatusLabel(transaction.method) : "Manual"}</span>
+                          {" · TrxID: "}
+                          <code className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs font-bold text-foreground">
+                            {transaction.transactionReference ?? "No reference"}
+                          </code>
+                        </span>
                       </div>
                       <span className="muted-copy">Verification permission required</span>
                     </div>
                   ))}
+                </div>
+              ) : null}
+
+              {account.transactions.some((t) => t.status !== "PENDING" && t.transactionReference) ? (
+                <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="font-semibold text-foreground">Recent TrxIDs:</span>
+                  {account.transactions
+                    .filter((t) => t.status !== "PENDING" && t.transactionReference)
+                    .slice(0, 4)
+                    .map((tx) => (
+                      <span
+                        className="inline-flex items-center gap-1 rounded border border-border bg-secondary/50 px-1.5 py-0.5 font-mono"
+                        key={tx.id}
+                      >
+                        {tx.transactionReference} · {tx.status}
+                      </span>
+                    ))}
                 </div>
               ) : null}
 

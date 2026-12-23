@@ -14,6 +14,10 @@ import {
   isSupersededExternalGatewayTx,
   isUncompletedExternalGatewayTx,
 } from "@/lib/finance/status";
+import {
+  normalizeTransactionReference,
+  validateManualTransactionReference,
+} from "@/lib/finance/validation";
 import { executeGatewayRefundForAccount } from "@/lib/payments/gateway/refund";
 
 type DbClient = Prisma.TransactionClient | typeof db;
@@ -286,6 +290,51 @@ export async function refreshPaymentAccount(accountId: string, actorId?: string 
   );
 }
 
+export async function assertManualTransactionReferenceAvailable(
+  client: DbClient,
+  rawReference: string | null | undefined,
+  options?: { ignoreTransactionId?: string },
+): Promise<string | null> {
+  const normalized = normalizeTransactionReference(rawReference);
+  if (!normalized) return null;
+  const rawTrimmed = rawReference?.trim() ?? normalized;
+
+  const existing = await client.paymentTransaction.findFirst({
+    where: {
+      type: "PAYMENT",
+      status: { in: ["PENDING", "VERIFIED"] },
+      ...(options?.ignoreTransactionId ? { id: { not: options.ignoreTransactionId } } : {}),
+      OR: [
+        { normalizedTransactionReference: normalized },
+        { transactionReference: { equals: rawTrimmed, mode: "insensitive" } },
+        { transactionReference: { equals: normalized, mode: "insensitive" } },
+      ],
+    },
+    select: {
+      id: true,
+      code: true,
+      accountId: true,
+      account: { select: { referenceCode: true } },
+    },
+  });
+
+  if (existing) {
+    throw new FinanceError(
+      `This Transaction ID (${normalized}) has already been used. Every manual payment must use a unique Transaction ID.`,
+    );
+  }
+
+  return normalized;
+}
+
+function isUniqueTrxError(error: unknown): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") {
+    return false;
+  }
+  const target = JSON.stringify(error.meta ?? "");
+  return target.includes("normalizedTransactionReference") || target.includes("transactionReference");
+}
+
 export async function submitManualPayment(input: {
   accountId: string;
   userId: string;
@@ -294,71 +343,94 @@ export async function submitManualPayment(input: {
   transactionReference?: string | null;
   note?: string | null;
 }) {
-  return runFinanceTransaction(async (tx) => {
-    const totals = await accountTotals(tx, input.accountId);
-    if (totals.account.userId !== input.userId) {
-      throw new FinanceError("Payment account access denied.");
-    }
-    if (totals.account.status === "REFUNDED") {
-      throw new FinanceError("A refunded account cannot accept a payment.");
-    }
+  const validatedRef = validateManualTransactionReference(
+    input.transactionReference ?? null,
+    input.method,
+  );
 
-    if (input.transactionReference) {
-      const existing = await tx.paymentTransaction.findFirst({
-        where: {
+  try {
+    return await runFinanceTransaction(async (tx) => {
+      const totals = await accountTotals(tx, input.accountId);
+      if (totals.account.userId !== input.userId) {
+        throw new FinanceError("Payment account access denied.");
+      }
+      if (totals.account.status === "REFUNDED") {
+        throw new FinanceError("A refunded account cannot accept a payment.");
+      }
+
+      if (validatedRef.normalized) {
+        const existing = await tx.paymentTransaction.findFirst({
+          where: {
+            type: "PAYMENT",
+            status: { in: ["PENDING", "VERIFIED"] },
+            OR: [
+              { normalizedTransactionReference: validatedRef.normalized },
+              { transactionReference: { equals: validatedRef.normalized, mode: "insensitive" } },
+            ],
+          },
+          orderBy: { createdAt: "asc" },
+        });
+        if (existing) {
+          // Allow idempotent retry only for the exact same pending submission on the same account
+          if (
+            existing.accountId === input.accountId &&
+            existing.submittedById === input.userId &&
+            existing.status === "PENDING" &&
+            Number(existing.amount) === input.amount &&
+            existing.method === input.method
+          ) {
+            return existing;
+          }
+          throw new FinanceError(
+            `This Transaction ID (${validatedRef.normalized}) has already been used. Every manual payment must use a unique Transaction ID.`,
+          );
+        }
+      }
+
+      const available = Math.max(0, totals.outstanding - totals.pendingPayments);
+      if (input.amount > available + 0.001) {
+        if (totals.outstanding <= 0.001) {
+          throw new FinanceError("This payment account is already settled.");
+        }
+        if (totals.pendingPayments > 0 && available <= 0.001) {
+          throw new FinanceError(
+            "A payment covering the full outstanding balance is already pending finance verification.",
+          );
+        }
+        if (totals.pendingPayments > 0) {
+          throw new FinanceError(
+            `Payment exceeds the remaining payable balance (${totals.account.currency} ${available.toFixed(2)} available while ${totals.account.currency} ${totals.pendingPayments.toFixed(2)} is pending verification).`,
+          );
+        }
+        throw new FinanceError("Payment exceeds the outstanding balance.");
+      }
+
+      const transaction = await tx.paymentTransaction.create({
+        data: {
+          code: transactionCode("PAYMENT"),
           accountId: input.accountId,
           type: "PAYMENT",
-          transactionReference: input.transactionReference,
+          amount: decimal(input.amount),
+          method: input.method,
+          status: "PENDING",
+          transactionReference: validatedRef.raw,
+          normalizedTransactionReference: validatedRef.normalized,
+          note: input.note ?? null,
+          submittedById: input.userId,
         },
-        orderBy: { createdAt: "asc" },
       });
-      if (existing) {
-        if (
-          existing.submittedById !== input.userId ||
-          Number(existing.amount) !== input.amount ||
-          existing.method !== input.method
-        ) {
-          throw new FinanceError("This payment reference has already been submitted with different details.");
-        }
-        return existing;
-      }
-    }
 
-    const available = Math.max(0, totals.outstanding - totals.pendingPayments);
-    if (input.amount > available + 0.001) {
-      if (totals.outstanding <= 0.001) {
-        throw new FinanceError("This payment account is already settled.");
-      }
-      if (totals.pendingPayments > 0 && available <= 0.001) {
-        throw new FinanceError(
-          "A payment covering the full outstanding balance is already pending finance verification.",
-        );
-      }
-      if (totals.pendingPayments > 0) {
-        throw new FinanceError(
-          `Payment exceeds the remaining payable balance (${totals.account.currency} ${available.toFixed(2)} available while ${totals.account.currency} ${totals.pendingPayments.toFixed(2)} is pending verification).`,
-        );
-      }
-      throw new FinanceError("Payment exceeds the outstanding balance.");
-    }
-
-    const transaction = await tx.paymentTransaction.create({
-      data: {
-        code: transactionCode("PAYMENT"),
-        accountId: input.accountId,
-        type: "PAYMENT",
-        amount: decimal(input.amount),
-        method: input.method,
-        status: "PENDING",
-        transactionReference: input.transactionReference ?? null,
-        note: input.note ?? null,
-        submittedById: input.userId,
-      },
+      await refreshPaymentAccountInTransaction(tx, input.accountId, input.userId);
+      return transaction;
     });
-
-    await refreshPaymentAccountInTransaction(tx, input.accountId, input.userId);
-    return transaction;
-  });
+  } catch (error) {
+    if (isUniqueTrxError(error)) {
+      throw new FinanceError(
+        `This Transaction ID (${validatedRef.normalized ?? ""}) has already been used. Please enter a unique Transaction ID.`,
+      );
+    }
+    throw error;
+  }
 }
 
 export async function recordVerifiedTransactionInTransaction(
@@ -383,30 +455,48 @@ export async function recordVerifiedTransactionInTransaction(
     throw new FinanceError("Refund exceeds the verified net paid amount.");
   }
 
-  const transaction = await tx.paymentTransaction.create({
-    data: {
-      code: input.code ?? transactionCode(input.type),
-      accountId: input.accountId,
-      type: input.type,
-      amount: decimal(input.amount),
-      method: input.method ?? null,
-      status: "VERIFIED",
-      transactionReference: input.transactionReference ?? null,
-      note: input.note ?? null,
-      submittedById: input.actorId,
-      verifiedById: input.actorId,
-      verifiedAt: new Date(),
-    },
-    include: { account: true },
-  });
+  const normalizedRef =
+    input.type === "PAYMENT" && input.transactionReference
+      ? await assertManualTransactionReferenceAvailable(tx, input.transactionReference)
+      : null;
 
-  const refreshed = await refreshPaymentAccountInTransaction(
-    tx,
-    input.accountId,
-    input.actorId,
-  );
+  try {
+    const transaction = await tx.paymentTransaction.create({
+      data: {
+        code: input.code ?? transactionCode(input.type),
+        accountId: input.accountId,
+        type: input.type,
+        amount: decimal(input.amount),
+        method: input.method ?? null,
+        status: "VERIFIED",
+        transactionReference:
+          input.type === "PAYMENT" && normalizedRef
+            ? normalizedRef
+            : input.transactionReference ?? null,
+        normalizedTransactionReference: input.type === "PAYMENT" ? normalizedRef : null,
+        note: input.note ?? null,
+        submittedById: input.actorId,
+        verifiedById: input.actorId,
+        verifiedAt: new Date(),
+      },
+      include: { account: true },
+    });
 
-  return { transaction, refreshed };
+    const refreshed = await refreshPaymentAccountInTransaction(
+      tx,
+      input.accountId,
+      input.actorId,
+    );
+
+    return { transaction, refreshed };
+  } catch (error) {
+    if (isUniqueTrxError(error)) {
+      throw new FinanceError(
+        `This Transaction ID (${normalizedRef ?? ""}) has already been used. Please enter a unique Transaction ID.`,
+      );
+    }
+    throw error;
+  }
 }
 
 export async function recordVerifiedGatewayPaymentInTransaction(
@@ -529,38 +619,65 @@ export async function reviewPendingTransaction(input: {
   status: Extract<PaymentTransactionStatus, "VERIFIED" | "REJECTED">;
   note?: string | null;
 }) {
-  const result = await runFinanceTransaction(async (tx) => {
-    const current = await tx.paymentTransaction.findUnique({
-      where: { id: input.transactionId },
-      include: { account: true },
-    });
-    if (!current) throw new FinanceError("Payment transaction was not found.");
-    if (current.status !== "PENDING") {
-      throw new FinanceError("Only pending transactions can be reviewed.");
-    }
-
-    if (input.status === "VERIFIED" && current.type === "PAYMENT") {
-      const totals = await accountTotals(tx, current.accountId);
-      const otherPending = Math.max(0, totals.pendingPayments - Number(current.amount));
-      const available = Math.max(0, totals.outstanding - otherPending);
-      if (Number(current.amount) > available + 0.001) {
-        throw new FinanceError("Verified amount would exceed the outstanding balance.");
+  let result;
+  try {
+    result = await runFinanceTransaction(async (tx) => {
+      const current = await tx.paymentTransaction.findUnique({
+        where: { id: input.transactionId },
+        include: { account: true },
+      });
+      if (!current) throw new FinanceError("Payment transaction was not found.");
+      if (current.status !== "PENDING") {
+        throw new FinanceError("Only pending transactions can be reviewed.");
       }
-    }
 
-    const transaction = await tx.paymentTransaction.update({
-      where: { id: current.id },
-      data: {
-        status: input.status,
-        verifiedById: input.actorId,
-        verifiedAt: new Date(),
-        note: input.note ?? current.note,
-      },
+      if (input.status === "VERIFIED" && current.type === "PAYMENT") {
+        const totals = await accountTotals(tx, current.accountId);
+        const otherPending = Math.max(0, totals.pendingPayments - Number(current.amount));
+        const available = Math.max(0, totals.outstanding - otherPending);
+        if (Number(current.amount) > available + 0.001) {
+          throw new FinanceError("Verified amount would exceed the outstanding balance.");
+        }
+      }
+
+      let nextNormalizedRef = current.normalizedTransactionReference;
+      if (input.status === "REJECTED") {
+        // Release unique TrxID lock on rejection while keeping transactionReference for audit trail
+        nextNormalizedRef = null;
+      } else if (
+        input.status === "VERIFIED" &&
+        current.type === "PAYMENT" &&
+        current.transactionReference
+      ) {
+        nextNormalizedRef = await assertManualTransactionReferenceAvailable(
+          tx,
+          current.transactionReference,
+          { ignoreTransactionId: current.id },
+        );
+      }
+
+      const transaction = await tx.paymentTransaction.update({
+        where: { id: current.id },
+        data: {
+          status: input.status,
+          normalizedTransactionReference: nextNormalizedRef,
+          verifiedById: input.actorId,
+          verifiedAt: new Date(),
+          note: input.note ?? current.note,
+        },
+      });
+
+      await refreshPaymentAccountInTransaction(tx, current.accountId, input.actorId);
+      return { transaction, account: current.account };
     });
-
-    await refreshPaymentAccountInTransaction(tx, current.accountId, input.actorId);
-    return { transaction, account: current.account };
-  });
+  } catch (error) {
+    if (isUniqueTrxError(error)) {
+      throw new FinanceError(
+        "This Transaction ID has already been verified on another payment.",
+      );
+    }
+    throw error;
+  }
 
   await createDashboardNotification({
     userId: result.account.userId,

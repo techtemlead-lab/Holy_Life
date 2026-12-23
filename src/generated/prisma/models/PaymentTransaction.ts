@@ -43,6 +43,7 @@ export type PaymentTransactionMinAggregateOutputType = {
   method: $Enums.ManualPaymentMethod | null
   status: $Enums.PaymentTransactionStatus | null
   transactionReference: string | null
+  normalizedTransactionReference: string | null
   note: string | null
   submittedById: string | null
   verifiedById: string | null
@@ -64,6 +65,7 @@ export type PaymentTransactionMaxAggregateOutputType = {
   method: $Enums.ManualPaymentMethod | null
   status: $Enums.PaymentTransactionStatus | null
   transactionReference: string | null
+  normalizedTransactionReference: string | null
   note: string | null
   submittedById: string | null
   verifiedById: string | null
@@ -85,6 +87,7 @@ export type PaymentTransactionCountAggregateOutputType = {
   method: number
   status: number
   transactionReference: number
+  normalizedTransactionReference: number
   note: number
   submittedById: number
   verifiedById: number
@@ -116,6 +119,7 @@ export type PaymentTransactionMinAggregateInputType = {
   method?: true
   status?: true
   transactionReference?: true
+  normalizedTransactionReference?: true
   note?: true
   submittedById?: true
   verifiedById?: true
@@ -137,6 +141,7 @@ export type PaymentTransactionMaxAggregateInputType = {
   method?: true
   status?: true
   transactionReference?: true
+  normalizedTransactionReference?: true
   note?: true
   submittedById?: true
   verifiedById?: true
@@ -158,6 +163,7 @@ export type PaymentTransactionCountAggregateInputType = {
   method?: true
   status?: true
   transactionReference?: true
+  normalizedTransactionReference?: true
   note?: true
   submittedById?: true
   verifiedById?: true
@@ -266,6 +272,7 @@ export type PaymentTransactionGroupByOutputType = {
   method: $Enums.ManualPaymentMethod | null
   status: $Enums.PaymentTransactionStatus
   transactionReference: string | null
+  normalizedTransactionReference: string | null
   note: string | null
   submittedById: string | null
   verifiedById: string | null
@@ -310,6 +317,7 @@ export type PaymentTransactionWhereInput = {
   method?: Prisma.EnumManualPaymentMethodNullableFilter<"PaymentTransaction"> | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFilter<"PaymentTransaction"> | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
+  normalizedTransactionReference?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   note?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   submittedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
@@ -337,6 +345,7 @@ export type PaymentTransactionOrderByWithRelationInput = {
   method?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   transactionReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  normalizedTransactionReference?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -358,6 +367,7 @@ export type PaymentTransactionOrderByWithRelationInput = {
 export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   code?: string
+  normalizedTransactionReference?: string
   gatewayAttemptId?: string
   AND?: Prisma.PaymentTransactionWhereInput | Prisma.PaymentTransactionWhereInput[]
   OR?: Prisma.PaymentTransactionWhereInput[]
@@ -383,7 +393,7 @@ export type PaymentTransactionWhereUniqueInput = Prisma.AtLeast<{
   voidedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gatewayAttempt?: Prisma.XOR<Prisma.PaymentGatewayAttemptNullableScalarRelationFilter, Prisma.PaymentGatewayAttemptWhereInput> | null
   financeRefundRequest?: Prisma.XOR<Prisma.FinanceRefundRequestNullableScalarRelationFilter, Prisma.FinanceRefundRequestWhereInput> | null
-}, "id" | "code" | "gatewayAttemptId">
+}, "id" | "code" | "normalizedTransactionReference" | "gatewayAttemptId">
 
 export type PaymentTransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -394,6 +404,7 @@ export type PaymentTransactionOrderByWithAggregationInput = {
   method?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   transactionReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  normalizedTransactionReference?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -423,6 +434,7 @@ export type PaymentTransactionScalarWhereWithAggregatesInput = {
   method?: Prisma.EnumManualPaymentMethodNullableWithAggregatesFilter<"PaymentTransaction"> | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusWithAggregatesFilter<"PaymentTransaction"> | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
+  normalizedTransactionReference?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   submittedById?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableWithAggregatesFilter<"PaymentTransaction"> | string | null
@@ -443,6 +455,7 @@ export type PaymentTransactionCreateInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -466,6 +479,7 @@ export type PaymentTransactionUncheckedCreateInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -487,6 +501,7 @@ export type PaymentTransactionUpdateInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -510,6 +525,7 @@ export type PaymentTransactionUncheckedUpdateInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -532,6 +548,7 @@ export type PaymentTransactionCreateManyInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -552,6 +569,7 @@ export type PaymentTransactionUpdateManyMutationInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -569,6 +587,7 @@ export type PaymentTransactionUncheckedUpdateManyInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -600,6 +619,7 @@ export type PaymentTransactionCountOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   transactionReference?: Prisma.SortOrder
+  normalizedTransactionReference?: Prisma.SortOrder
   note?: Prisma.SortOrder
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
@@ -625,6 +645,7 @@ export type PaymentTransactionMaxOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   transactionReference?: Prisma.SortOrder
+  normalizedTransactionReference?: Prisma.SortOrder
   note?: Prisma.SortOrder
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
@@ -646,6 +667,7 @@ export type PaymentTransactionMinOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   transactionReference?: Prisma.SortOrder
+  normalizedTransactionReference?: Prisma.SortOrder
   note?: Prisma.SortOrder
   submittedById?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
@@ -903,6 +925,7 @@ export type PaymentTransactionCreateWithoutSubmittedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -925,6 +948,7 @@ export type PaymentTransactionUncheckedCreateWithoutSubmittedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
@@ -955,6 +979,7 @@ export type PaymentTransactionCreateWithoutVerifiedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -977,6 +1002,7 @@ export type PaymentTransactionUncheckedCreateWithoutVerifiedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedAt?: Date | string | null
@@ -1007,6 +1033,7 @@ export type PaymentTransactionCreateWithoutVoidedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1029,6 +1056,7 @@ export type PaymentTransactionUncheckedCreateWithoutVoidedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1079,6 +1107,7 @@ export type PaymentTransactionScalarWhereInput = {
   method?: Prisma.EnumManualPaymentMethodNullableFilter<"PaymentTransaction"> | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFilter<"PaymentTransaction"> | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
+  normalizedTransactionReference?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   note?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   submittedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
   verifiedById?: Prisma.StringNullableFilter<"PaymentTransaction"> | string | null
@@ -1131,6 +1160,7 @@ export type PaymentTransactionCreateWithoutAccountInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1152,6 +1182,7 @@ export type PaymentTransactionUncheckedCreateWithoutAccountInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1199,6 +1230,7 @@ export type PaymentTransactionCreateWithoutGatewayAttemptInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1221,6 +1253,7 @@ export type PaymentTransactionUncheckedCreateWithoutGatewayAttemptInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1257,6 +1290,7 @@ export type PaymentTransactionUpdateWithoutGatewayAttemptInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1279,6 +1313,7 @@ export type PaymentTransactionUncheckedUpdateWithoutGatewayAttemptInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1299,6 +1334,7 @@ export type PaymentTransactionCreateWithoutFinanceRefundRequestInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1321,6 +1357,7 @@ export type PaymentTransactionUncheckedCreateWithoutFinanceRefundRequestInput = 
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1357,6 +1394,7 @@ export type PaymentTransactionUpdateWithoutFinanceRefundRequestInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1379,6 +1417,7 @@ export type PaymentTransactionUncheckedUpdateWithoutFinanceRefundRequestInput = 
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1400,6 +1439,7 @@ export type PaymentTransactionCreateManySubmittedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   verifiedById?: string | null
   verifiedAt?: Date | string | null
@@ -1420,6 +1460,7 @@ export type PaymentTransactionCreateManyVerifiedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedAt?: Date | string | null
@@ -1440,6 +1481,7 @@ export type PaymentTransactionCreateManyVoidedByInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1459,6 +1501,7 @@ export type PaymentTransactionUpdateWithoutSubmittedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1481,6 +1524,7 @@ export type PaymentTransactionUncheckedUpdateWithoutSubmittedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1502,6 +1546,7 @@ export type PaymentTransactionUncheckedUpdateManyWithoutSubmittedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1521,6 +1566,7 @@ export type PaymentTransactionUpdateWithoutVerifiedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1543,6 +1589,7 @@ export type PaymentTransactionUncheckedUpdateWithoutVerifiedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1564,6 +1611,7 @@ export type PaymentTransactionUncheckedUpdateManyWithoutVerifiedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1583,6 +1631,7 @@ export type PaymentTransactionUpdateWithoutVoidedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1605,6 +1654,7 @@ export type PaymentTransactionUncheckedUpdateWithoutVoidedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1626,6 +1676,7 @@ export type PaymentTransactionUncheckedUpdateManyWithoutVoidedByInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1645,6 +1696,7 @@ export type PaymentTransactionCreateManyAccountInput = {
   method?: $Enums.ManualPaymentMethod | null
   status?: $Enums.PaymentTransactionStatus
   transactionReference?: string | null
+  normalizedTransactionReference?: string | null
   note?: string | null
   submittedById?: string | null
   verifiedById?: string | null
@@ -1665,6 +1717,7 @@ export type PaymentTransactionUpdateWithoutAccountInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1686,6 +1739,7 @@ export type PaymentTransactionUncheckedUpdateWithoutAccountInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1707,6 +1761,7 @@ export type PaymentTransactionUncheckedUpdateManyWithoutAccountInput = {
   method?: Prisma.NullableEnumManualPaymentMethodFieldUpdateOperationsInput | $Enums.ManualPaymentMethod | null
   status?: Prisma.EnumPaymentTransactionStatusFieldUpdateOperationsInput | $Enums.PaymentTransactionStatus
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedTransactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1730,6 +1785,7 @@ export type PaymentTransactionSelect<ExtArgs extends runtime.Types.Extensions.In
   method?: boolean
   status?: boolean
   transactionReference?: boolean
+  normalizedTransactionReference?: boolean
   note?: boolean
   submittedById?: boolean
   verifiedById?: boolean
@@ -1757,6 +1813,7 @@ export type PaymentTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.
   method?: boolean
   status?: boolean
   transactionReference?: boolean
+  normalizedTransactionReference?: boolean
   note?: boolean
   submittedById?: boolean
   verifiedById?: boolean
@@ -1783,6 +1840,7 @@ export type PaymentTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   method?: boolean
   status?: boolean
   transactionReference?: boolean
+  normalizedTransactionReference?: boolean
   note?: boolean
   submittedById?: boolean
   verifiedById?: boolean
@@ -1809,6 +1867,7 @@ export type PaymentTransactionSelectScalar = {
   method?: boolean
   status?: boolean
   transactionReference?: boolean
+  normalizedTransactionReference?: boolean
   note?: boolean
   submittedById?: boolean
   verifiedById?: boolean
@@ -1821,7 +1880,7 @@ export type PaymentTransactionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "accountId" | "type" | "amount" | "method" | "status" | "transactionReference" | "note" | "submittedById" | "verifiedById" | "verifiedAt" | "voidedById" | "voidedAt" | "voidReason" | "gatewayAttemptId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentTransaction"]>
+export type PaymentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "accountId" | "type" | "amount" | "method" | "status" | "transactionReference" | "normalizedTransactionReference" | "note" | "submittedById" | "verifiedById" | "verifiedAt" | "voidedById" | "voidedAt" | "voidReason" | "gatewayAttemptId" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentTransaction"]>
 export type PaymentTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.PaymentAccountDefaultArgs<ExtArgs>
   submittedBy?: boolean | Prisma.PaymentTransaction$submittedByArgs<ExtArgs>
@@ -1864,6 +1923,7 @@ export type $PaymentTransactionPayload<ExtArgs extends runtime.Types.Extensions.
     method: $Enums.ManualPaymentMethod | null
     status: $Enums.PaymentTransactionStatus
     transactionReference: string | null
+    normalizedTransactionReference: string | null
     note: string | null
     submittedById: string | null
     verifiedById: string | null
@@ -2311,6 +2371,7 @@ export interface PaymentTransactionFieldRefs {
   readonly method: Prisma.FieldRef<"PaymentTransaction", 'ManualPaymentMethod'>
   readonly status: Prisma.FieldRef<"PaymentTransaction", 'PaymentTransactionStatus'>
   readonly transactionReference: Prisma.FieldRef<"PaymentTransaction", 'String'>
+  readonly normalizedTransactionReference: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly note: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly submittedById: Prisma.FieldRef<"PaymentTransaction", 'String'>
   readonly verifiedById: Prisma.FieldRef<"PaymentTransaction", 'String'>

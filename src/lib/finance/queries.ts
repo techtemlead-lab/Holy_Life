@@ -69,6 +69,9 @@ export async function listFinanceAccounts(input?: {
               { user: { is: { name: { contains: search, mode: "insensitive" } } } },
               { user: { is: { email: { contains: search, mode: "insensitive" } } } },
               { user: { is: { phone: { contains: search, mode: "insensitive" } } } },
+              { transactions: { some: { transactionReference: { contains: search, mode: "insensitive" } } } },
+              { transactions: { some: { normalizedTransactionReference: { contains: search.replace(/\s+/g, "").toUpperCase() } } } },
+              { transactions: { some: { code: { contains: search, mode: "insensitive" } } } },
             ],
           }
         : {}),

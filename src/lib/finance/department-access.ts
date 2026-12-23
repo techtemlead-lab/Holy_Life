@@ -78,3 +78,24 @@ export function paymentDomainLabel(domain: PaymentDomain): string {
   if (domain === "COMMERCE") return "E-commerce";
   return "Course";
 }
+
+export function resolveSafeFinanceReturnTo(
+  rawReturnTo: string | null | undefined,
+  fallback: string,
+): string {
+  const candidate = String(rawReturnTo ?? "").trim();
+  if (!candidate || candidate.startsWith("//")) return fallback;
+  if (
+    candidate === "/admin/commerce/orders" ||
+    candidate.startsWith("/admin/commerce/orders?") ||
+    candidate.startsWith("/admin/commerce/orders/") ||
+    candidate === "/admin/healthcare/appointments" ||
+    candidate.startsWith("/admin/healthcare/appointments?") ||
+    candidate.startsWith("/admin/healthcare/appointments/") ||
+    candidate.startsWith("/admin/commerce/payments/") ||
+    candidate.startsWith("/admin/healthcare/appointments/payments/")
+  ) {
+    return candidate;
+  }
+  return fallback;
+}

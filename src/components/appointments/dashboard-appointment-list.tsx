@@ -15,6 +15,7 @@ import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
 import { meetingPlatformLabel } from "@/lib/appointments/validation";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
+import { getManualPaymentAccounts } from "@/lib/finance/manual-accounts";
 import { ensurePaymentAccount } from "@/lib/finance/service";
 import { isUncompletedExternalGatewayTx, paymentStatusLabel } from "@/lib/finance/status";
 import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
@@ -69,7 +70,7 @@ export async function DashboardAppointmentList({
   );
   const gatewaysByDoctorId = new Map(doctorGatewayPairs);
 
-  const [user, defaultAddress, existingAccounts] = await Promise.all([
+  const [user, defaultAddress, existingAccounts, manualAccounts] = await Promise.all([
     db.user.findUnique({
       where: { id: userId },
       select: { email: true, emailVerifiedAt: true, phone: true, phoneVerifiedAt: true },
@@ -95,6 +96,7 @@ export async function DashboardAppointmentList({
           },
         })
       : Promise.resolve([]),
+    getManualPaymentAccounts(),
   ]);
 
   const accountByAppointmentId = new Map(
@@ -141,8 +143,8 @@ export async function DashboardAppointmentList({
   ).length;
   const onlineAppointments = appointments.filter((item) => item.consultationMode === "ONLINE");
   const offlineCount = appointments.length - onlineAppointments.length;
-  const onlineLinksReadyCount = onlineAppointments.filter(
-    (item) => Boolean(item.meetingUrl) && !["CANCELLED", "NO_SHOW", "COMPLETED"].includes(item.status),
+  const onlineLinksReadyCount = onlineAppointments.filter((item) =>
+    ["CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"].includes(item.status),
   ).length;
   const completedCount = appointments.filter((item) => item.status === "COMPLETED").length;
 
@@ -166,7 +168,7 @@ export async function DashboardAppointmentList({
           { label: "Healthcare" },
           { label: "Appointments" },
         ]}
-        description="Track offline chamber serials, join online Zoom or Google Meet consultations, and settle fees in one place."
+        description="Track offline chamber serials, join built-in online video consultations, and settle fees in one place."
         eyebrow="My healthcare"
         title="My appointments"
       />
@@ -191,7 +193,7 @@ export async function DashboardAppointmentList({
           {
             label: "Online video",
             value: String(onlineAppointments.length),
-            helper: onlineLinksReadyCount > 0 ? `${onlineLinksReadyCount} join link ready` : "Zoom / Google Meet",
+            helper: onlineLinksReadyCount > 0 ? `${onlineLinksReadyCount} video room ready` : "Built-in Video Call",
             icon: "activity",
             tone: "learning",
           },
@@ -283,6 +285,9 @@ export async function DashboardAppointmentList({
 
               const isOnline = appointment.consultationMode === "ONLINE";
               const platformLabel = meetingPlatformLabel(appointment.meetingUrl);
+              const canJoinBuiltInVideo =
+                isOnline &&
+                ["CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"].includes(appointment.status);
               const canJoinMeeting =
                 isOnline &&
                 Boolean(appointment.meetingUrl) &&
@@ -352,6 +357,19 @@ export async function DashboardAppointmentList({
                       <StatusBadge tone={paymentTone(effectivePaymentStatus)}>
                         {hasFullPendingVerification ? "Awaiting verification" : paymentStatusLabel(effectivePaymentStatus)} · {formatMoney(amountDue, account?.currency ?? "BDT")}
                       </StatusBadge>
+                      {canJoinBuiltInVideo ? (
+                        <Link
+                          className={cn(
+                            buttonVariants({ variant: "default", size: "sm" }),
+                            "h-8 px-3 !text-xs !font-semibold !text-white hover:opacity-95",
+                          )}
+                          href={`/consultation/${appointment.id}`}
+                          style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
+                        >
+                          <Video className="size-3.5 shrink-0" />
+                          Join Video Call
+                        </Link>
+                      ) : null}
                       {canJoinMeeting && appointment.meetingUrl ? (
                         <a
                           className={cn(
@@ -366,9 +384,9 @@ export async function DashboardAppointmentList({
                           <Video className="size-3.5 shrink-0" />
                           Join {platformLabel}
                         </a>
-                      ) : isOnline && !["CANCELLED", "NO_SHOW", "COMPLETED"].includes(appointment.status) ? (
+                      ) : isOnline && appointment.status === "PENDING" ? (
                         <span className="text-xs text-muted-foreground">
-                          {platformLabel} link pending confirmation
+                          Awaiting doctor confirmation
                         </span>
                       ) : appointment.doctor.roomLabel ? (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -388,6 +406,7 @@ export async function DashboardAppointmentList({
                           currency={account.currency}
                           defaultBilling={defaultBilling}
                           doctorName={appointment.doctor.name}
+                          manualAccounts={manualAccounts}
                           onlineIdentityReady={onlineIdentityReady}
                           onlineProviders={onlineProviders}
                           outstanding={outstanding}

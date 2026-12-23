@@ -9,6 +9,7 @@ import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatPaymentReferenceCode } from "@/lib/clinical/vitals-classification";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
+import { getManualPaymentAccounts } from "@/lib/finance/manual-accounts";
 import { listUserPaymentAccounts } from "@/lib/finance/queries";
 import {
   gatewayDisplayLabelFromTx,
@@ -47,7 +48,7 @@ export default async function UnifiedPaymentsPage({
   )
     ? (query.status ?? "").toUpperCase()
     : "";
-  const [accounts, activeGateways, defaultAddress] = await Promise.all([
+  const [accounts, activeGateways, defaultAddress, manualAccounts] = await Promise.all([
     listUserPaymentAccounts(session.user.id),
     listActiveRuntimeGateways(),
     db.commerceAddress.findFirst({
@@ -55,6 +56,7 @@ export default async function UnifiedPaymentsPage({
       orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
       select: { addressLine1: true, city: true, district: true, postalCode: true },
     }),
+    getManualPaymentAccounts(),
   ]);
 
   const appointmentIds = accounts
@@ -247,6 +249,7 @@ export default async function UnifiedPaymentsPage({
           hideTrigger
           initiateAction="/api/payments/gateway/initiate"
           key={selectedAccount.id}
+          manualAccounts={manualAccounts}
           modalTitle={`Pay ${selectedAccount.referenceCode}`}
           netPaid={selectedAccount.balance.netPaid}
           onlineIdentityReady={onlineIdentityReady}
@@ -348,6 +351,7 @@ export default async function UnifiedPaymentsPage({
                               currency={account.currency}
                               defaultBilling={defaultBilling}
                               initiateAction="/api/payments/gateway/initiate"
+                              manualAccounts={manualAccounts}
                               modalTitle={`Pay ${meta.displayRef}`}
                               netPaid={account.balance.netPaid}
                               onlineIdentityReady={onlineIdentityReady}
@@ -420,6 +424,7 @@ export default async function UnifiedPaymentsPage({
                         defaultBilling={defaultBilling}
                         initiateAction="/api/payments/gateway/initiate"
                         modalTitle={`Pay ${meta.displayRef}`}
+                        manualAccounts={manualAccounts}
                         netPaid={account.balance.netPaid}
                         onlineIdentityReady={onlineIdentityReady}
                         onlineProviders={onlineProviders}

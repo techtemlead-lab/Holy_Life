@@ -19,6 +19,7 @@ import { generateCheckoutKey } from "@/lib/commerce/code";
 import { formatMoney, lineTotal, money } from "@/lib/commerce/money";
 import { getCart } from "@/lib/commerce/queries";
 import { db } from "@/lib/db";
+import { getManualPaymentAccounts } from "@/lib/finance/manual-accounts";
 import { intlLocale } from "@/lib/i18n/config";
 import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -119,9 +120,10 @@ export default async function CheckoutPage({
     );
   }
 
-  const [onlineProviders, activeGateways] = await Promise.all([
+  const [onlineProviders, activeGateways, manualAccounts] = await Promise.all([
     Promise.resolve(availablePaymentGatewayProviders()),
     listActiveRuntimeGateways(),
+    getManualPaymentAccounts(),
   ]);
   const canUseOnlineGateway =
     (activeGateways.length > 0 || onlineProviders.length > 0) &&
@@ -287,6 +289,7 @@ export default async function CheckoutPage({
                         codHint: uiText(locale, "checkout.codHint"),
                         onlineHint: uiText(locale, "checkout.onlineHint"),
                       }}
+                      manualAccounts={manualAccounts}
                       onlineProviders={onlineProviders}
                     />
                   </section>

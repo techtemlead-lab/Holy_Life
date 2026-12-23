@@ -12,7 +12,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' https:${isDevelopment ? " http: ws: wss:" : ""}`,
+  `connect-src 'self' https: wss:${isDevelopment ? " http: ws:" : ""}`,
   "media-src 'self' blob: https:",
   "frame-src 'self' https://www.youtube-nocookie.com https://maps.google.com https://www.google.com https://www.openstreetmap.org",
   "object-src 'none'",
@@ -36,7 +36,7 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=()",
+    value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), browsing-topics=(), payment=()",
   },
 ];
 

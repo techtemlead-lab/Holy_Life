@@ -20,6 +20,7 @@ import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
 import { meetingPlatformLabel } from "@/lib/appointments/validation";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
+import { getManualPaymentAccounts } from "@/lib/finance/manual-accounts";
 import { ensurePaymentAccount } from "@/lib/finance/service";
 import { isUncompletedExternalGatewayTx, paymentStatusLabel } from "@/lib/finance/status";
 import { availablePaymentGatewayProviders } from "@/lib/payments/gateway/config";
@@ -57,10 +58,10 @@ function getVisitGuide(input: {
     case "PENDING":
       return {
         headline: isOnline
-          ? "Step 2: Awaiting doctor confirmation & meeting link"
+          ? "Step 2: Awaiting doctor confirmation"
           : "Step 2: Awaiting doctor / reception confirmation",
         body: isOnline
-          ? `Your online request (${input.code}) for ${time} is queued. Once confirmed, ${input.doctorName} will share a Zoom or Google Meet link right here.`
+          ? `Your online request (${input.code}) for ${time} is queued. Once confirmed, your built-in free video consultation room will unlock right here.`
           : `Your offline chamber request (${input.code}, Serial ${serial}) is queued for ${chamberWindow} at ${input.location} (${input.roomLabel}).`,
         tone: "warning",
         activeStage: 1,
@@ -69,22 +70,24 @@ function getVisitGuide(input: {
       return {
         headline: isOnline
           ? input.meetingUrl
-            ? `Your ${platform} link is ready — join at ${time}`
-            : `Confirmed for ${time} — waiting for doctor's meeting link`
+            ? `Your video room & ${platform} link are ready — join at ${time}`
+            : `Confirmed for ${time} — your built-in video room is ready`
           : `Offline chamber confirmed — Serial ${serial}`,
         body: isOnline
           ? input.meetingUrl
-            ? `Join ${input.doctorName} on ${platform} at ${time} using the Join button below.`
-            : `${input.doctorName} will attach your Zoom or Google Meet link here before ${time}.`
+            ? `Join ${input.doctorName} at ${time} using the built-in video call or ${platform} button below.`
+            : `Join ${input.doctorName} directly inside Holy Life at ${time} using the Join Video Call button below.`
           : `Visit ${input.location} (${input.roomLabel}) during chamber hours (${chamberWindow}). Your queue serial is ${serial} — present code ${input.code} at reception.`,
-        tone: isOnline && input.meetingUrl ? "success" : "info",
+        tone: isOnline ? "success" : "info",
         activeStage: 2,
       };
     case "CHECKED_IN":
       return {
-        headline: isOnline ? `Ready to join ${platform}` : "You are checked in — wait for your queue serial",
+        headline: isOnline ? "Ready to join your video consultation" : "You are checked in — wait for your queue serial",
         body: isOnline
-          ? `Your doctor has checked your session in for ${time}. Open the video meeting link below whenever ready.`
+          ? input.meetingUrl
+            ? `Your doctor has checked your session in for ${time}. Join via the built-in video room or ${platform} below whenever ready.`
+            : `Your doctor has checked your session in for ${time}. Open the built-in video consultation room below whenever ready.`
           : `Please wait near ${input.roomLabel} (${input.location}). ${input.doctorName} will call queue serial ${serial}.`,
         tone: "info",
         activeStage: 3,
@@ -132,7 +135,7 @@ const OFFLINE_VISIT_STAGES = [
 const ONLINE_VISIT_STAGES = [
   "1. Request submitted",
   "2. Confirmed",
-  "3. Join video link",
+  "3. Join video call",
   "4. Consultation & Rx",
 ] as const;
 
@@ -254,9 +257,10 @@ export default async function AppointmentViewPage({
     effectivePaymentStatus !== "REFUNDED";
 
   const onlineProviders = availablePaymentGatewayProviders();
-  const activeGateways = await listActiveRuntimeGateways({
-    doctorProfileId: appointment.doctorId,
-  });
+  const [activeGateways, manualAccounts] = await Promise.all([
+    listActiveRuntimeGateways({ doctorProfileId: appointment.doctorId }),
+    getManualPaymentAccounts(),
+  ]);
   const onlineIdentityReady = Boolean(
     user?.email && user.emailVerifiedAt && user.phone && user.phoneVerifiedAt,
   );
@@ -318,8 +322,18 @@ export default async function AppointmentViewPage({
       label: "Consultation mode",
       value: isOnline ? "Online (Video)" : "Offline (Chamber)",
     },
-    { icon: "home" as const, label: isOnline ? "Platform" : "Location", value: isOnline ? platformLabel : location },
-    { icon: "doctor" as const, label: isOnline ? "Room / Access" : "Room", value: isOnline ? (appointment.meetingUrl ? "Link ready" : "Link pending") : roomLabel },
+    { icon: "home" as const, label: isOnline ? "Platform" : "Location", value: isOnline ? (appointment.meetingUrl ? platformLabel : "Holy Life Video") : location },
+    {
+      icon: "doctor" as const,
+      label: isOnline ? "Room / Access" : "Room",
+      value: isOnline
+        ? ["CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"].includes(appointment.status)
+          ? "Video room ready"
+          : appointment.status === "PENDING"
+            ? "Pending confirmation"
+            : "Closed"
+        : roomLabel,
+    },
     { icon: "activity" as const, label: "Fee", value: formatMoney(amountDue, currency) },
   ];
 
@@ -497,6 +511,27 @@ export default async function AppointmentViewPage({
                 </span>
               </div>
 
+              {isOnline &&
+              ["CONFIRMED", "CHECKED_IN", "IN_CONSULTATION"].includes(appointment.status) ? (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-white/95 p-3.5 dark:border-emerald-800 dark:bg-zinc-900">
+                  <div className="min-w-0 space-y-0.5">
+                    <strong className="block text-xs font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">
+                      Built-in Free Video Consultation Room
+                    </strong>
+                    <p className="text-xs text-muted-foreground">
+                      Join your doctor directly inside Holy Life with encrypted 1-on-1 audio, video, and screen sharing.
+                    </p>
+                  </div>
+                  <Link
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 !text-xs !font-semibold !text-white shadow-xs transition hover:opacity-95"
+                    href={`/consultation/${appointment.id}`}
+                    style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
+                  >
+                    Join Video Call
+                  </Link>
+                </div>
+              ) : null}
+
               {canJoinMeeting && appointment.meetingUrl ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-white/90 p-3.5 dark:border-emerald-800 dark:bg-zinc-900">
                   <div className="min-w-0 space-y-0.5">
@@ -517,9 +552,9 @@ export default async function AppointmentViewPage({
                     Join {platformLabel}
                   </a>
                 </div>
-              ) : isOnline && !["CANCELLED", "NO_SHOW", "COMPLETED"].includes(appointment.status) ? (
+              ) : isOnline && appointment.status === "PENDING" ? (
                 <p className="mt-3 text-xs font-medium opacity-85">
-                  Your Zoom or Google Meet link has not been posted yet — check back closer to your consultation time.
+                  Your built-in video consultation room will unlock as soon as your doctor confirms this appointment.
                 </p>
               ) : null}
             </div>
@@ -777,6 +812,7 @@ export default async function AppointmentViewPage({
                   currency={currency}
                   defaultBilling={defaultBilling}
                   doctorName={appointment.doctor.name}
+                  manualAccounts={manualAccounts}
                   onlineIdentityReady={onlineIdentityReady}
                   onlineProviders={onlineProviders}
                   outstanding={outstanding}

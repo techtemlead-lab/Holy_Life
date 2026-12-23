@@ -190,7 +190,7 @@ test("meeting link route, doctor time rewrite, and booking mode UI enforce secur
   assert.match(statusRouteSrc, /consultationStartedAt: current\.consultationStartedAt \?\? now/);
 
   const statusActions = read("src/components/appointments/appointment-status-actions.tsx");
-  assert.match(statusActions, /Confirm online appointment &amp; add meeting link/);
+  assert.match(statusActions, /Confirm &amp; activate video room/);
   assert.match(statusActions, /Cancel appointment/);
   assert.match(statusActions, /name="meetingUrl"/);
   assert.match(statusActions, /name="cancellationReason"/);

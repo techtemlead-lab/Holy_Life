@@ -9802,6 +9802,7 @@ export const PaymentTransactionScalarFieldEnum = {
   method: 'method',
   status: 'status',
   transactionReference: 'transactionReference',
+  normalizedTransactionReference: 'normalizedTransactionReference',
   note: 'note',
   submittedById: 'submittedById',
   verifiedById: 'verifiedById',
