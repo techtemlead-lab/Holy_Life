@@ -45,6 +45,9 @@ export type CourseEnrollmentMinAggregateOutputType = {
   completedAt: Date | null
   expiresAt: Date | null
   managedById: string | null
+  superAdminApprovedAt: Date | null
+  superAdminApprovedById: string | null
+  superAdminApprovalReason: string | null
   note: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +64,9 @@ export type CourseEnrollmentMaxAggregateOutputType = {
   completedAt: Date | null
   expiresAt: Date | null
   managedById: string | null
+  superAdminApprovedAt: Date | null
+  superAdminApprovedById: string | null
+  superAdminApprovalReason: string | null
   note: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -77,6 +83,9 @@ export type CourseEnrollmentCountAggregateOutputType = {
   completedAt: number
   expiresAt: number
   managedById: number
+  superAdminApprovedAt: number
+  superAdminApprovedById: number
+  superAdminApprovalReason: number
   note: number
   createdAt: number
   updatedAt: number
@@ -103,6 +112,9 @@ export type CourseEnrollmentMinAggregateInputType = {
   completedAt?: true
   expiresAt?: true
   managedById?: true
+  superAdminApprovedAt?: true
+  superAdminApprovedById?: true
+  superAdminApprovalReason?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -119,6 +131,9 @@ export type CourseEnrollmentMaxAggregateInputType = {
   completedAt?: true
   expiresAt?: true
   managedById?: true
+  superAdminApprovedAt?: true
+  superAdminApprovedById?: true
+  superAdminApprovalReason?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -135,6 +150,9 @@ export type CourseEnrollmentCountAggregateInputType = {
   completedAt?: true
   expiresAt?: true
   managedById?: true
+  superAdminApprovedAt?: true
+  superAdminApprovedById?: true
+  superAdminApprovalReason?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -238,6 +256,9 @@ export type CourseEnrollmentGroupByOutputType = {
   completedAt: Date | null
   expiresAt: Date | null
   managedById: string | null
+  superAdminApprovedAt: Date | null
+  superAdminApprovedById: string | null
+  superAdminApprovalReason: string | null
   note: string | null
   createdAt: Date
   updatedAt: Date
@@ -277,12 +298,16 @@ export type CourseEnrollmentWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   managedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
+  superAdminApprovedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovalReason?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   note?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   managedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  superAdminApprovedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lessonProgress?: Prisma.LessonProgressListRelationFilter
   quizAttempts?: Prisma.QuizAttemptListRelationFilter
   assignmentSubmissions?: Prisma.AssignmentSubmissionListRelationFilter
@@ -301,12 +326,16 @@ export type CourseEnrollmentOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   managedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovalReason?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   course?: Prisma.CourseOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   managedBy?: Prisma.UserOrderByWithRelationInput
+  superAdminApprovedBy?: Prisma.UserOrderByWithRelationInput
   lessonProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
   quizAttempts?: Prisma.QuizAttemptOrderByRelationAggregateInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionOrderByRelationAggregateInput
@@ -329,12 +358,16 @@ export type CourseEnrollmentWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   managedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
+  superAdminApprovedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovalReason?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   note?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   managedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  superAdminApprovedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lessonProgress?: Prisma.LessonProgressListRelationFilter
   quizAttempts?: Prisma.QuizAttemptListRelationFilter
   assignmentSubmissions?: Prisma.AssignmentSubmissionListRelationFilter
@@ -353,6 +386,9 @@ export type CourseEnrollmentOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   managedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  superAdminApprovalReason?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -377,6 +413,9 @@ export type CourseEnrollmentScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CourseEnrollment"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CourseEnrollment"> | Date | string | null
   managedById?: Prisma.StringNullableWithAggregatesFilter<"CourseEnrollment"> | string | null
+  superAdminApprovedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CourseEnrollment"> | Date | string | null
+  superAdminApprovedById?: Prisma.StringNullableWithAggregatesFilter<"CourseEnrollment"> | string | null
+  superAdminApprovalReason?: Prisma.StringNullableWithAggregatesFilter<"CourseEnrollment"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"CourseEnrollment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CourseEnrollment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CourseEnrollment"> | Date | string
@@ -390,12 +429,15 @@ export type CourseEnrollmentCreateInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -414,6 +456,9 @@ export type CourseEnrollmentUncheckedCreateInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -432,12 +477,15 @@ export type CourseEnrollmentUpdateInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -456,6 +504,9 @@ export type CourseEnrollmentUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,6 +528,9 @@ export type CourseEnrollmentCreateManyInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -490,6 +544,8 @@ export type CourseEnrollmentUpdateManyMutationInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -506,6 +562,9 @@ export type CourseEnrollmentUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -537,6 +596,9 @@ export type CourseEnrollmentCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   managedById?: Prisma.SortOrder
+  superAdminApprovedAt?: Prisma.SortOrder
+  superAdminApprovedById?: Prisma.SortOrder
+  superAdminApprovalReason?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -557,6 +619,9 @@ export type CourseEnrollmentMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   managedById?: Prisma.SortOrder
+  superAdminApprovedAt?: Prisma.SortOrder
+  superAdminApprovedById?: Prisma.SortOrder
+  superAdminApprovalReason?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -573,6 +638,9 @@ export type CourseEnrollmentMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   managedById?: Prisma.SortOrder
+  superAdminApprovedAt?: Prisma.SortOrder
+  superAdminApprovedById?: Prisma.SortOrder
+  superAdminApprovalReason?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -601,6 +669,13 @@ export type CourseEnrollmentCreateNestedManyWithoutManagedByInput = {
   connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
 }
 
+export type CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput = {
+  create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput> | Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput[]
+  connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput[]
+  createMany?: Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInputEnvelope
+  connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+}
+
 export type CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutUserInput, Prisma.CourseEnrollmentUncheckedCreateWithoutUserInput> | Prisma.CourseEnrollmentCreateWithoutUserInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutUserInput | Prisma.CourseEnrollmentCreateOrConnectWithoutUserInput[]
@@ -612,6 +687,13 @@ export type CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput = {
   create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutManagedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutManagedByInput> | Prisma.CourseEnrollmentCreateWithoutManagedByInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutManagedByInput[]
   connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutManagedByInput | Prisma.CourseEnrollmentCreateOrConnectWithoutManagedByInput[]
   createMany?: Prisma.CourseEnrollmentCreateManyManagedByInputEnvelope
+  connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+}
+
+export type CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput = {
+  create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput> | Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput[]
+  connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput[]
+  createMany?: Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInputEnvelope
   connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
 }
 
@@ -643,6 +725,20 @@ export type CourseEnrollmentUpdateManyWithoutManagedByNestedInput = {
   deleteMany?: Prisma.CourseEnrollmentScalarWhereInput | Prisma.CourseEnrollmentScalarWhereInput[]
 }
 
+export type CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput> | Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput[]
+  connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput[]
+  upsert?: Prisma.CourseEnrollmentUpsertWithWhereUniqueWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpsertWithWhereUniqueWithoutSuperAdminApprovedByInput[]
+  createMany?: Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInputEnvelope
+  set?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  delete?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  update?: Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutSuperAdminApprovedByInput[]
+  updateMany?: Prisma.CourseEnrollmentUpdateManyWithWhereWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpdateManyWithWhereWithoutSuperAdminApprovedByInput[]
+  deleteMany?: Prisma.CourseEnrollmentScalarWhereInput | Prisma.CourseEnrollmentScalarWhereInput[]
+}
+
 export type CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput = {
   create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutUserInput, Prisma.CourseEnrollmentUncheckedCreateWithoutUserInput> | Prisma.CourseEnrollmentCreateWithoutUserInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutUserInput | Prisma.CourseEnrollmentCreateOrConnectWithoutUserInput[]
@@ -668,6 +764,20 @@ export type CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput = {
   connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
   update?: Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutManagedByInput | Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutManagedByInput[]
   updateMany?: Prisma.CourseEnrollmentUpdateManyWithWhereWithoutManagedByInput | Prisma.CourseEnrollmentUpdateManyWithWhereWithoutManagedByInput[]
+  deleteMany?: Prisma.CourseEnrollmentScalarWhereInput | Prisma.CourseEnrollmentScalarWhereInput[]
+}
+
+export type CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput> | Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput[] | Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput[]
+  connectOrCreate?: Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput[]
+  upsert?: Prisma.CourseEnrollmentUpsertWithWhereUniqueWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpsertWithWhereUniqueWithoutSuperAdminApprovedByInput[]
+  createMany?: Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInputEnvelope
+  set?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  delete?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  connect?: Prisma.CourseEnrollmentWhereUniqueInput | Prisma.CourseEnrollmentWhereUniqueInput[]
+  update?: Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpdateWithWhereUniqueWithoutSuperAdminApprovedByInput[]
+  updateMany?: Prisma.CourseEnrollmentUpdateManyWithWhereWithoutSuperAdminApprovedByInput | Prisma.CourseEnrollmentUpdateManyWithWhereWithoutSuperAdminApprovedByInput[]
   deleteMany?: Prisma.CourseEnrollmentScalarWhereInput | Prisma.CourseEnrollmentScalarWhereInput[]
 }
 
@@ -795,11 +905,14 @@ export type CourseEnrollmentCreateWithoutUserInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -817,6 +930,9 @@ export type CourseEnrollmentUncheckedCreateWithoutUserInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -845,11 +961,14 @@ export type CourseEnrollmentCreateWithoutManagedByInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -867,6 +986,9 @@ export type CourseEnrollmentUncheckedCreateWithoutManagedByInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -884,6 +1006,62 @@ export type CourseEnrollmentCreateOrConnectWithoutManagedByInput = {
 
 export type CourseEnrollmentCreateManyManagedByInputEnvelope = {
   data: Prisma.CourseEnrollmentCreateManyManagedByInput | Prisma.CourseEnrollmentCreateManyManagedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type CourseEnrollmentCreateWithoutSuperAdminApprovedByInput = {
+  id?: string
+  status?: $Enums.EnrollmentStatus
+  progressPercent?: number
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
+  managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
+  reviews?: Prisma.CourseReviewCreateNestedManyWithoutEnrollmentInput
+}
+
+export type CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput = {
+  id?: string
+  courseId: string
+  userId: string
+  status?: $Enums.EnrollmentStatus
+  progressPercent?: number
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
+  reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type CourseEnrollmentCreateOrConnectWithoutSuperAdminApprovedByInput = {
+  where: Prisma.CourseEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput>
+}
+
+export type CourseEnrollmentCreateManySuperAdminApprovedByInputEnvelope = {
+  data: Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInput | Prisma.CourseEnrollmentCreateManySuperAdminApprovedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -917,6 +1095,9 @@ export type CourseEnrollmentScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   expiresAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
   managedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovedAt?: Prisma.DateTimeNullableFilter<"CourseEnrollment"> | Date | string | null
+  superAdminApprovedById?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
+  superAdminApprovalReason?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   note?: Prisma.StringNullableFilter<"CourseEnrollment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseEnrollment"> | Date | string
@@ -938,6 +1119,22 @@ export type CourseEnrollmentUpdateManyWithWhereWithoutManagedByInput = {
   data: Prisma.XOR<Prisma.CourseEnrollmentUpdateManyMutationInput, Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByInput>
 }
 
+export type CourseEnrollmentUpsertWithWhereUniqueWithoutSuperAdminApprovedByInput = {
+  where: Prisma.CourseEnrollmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.CourseEnrollmentUpdateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedUpdateWithoutSuperAdminApprovedByInput>
+  create: Prisma.XOR<Prisma.CourseEnrollmentCreateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedCreateWithoutSuperAdminApprovedByInput>
+}
+
+export type CourseEnrollmentUpdateWithWhereUniqueWithoutSuperAdminApprovedByInput = {
+  where: Prisma.CourseEnrollmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.CourseEnrollmentUpdateWithoutSuperAdminApprovedByInput, Prisma.CourseEnrollmentUncheckedUpdateWithoutSuperAdminApprovedByInput>
+}
+
+export type CourseEnrollmentUpdateManyWithWhereWithoutSuperAdminApprovedByInput = {
+  where: Prisma.CourseEnrollmentScalarWhereInput
+  data: Prisma.XOR<Prisma.CourseEnrollmentUpdateManyMutationInput, Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByInput>
+}
+
 export type CourseEnrollmentCreateWithoutCourseInput = {
   id?: string
   status?: $Enums.EnrollmentStatus
@@ -946,11 +1143,14 @@ export type CourseEnrollmentCreateWithoutCourseInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -968,6 +1168,9 @@ export type CourseEnrollmentUncheckedCreateWithoutCourseInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1012,12 +1215,15 @@ export type CourseEnrollmentCreateWithoutLessonProgressInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
   certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
@@ -1035,6 +1241,9 @@ export type CourseEnrollmentUncheckedCreateWithoutLessonProgressInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1068,12 +1277,15 @@ export type CourseEnrollmentUpdateWithoutLessonProgressInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
   certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
@@ -1091,6 +1303,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutLessonProgressInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1108,12 +1323,15 @@ export type CourseEnrollmentCreateWithoutQuizAttemptsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
   certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
@@ -1131,6 +1349,9 @@ export type CourseEnrollmentUncheckedCreateWithoutQuizAttemptsInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1164,12 +1385,15 @@ export type CourseEnrollmentUpdateWithoutQuizAttemptsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
   certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
@@ -1187,6 +1411,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutQuizAttemptsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1204,12 +1431,15 @@ export type CourseEnrollmentCreateWithoutAssignmentSubmissionsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
@@ -1227,6 +1457,9 @@ export type CourseEnrollmentUncheckedCreateWithoutAssignmentSubmissionsInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1260,12 +1493,15 @@ export type CourseEnrollmentUpdateWithoutAssignmentSubmissionsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
@@ -1283,6 +1519,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1300,12 +1539,15 @@ export type CourseEnrollmentCreateWithoutCertificateInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -1323,6 +1565,9 @@ export type CourseEnrollmentUncheckedCreateWithoutCertificateInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1356,12 +1601,15 @@ export type CourseEnrollmentUpdateWithoutCertificateInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -1379,6 +1627,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutCertificateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1396,12 +1647,15 @@ export type CourseEnrollmentCreateWithoutReviewsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsInput
   managedBy?: Prisma.UserCreateNestedOneWithoutEnrollmentsManagedInput
+  superAdminApprovedBy?: Prisma.UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
   quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutEnrollmentInput
@@ -1419,6 +1673,9 @@ export type CourseEnrollmentUncheckedCreateWithoutReviewsInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1452,12 +1709,15 @@ export type CourseEnrollmentUpdateWithoutReviewsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -1475,6 +1735,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutReviewsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1494,6 +1757,9 @@ export type CourseEnrollmentCreateManyUserInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1509,6 +1775,27 @@ export type CourseEnrollmentCreateManyManagedByInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CourseEnrollmentCreateManySuperAdminApprovedByInput = {
+  id?: string
+  courseId: string
+  userId: string
+  status?: $Enums.EnrollmentStatus
+  progressPercent?: number
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1522,11 +1809,14 @@ export type CourseEnrollmentUpdateWithoutUserInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -1544,6 +1834,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutUserInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1564,6 +1857,9 @@ export type CourseEnrollmentUncheckedUpdateManyWithoutUserInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1577,11 +1873,14 @@ export type CourseEnrollmentUpdateWithoutManagedByInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -1599,6 +1898,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutManagedByInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1619,6 +1921,73 @@ export type CourseEnrollmentUncheckedUpdateManyWithoutManagedByInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CourseEnrollmentUpdateWithoutSuperAdminApprovedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
+  managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
+  reviews?: Prisma.CourseReviewUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type CourseEnrollmentUncheckedUpdateWithoutSuperAdminApprovedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
+  reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1634,6 +2003,9 @@ export type CourseEnrollmentCreateManyCourseInput = {
   completedAt?: Date | string | null
   expiresAt?: Date | string | null
   managedById?: string | null
+  superAdminApprovedAt?: Date | string | null
+  superAdminApprovedById?: string | null
+  superAdminApprovalReason?: string | null
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1647,11 +2019,14 @@ export type CourseEnrollmentUpdateWithoutCourseInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput
   managedBy?: Prisma.UserUpdateOneWithoutEnrollmentsManagedNestedInput
+  superAdminApprovedBy?: Prisma.UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
   quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutEnrollmentNestedInput
@@ -1669,6 +2044,9 @@ export type CourseEnrollmentUncheckedUpdateWithoutCourseInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1689,6 +2067,9 @@ export type CourseEnrollmentUncheckedUpdateManyWithoutCourseInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   managedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  superAdminApprovedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superAdminApprovalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1763,12 +2144,16 @@ export type CourseEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.Inte
   completedAt?: boolean
   expiresAt?: boolean
   managedById?: boolean
+  superAdminApprovedAt?: boolean
+  superAdminApprovedById?: boolean
+  superAdminApprovalReason?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.CourseEnrollment$lessonProgressArgs<ExtArgs>
   quizAttempts?: boolean | Prisma.CourseEnrollment$quizAttemptsArgs<ExtArgs>
   assignmentSubmissions?: boolean | Prisma.CourseEnrollment$assignmentSubmissionsArgs<ExtArgs>
@@ -1788,12 +2173,16 @@ export type CourseEnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   completedAt?: boolean
   expiresAt?: boolean
   managedById?: boolean
+  superAdminApprovedAt?: boolean
+  superAdminApprovedById?: boolean
+  superAdminApprovalReason?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
 }, ExtArgs["result"]["courseEnrollment"]>
 
 export type CourseEnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1807,12 +2196,16 @@ export type CourseEnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   completedAt?: boolean
   expiresAt?: boolean
   managedById?: boolean
+  superAdminApprovedAt?: boolean
+  superAdminApprovedById?: boolean
+  superAdminApprovalReason?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
 }, ExtArgs["result"]["courseEnrollment"]>
 
 export type CourseEnrollmentSelectScalar = {
@@ -1826,16 +2219,20 @@ export type CourseEnrollmentSelectScalar = {
   completedAt?: boolean
   expiresAt?: boolean
   managedById?: boolean
+  superAdminApprovedAt?: boolean
+  superAdminApprovedById?: boolean
+  superAdminApprovalReason?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CourseEnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "userId" | "status" | "progressPercent" | "enrolledAt" | "startedAt" | "completedAt" | "expiresAt" | "managedById" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["courseEnrollment"]>
+export type CourseEnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "userId" | "status" | "progressPercent" | "enrolledAt" | "startedAt" | "completedAt" | "expiresAt" | "managedById" | "superAdminApprovedAt" | "superAdminApprovedById" | "superAdminApprovalReason" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["courseEnrollment"]>
 export type CourseEnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.CourseEnrollment$lessonProgressArgs<ExtArgs>
   quizAttempts?: boolean | Prisma.CourseEnrollment$quizAttemptsArgs<ExtArgs>
   assignmentSubmissions?: boolean | Prisma.CourseEnrollment$assignmentSubmissionsArgs<ExtArgs>
@@ -1847,11 +2244,13 @@ export type CourseEnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.T
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
 }
 export type CourseEnrollmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   managedBy?: boolean | Prisma.CourseEnrollment$managedByArgs<ExtArgs>
+  superAdminApprovedBy?: boolean | Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>
 }
 
 export type $CourseEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1860,6 +2259,7 @@ export type $CourseEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.In
     course: Prisma.$CoursePayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     managedBy: Prisma.$UserPayload<ExtArgs> | null
+    superAdminApprovedBy: Prisma.$UserPayload<ExtArgs> | null
     lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
     quizAttempts: Prisma.$QuizAttemptPayload<ExtArgs>[]
     assignmentSubmissions: Prisma.$AssignmentSubmissionPayload<ExtArgs>[]
@@ -1877,6 +2277,9 @@ export type $CourseEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.In
     completedAt: Date | null
     expiresAt: Date | null
     managedById: string | null
+    superAdminApprovedAt: Date | null
+    superAdminApprovedById: string | null
+    superAdminApprovalReason: string | null
     note: string | null
     createdAt: Date
     updatedAt: Date
@@ -2277,6 +2680,7 @@ export interface Prisma__CourseEnrollmentClient<T, Null = never, ExtArgs extends
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   managedBy<T extends Prisma.CourseEnrollment$managedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseEnrollment$managedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  superAdminApprovedBy<T extends Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseEnrollment$superAdminApprovedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lessonProgress<T extends Prisma.CourseEnrollment$lessonProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseEnrollment$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quizAttempts<T extends Prisma.CourseEnrollment$quizAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseEnrollment$quizAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignmentSubmissions<T extends Prisma.CourseEnrollment$assignmentSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseEnrollment$assignmentSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2321,6 +2725,9 @@ export interface CourseEnrollmentFieldRefs {
   readonly completedAt: Prisma.FieldRef<"CourseEnrollment", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"CourseEnrollment", 'DateTime'>
   readonly managedById: Prisma.FieldRef<"CourseEnrollment", 'String'>
+  readonly superAdminApprovedAt: Prisma.FieldRef<"CourseEnrollment", 'DateTime'>
+  readonly superAdminApprovedById: Prisma.FieldRef<"CourseEnrollment", 'String'>
+  readonly superAdminApprovalReason: Prisma.FieldRef<"CourseEnrollment", 'String'>
   readonly note: Prisma.FieldRef<"CourseEnrollment", 'String'>
   readonly createdAt: Prisma.FieldRef<"CourseEnrollment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CourseEnrollment", 'DateTime'>
@@ -2728,6 +3135,25 @@ export type CourseEnrollmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
  * CourseEnrollment.managedBy
  */
 export type CourseEnrollment$managedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * CourseEnrollment.superAdminApprovedBy
+ */
+export type CourseEnrollment$superAdminApprovedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

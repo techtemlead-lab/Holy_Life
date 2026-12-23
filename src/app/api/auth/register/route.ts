@@ -27,6 +27,7 @@ import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { createVerificationChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
+import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
 import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
@@ -96,7 +97,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return redirectWithError(request, "Enter a valid full name.");
     }
     if (!emailRaw && !phoneRaw) {
-      return redirectWithError(request, "Enter an email address or phone number.");
+      return redirectWithError(request, "Enter your mobile number.");
     }
 
     const email = emailRaw ? normalizeEmail(emailRaw) : null;
@@ -154,6 +155,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
       select: { id: true, sessionVersion: true },
     });
+
+    if (email) {
+      await claimPendingCourseEnrollmentsForUser({ userId: user.id, email }).catch((err) => {
+        console.error("Claim pending enrollments on register failed", err);
+      });
+    }
 
     const session = await createSession({
       userId: user.id,

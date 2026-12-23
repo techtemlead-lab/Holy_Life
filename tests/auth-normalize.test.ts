@@ -15,10 +15,13 @@ test("email and Bangladesh phone normalization", () => {
   assert.equal(isValidEmail("user@example.com"), true);
 });
 
-test("password policy requires length and character classes", () => {
+test("password policy allows any non-empty password up to 128 characters", () => {
   assert.equal(validatePassword("StrongPassword9"), null);
-  assert.notEqual(validatePassword("short"), null);
-  assert.notEqual(validatePassword("alllowercasepassword9"), null);
-  assert.notEqual(validatePassword("ALLUPPERCASEPASSWORD9"), null);
-  assert.notEqual(validatePassword("NoNumberPassword"), null);
+  assert.equal(validatePassword("1"), null);
+  assert.equal(validatePassword("1234"), null);
+  assert.equal(validatePassword("alllowercase"), null);
+  assert.equal(validatePassword("ALLUPPERCASE"), null);
+  assert.equal(validatePassword("NoNumberPassword"), null);
+  assert.notEqual(validatePassword(""), null);
+  assert.notEqual(validatePassword("a".repeat(129)), null);
 });

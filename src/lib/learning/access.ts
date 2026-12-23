@@ -14,6 +14,10 @@ export type CoursePaymentAccess = {
   accountId: string | null;
   status: string | null;
   outstanding: number;
+  approvedBySuperAdmin: boolean;
+  approvedByName: string | null;
+  approvedAt: Date | null;
+  approvalReason: string | null;
 };
 
 function money(value: number): number {
@@ -32,6 +36,29 @@ function freeCourseAccess(): CoursePaymentAccess {
     accountId: null,
     status: "FREE",
     outstanding: 0,
+    approvedBySuperAdmin: false,
+    approvedByName: null,
+    approvedAt: null,
+    approvalReason: null,
+  };
+}
+
+function superAdminApprovedAccess(input: {
+  accountId: string | null;
+  approvedAt: Date;
+  approvedByName: string | null;
+  approvalReason: string | null;
+}): CoursePaymentAccess {
+  return {
+    allowed: true,
+    requiresPayment: true,
+    accountId: input.accountId,
+    status: "APPROVED_BY_SUPER_ADMIN",
+    outstanding: 0,
+    approvedBySuperAdmin: true,
+    approvedByName: input.approvedByName?.trim() || "Super Admin",
+    approvedAt: input.approvedAt,
+    approvalReason: input.approvalReason?.trim() || "Approved by Super Admin",
   };
 }
 
@@ -51,6 +78,10 @@ function accountAccess(account: {
     accountId: account.id,
     status: account.status,
     outstanding,
+    approvedBySuperAdmin: false,
+    approvedByName: null,
+    approvedAt: null,
+    approvalReason: null,
   };
 }
 
@@ -64,22 +95,41 @@ export async function getCourseEnrollmentPaymentAccess(input: {
 
   if (!courseRequiresVerifiedPayment(input.coursePrice)) return freeCourseAccess();
 
-  const account = await client.paymentAccount.findUnique({
-    where: {
-      domain_referenceType_referenceId: {
-        domain: "LEARNING",
-        referenceType: "CourseEnrollment",
-        referenceId: input.enrollmentId,
+  const [account, enrollment] = await Promise.all([
+    client.paymentAccount.findUnique({
+      where: {
+        domain_referenceType_referenceId: {
+          domain: "LEARNING",
+          referenceType: "CourseEnrollment",
+          referenceId: input.enrollmentId,
+        },
       },
-    },
-    select: {
-      id: true,
-      status: true,
-      amountDue: true,
-      paidAmount: true,
-      refundedAmount: true,
-    },
-  });
+      select: {
+        id: true,
+        status: true,
+        amountDue: true,
+        paidAmount: true,
+        refundedAmount: true,
+      },
+    }),
+    client.courseEnrollment.findUnique({
+      where: { id: input.enrollmentId },
+      select: {
+        superAdminApprovedAt: true,
+        superAdminApprovalReason: true,
+        superAdminApprovedBy: { select: { name: true } },
+      },
+    }),
+  ]);
+
+  if (enrollment?.superAdminApprovedAt) {
+    return superAdminApprovedAccess({
+      accountId: account?.id ?? null,
+      approvedAt: enrollment.superAdminApprovedAt,
+      approvedByName: enrollment.superAdminApprovedBy?.name ?? null,
+      approvalReason: enrollment.superAdminApprovalReason,
+    });
+  }
 
   return account
     ? accountAccess(account)
@@ -89,6 +139,10 @@ export async function getCourseEnrollmentPaymentAccess(input: {
         accountId: null,
         status: null,
         outstanding: amountDue,
+        approvedBySuperAdmin: false,
+        approvedByName: null,
+        approvedAt: null,
+        approvalReason: null,
       };
 }
 
@@ -103,28 +157,57 @@ export async function getCourseEnrollmentPaymentAccessMap(
     else access.set(enrollment.id, freeCourseAccess());
   }
 
-  const accounts = paidEnrollmentIds.length
-    ? await db.paymentAccount.findMany({
-        where: {
-          domain: "LEARNING",
-          referenceType: "CourseEnrollment",
-          referenceId: { in: paidEnrollmentIds },
-        },
-        select: {
-          id: true,
-          referenceId: true,
-          status: true,
-          amountDue: true,
-          paidAmount: true,
-          refundedAmount: true,
-        },
-      })
-    : [];
+  const [accounts, approvalRows] = paidEnrollmentIds.length
+    ? await Promise.all([
+        db.paymentAccount.findMany({
+          where: {
+            domain: "LEARNING",
+            referenceType: "CourseEnrollment",
+            referenceId: { in: paidEnrollmentIds },
+          },
+          select: {
+            id: true,
+            referenceId: true,
+            status: true,
+            amountDue: true,
+            paidAmount: true,
+            refundedAmount: true,
+          },
+        }),
+        db.courseEnrollment.findMany({
+          where: {
+            id: { in: paidEnrollmentIds },
+            superAdminApprovedAt: { not: null },
+          },
+          select: {
+            id: true,
+            superAdminApprovedAt: true,
+            superAdminApprovalReason: true,
+            superAdminApprovedBy: { select: { name: true } },
+          },
+        }),
+      ])
+    : [[], []];
 
   const accountByEnrollment = new Map(accounts.map((account) => [account.referenceId, account]));
+  const approvalByEnrollment = new Map(approvalRows.map((row) => [row.id, row]));
+
   for (const enrollment of enrollments) {
     if (!courseRequiresVerifiedPayment(enrollment.course.price)) continue;
     const account = accountByEnrollment.get(enrollment.id);
+    const approval = approvalByEnrollment.get(enrollment.id);
+    if (approval?.superAdminApprovedAt) {
+      access.set(
+        enrollment.id,
+        superAdminApprovedAccess({
+          accountId: account?.id ?? null,
+          approvedAt: approval.superAdminApprovedAt,
+          approvedByName: approval.superAdminApprovedBy?.name ?? null,
+          approvalReason: approval.superAdminApprovalReason,
+        }),
+      );
+      continue;
+    }
     access.set(
       enrollment.id,
       account
@@ -135,6 +218,10 @@ export async function getCourseEnrollmentPaymentAccessMap(
             accountId: null,
             status: null,
             outstanding: money(Math.max(0, Number(enrollment.course.price.toString()))),
+            approvedBySuperAdmin: false,
+            approvedByName: null,
+            approvedAt: null,
+            approvalReason: null,
           },
     );
   }

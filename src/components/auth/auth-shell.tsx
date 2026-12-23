@@ -9,6 +9,8 @@ import { Icon } from "@/components/ui/icon";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
 import { getWebsiteBranding } from "@/lib/cms/queries";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
@@ -26,30 +28,24 @@ export async function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const [{ locale, themePreference }, branding] = await Promise.all([
+  const [{ locale, themePreference }, branding, siteContent] = await Promise.all([
     getUiPreferences(),
     getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
+    getWebsiteContent(),
   ]);
   const isBn = locale === "bn";
   const siteName = branding.name?.trim() || "Holy Life";
-
-  const highlights = [
-    {
-      icon: Stethoscope,
-      title: isBn ? "ক্লিনিক্যাল কনসালটেশন" : "Clinical Care",
-      subtitle: isBn ? "অনলাইন ও চেম্বার অ্যাপয়েন্টমেন্ট" : "Chamber & video consultations",
-    },
-    {
-      icon: FileText,
-      title: isBn ? "ডিজিটাল প্রেসক্রিপশন" : "Digital Rx",
-      subtitle: isBn ? "তাৎক্ষণিক পিডিএফ ও হেলথ রেকর্ড" : "Signed prescriptions & vitals",
-    },
-    {
-      icon: Sparkles,
-      title: isBn ? "ইন্টিগ্রেটেড ওয়েলনেস" : "Unified Wellness",
-      subtitle: isBn ? "কোর্স, প্রোগ্রাম ও শপিং" : "Programs, courses & shop",
-    },
-  ];
+  const iconForHighlight = (icon: string) => {
+    if (icon === "file-text") return FileText;
+    if (icon === "sparkles") return Sparkles;
+    if (icon === "shield") return ShieldCheck;
+    return Stethoscope;
+  };
+  const highlights = siteContent.authShell.highlights.map((item) => ({
+    icon: iconForHighlight(item.icon),
+    title: pickLocalized(locale, item.title),
+    subtitle: pickLocalized(locale, item.subtitle),
+  }));
 
   return (
     <main className="auth-page auth-shell-v2 bg-background text-foreground">
@@ -70,9 +66,11 @@ export async function AuthShell({
               className="auth-eyebrow border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
               variant="outline"
             >
-              {uiText(locale, "auth.oneSecureAccount")}
+              {pickLocalized(locale, siteContent.authShell.badge, uiText(locale, "auth.oneSecureAccount"))}
             </Badge>
-            <h1 className="tracking-tight text-white">{uiText(locale, "auth.brandTitle")}</h1>
+            <h1 className="tracking-tight text-white">
+              {pickLocalized(locale, siteContent.authShell.headline, uiText(locale, "auth.brandTitle"))}
+            </h1>
 
             <div className="auth-trust-grid">
               {highlights.map((item) => {
@@ -93,7 +91,7 @@ export async function AuthShell({
           </div>
 
           <div className="auth-brand-footer">
-            <span>{isBn ? "চিকিৎসক-নেতৃত্বাধীন স্বাস্থ্যসেবা" : "Doctor-led integrated care"}</span>
+            <span>{pickLocalized(locale, siteContent.authShell.footerTagline)}</span>
             <span className="auth-brand-security">
               <ShieldCheck className="size-4 text-emerald-300" />
               {isBn ? "এনক্রিপ্টেড সেশন" : "Encrypted session"}

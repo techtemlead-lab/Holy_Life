@@ -5,6 +5,8 @@ import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { readItems, readString } from "@/lib/cms/content";
 import { getWebsiteBranding } from "@/lib/cms/queries";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
+import type { HeroSlideItem } from "@/lib/cms/site-content";
 import type { CmsSectionContent, PublicWebsitePage, PublicWebsiteSection, WebsiteBranding } from "@/lib/cms/types";
 import { localizeDefaultCmsText } from "@/lib/i18n/default-cms";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -212,10 +214,12 @@ function HeroSection({
   section,
   locale,
   homeHeroMode = false,
+  heroSlides,
 }: {
   section: PublicWebsiteSection;
   locale: Locale;
   homeHeroMode?: boolean;
+  heroSlides?: HeroSlideItem[];
 }) {
   const content = section.content;
   const tone = readString(content, "tone", "health");
@@ -247,6 +251,7 @@ function HeroSection({
         primaryLabel={primaryLabel || (isBn ? "অ্যাপয়েন্টমেন্ট নিন" : "Book a consultation")}
         secondaryHref={safeHref(content.secondaryHref, "/about")}
         secondaryLabel={secondaryLabel || (isBn ? "সেবাসমূহ দেখুন" : "Explore our services")}
+        slides={heroSlides}
         title={title}
       />
     );
@@ -521,9 +526,15 @@ function ContactSection({
   );
 }
 
-function renderSection(section: PublicWebsiteSection, locale: Locale, branding: WebsiteBranding, homeHeroMode = false) {
+function renderSection(
+  section: PublicWebsiteSection,
+  locale: Locale,
+  branding: WebsiteBranding,
+  homeHeroMode = false,
+  heroSlides?: HeroSlideItem[],
+) {
   switch (section.type) {
-    case "HERO": return <HeroSection homeHeroMode={homeHeroMode} key={section.id} locale={locale} section={section} />;
+    case "HERO": return <HeroSection heroSlides={heroSlides} homeHeroMode={homeHeroMode} key={section.id} locale={locale} section={section} />;
     case "RICH_TEXT": return <RichTextSection key={section.id} locale={locale} section={section} />;
     case "FEATURE_GRID": return <GridSection key={section.id} locale={locale} section={section} />;
     case "CARD_GRID": return <GridSection cards key={section.id} locale={locale} section={section} />;
@@ -547,9 +558,10 @@ export async function PublicPageRenderer({
   homeHeroMode?: boolean;
   excludeSectionKeys?: string[];
 }) {
-  const [{ locale }, branding] = await Promise.all([
+  const [{ locale }, branding, siteContent] = await Promise.all([
     getUiPreferences(),
     getWebsiteBranding(),
+    getWebsiteContent(),
   ]);
   const excludedSectionKeys = new Set(excludeSectionKeys);
   const sections = page.sections
@@ -562,7 +574,7 @@ export async function PublicPageRenderer({
       {sections.map((section, index) => (
         <Fragment key={section.id}>
           {insertBeforeFinalCta && index === finalCtaIndex ? insertBeforeFinalCta : null}
-          {hideFinalCta && index === finalCtaIndex ? null : renderSection(section, locale, branding, homeHeroMode)}
+          {hideFinalCta && index === finalCtaIndex ? null : renderSection(section, locale, branding, homeHeroMode, siteContent.heroSlides)}
         </Fragment>
       ))}
       {insertBeforeFinalCta && finalCtaIndex === -1 ? insertBeforeFinalCta : null}

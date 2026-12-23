@@ -163,6 +163,12 @@ export const dashboardNavigation: NavigationItem[] = [
     icon: "bell",
   },
   {
+    id: "dashboard-live-chat",
+    label: "Live chat",
+    href: "/dashboard/chat",
+    icon: "message",
+  },
+  {
     id: "dashboard-support",
     label: "Support",
     href: "/dashboard/support",
@@ -448,11 +454,18 @@ export const adminNavigation: NavigationItem[] = [
     icon: "globe",
   },
   {
+    id: "admin-website-customize",
+    label: "Customize texts & images",
+    href: "/admin/website/customize",
+    icon: "settings",
+  },
+  {
     id: "admin-messages",
     label: "Communications",
     href: "/admin/messages",
     icon: "message",
     children: [
+      { id: "admin-live-chat", label: "Live chat", href: "/admin/messages/live-chat" },
       { id: "admin-messaging-campaigns", label: "Messaging", href: "/admin/messages" },
       { id: "admin-support-tickets", label: "Support tickets", href: "/admin/messages/support" },
     ],

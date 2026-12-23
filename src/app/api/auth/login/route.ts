@@ -7,6 +7,7 @@ import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeMem
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
 import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
+import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
 import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 import { db } from "@/lib/db";
 
@@ -131,6 +132,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
     await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    if (user.email) {
+      await claimPendingCourseEnrollmentsForUser({ userId: user.id, email: user.email }).catch((err) => {
+        console.error("Claim pending enrollments on login failed", err);
+      });
+    }
     await writeAuditLog({ actorId: user.id, action: "LOGIN", targetType: "Session", targetId: session.sessionId, ipAddress: ip, userAgent: agent, metadata: { surface: "MEMBER" } });
 
     const verified = Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);

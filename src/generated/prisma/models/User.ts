@@ -328,6 +328,9 @@ export type UserWhereInput = {
   learningCoursesCreated?: Prisma.CourseListRelationFilter
   learningCoursesUpdated?: Prisma.CourseListRelationFilter
   enrollmentsManaged?: Prisma.CourseEnrollmentListRelationFilter
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentListRelationFilter
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentListRelationFilter
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentListRelationFilter
   certificatesIssued?: Prisma.CourseCertificateListRelationFilter
   reviewsModerated?: Prisma.CourseReviewListRelationFilter
   dashboardNotifications?: Prisma.DashboardNotificationListRelationFilter
@@ -346,6 +349,9 @@ export type UserWhereInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   supportMessages?: Prisma.SupportMessageListRelationFilter
+  liveChatThreads?: Prisma.LiveChatThreadListRelationFilter
+  assignedLiveChats?: Prisma.LiveChatThreadListRelationFilter
+  liveChatMessages?: Prisma.LiveChatMessageListRelationFilter
   paymentAccounts?: Prisma.PaymentAccountListRelationFilter
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionListRelationFilter
   paymentTransactionsVerified?: Prisma.PaymentTransactionListRelationFilter
@@ -428,6 +434,9 @@ export type UserOrderByWithRelationInput = {
   learningCoursesCreated?: Prisma.CourseOrderByRelationAggregateInput
   learningCoursesUpdated?: Prisma.CourseOrderByRelationAggregateInput
   enrollmentsManaged?: Prisma.CourseEnrollmentOrderByRelationAggregateInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentOrderByRelationAggregateInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentOrderByRelationAggregateInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentOrderByRelationAggregateInput
   certificatesIssued?: Prisma.CourseCertificateOrderByRelationAggregateInput
   reviewsModerated?: Prisma.CourseReviewOrderByRelationAggregateInput
   dashboardNotifications?: Prisma.DashboardNotificationOrderByRelationAggregateInput
@@ -446,6 +455,9 @@ export type UserOrderByWithRelationInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentOrderByRelationAggregateInput
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
   supportMessages?: Prisma.SupportMessageOrderByRelationAggregateInput
+  liveChatThreads?: Prisma.LiveChatThreadOrderByRelationAggregateInput
+  assignedLiveChats?: Prisma.LiveChatThreadOrderByRelationAggregateInput
+  liveChatMessages?: Prisma.LiveChatMessageOrderByRelationAggregateInput
   paymentAccounts?: Prisma.PaymentAccountOrderByRelationAggregateInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionOrderByRelationAggregateInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionOrderByRelationAggregateInput
@@ -531,6 +543,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   learningCoursesCreated?: Prisma.CourseListRelationFilter
   learningCoursesUpdated?: Prisma.CourseListRelationFilter
   enrollmentsManaged?: Prisma.CourseEnrollmentListRelationFilter
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentListRelationFilter
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentListRelationFilter
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentListRelationFilter
   certificatesIssued?: Prisma.CourseCertificateListRelationFilter
   reviewsModerated?: Prisma.CourseReviewListRelationFilter
   dashboardNotifications?: Prisma.DashboardNotificationListRelationFilter
@@ -549,6 +564,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   wellnessAssignments?: Prisma.WellnessEnrollmentListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   supportMessages?: Prisma.SupportMessageListRelationFilter
+  liveChatThreads?: Prisma.LiveChatThreadListRelationFilter
+  assignedLiveChats?: Prisma.LiveChatThreadListRelationFilter
+  liveChatMessages?: Prisma.LiveChatMessageListRelationFilter
   paymentAccounts?: Prisma.PaymentAccountListRelationFilter
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionListRelationFilter
   paymentTransactionsVerified?: Prisma.PaymentTransactionListRelationFilter
@@ -673,6 +691,9 @@ export type UserCreateInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -691,6 +712,9 @@ export type UserCreateInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -773,6 +797,9 @@ export type UserUncheckedCreateInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -791,6 +818,9 @@ export type UserUncheckedCreateInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -873,6 +903,9 @@ export type UserUpdateInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -891,6 +924,9 @@ export type UserUpdateInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -973,6 +1009,9 @@ export type UserUncheckedUpdateInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -991,6 +1030,9 @@ export type UserUncheckedUpdateInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -1740,6 +1782,12 @@ export type UserCreateNestedOneWithoutEnrollmentsManagedInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseEnrollmentsSuperAdminApprovedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCourseEnrollmentsInput, Prisma.UserUncheckedCreateWithoutCourseEnrollmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseEnrollmentsInput
@@ -1756,6 +1804,48 @@ export type UserUpdateOneWithoutEnrollmentsManagedNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEnrollmentsManagedInput, Prisma.UserUpdateWithoutEnrollmentsManagedInput>, Prisma.UserUncheckedUpdateWithoutEnrollmentsManagedInput>
+}
+
+export type UserUpdateOneWithoutCourseEnrollmentsSuperAdminApprovedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseEnrollmentsSuperAdminApprovedInput
+  upsert?: Prisma.UserUpsertWithoutCourseEnrollmentsSuperAdminApprovedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput>, Prisma.UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+}
+
+export type UserCreateNestedOneWithoutPendingCourseEnrollmentsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPendingCourseEnrollmentsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutPendingCourseEnrollmentsClaimedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPendingCourseEnrollmentsClaimedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutPendingCourseEnrollmentsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPendingCourseEnrollmentsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutPendingCourseEnrollmentsCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUpdateWithoutPendingCourseEnrollmentsCreatedInput>, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput>
+}
+
+export type UserUpdateOneWithoutPendingCourseEnrollmentsClaimedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPendingCourseEnrollmentsClaimedInput
+  upsert?: Prisma.UserUpsertWithoutPendingCourseEnrollmentsClaimedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUpdateWithoutPendingCourseEnrollmentsClaimedInput>, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput>
 }
 
 export type UserCreateNestedOneWithoutLessonProgressInput = {
@@ -2436,6 +2526,54 @@ export type UserUpdateOneWithoutCashRegistersVerifiedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCashRegistersVerifiedInput, Prisma.UserUpdateWithoutCashRegistersVerifiedInput>, Prisma.UserUncheckedUpdateWithoutCashRegistersVerifiedInput>
 }
 
+export type UserCreateNestedOneWithoutLiveChatThreadsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLiveChatThreadsInput, Prisma.UserUncheckedCreateWithoutLiveChatThreadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLiveChatThreadsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedLiveChatsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedCreateWithoutAssignedLiveChatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedLiveChatsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutLiveChatThreadsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLiveChatThreadsInput, Prisma.UserUncheckedCreateWithoutLiveChatThreadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLiveChatThreadsInput
+  upsert?: Prisma.UserUpsertWithoutLiveChatThreadsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLiveChatThreadsInput, Prisma.UserUpdateWithoutLiveChatThreadsInput>, Prisma.UserUncheckedUpdateWithoutLiveChatThreadsInput>
+}
+
+export type UserUpdateOneWithoutAssignedLiveChatsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedCreateWithoutAssignedLiveChatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedLiveChatsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedLiveChatsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedLiveChatsInput, Prisma.UserUpdateWithoutAssignedLiveChatsInput>, Prisma.UserUncheckedUpdateWithoutAssignedLiveChatsInput>
+}
+
+export type UserCreateNestedOneWithoutLiveChatMessagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLiveChatMessagesInput, Prisma.UserUncheckedCreateWithoutLiveChatMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLiveChatMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutLiveChatMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLiveChatMessagesInput, Prisma.UserUncheckedCreateWithoutLiveChatMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLiveChatMessagesInput
+  upsert?: Prisma.UserUpsertWithoutLiveChatMessagesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLiveChatMessagesInput, Prisma.UserUpdateWithoutLiveChatMessagesInput>, Prisma.UserUncheckedUpdateWithoutLiveChatMessagesInput>
+}
+
 export type UserCreateWithoutRolesInput = {
   id?: string
   email?: string | null
@@ -2490,6 +2628,9 @@ export type UserCreateWithoutRolesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -2508,6 +2649,9 @@ export type UserCreateWithoutRolesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -2589,6 +2733,9 @@ export type UserUncheckedCreateWithoutRolesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2607,6 +2754,9 @@ export type UserUncheckedCreateWithoutRolesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -2704,6 +2854,9 @@ export type UserUpdateWithoutRolesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -2722,6 +2875,9 @@ export type UserUpdateWithoutRolesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -2803,6 +2959,9 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2821,6 +2980,9 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -2902,6 +3064,9 @@ export type UserCreateWithoutSentAdminInvitationsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -2920,6 +3085,9 @@ export type UserCreateWithoutSentAdminInvitationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -3001,6 +3169,9 @@ export type UserUncheckedCreateWithoutSentAdminInvitationsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3019,6 +3190,9 @@ export type UserUncheckedCreateWithoutSentAdminInvitationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -3116,6 +3290,9 @@ export type UserUpdateWithoutSentAdminInvitationsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -3134,6 +3311,9 @@ export type UserUpdateWithoutSentAdminInvitationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -3215,6 +3395,9 @@ export type UserUncheckedUpdateWithoutSentAdminInvitationsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3233,6 +3416,9 @@ export type UserUncheckedUpdateWithoutSentAdminInvitationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -3314,6 +3500,9 @@ export type UserCreateWithoutSessionsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -3332,6 +3521,9 @@ export type UserCreateWithoutSessionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -3413,6 +3605,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3431,6 +3626,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -3528,6 +3726,9 @@ export type UserUpdateWithoutSessionsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -3546,6 +3747,9 @@ export type UserUpdateWithoutSessionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -3627,6 +3831,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3645,6 +3852,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -3726,6 +3936,9 @@ export type UserCreateWithoutVerificationChallengesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -3744,6 +3957,9 @@ export type UserCreateWithoutVerificationChallengesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -3825,6 +4041,9 @@ export type UserUncheckedCreateWithoutVerificationChallengesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3843,6 +4062,9 @@ export type UserUncheckedCreateWithoutVerificationChallengesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -3940,6 +4162,9 @@ export type UserUpdateWithoutVerificationChallengesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -3958,6 +4183,9 @@ export type UserUpdateWithoutVerificationChallengesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -4039,6 +4267,9 @@ export type UserUncheckedUpdateWithoutVerificationChallengesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4057,6 +4288,9 @@ export type UserUncheckedUpdateWithoutVerificationChallengesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -4138,6 +4372,9 @@ export type UserCreateWithoutBlockedIpsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -4156,6 +4393,9 @@ export type UserCreateWithoutBlockedIpsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -4237,6 +4477,9 @@ export type UserUncheckedCreateWithoutBlockedIpsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -4255,6 +4498,9 @@ export type UserUncheckedCreateWithoutBlockedIpsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -4352,6 +4598,9 @@ export type UserUpdateWithoutBlockedIpsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -4370,6 +4619,9 @@ export type UserUpdateWithoutBlockedIpsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -4451,6 +4703,9 @@ export type UserUncheckedUpdateWithoutBlockedIpsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4469,6 +4724,9 @@ export type UserUncheckedUpdateWithoutBlockedIpsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -4550,6 +4808,9 @@ export type UserCreateWithoutWebsitePagesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -4568,6 +4829,9 @@ export type UserCreateWithoutWebsitePagesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -4649,6 +4913,9 @@ export type UserUncheckedCreateWithoutWebsitePagesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -4667,6 +4934,9 @@ export type UserUncheckedCreateWithoutWebsitePagesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -4753,6 +5023,9 @@ export type UserCreateWithoutWebsitePagesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -4771,6 +5044,9 @@ export type UserCreateWithoutWebsitePagesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -4852,6 +5128,9 @@ export type UserUncheckedCreateWithoutWebsitePagesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -4870,6 +5149,9 @@ export type UserUncheckedCreateWithoutWebsitePagesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -4967,6 +5249,9 @@ export type UserUpdateWithoutWebsitePagesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -4985,6 +5270,9 @@ export type UserUpdateWithoutWebsitePagesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -5066,6 +5354,9 @@ export type UserUncheckedUpdateWithoutWebsitePagesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -5084,6 +5375,9 @@ export type UserUncheckedUpdateWithoutWebsitePagesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -5176,6 +5470,9 @@ export type UserUpdateWithoutWebsitePagesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -5194,6 +5491,9 @@ export type UserUpdateWithoutWebsitePagesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -5275,6 +5575,9 @@ export type UserUncheckedUpdateWithoutWebsitePagesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -5293,6 +5596,9 @@ export type UserUncheckedUpdateWithoutWebsitePagesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -5374,6 +5680,9 @@ export type UserCreateWithoutWebsiteRevisionsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -5392,6 +5701,9 @@ export type UserCreateWithoutWebsiteRevisionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -5473,6 +5785,9 @@ export type UserUncheckedCreateWithoutWebsiteRevisionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -5491,6 +5806,9 @@ export type UserUncheckedCreateWithoutWebsiteRevisionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -5588,6 +5906,9 @@ export type UserUpdateWithoutWebsiteRevisionsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -5606,6 +5927,9 @@ export type UserUpdateWithoutWebsiteRevisionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -5687,6 +6011,9 @@ export type UserUncheckedUpdateWithoutWebsiteRevisionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -5705,6 +6032,9 @@ export type UserUncheckedUpdateWithoutWebsiteRevisionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -5786,6 +6116,9 @@ export type UserCreateWithoutWebsiteMediaCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -5804,6 +6137,9 @@ export type UserCreateWithoutWebsiteMediaCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -5885,6 +6221,9 @@ export type UserUncheckedCreateWithoutWebsiteMediaCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -5903,6 +6242,9 @@ export type UserUncheckedCreateWithoutWebsiteMediaCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -6000,6 +6342,9 @@ export type UserUpdateWithoutWebsiteMediaCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -6018,6 +6363,9 @@ export type UserUpdateWithoutWebsiteMediaCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -6099,6 +6447,9 @@ export type UserUncheckedUpdateWithoutWebsiteMediaCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -6117,6 +6468,9 @@ export type UserUncheckedUpdateWithoutWebsiteMediaCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -6198,6 +6552,9 @@ export type UserCreateWithoutBlogPostsAuthoredInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -6216,6 +6573,9 @@ export type UserCreateWithoutBlogPostsAuthoredInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -6297,6 +6657,9 @@ export type UserUncheckedCreateWithoutBlogPostsAuthoredInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -6315,6 +6678,9 @@ export type UserUncheckedCreateWithoutBlogPostsAuthoredInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -6401,6 +6767,9 @@ export type UserCreateWithoutBlogPostsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -6419,6 +6788,9 @@ export type UserCreateWithoutBlogPostsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -6500,6 +6872,9 @@ export type UserUncheckedCreateWithoutBlogPostsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -6518,6 +6893,9 @@ export type UserUncheckedCreateWithoutBlogPostsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -6604,6 +6982,9 @@ export type UserCreateWithoutBlogPostsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -6622,6 +7003,9 @@ export type UserCreateWithoutBlogPostsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -6703,6 +7087,9 @@ export type UserUncheckedCreateWithoutBlogPostsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -6721,6 +7108,9 @@ export type UserUncheckedCreateWithoutBlogPostsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -6818,6 +7208,9 @@ export type UserUpdateWithoutBlogPostsAuthoredInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -6836,6 +7229,9 @@ export type UserUpdateWithoutBlogPostsAuthoredInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -6917,6 +7313,9 @@ export type UserUncheckedUpdateWithoutBlogPostsAuthoredInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -6935,6 +7334,9 @@ export type UserUncheckedUpdateWithoutBlogPostsAuthoredInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -7027,6 +7429,9 @@ export type UserUpdateWithoutBlogPostsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -7045,6 +7450,9 @@ export type UserUpdateWithoutBlogPostsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -7126,6 +7534,9 @@ export type UserUncheckedUpdateWithoutBlogPostsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -7144,6 +7555,9 @@ export type UserUncheckedUpdateWithoutBlogPostsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -7236,6 +7650,9 @@ export type UserUpdateWithoutBlogPostsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -7254,6 +7671,9 @@ export type UserUpdateWithoutBlogPostsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -7335,6 +7755,9 @@ export type UserUncheckedUpdateWithoutBlogPostsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -7353,6 +7776,9 @@ export type UserUncheckedUpdateWithoutBlogPostsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -7434,6 +7860,9 @@ export type UserCreateWithoutAuditEventsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -7452,6 +7881,9 @@ export type UserCreateWithoutAuditEventsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -7533,6 +7965,9 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -7551,6 +7986,9 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -7648,6 +8086,9 @@ export type UserUpdateWithoutAuditEventsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -7666,6 +8107,9 @@ export type UserUpdateWithoutAuditEventsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -7747,6 +8191,9 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -7765,6 +8212,9 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -7846,6 +8296,9 @@ export type UserCreateWithoutDoctorProfileInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -7864,6 +8317,9 @@ export type UserCreateWithoutDoctorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -7945,6 +8401,9 @@ export type UserUncheckedCreateWithoutDoctorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -7963,6 +8422,9 @@ export type UserUncheckedCreateWithoutDoctorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -8060,6 +8522,9 @@ export type UserUpdateWithoutDoctorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -8078,6 +8543,9 @@ export type UserUpdateWithoutDoctorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -8159,6 +8627,9 @@ export type UserUncheckedUpdateWithoutDoctorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -8177,6 +8648,9 @@ export type UserUncheckedUpdateWithoutDoctorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -8258,6 +8732,9 @@ export type UserCreateWithoutPatientProfileInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -8276,6 +8753,9 @@ export type UserCreateWithoutPatientProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -8357,6 +8837,9 @@ export type UserUncheckedCreateWithoutPatientProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -8375,6 +8858,9 @@ export type UserUncheckedCreateWithoutPatientProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -8472,6 +8958,9 @@ export type UserUpdateWithoutPatientProfileInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -8490,6 +8979,9 @@ export type UserUpdateWithoutPatientProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -8571,6 +9063,9 @@ export type UserUncheckedUpdateWithoutPatientProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -8589,6 +9084,9 @@ export type UserUncheckedUpdateWithoutPatientProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -8670,6 +9168,9 @@ export type UserCreateWithoutAppointmentsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -8688,6 +9189,9 @@ export type UserCreateWithoutAppointmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -8769,6 +9273,9 @@ export type UserUncheckedCreateWithoutAppointmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -8787,6 +9294,9 @@ export type UserUncheckedCreateWithoutAppointmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -8873,6 +9383,9 @@ export type UserCreateWithoutAppointmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -8891,6 +9404,9 @@ export type UserCreateWithoutAppointmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -8972,6 +9488,9 @@ export type UserUncheckedCreateWithoutAppointmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -8990,6 +9509,9 @@ export type UserUncheckedCreateWithoutAppointmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -9076,6 +9598,9 @@ export type UserCreateWithoutAppointmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -9094,6 +9619,9 @@ export type UserCreateWithoutAppointmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -9175,6 +9703,9 @@ export type UserUncheckedCreateWithoutAppointmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -9193,6 +9724,9 @@ export type UserUncheckedCreateWithoutAppointmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -9290,6 +9824,9 @@ export type UserUpdateWithoutAppointmentsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -9308,6 +9845,9 @@ export type UserUpdateWithoutAppointmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -9389,6 +9929,9 @@ export type UserUncheckedUpdateWithoutAppointmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -9407,6 +9950,9 @@ export type UserUncheckedUpdateWithoutAppointmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -9499,6 +10045,9 @@ export type UserUpdateWithoutAppointmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -9517,6 +10066,9 @@ export type UserUpdateWithoutAppointmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -9598,6 +10150,9 @@ export type UserUncheckedUpdateWithoutAppointmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -9616,6 +10171,9 @@ export type UserUncheckedUpdateWithoutAppointmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -9708,6 +10266,9 @@ export type UserUpdateWithoutAppointmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -9726,6 +10287,9 @@ export type UserUpdateWithoutAppointmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -9807,6 +10371,9 @@ export type UserUncheckedUpdateWithoutAppointmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -9825,6 +10392,9 @@ export type UserUncheckedUpdateWithoutAppointmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -9907,6 +10477,9 @@ export type UserCreateWithoutClinicalProfilesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -9925,6 +10498,9 @@ export type UserCreateWithoutClinicalProfilesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -10006,6 +10582,9 @@ export type UserUncheckedCreateWithoutClinicalProfilesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -10024,6 +10603,9 @@ export type UserUncheckedCreateWithoutClinicalProfilesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -10121,6 +10703,9 @@ export type UserUpdateWithoutClinicalProfilesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -10139,6 +10724,9 @@ export type UserUpdateWithoutClinicalProfilesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -10220,6 +10808,9 @@ export type UserUncheckedUpdateWithoutClinicalProfilesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -10238,6 +10829,9 @@ export type UserUncheckedUpdateWithoutClinicalProfilesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -10319,6 +10913,9 @@ export type UserCreateWithoutClinicalEncountersCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -10337,6 +10934,9 @@ export type UserCreateWithoutClinicalEncountersCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -10418,6 +11018,9 @@ export type UserUncheckedCreateWithoutClinicalEncountersCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -10436,6 +11039,9 @@ export type UserUncheckedCreateWithoutClinicalEncountersCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -10522,6 +11128,9 @@ export type UserCreateWithoutClinicalEncountersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -10540,6 +11149,9 @@ export type UserCreateWithoutClinicalEncountersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -10621,6 +11233,9 @@ export type UserUncheckedCreateWithoutClinicalEncountersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -10639,6 +11254,9 @@ export type UserUncheckedCreateWithoutClinicalEncountersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -10736,6 +11354,9 @@ export type UserUpdateWithoutClinicalEncountersCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -10754,6 +11375,9 @@ export type UserUpdateWithoutClinicalEncountersCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -10835,6 +11459,9 @@ export type UserUncheckedUpdateWithoutClinicalEncountersCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -10853,6 +11480,9 @@ export type UserUncheckedUpdateWithoutClinicalEncountersCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -10945,6 +11575,9 @@ export type UserUpdateWithoutClinicalEncountersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -10963,6 +11596,9 @@ export type UserUpdateWithoutClinicalEncountersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -11044,6 +11680,9 @@ export type UserUncheckedUpdateWithoutClinicalEncountersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -11062,6 +11701,9 @@ export type UserUncheckedUpdateWithoutClinicalEncountersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -11143,6 +11785,9 @@ export type UserCreateWithoutPatientVitalsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -11161,6 +11806,9 @@ export type UserCreateWithoutPatientVitalsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -11242,6 +11890,9 @@ export type UserUncheckedCreateWithoutPatientVitalsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -11260,6 +11911,9 @@ export type UserUncheckedCreateWithoutPatientVitalsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -11357,6 +12011,9 @@ export type UserUpdateWithoutPatientVitalsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -11375,6 +12032,9 @@ export type UserUpdateWithoutPatientVitalsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -11456,6 +12116,9 @@ export type UserUncheckedUpdateWithoutPatientVitalsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -11474,6 +12137,9 @@ export type UserUncheckedUpdateWithoutPatientVitalsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -11555,6 +12221,9 @@ export type UserCreateWithoutPrescriptionsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -11573,6 +12242,9 @@ export type UserCreateWithoutPrescriptionsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -11654,6 +12326,9 @@ export type UserUncheckedCreateWithoutPrescriptionsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -11672,6 +12347,9 @@ export type UserUncheckedCreateWithoutPrescriptionsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -11758,6 +12436,9 @@ export type UserCreateWithoutPrescriptionsSignedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -11776,6 +12457,9 @@ export type UserCreateWithoutPrescriptionsSignedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -11857,6 +12541,9 @@ export type UserUncheckedCreateWithoutPrescriptionsSignedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -11875,6 +12562,9 @@ export type UserUncheckedCreateWithoutPrescriptionsSignedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -11961,6 +12651,9 @@ export type UserCreateWithoutPrescriptionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -11979,6 +12672,9 @@ export type UserCreateWithoutPrescriptionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -12060,6 +12756,9 @@ export type UserUncheckedCreateWithoutPrescriptionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -12078,6 +12777,9 @@ export type UserUncheckedCreateWithoutPrescriptionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -12175,6 +12877,9 @@ export type UserUpdateWithoutPrescriptionsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -12193,6 +12898,9 @@ export type UserUpdateWithoutPrescriptionsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -12274,6 +12982,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -12292,6 +13003,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -12384,6 +13098,9 @@ export type UserUpdateWithoutPrescriptionsSignedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -12402,6 +13119,9 @@ export type UserUpdateWithoutPrescriptionsSignedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -12483,6 +13203,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsSignedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -12501,6 +13224,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsSignedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -12593,6 +13319,9 @@ export type UserUpdateWithoutPrescriptionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -12611,6 +13340,9 @@ export type UserUpdateWithoutPrescriptionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -12692,6 +13424,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -12710,6 +13445,9 @@ export type UserUncheckedUpdateWithoutPrescriptionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -12790,6 +13528,9 @@ export type UserCreateWithoutCommerceCartsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -12808,6 +13549,9 @@ export type UserCreateWithoutCommerceCartsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -12889,6 +13633,9 @@ export type UserUncheckedCreateWithoutCommerceCartsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -12907,6 +13654,9 @@ export type UserUncheckedCreateWithoutCommerceCartsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -13004,6 +13754,9 @@ export type UserUpdateWithoutCommerceCartsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -13022,6 +13775,9 @@ export type UserUpdateWithoutCommerceCartsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -13103,6 +13859,9 @@ export type UserUncheckedUpdateWithoutCommerceCartsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -13121,6 +13880,9 @@ export type UserUncheckedUpdateWithoutCommerceCartsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -13202,6 +13964,9 @@ export type UserCreateWithoutCommerceAddressesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -13220,6 +13985,9 @@ export type UserCreateWithoutCommerceAddressesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -13301,6 +14069,9 @@ export type UserUncheckedCreateWithoutCommerceAddressesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -13319,6 +14090,9 @@ export type UserUncheckedCreateWithoutCommerceAddressesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -13416,6 +14190,9 @@ export type UserUpdateWithoutCommerceAddressesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -13434,6 +14211,9 @@ export type UserUpdateWithoutCommerceAddressesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -13515,6 +14295,9 @@ export type UserUncheckedUpdateWithoutCommerceAddressesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -13533,6 +14316,9 @@ export type UserUncheckedUpdateWithoutCommerceAddressesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -13614,6 +14400,9 @@ export type UserCreateWithoutCouponRedemptionsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -13632,6 +14421,9 @@ export type UserCreateWithoutCouponRedemptionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -13713,6 +14505,9 @@ export type UserUncheckedCreateWithoutCouponRedemptionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -13731,6 +14526,9 @@ export type UserUncheckedCreateWithoutCouponRedemptionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -13828,6 +14626,9 @@ export type UserUpdateWithoutCouponRedemptionsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -13846,6 +14647,9 @@ export type UserUpdateWithoutCouponRedemptionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -13927,6 +14731,9 @@ export type UserUncheckedUpdateWithoutCouponRedemptionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -13945,6 +14752,9 @@ export type UserUncheckedUpdateWithoutCouponRedemptionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -14026,6 +14836,9 @@ export type UserCreateWithoutCommerceOrdersInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -14044,6 +14857,9 @@ export type UserCreateWithoutCommerceOrdersInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -14125,6 +14941,9 @@ export type UserUncheckedCreateWithoutCommerceOrdersInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -14143,6 +14962,9 @@ export type UserUncheckedCreateWithoutCommerceOrdersInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -14229,6 +15051,9 @@ export type UserCreateWithoutCommerceOrdersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -14247,6 +15072,9 @@ export type UserCreateWithoutCommerceOrdersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -14328,6 +15156,9 @@ export type UserUncheckedCreateWithoutCommerceOrdersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -14346,6 +15177,9 @@ export type UserUncheckedCreateWithoutCommerceOrdersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -14443,6 +15277,9 @@ export type UserUpdateWithoutCommerceOrdersInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -14461,6 +15298,9 @@ export type UserUpdateWithoutCommerceOrdersInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -14542,6 +15382,9 @@ export type UserUncheckedUpdateWithoutCommerceOrdersInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -14560,6 +15403,9 @@ export type UserUncheckedUpdateWithoutCommerceOrdersInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -14652,6 +15498,9 @@ export type UserUpdateWithoutCommerceOrdersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -14670,6 +15519,9 @@ export type UserUpdateWithoutCommerceOrdersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -14751,6 +15603,9 @@ export type UserUncheckedUpdateWithoutCommerceOrdersUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -14769,6 +15624,9 @@ export type UserUncheckedUpdateWithoutCommerceOrdersUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -14850,6 +15708,9 @@ export type UserCreateWithoutStockMovementsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -14868,6 +15729,9 @@ export type UserCreateWithoutStockMovementsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -14949,6 +15813,9 @@ export type UserUncheckedCreateWithoutStockMovementsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -14967,6 +15834,9 @@ export type UserUncheckedCreateWithoutStockMovementsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -15064,6 +15934,9 @@ export type UserUpdateWithoutStockMovementsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -15082,6 +15955,9 @@ export type UserUpdateWithoutStockMovementsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -15163,6 +16039,9 @@ export type UserUncheckedUpdateWithoutStockMovementsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -15181,6 +16060,9 @@ export type UserUncheckedUpdateWithoutStockMovementsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -15262,6 +16144,9 @@ export type UserCreateWithoutRefundRequestsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -15280,6 +16165,9 @@ export type UserCreateWithoutRefundRequestsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -15361,6 +16249,9 @@ export type UserUncheckedCreateWithoutRefundRequestsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -15379,6 +16270,9 @@ export type UserUncheckedCreateWithoutRefundRequestsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -15465,6 +16359,9 @@ export type UserCreateWithoutRefundsResolvedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -15483,6 +16380,9 @@ export type UserCreateWithoutRefundsResolvedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -15564,6 +16464,9 @@ export type UserUncheckedCreateWithoutRefundsResolvedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -15582,6 +16485,9 @@ export type UserUncheckedCreateWithoutRefundsResolvedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -15679,6 +16585,9 @@ export type UserUpdateWithoutRefundRequestsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -15697,6 +16606,9 @@ export type UserUpdateWithoutRefundRequestsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -15778,6 +16690,9 @@ export type UserUncheckedUpdateWithoutRefundRequestsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -15796,6 +16711,9 @@ export type UserUncheckedUpdateWithoutRefundRequestsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -15888,6 +16806,9 @@ export type UserUpdateWithoutRefundsResolvedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -15906,6 +16827,9 @@ export type UserUpdateWithoutRefundsResolvedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -15987,6 +16911,9 @@ export type UserUncheckedUpdateWithoutRefundsResolvedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -16005,6 +16932,9 @@ export type UserUncheckedUpdateWithoutRefundsResolvedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -16086,6 +17016,9 @@ export type UserCreateWithoutProductReviewsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -16104,6 +17037,9 @@ export type UserCreateWithoutProductReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -16185,6 +17121,9 @@ export type UserUncheckedCreateWithoutProductReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -16203,6 +17142,9 @@ export type UserUncheckedCreateWithoutProductReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -16300,6 +17242,9 @@ export type UserUpdateWithoutProductReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -16318,6 +17263,9 @@ export type UserUpdateWithoutProductReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -16399,6 +17347,9 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -16417,6 +17368,9 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -16498,6 +17452,9 @@ export type UserCreateWithoutInstructorProfileInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -16516,6 +17473,9 @@ export type UserCreateWithoutInstructorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -16597,6 +17557,9 @@ export type UserUncheckedCreateWithoutInstructorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -16615,6 +17578,9 @@ export type UserUncheckedCreateWithoutInstructorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -16712,6 +17678,9 @@ export type UserUpdateWithoutInstructorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -16730,6 +17699,9 @@ export type UserUpdateWithoutInstructorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -16811,6 +17783,9 @@ export type UserUncheckedUpdateWithoutInstructorProfileInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -16829,6 +17804,9 @@ export type UserUncheckedUpdateWithoutInstructorProfileInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -16910,6 +17888,9 @@ export type UserCreateWithoutLearningCoursesCreatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -16928,6 +17909,9 @@ export type UserCreateWithoutLearningCoursesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -17009,6 +17993,9 @@ export type UserUncheckedCreateWithoutLearningCoursesCreatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -17027,6 +18014,9 @@ export type UserUncheckedCreateWithoutLearningCoursesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -17113,6 +18103,9 @@ export type UserCreateWithoutLearningCoursesUpdatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -17131,6 +18124,9 @@ export type UserCreateWithoutLearningCoursesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -17212,6 +18208,9 @@ export type UserUncheckedCreateWithoutLearningCoursesUpdatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -17230,6 +18229,9 @@ export type UserUncheckedCreateWithoutLearningCoursesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -17327,6 +18329,9 @@ export type UserUpdateWithoutLearningCoursesCreatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -17345,6 +18350,9 @@ export type UserUpdateWithoutLearningCoursesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -17426,6 +18434,9 @@ export type UserUncheckedUpdateWithoutLearningCoursesCreatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -17444,6 +18455,9 @@ export type UserUncheckedUpdateWithoutLearningCoursesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -17536,6 +18550,9 @@ export type UserUpdateWithoutLearningCoursesUpdatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -17554,6 +18571,9 @@ export type UserUpdateWithoutLearningCoursesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -17635,6 +18655,9 @@ export type UserUncheckedUpdateWithoutLearningCoursesUpdatedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -17653,6 +18676,9 @@ export type UserUncheckedUpdateWithoutLearningCoursesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -17734,6 +18760,9 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -17752,6 +18781,9 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -17833,6 +18865,9 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -17851,6 +18886,9 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -17937,6 +18975,9 @@ export type UserCreateWithoutEnrollmentsManagedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -17955,6 +18996,9 @@ export type UserCreateWithoutEnrollmentsManagedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -18036,6 +19080,9 @@ export type UserUncheckedCreateWithoutEnrollmentsManagedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -18054,6 +19101,9 @@ export type UserUncheckedCreateWithoutEnrollmentsManagedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -18084,6 +19134,221 @@ export type UserUncheckedCreateWithoutEnrollmentsManagedInput = {
 export type UserCreateOrConnectWithoutEnrollmentsManagedInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsManagedInput, Prisma.UserUncheckedCreateWithoutEnrollmentsManagedInput>
+}
+
+export type UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput>
 }
 
 export type UserUpsertWithoutCourseEnrollmentsInput = {
@@ -18151,6 +19416,9 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -18169,6 +19437,9 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -18250,6 +19521,9 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -18268,6 +19542,9 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -18360,6 +19637,9 @@ export type UserUpdateWithoutEnrollmentsManagedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -18378,6 +19658,9 @@ export type UserUpdateWithoutEnrollmentsManagedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -18459,6 +19742,9 @@ export type UserUncheckedUpdateWithoutEnrollmentsManagedInput = {
   assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -18477,6 +19763,1102 @@ export type UserUncheckedUpdateWithoutEnrollmentsManagedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUpsertWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput, Prisma.UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput>
+}
+
+export type UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserCreateWithoutPendingCourseEnrollmentsCreatedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutPendingCourseEnrollmentsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput>
+}
+
+export type UserCreateWithoutPendingCourseEnrollmentsClaimedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutPendingCourseEnrollmentsClaimedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput>
+}
+
+export type UserUpsertWithoutPendingCourseEnrollmentsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPendingCourseEnrollmentsCreatedInput, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput>
+}
+
+export type UserUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUpsertWithoutPendingCourseEnrollmentsClaimedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsClaimedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPendingCourseEnrollmentsClaimedInput, Prisma.UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput>
+}
+
+export type UserUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -18558,6 +20940,9 @@ export type UserCreateWithoutLessonProgressInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -18576,6 +20961,9 @@ export type UserCreateWithoutLessonProgressInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -18657,6 +21045,9 @@ export type UserUncheckedCreateWithoutLessonProgressInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -18675,6 +21066,9 @@ export type UserUncheckedCreateWithoutLessonProgressInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -18772,6 +21166,9 @@ export type UserUpdateWithoutLessonProgressInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -18790,6 +21187,9 @@ export type UserUpdateWithoutLessonProgressInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -18871,6 +21271,9 @@ export type UserUncheckedUpdateWithoutLessonProgressInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -18889,6 +21292,9 @@ export type UserUncheckedUpdateWithoutLessonProgressInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -18970,6 +21376,9 @@ export type UserCreateWithoutQuizAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -18988,6 +21397,9 @@ export type UserCreateWithoutQuizAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -19069,6 +21481,9 @@ export type UserUncheckedCreateWithoutQuizAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -19087,6 +21502,9 @@ export type UserUncheckedCreateWithoutQuizAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -19184,6 +21602,9 @@ export type UserUpdateWithoutQuizAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -19202,6 +21623,9 @@ export type UserUpdateWithoutQuizAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -19283,6 +21707,9 @@ export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -19301,6 +21728,9 @@ export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -19382,6 +21812,9 @@ export type UserCreateWithoutAssignmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -19400,6 +21833,9 @@ export type UserCreateWithoutAssignmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -19481,6 +21917,9 @@ export type UserUncheckedCreateWithoutAssignmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -19499,6 +21938,9 @@ export type UserUncheckedCreateWithoutAssignmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -19585,6 +22027,9 @@ export type UserCreateWithoutAssignmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -19603,6 +22048,9 @@ export type UserCreateWithoutAssignmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -19684,6 +22132,9 @@ export type UserUncheckedCreateWithoutAssignmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -19702,6 +22153,9 @@ export type UserUncheckedCreateWithoutAssignmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -19799,6 +22253,9 @@ export type UserUpdateWithoutAssignmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -19817,6 +22274,9 @@ export type UserUpdateWithoutAssignmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -19898,6 +22358,9 @@ export type UserUncheckedUpdateWithoutAssignmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -19916,6 +22379,9 @@ export type UserUncheckedUpdateWithoutAssignmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -20008,6 +22474,9 @@ export type UserUpdateWithoutAssignmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -20026,6 +22495,9 @@ export type UserUpdateWithoutAssignmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -20107,6 +22579,9 @@ export type UserUncheckedUpdateWithoutAssignmentsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -20125,6 +22600,9 @@ export type UserUncheckedUpdateWithoutAssignmentsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -20206,6 +22684,9 @@ export type UserCreateWithoutAssignmentSubmissionsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -20224,6 +22705,9 @@ export type UserCreateWithoutAssignmentSubmissionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -20305,6 +22789,9 @@ export type UserUncheckedCreateWithoutAssignmentSubmissionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -20323,6 +22810,9 @@ export type UserUncheckedCreateWithoutAssignmentSubmissionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -20409,6 +22899,9 @@ export type UserCreateWithoutAssignmentReviewsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -20427,6 +22920,9 @@ export type UserCreateWithoutAssignmentReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -20508,6 +23004,9 @@ export type UserUncheckedCreateWithoutAssignmentReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -20526,6 +23025,9 @@ export type UserUncheckedCreateWithoutAssignmentReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -20623,6 +23125,9 @@ export type UserUpdateWithoutAssignmentSubmissionsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -20641,6 +23146,9 @@ export type UserUpdateWithoutAssignmentSubmissionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -20722,6 +23230,9 @@ export type UserUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -20740,6 +23251,9 @@ export type UserUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -20832,6 +23346,9 @@ export type UserUpdateWithoutAssignmentReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -20850,6 +23367,9 @@ export type UserUpdateWithoutAssignmentReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -20931,6 +23451,9 @@ export type UserUncheckedUpdateWithoutAssignmentReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -20949,6 +23472,9 @@ export type UserUncheckedUpdateWithoutAssignmentReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -21030,6 +23556,9 @@ export type UserCreateWithoutCourseCertificatesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -21048,6 +23577,9 @@ export type UserCreateWithoutCourseCertificatesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -21129,6 +23661,9 @@ export type UserUncheckedCreateWithoutCourseCertificatesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -21147,6 +23682,9 @@ export type UserUncheckedCreateWithoutCourseCertificatesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -21234,6 +23772,9 @@ export type UserCreateWithoutCertificatesIssuedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
   messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
@@ -21251,6 +23792,9 @@ export type UserCreateWithoutCertificatesIssuedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -21333,6 +23877,9 @@ export type UserUncheckedCreateWithoutCertificatesIssuedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
@@ -21350,6 +23897,9 @@ export type UserUncheckedCreateWithoutCertificatesIssuedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -21447,6 +23997,9 @@ export type UserUpdateWithoutCourseCertificatesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -21465,6 +24018,9 @@ export type UserUpdateWithoutCourseCertificatesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -21546,6 +24102,9 @@ export type UserUncheckedUpdateWithoutCourseCertificatesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -21564,6 +24123,9 @@ export type UserUncheckedUpdateWithoutCourseCertificatesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -21657,6 +24219,9 @@ export type UserUpdateWithoutCertificatesIssuedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
@@ -21674,6 +24239,9 @@ export type UserUpdateWithoutCertificatesIssuedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -21756,6 +24324,9 @@ export type UserUncheckedUpdateWithoutCertificatesIssuedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
@@ -21773,6 +24344,9 @@ export type UserUncheckedUpdateWithoutCertificatesIssuedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -21854,6 +24428,9 @@ export type UserCreateWithoutCourseReviewsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -21872,6 +24449,9 @@ export type UserCreateWithoutCourseReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -21953,6 +24533,9 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -21971,6 +24554,9 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -22058,6 +24644,9 @@ export type UserCreateWithoutReviewsModeratedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
   messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
@@ -22075,6 +24664,9 @@ export type UserCreateWithoutReviewsModeratedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -22157,6 +24749,9 @@ export type UserUncheckedCreateWithoutReviewsModeratedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
@@ -22174,6 +24769,9 @@ export type UserUncheckedCreateWithoutReviewsModeratedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -22271,6 +24869,9 @@ export type UserUpdateWithoutCourseReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -22289,6 +24890,9 @@ export type UserUpdateWithoutCourseReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -22370,6 +24974,9 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -22388,6 +24995,9 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -22481,6 +25091,9 @@ export type UserUpdateWithoutReviewsModeratedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
@@ -22498,6 +25111,9 @@ export type UserUpdateWithoutReviewsModeratedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -22580,6 +25196,9 @@ export type UserUncheckedUpdateWithoutReviewsModeratedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
@@ -22597,6 +25216,9 @@ export type UserUncheckedUpdateWithoutReviewsModeratedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -22679,6 +25301,9 @@ export type UserCreateWithoutDashboardNotificationsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
@@ -22696,6 +25321,9 @@ export type UserCreateWithoutDashboardNotificationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -22778,6 +25406,9 @@ export type UserUncheckedCreateWithoutDashboardNotificationsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
@@ -22795,6 +25426,9 @@ export type UserUncheckedCreateWithoutDashboardNotificationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -22893,6 +25527,9 @@ export type UserUpdateWithoutDashboardNotificationsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
@@ -22910,6 +25547,9 @@ export type UserUpdateWithoutDashboardNotificationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -22992,6 +25632,9 @@ export type UserUncheckedUpdateWithoutDashboardNotificationsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
@@ -23009,6 +25652,9 @@ export type UserUncheckedUpdateWithoutDashboardNotificationsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -23091,6 +25737,9 @@ export type UserCreateWithoutMessagingPreferenceInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -23108,6 +25757,9 @@ export type UserCreateWithoutMessagingPreferenceInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -23190,6 +25842,9 @@ export type UserUncheckedCreateWithoutMessagingPreferenceInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -23207,6 +25862,9 @@ export type UserUncheckedCreateWithoutMessagingPreferenceInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -23305,6 +25963,9 @@ export type UserUpdateWithoutMessagingPreferenceInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -23322,6 +25983,9 @@ export type UserUpdateWithoutMessagingPreferenceInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -23404,6 +26068,9 @@ export type UserUncheckedUpdateWithoutMessagingPreferenceInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -23421,6 +26088,9 @@ export type UserUncheckedUpdateWithoutMessagingPreferenceInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -23503,6 +26173,9 @@ export type UserCreateWithoutMessagingTemplatesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -23520,6 +26193,9 @@ export type UserCreateWithoutMessagingTemplatesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -23602,6 +26278,9 @@ export type UserUncheckedCreateWithoutMessagingTemplatesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -23619,6 +26298,9 @@ export type UserUncheckedCreateWithoutMessagingTemplatesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -23706,6 +26388,9 @@ export type UserCreateWithoutMessagingTemplatesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -23723,6 +26408,9 @@ export type UserCreateWithoutMessagingTemplatesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -23805,6 +26493,9 @@ export type UserUncheckedCreateWithoutMessagingTemplatesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -23822,6 +26513,9 @@ export type UserUncheckedCreateWithoutMessagingTemplatesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -23920,6 +26614,9 @@ export type UserUpdateWithoutMessagingTemplatesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -23937,6 +26634,9 @@ export type UserUpdateWithoutMessagingTemplatesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -24019,6 +26719,9 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -24036,6 +26739,9 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -24129,6 +26835,9 @@ export type UserUpdateWithoutMessagingTemplatesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -24146,6 +26855,9 @@ export type UserUpdateWithoutMessagingTemplatesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -24228,6 +26940,9 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -24245,6 +26960,9 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -24327,6 +27045,9 @@ export type UserCreateWithoutMessagingCampaignsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -24344,6 +27065,9 @@ export type UserCreateWithoutMessagingCampaignsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -24426,6 +27150,9 @@ export type UserUncheckedCreateWithoutMessagingCampaignsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -24443,6 +27170,9 @@ export type UserUncheckedCreateWithoutMessagingCampaignsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -24541,6 +27271,9 @@ export type UserUpdateWithoutMessagingCampaignsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -24558,6 +27291,9 @@ export type UserUpdateWithoutMessagingCampaignsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -24640,6 +27376,9 @@ export type UserUncheckedUpdateWithoutMessagingCampaignsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -24657,6 +27396,9 @@ export type UserUncheckedUpdateWithoutMessagingCampaignsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -24739,6 +27481,9 @@ export type UserCreateWithoutMessagingDeliveriesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -24756,6 +27501,9 @@ export type UserCreateWithoutMessagingDeliveriesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -24838,6 +27586,9 @@ export type UserUncheckedCreateWithoutMessagingDeliveriesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -24855,6 +27606,9 @@ export type UserUncheckedCreateWithoutMessagingDeliveriesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -24953,6 +27707,9 @@ export type UserUpdateWithoutMessagingDeliveriesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -24970,6 +27727,9 @@ export type UserUpdateWithoutMessagingDeliveriesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -25052,6 +27812,9 @@ export type UserUncheckedUpdateWithoutMessagingDeliveriesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -25069,6 +27832,9 @@ export type UserUncheckedUpdateWithoutMessagingDeliveriesInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -25151,6 +27917,9 @@ export type UserCreateWithoutWellnessProgramsCoachedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -25168,6 +27937,9 @@ export type UserCreateWithoutWellnessProgramsCoachedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -25250,6 +28022,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsCoachedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -25267,6 +28042,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsCoachedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -25354,6 +28132,9 @@ export type UserCreateWithoutWellnessProgramsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -25371,6 +28152,9 @@ export type UserCreateWithoutWellnessProgramsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -25453,6 +28237,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -25470,6 +28257,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -25557,6 +28347,9 @@ export type UserCreateWithoutWellnessProgramsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -25574,6 +28367,9 @@ export type UserCreateWithoutWellnessProgramsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -25656,6 +28452,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -25673,6 +28472,9 @@ export type UserUncheckedCreateWithoutWellnessProgramsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -25771,6 +28573,9 @@ export type UserUpdateWithoutWellnessProgramsCoachedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -25788,6 +28593,9 @@ export type UserUpdateWithoutWellnessProgramsCoachedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -25870,6 +28678,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCoachedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -25887,6 +28698,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCoachedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -25980,6 +28794,9 @@ export type UserUpdateWithoutWellnessProgramsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -25997,6 +28814,9 @@ export type UserUpdateWithoutWellnessProgramsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -26079,6 +28899,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -26096,6 +28919,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -26189,6 +29015,9 @@ export type UserUpdateWithoutWellnessProgramsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -26206,6 +29035,9 @@ export type UserUpdateWithoutWellnessProgramsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -26288,6 +29120,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -26305,6 +29140,9 @@ export type UserUncheckedUpdateWithoutWellnessProgramsUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -26387,6 +29225,9 @@ export type UserCreateWithoutWellnessMilestonesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -26404,6 +29245,9 @@ export type UserCreateWithoutWellnessMilestonesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -26486,6 +29330,9 @@ export type UserUncheckedCreateWithoutWellnessMilestonesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -26503,6 +29350,9 @@ export type UserUncheckedCreateWithoutWellnessMilestonesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -26601,6 +29451,9 @@ export type UserUpdateWithoutWellnessMilestonesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -26618,6 +29471,9 @@ export type UserUpdateWithoutWellnessMilestonesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -26700,6 +29556,9 @@ export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -26717,6 +29576,9 @@ export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -26799,6 +29661,9 @@ export type UserCreateWithoutWellnessEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -26816,6 +29681,9 @@ export type UserCreateWithoutWellnessEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -26898,6 +29766,9 @@ export type UserUncheckedCreateWithoutWellnessEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -26915,6 +29786,9 @@ export type UserUncheckedCreateWithoutWellnessEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -27002,6 +29876,9 @@ export type UserCreateWithoutWellnessAssignmentsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -27019,6 +29896,9 @@ export type UserCreateWithoutWellnessAssignmentsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -27101,6 +29981,9 @@ export type UserUncheckedCreateWithoutWellnessAssignmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -27118,6 +30001,9 @@ export type UserUncheckedCreateWithoutWellnessAssignmentsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -27216,6 +30102,9 @@ export type UserUpdateWithoutWellnessEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -27233,6 +30122,9 @@ export type UserUpdateWithoutWellnessEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -27315,6 +30207,9 @@ export type UserUncheckedUpdateWithoutWellnessEnrollmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -27332,6 +30227,9 @@ export type UserUncheckedUpdateWithoutWellnessEnrollmentsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -27425,6 +30323,9 @@ export type UserUpdateWithoutWellnessAssignmentsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -27442,6 +30343,9 @@ export type UserUpdateWithoutWellnessAssignmentsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -27524,6 +30428,9 @@ export type UserUncheckedUpdateWithoutWellnessAssignmentsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -27541,6 +30448,9 @@ export type UserUncheckedUpdateWithoutWellnessAssignmentsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -27623,6 +30533,9 @@ export type UserCreateWithoutWellnessCheckInsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -27640,6 +30553,9 @@ export type UserCreateWithoutWellnessCheckInsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -27722,6 +30638,9 @@ export type UserUncheckedCreateWithoutWellnessCheckInsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -27739,6 +30658,9 @@ export type UserUncheckedCreateWithoutWellnessCheckInsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -27837,6 +30759,9 @@ export type UserUpdateWithoutWellnessCheckInsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -27854,6 +30779,9 @@ export type UserUpdateWithoutWellnessCheckInsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -27936,6 +30864,9 @@ export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -27953,6 +30884,9 @@ export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -28035,6 +30969,9 @@ export type UserCreateWithoutSupportTicketsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -28052,6 +30989,9 @@ export type UserCreateWithoutSupportTicketsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -28134,6 +31074,9 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -28151,6 +31094,9 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -28249,6 +31195,9 @@ export type UserUpdateWithoutSupportTicketsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -28266,6 +31215,9 @@ export type UserUpdateWithoutSupportTicketsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -28348,6 +31300,9 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -28365,6 +31320,9 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -28447,6 +31405,9 @@ export type UserCreateWithoutSupportMessagesInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -28464,6 +31425,9 @@ export type UserCreateWithoutSupportMessagesInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -28546,6 +31510,9 @@ export type UserUncheckedCreateWithoutSupportMessagesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -28563,6 +31530,9 @@ export type UserUncheckedCreateWithoutSupportMessagesInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -28661,6 +31631,9 @@ export type UserUpdateWithoutSupportMessagesInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -28678,6 +31651,9 @@ export type UserUpdateWithoutSupportMessagesInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -28760,6 +31736,9 @@ export type UserUncheckedUpdateWithoutSupportMessagesInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -28777,6 +31756,9 @@ export type UserUncheckedUpdateWithoutSupportMessagesInput = {
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -28859,6 +31841,9 @@ export type UserCreateWithoutSavedItemsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -28876,6 +31861,9 @@ export type UserCreateWithoutSavedItemsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -28958,6 +31946,9 @@ export type UserUncheckedCreateWithoutSavedItemsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -28975,6 +31966,9 @@ export type UserUncheckedCreateWithoutSavedItemsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -29073,6 +32067,9 @@ export type UserUpdateWithoutSavedItemsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -29090,6 +32087,9 @@ export type UserUpdateWithoutSavedItemsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -29172,6 +32172,9 @@ export type UserUncheckedUpdateWithoutSavedItemsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -29189,6 +32192,9 @@ export type UserUncheckedUpdateWithoutSavedItemsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -29271,6 +32277,9 @@ export type UserCreateWithoutPaymentAccountsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -29289,6 +32298,9 @@ export type UserCreateWithoutPaymentAccountsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
@@ -29370,6 +32382,9 @@ export type UserUncheckedCreateWithoutPaymentAccountsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -29388,6 +32403,9 @@ export type UserUncheckedCreateWithoutPaymentAccountsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
@@ -29485,6 +32503,9 @@ export type UserUpdateWithoutPaymentAccountsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -29503,6 +32524,9 @@ export type UserUpdateWithoutPaymentAccountsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
@@ -29584,6 +32608,9 @@ export type UserUncheckedUpdateWithoutPaymentAccountsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -29602,6 +32629,9 @@ export type UserUncheckedUpdateWithoutPaymentAccountsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
@@ -29683,6 +32713,9 @@ export type UserCreateWithoutPaymentTransactionsSubmittedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -29701,6 +32734,9 @@ export type UserCreateWithoutPaymentTransactionsSubmittedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
@@ -29782,6 +32818,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsSubmittedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -29800,6 +32839,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsSubmittedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
@@ -29886,6 +32928,9 @@ export type UserCreateWithoutPaymentTransactionsVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -29904,6 +32949,9 @@ export type UserCreateWithoutPaymentTransactionsVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
@@ -29985,6 +33033,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -30003,6 +33054,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
@@ -30089,6 +33143,9 @@ export type UserCreateWithoutPaymentTransactionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -30107,6 +33164,9 @@ export type UserCreateWithoutPaymentTransactionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -30188,6 +33248,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -30206,6 +33269,9 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -30303,6 +33369,9 @@ export type UserUpdateWithoutPaymentTransactionsSubmittedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -30321,6 +33390,9 @@ export type UserUpdateWithoutPaymentTransactionsSubmittedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
@@ -30402,6 +33474,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsSubmittedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -30420,6 +33495,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsSubmittedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
@@ -30512,6 +33590,9 @@ export type UserUpdateWithoutPaymentTransactionsVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -30530,6 +33611,9 @@ export type UserUpdateWithoutPaymentTransactionsVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
@@ -30611,6 +33695,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -30629,6 +33716,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
@@ -30721,6 +33811,9 @@ export type UserUpdateWithoutPaymentTransactionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -30739,6 +33832,9 @@ export type UserUpdateWithoutPaymentTransactionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -30820,6 +33916,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -30838,6 +33937,9 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -30919,6 +34021,9 @@ export type UserCreateWithoutPaymentGatewayAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -30937,6 +34042,9 @@ export type UserCreateWithoutPaymentGatewayAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -31018,6 +34126,9 @@ export type UserUncheckedCreateWithoutPaymentGatewayAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -31036,6 +34147,9 @@ export type UserUncheckedCreateWithoutPaymentGatewayAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -31133,6 +34247,9 @@ export type UserUpdateWithoutPaymentGatewayAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -31151,6 +34268,9 @@ export type UserUpdateWithoutPaymentGatewayAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -31232,6 +34352,9 @@ export type UserUncheckedUpdateWithoutPaymentGatewayAttemptsInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -31250,6 +34373,9 @@ export type UserUncheckedUpdateWithoutPaymentGatewayAttemptsInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -31331,6 +34457,9 @@ export type UserCreateWithoutDoctorFeeRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -31349,6 +34478,9 @@ export type UserCreateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -31430,6 +34562,9 @@ export type UserUncheckedCreateWithoutDoctorFeeRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -31448,6 +34583,9 @@ export type UserUncheckedCreateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -31545,6 +34683,9 @@ export type UserUpdateWithoutDoctorFeeRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -31563,6 +34704,9 @@ export type UserUpdateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -31644,6 +34788,9 @@ export type UserUncheckedUpdateWithoutDoctorFeeRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -31662,6 +34809,9 @@ export type UserUncheckedUpdateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -31743,6 +34893,9 @@ export type UserCreateWithoutPaymentAdjustmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -31761,6 +34914,9 @@ export type UserCreateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -31842,6 +34998,9 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -31860,6 +35019,9 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -31946,6 +35108,9 @@ export type UserCreateWithoutPaymentAdjustmentsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -31964,6 +35129,9 @@ export type UserCreateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -32045,6 +35213,9 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -32063,6 +35234,9 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -32160,6 +35334,9 @@ export type UserUpdateWithoutPaymentAdjustmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -32178,6 +35355,9 @@ export type UserUpdateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -32259,6 +35439,9 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -32277,6 +35460,9 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -32369,6 +35555,9 @@ export type UserUpdateWithoutPaymentAdjustmentsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -32387,6 +35576,9 @@ export type UserUpdateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -32468,6 +35660,9 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -32486,6 +35681,9 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -32567,6 +35765,9 @@ export type UserCreateWithoutCommissionRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -32585,6 +35786,9 @@ export type UserCreateWithoutCommissionRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -32666,6 +35870,9 @@ export type UserUncheckedCreateWithoutCommissionRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -32684,6 +35891,9 @@ export type UserUncheckedCreateWithoutCommissionRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -32781,6 +35991,9 @@ export type UserUpdateWithoutCommissionRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -32799,6 +36012,9 @@ export type UserUpdateWithoutCommissionRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -32880,6 +36096,9 @@ export type UserUncheckedUpdateWithoutCommissionRulesUpdatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -32898,6 +36117,9 @@ export type UserUncheckedUpdateWithoutCommissionRulesUpdatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -32979,6 +36201,9 @@ export type UserCreateWithoutDoctorPayoutsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -32997,6 +36222,9 @@ export type UserCreateWithoutDoctorPayoutsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -33078,6 +36306,9 @@ export type UserUncheckedCreateWithoutDoctorPayoutsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -33096,6 +36327,9 @@ export type UserUncheckedCreateWithoutDoctorPayoutsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -33182,6 +36416,9 @@ export type UserCreateWithoutDoctorPayoutsProcessedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -33200,6 +36437,9 @@ export type UserCreateWithoutDoctorPayoutsProcessedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -33281,6 +36521,9 @@ export type UserUncheckedCreateWithoutDoctorPayoutsProcessedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -33299,6 +36542,9 @@ export type UserUncheckedCreateWithoutDoctorPayoutsProcessedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -33396,6 +36642,9 @@ export type UserUpdateWithoutDoctorPayoutsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -33414,6 +36663,9 @@ export type UserUpdateWithoutDoctorPayoutsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -33495,6 +36747,9 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -33513,6 +36768,9 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -33605,6 +36863,9 @@ export type UserUpdateWithoutDoctorPayoutsProcessedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -33623,6 +36884,9 @@ export type UserUpdateWithoutDoctorPayoutsProcessedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -33704,6 +36968,9 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsProcessedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -33722,6 +36989,9 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsProcessedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -33803,6 +37073,9 @@ export type UserCreateWithoutFinanceRefundsRequestedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -33821,6 +37094,9 @@ export type UserCreateWithoutFinanceRefundsRequestedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -33902,6 +37178,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsRequestedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -33920,6 +37199,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsRequestedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -34006,6 +37288,9 @@ export type UserCreateWithoutFinanceRefundsReviewedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -34024,6 +37309,9 @@ export type UserCreateWithoutFinanceRefundsReviewedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -34105,6 +37393,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsReviewedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -34123,6 +37414,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsReviewedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -34209,6 +37503,9 @@ export type UserCreateWithoutFinanceRefundsRefundedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -34227,6 +37524,9 @@ export type UserCreateWithoutFinanceRefundsRefundedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -34308,6 +37608,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsRefundedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -34326,6 +37629,9 @@ export type UserUncheckedCreateWithoutFinanceRefundsRefundedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -34423,6 +37729,9 @@ export type UserUpdateWithoutFinanceRefundsRequestedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -34441,6 +37750,9 @@ export type UserUpdateWithoutFinanceRefundsRequestedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -34522,6 +37834,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRequestedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -34540,6 +37855,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRequestedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -34632,6 +37950,9 @@ export type UserUpdateWithoutFinanceRefundsReviewedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -34650,6 +37971,9 @@ export type UserUpdateWithoutFinanceRefundsReviewedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -34731,6 +38055,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsReviewedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -34749,6 +38076,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsReviewedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -34841,6 +38171,9 @@ export type UserUpdateWithoutFinanceRefundsRefundedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -34859,6 +38192,9 @@ export type UserUpdateWithoutFinanceRefundsRefundedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -34940,6 +38276,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRefundedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -34958,6 +38297,9 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRefundedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -35039,6 +38381,9 @@ export type UserCreateWithoutClinicExpensesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -35057,6 +38402,9 @@ export type UserCreateWithoutClinicExpensesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -35138,6 +38486,9 @@ export type UserUncheckedCreateWithoutClinicExpensesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -35156,6 +38507,9 @@ export type UserUncheckedCreateWithoutClinicExpensesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -35242,6 +38596,9 @@ export type UserCreateWithoutClinicExpensesVoidedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -35260,6 +38617,9 @@ export type UserCreateWithoutClinicExpensesVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -35341,6 +38701,9 @@ export type UserUncheckedCreateWithoutClinicExpensesVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -35359,6 +38722,9 @@ export type UserUncheckedCreateWithoutClinicExpensesVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -35456,6 +38822,9 @@ export type UserUpdateWithoutClinicExpensesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -35474,6 +38843,9 @@ export type UserUpdateWithoutClinicExpensesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -35555,6 +38927,9 @@ export type UserUncheckedUpdateWithoutClinicExpensesCreatedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -35573,6 +38948,9 @@ export type UserUncheckedUpdateWithoutClinicExpensesCreatedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -35665,6 +39043,9 @@ export type UserUpdateWithoutClinicExpensesVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -35683,6 +39064,9 @@ export type UserUpdateWithoutClinicExpensesVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -35764,6 +39148,9 @@ export type UserUncheckedUpdateWithoutClinicExpensesVoidedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -35782,6 +39169,9 @@ export type UserUncheckedUpdateWithoutClinicExpensesVoidedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -35863,6 +39253,9 @@ export type UserCreateWithoutCashRegistersAsCashierInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -35881,6 +39274,9 @@ export type UserCreateWithoutCashRegistersAsCashierInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -35962,6 +39358,9 @@ export type UserUncheckedCreateWithoutCashRegistersAsCashierInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -35980,6 +39379,9 @@ export type UserUncheckedCreateWithoutCashRegistersAsCashierInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -36066,6 +39468,9 @@ export type UserCreateWithoutCashRegistersVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
@@ -36084,6 +39489,9 @@ export type UserCreateWithoutCashRegistersVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
@@ -36165,6 +39573,9 @@ export type UserUncheckedCreateWithoutCashRegistersVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
   reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
@@ -36183,6 +39594,9 @@ export type UserUncheckedCreateWithoutCashRegistersVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
@@ -36280,6 +39694,9 @@ export type UserUpdateWithoutCashRegistersAsCashierInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -36298,6 +39715,9 @@ export type UserUpdateWithoutCashRegistersAsCashierInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -36379,6 +39799,9 @@ export type UserUncheckedUpdateWithoutCashRegistersAsCashierInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -36397,6 +39820,9 @@ export type UserUncheckedUpdateWithoutCashRegistersAsCashierInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -36489,6 +39915,9 @@ export type UserUpdateWithoutCashRegistersVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
@@ -36507,6 +39936,9 @@ export type UserUpdateWithoutCashRegistersVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
@@ -36588,6 +40020,9 @@ export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
   learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
   enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
   certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
   dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -36606,6 +40041,9 @@ export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
   paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
   paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
   paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
@@ -36623,6 +40061,1314 @@ export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
   clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
   cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserCreateWithoutLiveChatThreadsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutLiveChatThreadsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutLiveChatThreadsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLiveChatThreadsInput, Prisma.UserUncheckedCreateWithoutLiveChatThreadsInput>
+}
+
+export type UserCreateWithoutAssignedLiveChatsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutAssignedLiveChatsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutAssignedLiveChatsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedCreateWithoutAssignedLiveChatsInput>
+}
+
+export type UserUpsertWithoutLiveChatThreadsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLiveChatThreadsInput, Prisma.UserUncheckedUpdateWithoutLiveChatThreadsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLiveChatThreadsInput, Prisma.UserUncheckedCreateWithoutLiveChatThreadsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLiveChatThreadsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLiveChatThreadsInput, Prisma.UserUncheckedUpdateWithoutLiveChatThreadsInput>
+}
+
+export type UserUpdateWithoutLiveChatThreadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLiveChatThreadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUpsertWithoutAssignedLiveChatsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedUpdateWithoutAssignedLiveChatsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedCreateWithoutAssignedLiveChatsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedLiveChatsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedLiveChatsInput, Prisma.UserUncheckedUpdateWithoutAssignedLiveChatsInput>
+}
+
+export type UserUpdateWithoutAssignedLiveChatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedLiveChatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserCreateWithoutLiveChatMessagesInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutLiveChatMessagesInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutLiveChatMessagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLiveChatMessagesInput, Prisma.UserUncheckedCreateWithoutLiveChatMessagesInput>
+}
+
+export type UserUpsertWithoutLiveChatMessagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLiveChatMessagesInput, Prisma.UserUncheckedUpdateWithoutLiveChatMessagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLiveChatMessagesInput, Prisma.UserUncheckedCreateWithoutLiveChatMessagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLiveChatMessagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLiveChatMessagesInput, Prisma.UserUncheckedUpdateWithoutLiveChatMessagesInput>
+}
+
+export type UserUpdateWithoutLiveChatMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLiveChatMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
   clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
   clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
   clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -36675,6 +41421,9 @@ export type UserCountOutputType = {
   learningCoursesCreated: number
   learningCoursesUpdated: number
   enrollmentsManaged: number
+  courseEnrollmentsSuperAdminApproved: number
+  pendingCourseEnrollmentsCreated: number
+  pendingCourseEnrollmentsClaimed: number
   certificatesIssued: number
   reviewsModerated: number
   dashboardNotifications: number
@@ -36692,6 +41441,9 @@ export type UserCountOutputType = {
   wellnessAssignments: number
   supportTickets: number
   supportMessages: number
+  liveChatThreads: number
+  assignedLiveChats: number
+  liveChatMessages: number
   paymentAccounts: number
   paymentTransactionsSubmitted: number
   paymentTransactionsVerified: number
@@ -36757,6 +41509,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   learningCoursesCreated?: boolean | UserCountOutputTypeCountLearningCoursesCreatedArgs
   learningCoursesUpdated?: boolean | UserCountOutputTypeCountLearningCoursesUpdatedArgs
   enrollmentsManaged?: boolean | UserCountOutputTypeCountEnrollmentsManagedArgs
+  courseEnrollmentsSuperAdminApproved?: boolean | UserCountOutputTypeCountCourseEnrollmentsSuperAdminApprovedArgs
+  pendingCourseEnrollmentsCreated?: boolean | UserCountOutputTypeCountPendingCourseEnrollmentsCreatedArgs
+  pendingCourseEnrollmentsClaimed?: boolean | UserCountOutputTypeCountPendingCourseEnrollmentsClaimedArgs
   certificatesIssued?: boolean | UserCountOutputTypeCountCertificatesIssuedArgs
   reviewsModerated?: boolean | UserCountOutputTypeCountReviewsModeratedArgs
   dashboardNotifications?: boolean | UserCountOutputTypeCountDashboardNotificationsArgs
@@ -36774,6 +41529,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   wellnessAssignments?: boolean | UserCountOutputTypeCountWellnessAssignmentsArgs
   supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
   supportMessages?: boolean | UserCountOutputTypeCountSupportMessagesArgs
+  liveChatThreads?: boolean | UserCountOutputTypeCountLiveChatThreadsArgs
+  assignedLiveChats?: boolean | UserCountOutputTypeCountAssignedLiveChatsArgs
+  liveChatMessages?: boolean | UserCountOutputTypeCountLiveChatMessagesArgs
   paymentAccounts?: boolean | UserCountOutputTypeCountPaymentAccountsArgs
   paymentTransactionsSubmitted?: boolean | UserCountOutputTypeCountPaymentTransactionsSubmittedArgs
   paymentTransactionsVerified?: boolean | UserCountOutputTypeCountPaymentTransactionsVerifiedArgs
@@ -37073,6 +41831,27 @@ export type UserCountOutputTypeCountEnrollmentsManagedArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCourseEnrollmentsSuperAdminApprovedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourseEnrollmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPendingCourseEnrollmentsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PendingCourseEnrollmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPendingCourseEnrollmentsClaimedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PendingCourseEnrollmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountCertificatesIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CourseCertificateWhereInput
 }
@@ -37187,6 +41966,27 @@ export type UserCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.T
  */
 export type UserCountOutputTypeCountSupportMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SupportMessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLiveChatThreadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LiveChatThreadWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedLiveChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LiveChatThreadWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLiveChatMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LiveChatMessageWhereInput
 }
 
 /**
@@ -37420,6 +42220,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   learningCoursesCreated?: boolean | Prisma.User$learningCoursesCreatedArgs<ExtArgs>
   learningCoursesUpdated?: boolean | Prisma.User$learningCoursesUpdatedArgs<ExtArgs>
   enrollmentsManaged?: boolean | Prisma.User$enrollmentsManagedArgs<ExtArgs>
+  courseEnrollmentsSuperAdminApproved?: boolean | Prisma.User$courseEnrollmentsSuperAdminApprovedArgs<ExtArgs>
+  pendingCourseEnrollmentsCreated?: boolean | Prisma.User$pendingCourseEnrollmentsCreatedArgs<ExtArgs>
+  pendingCourseEnrollmentsClaimed?: boolean | Prisma.User$pendingCourseEnrollmentsClaimedArgs<ExtArgs>
   certificatesIssued?: boolean | Prisma.User$certificatesIssuedArgs<ExtArgs>
   reviewsModerated?: boolean | Prisma.User$reviewsModeratedArgs<ExtArgs>
   dashboardNotifications?: boolean | Prisma.User$dashboardNotificationsArgs<ExtArgs>
@@ -37438,6 +42241,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   wellnessAssignments?: boolean | Prisma.User$wellnessAssignmentsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   supportMessages?: boolean | Prisma.User$supportMessagesArgs<ExtArgs>
+  liveChatThreads?: boolean | Prisma.User$liveChatThreadsArgs<ExtArgs>
+  assignedLiveChats?: boolean | Prisma.User$assignedLiveChatsArgs<ExtArgs>
+  liveChatMessages?: boolean | Prisma.User$liveChatMessagesArgs<ExtArgs>
   paymentAccounts?: boolean | Prisma.User$paymentAccountsArgs<ExtArgs>
   paymentTransactionsSubmitted?: boolean | Prisma.User$paymentTransactionsSubmittedArgs<ExtArgs>
   paymentTransactionsVerified?: boolean | Prisma.User$paymentTransactionsVerifiedArgs<ExtArgs>
@@ -37559,6 +42365,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   learningCoursesCreated?: boolean | Prisma.User$learningCoursesCreatedArgs<ExtArgs>
   learningCoursesUpdated?: boolean | Prisma.User$learningCoursesUpdatedArgs<ExtArgs>
   enrollmentsManaged?: boolean | Prisma.User$enrollmentsManagedArgs<ExtArgs>
+  courseEnrollmentsSuperAdminApproved?: boolean | Prisma.User$courseEnrollmentsSuperAdminApprovedArgs<ExtArgs>
+  pendingCourseEnrollmentsCreated?: boolean | Prisma.User$pendingCourseEnrollmentsCreatedArgs<ExtArgs>
+  pendingCourseEnrollmentsClaimed?: boolean | Prisma.User$pendingCourseEnrollmentsClaimedArgs<ExtArgs>
   certificatesIssued?: boolean | Prisma.User$certificatesIssuedArgs<ExtArgs>
   reviewsModerated?: boolean | Prisma.User$reviewsModeratedArgs<ExtArgs>
   dashboardNotifications?: boolean | Prisma.User$dashboardNotificationsArgs<ExtArgs>
@@ -37577,6 +42386,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   wellnessAssignments?: boolean | Prisma.User$wellnessAssignmentsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   supportMessages?: boolean | Prisma.User$supportMessagesArgs<ExtArgs>
+  liveChatThreads?: boolean | Prisma.User$liveChatThreadsArgs<ExtArgs>
+  assignedLiveChats?: boolean | Prisma.User$assignedLiveChatsArgs<ExtArgs>
+  liveChatMessages?: boolean | Prisma.User$liveChatMessagesArgs<ExtArgs>
   paymentAccounts?: boolean | Prisma.User$paymentAccountsArgs<ExtArgs>
   paymentTransactionsSubmitted?: boolean | Prisma.User$paymentTransactionsSubmittedArgs<ExtArgs>
   paymentTransactionsVerified?: boolean | Prisma.User$paymentTransactionsVerifiedArgs<ExtArgs>
@@ -37650,6 +42462,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     learningCoursesCreated: Prisma.$CoursePayload<ExtArgs>[]
     learningCoursesUpdated: Prisma.$CoursePayload<ExtArgs>[]
     enrollmentsManaged: Prisma.$CourseEnrollmentPayload<ExtArgs>[]
+    courseEnrollmentsSuperAdminApproved: Prisma.$CourseEnrollmentPayload<ExtArgs>[]
+    pendingCourseEnrollmentsCreated: Prisma.$PendingCourseEnrollmentPayload<ExtArgs>[]
+    pendingCourseEnrollmentsClaimed: Prisma.$PendingCourseEnrollmentPayload<ExtArgs>[]
     certificatesIssued: Prisma.$CourseCertificatePayload<ExtArgs>[]
     reviewsModerated: Prisma.$CourseReviewPayload<ExtArgs>[]
     dashboardNotifications: Prisma.$DashboardNotificationPayload<ExtArgs>[]
@@ -37668,6 +42483,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     wellnessAssignments: Prisma.$WellnessEnrollmentPayload<ExtArgs>[]
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
     supportMessages: Prisma.$SupportMessagePayload<ExtArgs>[]
+    liveChatThreads: Prisma.$LiveChatThreadPayload<ExtArgs>[]
+    assignedLiveChats: Prisma.$LiveChatThreadPayload<ExtArgs>[]
+    liveChatMessages: Prisma.$LiveChatMessagePayload<ExtArgs>[]
     paymentAccounts: Prisma.$PaymentAccountPayload<ExtArgs>[]
     paymentTransactionsSubmitted: Prisma.$PaymentTransactionPayload<ExtArgs>[]
     paymentTransactionsVerified: Prisma.$PaymentTransactionPayload<ExtArgs>[]
@@ -38143,6 +42961,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   learningCoursesCreated<T extends Prisma.User$learningCoursesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$learningCoursesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   learningCoursesUpdated<T extends Prisma.User$learningCoursesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$learningCoursesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollmentsManaged<T extends Prisma.User$enrollmentsManagedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$enrollmentsManagedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  courseEnrollmentsSuperAdminApproved<T extends Prisma.User$courseEnrollmentsSuperAdminApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courseEnrollmentsSuperAdminApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pendingCourseEnrollmentsCreated<T extends Prisma.User$pendingCourseEnrollmentsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pendingCourseEnrollmentsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PendingCourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pendingCourseEnrollmentsClaimed<T extends Prisma.User$pendingCourseEnrollmentsClaimedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pendingCourseEnrollmentsClaimedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PendingCourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   certificatesIssued<T extends Prisma.User$certificatesIssuedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$certificatesIssuedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseCertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewsModerated<T extends Prisma.User$reviewsModeratedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsModeratedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dashboardNotifications<T extends Prisma.User$dashboardNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dashboardNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DashboardNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -38161,6 +42982,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   wellnessAssignments<T extends Prisma.User$wellnessAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportMessages<T extends Prisma.User$supportMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  liveChatThreads<T extends Prisma.User$liveChatThreadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$liveChatThreadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveChatThreadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedLiveChats<T extends Prisma.User$assignedLiveChatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedLiveChatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveChatThreadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  liveChatMessages<T extends Prisma.User$liveChatMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$liveChatMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveChatMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentAccounts<T extends Prisma.User$paymentAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentTransactionsSubmitted<T extends Prisma.User$paymentTransactionsSubmittedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentTransactionsSubmittedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentTransactionsVerified<T extends Prisma.User$paymentTransactionsVerifiedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentTransactionsVerifiedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -39567,6 +44391,78 @@ export type User$enrollmentsManagedArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * User.courseEnrollmentsSuperAdminApproved
+ */
+export type User$courseEnrollmentsSuperAdminApprovedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseEnrollment
+   */
+  select?: Prisma.CourseEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseEnrollment
+   */
+  omit?: Prisma.CourseEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.CourseEnrollmentWhereInput
+  orderBy?: Prisma.CourseEnrollmentOrderByWithRelationInput | Prisma.CourseEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.CourseEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourseEnrollmentScalarFieldEnum | Prisma.CourseEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * User.pendingCourseEnrollmentsCreated
+ */
+export type User$pendingCourseEnrollmentsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PendingCourseEnrollment
+   */
+  select?: Prisma.PendingCourseEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PendingCourseEnrollment
+   */
+  omit?: Prisma.PendingCourseEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PendingCourseEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.PendingCourseEnrollmentWhereInput
+  orderBy?: Prisma.PendingCourseEnrollmentOrderByWithRelationInput | Prisma.PendingCourseEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.PendingCourseEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PendingCourseEnrollmentScalarFieldEnum | Prisma.PendingCourseEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * User.pendingCourseEnrollmentsClaimed
+ */
+export type User$pendingCourseEnrollmentsClaimedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PendingCourseEnrollment
+   */
+  select?: Prisma.PendingCourseEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PendingCourseEnrollment
+   */
+  omit?: Prisma.PendingCourseEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PendingCourseEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.PendingCourseEnrollmentWhereInput
+  orderBy?: Prisma.PendingCourseEnrollmentOrderByWithRelationInput | Prisma.PendingCourseEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.PendingCourseEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PendingCourseEnrollmentScalarFieldEnum | Prisma.PendingCourseEnrollmentScalarFieldEnum[]
+}
+
+/**
  * User.certificatesIssued
  */
 export type User$certificatesIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -39991,6 +44887,78 @@ export type User$supportMessagesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.SupportMessageScalarFieldEnum | Prisma.SupportMessageScalarFieldEnum[]
+}
+
+/**
+ * User.liveChatThreads
+ */
+export type User$liveChatThreadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LiveChatThread
+   */
+  select?: Prisma.LiveChatThreadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LiveChatThread
+   */
+  omit?: Prisma.LiveChatThreadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LiveChatThreadInclude<ExtArgs> | null
+  where?: Prisma.LiveChatThreadWhereInput
+  orderBy?: Prisma.LiveChatThreadOrderByWithRelationInput | Prisma.LiveChatThreadOrderByWithRelationInput[]
+  cursor?: Prisma.LiveChatThreadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LiveChatThreadScalarFieldEnum | Prisma.LiveChatThreadScalarFieldEnum[]
+}
+
+/**
+ * User.assignedLiveChats
+ */
+export type User$assignedLiveChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LiveChatThread
+   */
+  select?: Prisma.LiveChatThreadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LiveChatThread
+   */
+  omit?: Prisma.LiveChatThreadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LiveChatThreadInclude<ExtArgs> | null
+  where?: Prisma.LiveChatThreadWhereInput
+  orderBy?: Prisma.LiveChatThreadOrderByWithRelationInput | Prisma.LiveChatThreadOrderByWithRelationInput[]
+  cursor?: Prisma.LiveChatThreadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LiveChatThreadScalarFieldEnum | Prisma.LiveChatThreadScalarFieldEnum[]
+}
+
+/**
+ * User.liveChatMessages
+ */
+export type User$liveChatMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LiveChatMessage
+   */
+  select?: Prisma.LiveChatMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LiveChatMessage
+   */
+  omit?: Prisma.LiveChatMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LiveChatMessageInclude<ExtArgs> | null
+  where?: Prisma.LiveChatMessageWhereInput
+  orderBy?: Prisma.LiveChatMessageOrderByWithRelationInput | Prisma.LiveChatMessageOrderByWithRelationInput[]
+  cursor?: Prisma.LiveChatMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LiveChatMessageScalarFieldEnum | Prisma.LiveChatMessageScalarFieldEnum[]
 }
 
 /**

@@ -37,9 +37,14 @@ export default async function PublicSiteControlPage({
     <>
       <PageHeader
         actions={
-          <ButtonLink href="/admin/website" variant="secondary">
-            Open website CMS
-          </ButtonLink>
+          <div className="page-header-actions">
+            <ButtonLink href="/admin/website/customize">
+              Customize texts &amp; images
+            </ButtonLink>
+            <ButtonLink href="/admin/website" variant="secondary">
+              Open website CMS
+            </ButtonLink>
+          </div>
         }
         breadcrumbs={[
           { label: "Super Admin", href: "/super-admin" },

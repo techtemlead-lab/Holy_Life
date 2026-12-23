@@ -2,8 +2,31 @@ import type { MessagingDeliveryStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { sweepMessagingAutomations } from "@/lib/messaging/automation";
 import { messagingConfig } from "@/lib/messaging/config";
-import { deliverViaConfiguredProvider } from "@/lib/messaging/providers";
+import {
+  getRuntimeEmailProviderConfig,
+  getRuntimeSmsProviderConfig,
+} from "@/lib/messaging/provider-vault";
+import {
+  deliverMessagingEmailViaSmtp,
+  deliverSmsViaProvider,
+  deliverViaConfiguredProvider,
+} from "@/lib/messaging/providers";
 import { signMessagingPayload } from "@/lib/messaging/signature";
+
+type DispatchableDelivery = {
+  id: string;
+  campaignId: string | null;
+  channel: "EMAIL" | "SMS" | "WHATSAPP";
+  purpose: "SERVICE" | "MARKETING";
+  target: string;
+  subject: string | null;
+  body: string;
+  attemptCount: number;
+  maxAttempts: number;
+  automationKind: string | null;
+  referenceType: string | null;
+  referenceId: string | null;
+};
 
 function providerUrl(): URL {
   if (!messagingConfig.webhookUrl) throw new Error("MESSAGING_WEBHOOK_URL is required when messaging webhook mode is enabled.");
@@ -107,11 +130,152 @@ async function deliverWebhook(delivery: {
   return { status, providerMessageId, providerStatus };
 }
 
-export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBatchSize) {
+async function deliverViaRuntimeProvider(delivery: DispatchableDelivery) {
+  if (delivery.channel === "SMS") {
+    const smsRuntime = await getRuntimeSmsProviderConfig();
+    if (smsRuntime.configured) {
+      return deliverSmsViaProvider(
+        { target: delivery.target, body: delivery.body, referenceId: delivery.referenceId ?? delivery.id },
+        smsRuntime.config,
+      );
+    }
+    return deliverViaConfiguredProvider(delivery);
+  }
+
+  if (delivery.channel === "EMAIL") {
+    const emailRuntime = await getRuntimeEmailProviderConfig();
+    if (emailRuntime.configured) {
+      const smtpPass = emailRuntime.password;
+      return deliverMessagingEmailViaSmtp({
+        target: delivery.target,
+        subject: delivery.subject,
+        body: delivery.body,
+        smtpOverride: {
+          host: emailRuntime.host,
+          port: emailRuntime.port,
+          secure: emailRuntime.secure,
+          user: emailRuntime.user,
+          password: smtpPass,
+          fromName: emailRuntime.fromName,
+          fromEmail: emailRuntime.fromEmail,
+          replyTo: emailRuntime.replyTo,
+          timeoutMs: emailRuntime.timeoutMs,
+        },
+      });
+    }
+    return deliverViaConfiguredProvider(delivery);
+  }
+
+  return deliverViaConfiguredProvider(delivery);
+}
+
+async function executeClaimedDelivery(
+  delivery: DispatchableDelivery,
+  useWebhook: boolean,
+): Promise<"sent" | "delivered" | "failed" | "retried"> {
+  const attempt = delivery.attemptCount + 1;
+  try {
+    const result = useWebhook
+      ? await deliverWebhook(delivery)
+      : messagingConfig.mode === "provider"
+        ? await deliverViaRuntimeProvider(delivery)
+        : await deliverViaRuntimeProvider(delivery);
+    const now = new Date();
+    await db.messagingDelivery.update({
+      where: { id: delivery.id },
+      data: {
+        status: result.status,
+        attemptCount: attempt,
+        lockedAt: null,
+        providerMessageId: result.providerMessageId,
+        providerStatus: result.providerStatus,
+        lastError: null,
+        sentAt: now,
+        deliveredAt: result.status === "DELIVERED" ? now : null,
+        failedAt: null,
+      },
+    });
+    return result.status === "DELIVERED" ? "delivered" : "sent";
+  } catch (error) {
+    const message = error instanceof Error ? error.message.slice(0, 1000) : "Messaging provider delivery failed.";
+    const terminal = attempt >= delivery.maxAttempts;
+    const status: MessagingDeliveryStatus = terminal ? "FAILED" : "QUEUED";
+    await db.messagingDelivery.update({
+      where: { id: delivery.id },
+      data: {
+        status,
+        attemptCount: attempt,
+        lockedAt: null,
+        lastError: message,
+        nextAttemptAt: terminal ? new Date() : retryAt(attempt),
+        failedAt: terminal ? new Date() : null,
+      },
+    });
+    return terminal ? "failed" : "retried";
+  }
+}
+
+export async function dispatchSingleMessagingDelivery(
+  deliveryId: string,
+): Promise<"sent" | "delivered" | "failed" | "retried" | "skipped"> {
+  const [smsRuntime, emailRuntime] = await Promise.all([
+    getRuntimeSmsProviderConfig(),
+    getRuntimeEmailProviderConfig(),
+  ]);
+  const hasRuntimeProvider =
+    messagingConfig.mode === "provider" ||
+    messagingConfig.mode === "webhook" ||
+    smsRuntime.configured ||
+    emailRuntime.configured;
+  if (!hasRuntimeProvider) return "skipped";
+
+  const delivery = await db.messagingDelivery.findFirst({
+    where: { id: deliveryId, status: "QUEUED", nextAttemptAt: { lte: new Date() } },
+    select: {
+      id: true,
+      campaignId: true,
+      channel: true,
+      purpose: true,
+      target: true,
+      subject: true,
+      body: true,
+      attemptCount: true,
+      maxAttempts: true,
+      automationKind: true,
+      referenceType: true,
+      referenceId: true,
+    },
+  });
+  if (!delivery) return "skipped";
+
   if (messagingConfig.mode === "disabled") {
+    if (delivery.channel === "SMS" && !smsRuntime.configured) return "skipped";
+    if (delivery.channel === "EMAIL" && !emailRuntime.configured) return "skipped";
+    if (delivery.channel === "WHATSAPP") return "skipped";
+  }
+
+  const claimed = await db.messagingDelivery.updateMany({
+    where: { id: delivery.id, status: "QUEUED" },
+    data: { status: "SENDING", lockedAt: new Date() },
+  });
+  if (!claimed.count) return "skipped";
+
+  const outcome = await executeClaimedDelivery(delivery, messagingConfig.mode === "webhook");
+  if (delivery.campaignId) await refreshCampaign(delivery.campaignId);
+  return outcome;
+}
+
+export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBatchSize) {
+  const [smsRuntime, emailRuntime] = await Promise.all([
+    getRuntimeSmsProviderConfig(),
+    getRuntimeEmailProviderConfig(),
+  ]);
+  const hasVaultProvider = smsRuntime.configured || emailRuntime.configured;
+
+  if (messagingConfig.mode === "disabled" && !hasVaultProvider) {
     return { disabled: true, processed: 0, sent: 0, delivered: 0, failed: 0, retried: 0 };
   }
-  if (messagingConfig.mode !== "webhook" && messagingConfig.mode !== "provider") {
+  if (messagingConfig.mode !== "disabled" && messagingConfig.mode !== "webhook" && messagingConfig.mode !== "provider") {
     throw new Error("Unsupported messaging mode.");
   }
   if (messagingConfig.mode === "webhook") {
@@ -153,6 +317,12 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
   const campaignIds = new Set<string>();
 
   for (const delivery of due) {
+    if (messagingConfig.mode === "disabled") {
+      if (delivery.channel === "SMS" && !smsRuntime.configured) continue;
+      if (delivery.channel === "EMAIL" && !emailRuntime.configured) continue;
+      if (delivery.channel === "WHATSAPP") continue;
+    }
+
     const claimed = await db.messagingDelivery.updateMany({
       where: { id: delivery.id, status: "QUEUED" },
       data: { status: "SENDING", lockedAt: new Date() },
@@ -160,46 +330,11 @@ export async function dispatchMessagingBatch(limit = messagingConfig.dispatchBat
     if (!claimed.count) continue;
     if (delivery.campaignId) campaignIds.add(delivery.campaignId);
 
-    const attempt = delivery.attemptCount + 1;
-    try {
-      const result = messagingConfig.mode === "provider"
-        ? await deliverViaConfiguredProvider(delivery)
-        : await deliverWebhook(delivery);
-      const now = new Date();
-      await db.messagingDelivery.update({
-        where: { id: delivery.id },
-        data: {
-          status: result.status,
-          attemptCount: attempt,
-          lockedAt: null,
-          providerMessageId: result.providerMessageId,
-          providerStatus: result.providerStatus,
-          lastError: null,
-          sentAt: now,
-          deliveredAt: result.status === "DELIVERED" ? now : null,
-          failedAt: null,
-        },
-      });
-      if (result.status === "DELIVERED") delivered += 1;
-      else sent += 1;
-    } catch (error) {
-      const message = error instanceof Error ? error.message.slice(0, 1000) : "Messaging provider delivery failed.";
-      const terminal = attempt >= delivery.maxAttempts;
-      const status: MessagingDeliveryStatus = terminal ? "FAILED" : "QUEUED";
-      await db.messagingDelivery.update({
-        where: { id: delivery.id },
-        data: {
-          status,
-          attemptCount: attempt,
-          lockedAt: null,
-          lastError: message,
-          nextAttemptAt: terminal ? new Date() : retryAt(attempt),
-          failedAt: terminal ? new Date() : null,
-        },
-      });
-      if (terminal) failed += 1;
-      else retried += 1;
-    }
+    const outcome = await executeClaimedDelivery(delivery, messagingConfig.mode === "webhook");
+    if (outcome === "delivered") delivered += 1;
+    else if (outcome === "sent") sent += 1;
+    else if (outcome === "failed") failed += 1;
+    else retried += 1;
   }
 
   for (const campaignId of campaignIds) await refreshCampaign(campaignId);

@@ -1055,6 +1055,23 @@ export type EnumEnrollmentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEnrollmentStatusFilter<$PrismaModel>
 }
 
+export type EnumPendingCourseEnrollmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PendingCourseEnrollmentStatus | Prisma.EnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel> | $Enums.PendingCourseEnrollmentStatus
+}
+
+export type EnumPendingCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PendingCourseEnrollmentStatus | Prisma.EnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPendingCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.PendingCourseEnrollmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel>
+}
+
 export type EnumLessonProgressStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.LessonProgressStatus | Prisma.EnumLessonProgressStatusFieldRefInput<$PrismaModel>
   in?: $Enums.LessonProgressStatus[] | Prisma.ListEnumLessonProgressStatusFieldRefInput<$PrismaModel>
@@ -1699,6 +1716,40 @@ export type EnumCashRegisterStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
+}
+
+export type EnumLiveChatStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatStatus | Prisma.EnumLiveChatStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel> | $Enums.LiveChatStatus
+}
+
+export type EnumLiveChatStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatStatus | Prisma.EnumLiveChatStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatStatusWithAggregatesFilter<$PrismaModel> | $Enums.LiveChatStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel>
+}
+
+export type EnumLiveChatSenderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatSenderType | Prisma.EnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel> | $Enums.LiveChatSenderType
+}
+
+export type EnumLiveChatSenderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatSenderType | Prisma.EnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatSenderTypeWithAggregatesFilter<$PrismaModel> | $Enums.LiveChatSenderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -2701,6 +2752,23 @@ export type NestedEnumEnrollmentStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumEnrollmentStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PendingCourseEnrollmentStatus | Prisma.EnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel> | $Enums.PendingCourseEnrollmentStatus
+}
+
+export type NestedEnumPendingCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PendingCourseEnrollmentStatus | Prisma.EnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PendingCourseEnrollmentStatus[] | Prisma.ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPendingCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.PendingCourseEnrollmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPendingCourseEnrollmentStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumLessonProgressStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.LessonProgressStatus | Prisma.EnumLessonProgressStatusFieldRefInput<$PrismaModel>
   in?: $Enums.LessonProgressStatus[] | Prisma.ListEnumLessonProgressStatusFieldRefInput<$PrismaModel>
@@ -3345,6 +3413,40 @@ export type NestedEnumCashRegisterStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCashRegisterStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLiveChatStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatStatus | Prisma.EnumLiveChatStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel> | $Enums.LiveChatStatus
+}
+
+export type NestedEnumLiveChatStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatStatus | Prisma.EnumLiveChatStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatStatus[] | Prisma.ListEnumLiveChatStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatStatusWithAggregatesFilter<$PrismaModel> | $Enums.LiveChatStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLiveChatStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLiveChatSenderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatSenderType | Prisma.EnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel> | $Enums.LiveChatSenderType
+}
+
+export type NestedEnumLiveChatSenderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LiveChatSenderType | Prisma.EnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LiveChatSenderType[] | Prisma.ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLiveChatSenderTypeWithAggregatesFilter<$PrismaModel> | $Enums.LiveChatSenderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLiveChatSenderTypeFilter<$PrismaModel>
 }
 
 

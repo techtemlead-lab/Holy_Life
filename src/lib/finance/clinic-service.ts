@@ -1458,7 +1458,7 @@ export async function getClinicFinancialReport(input?: {
         }
       : undefined;
 
-  const [verifiedTxs, expenses, doctorLedger, dueAccounts] = await Promise.all([
+  const [verifiedTxs, expenses, doctorLedger, dueAccounts, superAdminApprovedCoursesRaw, allApprovedCourseIds] = await Promise.all([
     db.paymentTransaction.findMany({
       where: {
         status: "VERIFIED",
@@ -1485,7 +1485,24 @@ export async function getClinicFinancialReport(input?: {
       orderBy: { updatedAt: "desc" },
       take: 100,
     }),
+    db.courseEnrollment.findMany({
+      where: {
+        superAdminApprovedAt: dateFilter ? { not: null, ...dateFilter } : { not: null },
+      },
+      include: {
+        user: { select: { name: true, phone: true, email: true } },
+        course: { select: { title: true, price: true, currency: true } },
+        superAdminApprovedBy: { select: { name: true } },
+      },
+      orderBy: { superAdminApprovedAt: "desc" },
+      take: 100,
+    }),
+    db.courseEnrollment.findMany({
+      where: { superAdminApprovedAt: { not: null } },
+      select: { id: true },
+    }),
   ]);
+  const approvedCourseEnrollmentIds = new Set(allApprovedCourseIds.map((row) => row.id));
 
   let grossCollected = 0;
   let totalRefunds = 0;
@@ -1549,6 +1566,14 @@ export async function getClinicFinancialReport(input?: {
   const netProfit = netRevenue - doctorPayable - totalExpenses;
 
   const dueRows = dueAccounts
+    .filter(
+      (acc) =>
+        !(
+          acc.domain === "LEARNING" &&
+          acc.referenceType === "CourseEnrollment" &&
+          approvedCourseEnrollmentIds.has(acc.referenceId)
+        ),
+    )
     .map((acc) => {
       const netPaid = Math.max(0, Number(acc.paidAmount) - Number(acc.refundedAmount));
       const outstanding = Math.max(0, Number(acc.amountDue) - netPaid);
@@ -1563,6 +1588,19 @@ export async function getClinicFinancialReport(input?: {
       };
     })
     .filter((row) => row.outstanding > 0);
+
+  const superAdminApprovedCourses = superAdminApprovedCoursesRaw.map((row) => ({
+    enrollmentId: row.id,
+    studentName: row.user.name,
+    studentContact: row.user.phone ?? row.user.email ?? "—",
+    courseTitle: row.course.title,
+    waivedAmount: Math.round(Number(row.course.price) * 100) / 100,
+    currency: row.course.currency,
+    approvedByName: row.superAdminApprovedBy?.name ?? "Super Admin",
+    reason: row.superAdminApprovalReason ?? "Approved by Super Admin",
+    approvedAt: row.superAdminApprovedAt,
+    label: "Approved by Super Admin" as const,
+  }));
 
   const totalDueOutstanding = dueRows.reduce((s, r) => s + r.outstanding, 0);
 
@@ -1595,6 +1633,7 @@ export async function getClinicFinancialReport(input?: {
     })),
     expenseByCategory: [...expenseCatMap.values()].sort((a, b) => b.amount - a.amount),
     dueAccounts: dueRows,
+    superAdminApprovedCourses,
   };
 }
 

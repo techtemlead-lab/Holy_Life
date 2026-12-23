@@ -462,6 +462,7 @@ export const ModelName = {
   CourseLesson: 'CourseLesson',
   CourseResource: 'CourseResource',
   CourseEnrollment: 'CourseEnrollment',
+  PendingCourseEnrollment: 'PendingCourseEnrollment',
   LessonProgress: 'LessonProgress',
   Quiz: 'Quiz',
   QuizQuestion: 'QuizQuestion',
@@ -495,7 +496,9 @@ export const ModelName = {
   DoctorPayout: 'DoctorPayout',
   FinanceRefundRequest: 'FinanceRefundRequest',
   ClinicExpense: 'ClinicExpense',
-  DailyCashRegister: 'DailyCashRegister'
+  DailyCashRegister: 'DailyCashRegister',
+  LiveChatThread: 'LiveChatThread',
+  LiveChatMessage: 'LiveChatMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -511,7 +514,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "operationalRun" | "user" | "role" | "permission" | "userRole" | "rolePermission" | "adminInvitation" | "adminInvitationRole" | "session" | "verificationChallenge" | "loginThrottle" | "blockedIp" | "navigationItem" | "websitePage" | "websiteSection" | "websitePageRevision" | "websiteMedia" | "storedMediaAsset" | "blogCategory" | "blogTag" | "blogPost" | "blogPostTag" | "siteSection" | "systemSetting" | "auditLog" | "medicalDepartment" | "doctorProfile" | "doctorProfileImage" | "doctorSchedule" | "doctorAvailabilityOverride" | "patientProfile" | "appointment" | "patientClinicalProfile" | "clinicalEncounter" | "patientVital" | "prescription" | "prescriptionItem" | "medicineCatalog" | "prescriptionMedicineTemplate" | "prescriptionAdviceTemplate" | "prescriptionInvestigationTemplate" | "productCategory" | "productBrand" | "product" | "productImage" | "productVariant" | "commerceCart" | "commerceCartItem" | "commerceAddress" | "shippingMethod" | "coupon" | "couponRedemption" | "commerceOrder" | "commerceOrderItem" | "stockMovement" | "orderStatusHistory" | "refundRequest" | "productReview" | "courseCategory" | "instructorProfile" | "course" | "courseModule" | "courseLesson" | "courseResource" | "courseEnrollment" | "lessonProgress" | "quiz" | "quizQuestion" | "quizOption" | "quizAttempt" | "quizAnswer" | "courseAssignment" | "assignmentSubmission" | "assignmentSubmissionFile" | "courseCertificate" | "courseReview" | "dashboardNotification" | "messagingPreference" | "messagingTemplate" | "messagingCampaign" | "messagingDelivery" | "wellnessProgram" | "wellnessMilestone" | "wellnessEnrollment" | "wellnessCheckIn" | "wellnessTransformationImage" | "supportTicket" | "supportMessage" | "savedItem" | "paymentAccount" | "paymentTransaction" | "paymentGatewayAttempt" | "doctorFeeRule" | "paymentAccountAdjustment" | "doctorCommissionRule" | "doctorPayout" | "financeRefundRequest" | "clinicExpense" | "dailyCashRegister"
+    modelProps: "operationalRun" | "user" | "role" | "permission" | "userRole" | "rolePermission" | "adminInvitation" | "adminInvitationRole" | "session" | "verificationChallenge" | "loginThrottle" | "blockedIp" | "navigationItem" | "websitePage" | "websiteSection" | "websitePageRevision" | "websiteMedia" | "storedMediaAsset" | "blogCategory" | "blogTag" | "blogPost" | "blogPostTag" | "siteSection" | "systemSetting" | "auditLog" | "medicalDepartment" | "doctorProfile" | "doctorProfileImage" | "doctorSchedule" | "doctorAvailabilityOverride" | "patientProfile" | "appointment" | "patientClinicalProfile" | "clinicalEncounter" | "patientVital" | "prescription" | "prescriptionItem" | "medicineCatalog" | "prescriptionMedicineTemplate" | "prescriptionAdviceTemplate" | "prescriptionInvestigationTemplate" | "productCategory" | "productBrand" | "product" | "productImage" | "productVariant" | "commerceCart" | "commerceCartItem" | "commerceAddress" | "shippingMethod" | "coupon" | "couponRedemption" | "commerceOrder" | "commerceOrderItem" | "stockMovement" | "orderStatusHistory" | "refundRequest" | "productReview" | "courseCategory" | "instructorProfile" | "course" | "courseModule" | "courseLesson" | "courseResource" | "courseEnrollment" | "pendingCourseEnrollment" | "lessonProgress" | "quiz" | "quizQuestion" | "quizOption" | "quizAttempt" | "quizAnswer" | "courseAssignment" | "assignmentSubmission" | "assignmentSubmissionFile" | "courseCertificate" | "courseReview" | "dashboardNotification" | "messagingPreference" | "messagingTemplate" | "messagingCampaign" | "messagingDelivery" | "wellnessProgram" | "wellnessMilestone" | "wellnessEnrollment" | "wellnessCheckIn" | "wellnessTransformationImage" | "supportTicket" | "supportMessage" | "savedItem" | "paymentAccount" | "paymentTransaction" | "paymentGatewayAttempt" | "doctorFeeRule" | "paymentAccountAdjustment" | "doctorCommissionRule" | "doctorPayout" | "financeRefundRequest" | "clinicExpense" | "dailyCashRegister" | "liveChatThread" | "liveChatMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5325,6 +5328,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PendingCourseEnrollment: {
+      payload: Prisma.$PendingCourseEnrollmentPayload<ExtArgs>
+      fields: Prisma.PendingCourseEnrollmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PendingCourseEnrollmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PendingCourseEnrollmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        findFirst: {
+          args: Prisma.PendingCourseEnrollmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PendingCourseEnrollmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        findMany: {
+          args: Prisma.PendingCourseEnrollmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>[]
+        }
+        create: {
+          args: Prisma.PendingCourseEnrollmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        createMany: {
+          args: Prisma.PendingCourseEnrollmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PendingCourseEnrollmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>[]
+        }
+        delete: {
+          args: Prisma.PendingCourseEnrollmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        update: {
+          args: Prisma.PendingCourseEnrollmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.PendingCourseEnrollmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PendingCourseEnrollmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PendingCourseEnrollmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.PendingCourseEnrollmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingCourseEnrollmentPayload>
+        }
+        aggregate: {
+          args: Prisma.PendingCourseEnrollmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePendingCourseEnrollment>
+        }
+        groupBy: {
+          args: Prisma.PendingCourseEnrollmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingCourseEnrollmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PendingCourseEnrollmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PendingCourseEnrollmentCountAggregateOutputType> | number
+        }
+      }
+    }
     LessonProgress: {
       payload: Prisma.$LessonProgressPayload<ExtArgs>
       fields: Prisma.LessonProgressFieldRefs
@@ -7841,6 +7918,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LiveChatThread: {
+      payload: Prisma.$LiveChatThreadPayload<ExtArgs>
+      fields: Prisma.LiveChatThreadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LiveChatThreadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LiveChatThreadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        findFirst: {
+          args: Prisma.LiveChatThreadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LiveChatThreadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        findMany: {
+          args: Prisma.LiveChatThreadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>[]
+        }
+        create: {
+          args: Prisma.LiveChatThreadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        createMany: {
+          args: Prisma.LiveChatThreadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LiveChatThreadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>[]
+        }
+        delete: {
+          args: Prisma.LiveChatThreadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        update: {
+          args: Prisma.LiveChatThreadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        deleteMany: {
+          args: Prisma.LiveChatThreadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LiveChatThreadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LiveChatThreadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>[]
+        }
+        upsert: {
+          args: Prisma.LiveChatThreadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatThreadPayload>
+        }
+        aggregate: {
+          args: Prisma.LiveChatThreadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLiveChatThread>
+        }
+        groupBy: {
+          args: Prisma.LiveChatThreadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveChatThreadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LiveChatThreadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveChatThreadCountAggregateOutputType> | number
+        }
+      }
+    }
+    LiveChatMessage: {
+      payload: Prisma.$LiveChatMessagePayload<ExtArgs>
+      fields: Prisma.LiveChatMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LiveChatMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LiveChatMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.LiveChatMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LiveChatMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        findMany: {
+          args: Prisma.LiveChatMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>[]
+        }
+        create: {
+          args: Prisma.LiveChatMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        createMany: {
+          args: Prisma.LiveChatMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LiveChatMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.LiveChatMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        update: {
+          args: Prisma.LiveChatMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.LiveChatMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LiveChatMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LiveChatMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.LiveChatMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveChatMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.LiveChatMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLiveChatMessage>
+        }
+        groupBy: {
+          args: Prisma.LiveChatMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveChatMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LiveChatMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveChatMessageCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -9078,12 +9303,34 @@ export const CourseEnrollmentScalarFieldEnum = {
   completedAt: 'completedAt',
   expiresAt: 'expiresAt',
   managedById: 'managedById',
+  superAdminApprovedAt: 'superAdminApprovedAt',
+  superAdminApprovedById: 'superAdminApprovedById',
+  superAdminApprovalReason: 'superAdminApprovalReason',
   note: 'note',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
+
+
+export const PendingCourseEnrollmentScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  email: 'email',
+  studentName: 'studentName',
+  status: 'status',
+  approveWithoutPayment: 'approveWithoutPayment',
+  approvalReason: 'approvalReason',
+  createdById: 'createdById',
+  claimedByUserId: 'claimedByUserId',
+  claimedEnrollmentId: 'claimedEnrollmentId',
+  claimedAt: 'claimedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PendingCourseEnrollmentScalarFieldEnum = (typeof PendingCourseEnrollmentScalarFieldEnum)[keyof typeof PendingCourseEnrollmentScalarFieldEnum]
 
 
 export const LessonProgressScalarFieldEnum = {
@@ -9755,6 +10002,48 @@ export const DailyCashRegisterScalarFieldEnum = {
 } as const
 
 export type DailyCashRegisterScalarFieldEnum = (typeof DailyCashRegisterScalarFieldEnum)[keyof typeof DailyCashRegisterScalarFieldEnum]
+
+
+export const LiveChatThreadScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  userId: 'userId',
+  guestTokenHash: 'guestTokenHash',
+  visitorName: 'visitorName',
+  visitorPhone: 'visitorPhone',
+  visitorEmail: 'visitorEmail',
+  visitorIp: 'visitorIp',
+  visitorUserAgent: 'visitorUserAgent',
+  department: 'department',
+  subject: 'subject',
+  status: 'status',
+  assignedStaffId: 'assignedStaffId',
+  customerUnreadCount: 'customerUnreadCount',
+  staffUnreadCount: 'staffUnreadCount',
+  lastMessagePreview: 'lastMessagePreview',
+  lastMessageAt: 'lastMessageAt',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LiveChatThreadScalarFieldEnum = (typeof LiveChatThreadScalarFieldEnum)[keyof typeof LiveChatThreadScalarFieldEnum]
+
+
+export const LiveChatMessageScalarFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  senderType: 'senderType',
+  senderUserId: 'senderUserId',
+  senderName: 'senderName',
+  body: 'body',
+  attachmentUrl: 'attachmentUrl',
+  readByCustomerAt: 'readByCustomerAt',
+  readByStaffAt: 'readByStaffAt',
+  createdAt: 'createdAt'
+} as const
+
+export type LiveChatMessageScalarFieldEnum = (typeof LiveChatMessageScalarFieldEnum)[keyof typeof LiveChatMessageScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -10435,6 +10724,20 @@ export type ListEnumEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'PendingCourseEnrollmentStatus'
+ */
+export type EnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PendingCourseEnrollmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PendingCourseEnrollmentStatus[]'
+ */
+export type ListEnumPendingCourseEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PendingCourseEnrollmentStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'LessonProgressStatus'
  */
 export type EnumLessonProgressStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LessonProgressStatus'>
@@ -10953,6 +11256,34 @@ export type ListEnumCashRegisterStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'LiveChatStatus'
+ */
+export type EnumLiveChatStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LiveChatStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LiveChatStatus[]'
+ */
+export type ListEnumLiveChatStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LiveChatStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LiveChatSenderType'
+ */
+export type EnumLiveChatSenderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LiveChatSenderType'>
+    
+
+
+/**
+ * Reference to a field of type 'LiveChatSenderType[]'
+ */
+export type ListEnumLiveChatSenderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LiveChatSenderType[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -11181,6 +11512,7 @@ export type GlobalOmitConfig = {
   courseLesson?: Prisma.CourseLessonOmit
   courseResource?: Prisma.CourseResourceOmit
   courseEnrollment?: Prisma.CourseEnrollmentOmit
+  pendingCourseEnrollment?: Prisma.PendingCourseEnrollmentOmit
   lessonProgress?: Prisma.LessonProgressOmit
   quiz?: Prisma.QuizOmit
   quizQuestion?: Prisma.QuizQuestionOmit
@@ -11215,6 +11547,8 @@ export type GlobalOmitConfig = {
   financeRefundRequest?: Prisma.FinanceRefundRequestOmit
   clinicExpense?: Prisma.ClinicExpenseOmit
   dailyCashRegister?: Prisma.DailyCashRegisterOmit
+  liveChatThread?: Prisma.LiveChatThreadOmit
+  liveChatMessage?: Prisma.LiveChatMessageOmit
 }
 
 /* Types for Logging */

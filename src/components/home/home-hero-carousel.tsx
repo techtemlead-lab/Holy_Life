@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import type { HeroSlideItem } from "@/lib/cms/site-content";
+import { pickLocalized } from "@/lib/cms/site-content";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +18,7 @@ type HomeHeroCarouselProps = {
   primaryHref: string;
   secondaryLabel: string;
   secondaryHref: string;
+  slides?: HeroSlideItem[];
 };
 
 export function HomeHeroCarousel({
@@ -27,24 +30,13 @@ export function HomeHeroCarousel({
   primaryHref,
   secondaryLabel,
   secondaryHref,
+  slides: customSlides,
 }: HomeHeroCarouselProps) {
   const isBn = locale === "bn";
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const slideCount = 3;
 
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slideCount);
-    }, 8000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const goPrev = () => setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
-  const goNext = () => setActiveIndex((prev) => (prev + 1) % slideCount);
-
-  const slides = [
+  const defaultSlides = [
     {
       num: "01",
       tabLabel: isBn ? "চিকিৎসক পরামর্শ" : "Consultations",
@@ -144,6 +136,44 @@ export function HomeHeroCarousel({
     },
   ];
 
+  const slides =
+    customSlides && customSlides.length > 0
+      ? customSlides.map((slide) => ({
+          num: slide.num,
+          tabLabel: pickLocalized(locale, slide.tabLabel),
+          kicker: pickLocalized(locale, slide.kicker),
+          badgeText: pickLocalized(locale, slide.badgeText),
+          heading: pickLocalized(locale, slide.heading, title),
+          lead: pickLocalized(locale, slide.lead, description),
+          primaryText: pickLocalized(locale, slide.primaryText, primaryLabel),
+          primaryLink: slide.primaryLink || primaryHref,
+          secondaryText: pickLocalized(locale, slide.secondaryText),
+          secondaryLink: slide.secondaryLink || secondaryHref,
+          image: slide.image || "/home-hero-clinic.jpg",
+          imageAlt: pickLocalized(locale, slide.imageAlt),
+          imagePosition: slide.imagePosition || "center center",
+          caption: pickLocalized(locale, slide.caption),
+          facts: slide.facts.map((fact) => ({
+            title: pickLocalized(locale, fact.title),
+            desc: pickLocalized(locale, fact.desc),
+          })),
+        }))
+      : defaultSlides;
+
+  const slideCount = Math.max(1, slides.length);
+  const safeActiveIndex = activeIndex % slideCount;
+
+  useEffect(() => {
+    if (paused || slideCount <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slideCount);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [paused, slideCount]);
+
+  const goPrev = () => setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  const goNext = () => setActiveIndex((prev) => (prev + 1) % slideCount);
+
   return (
     <section
       aria-label={isBn ? "প্রধান প্রচার ব্যানার" : "Featured platform highlights"}
@@ -155,7 +185,7 @@ export function HomeHeroCarousel({
       <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="relative">
           {slides.map((slide, idx) => {
-            const isActive = activeIndex === idx;
+            const isActive = safeActiveIndex === idx;
             return (
               <div
                 aria-hidden={!isActive}
@@ -269,7 +299,7 @@ export function HomeHeroCarousel({
             role="tablist"
           >
             {slides.map((slide, idx) => {
-              const active = activeIndex === idx;
+              const active = safeActiveIndex === idx;
               return (
                 <button
                   aria-selected={active}

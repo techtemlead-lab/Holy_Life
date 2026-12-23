@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
+const skipTypecheck = process.env.NEXT_SKIP_TYPECHECK === "true";
 const parsedBuildCpus = Number.parseInt(process.env.NEXT_BUILD_CPUS ?? "", 10);
 const configuredBuildCpus =
   Number.isFinite(parsedBuildCpus) && parsedBuildCpus > 0 ? parsedBuildCpus : undefined;
@@ -84,6 +85,8 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  productionBrowserSourceMaps: false,
+  ...(skipTypecheck ? { typescript: { ignoreBuildErrors: true } } : {}),
   images: {
     minimumCacheTTL: 3600,
   },

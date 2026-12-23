@@ -5,6 +5,8 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { formatDisplayTime } from "@/lib/appointments/time";
 import { formatMoney } from "@/lib/commerce/money";
 import { getWebsiteBranding } from "@/lib/cms/queries";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { isPlaceholderOrAgencyPhone } from "@/lib/launch/status";
@@ -59,9 +61,10 @@ const CARE_PILLARS: Array<{
 ];
 
 export default async function AboutDrKawsarAhmedPage() {
-  const [{ locale }, branding, doctor] = await Promise.all([
+  const [{ locale }, branding, siteContent, doctor] = await Promise.all([
     getUiPreferences(),
     getWebsiteBranding(),
+    getWebsiteContent(),
     db.doctorProfile
       .findFirst({
         where: { OR: [{ slug: "dr-kawsar-ahmed" }, { code: "DOC-0001" }] },
@@ -77,19 +80,23 @@ export default async function AboutDrKawsarAhmedPage() {
   ]);
 
   const isBn = locale === "bn";
-  const name = isBn ? doctor?.nameBn || "ডা. কাওসার আহমেদ" : doctor?.name || "Dr. Kawsar Ahmed";
+  const founderTitleOverride = pickLocalized(locale, siteContent.pageHeaders.founderTitle);
+  const founderBioOverride = pickLocalized(locale, siteContent.pageHeaders.founderBio);
+  const founderRoleLabel = pickLocalized(locale, siteContent.pageHeaders.founderRole, isBn ? "প্রতিষ্ঠাতা ও সিইও" : "Founder & CEO");
+  const founderImageSrc = siteContent.pageHeaders.founderImage || doctor?.imageUrl || "";
+  const name = founderTitleOverride || (isBn ? doctor?.nameBn || "ডা. কাওসার আহমেদ" : doctor?.name || "Dr. Kawsar Ahmed");
   const qualifications = isBn
     ? doctor?.qualificationsBn || doctor?.qualifications || "এমবিবিএস, লাইফস্টাইল মেডিসিন ও প্রিভেন্টিভ কেয়ার বিশেষজ্ঞ"
     : doctor?.qualifications || "MBBS, Preventive Healthcare & Lifestyle Medicine";
   const specialization = isBn
     ? doctor?.specializationBn || doctor?.specialization || "প্রিভেন্টিভ হেলথকেয়ার, মেটাবলিক ও ওয়েলনেস মেডিসিন"
     : doctor?.specialization || "Preventive Healthcare, Lifestyle Medicine & Integrated Wellness";
-  const bio = isBn
+  const bio = founderBioOverride || (isBn
     ? doctor?.bioBn ||
       doctor?.bio ||
       "ডা. কাওসার আহমেদ Holy Life-এর প্রতিষ্ঠাতা ও প্রধান নির্বাহী কর্মকর্তা। প্রতিরোধমূলক স্বাস্থ্যসেবা, জীবনধারা পরিবর্তন, পুষ্টি, নিয়মিত ব্যায়াম এবং আধুনিক চিকিৎসাবিজ্ঞানের সমন্বয়ে দীর্ঘমেয়াদী সুস্থতা গড়ে তোলাই তাঁর লক্ষ্য।"
     : doctor?.bio ||
-      "Dr. Kawsar Ahmed is the Founder & CEO of Holy Life, dedicated to reducing lifestyle-related chronic diseases through early prevention, evidence-based holistic care, personalized nutrition, movement coaching, and continuous medical follow-up.";
+      "Dr. Kawsar Ahmed is the Founder & CEO of Holy Life, dedicated to reducing lifestyle-related chronic diseases through early prevention, evidence-based holistic care, personalized nutrition, movement coaching, and continuous medical follow-up.");
   const chamber = isBn
     ? doctor?.locationBn || doctor?.location || branding.address
     : doctor?.location || branding.address;
@@ -134,9 +141,9 @@ export default async function AboutDrKawsarAhmedPage() {
             {/* Portrait Frame */}
             <div className="mx-auto w-full max-w-[260px] lg:mx-0">
               <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-b from-emerald-600 to-teal-800 shadow-lg dark:border-emerald-900">
-                {doctor?.imageUrl ? (
+                {founderImageSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img alt={name} className="h-full w-full object-cover object-top" src={doctor.imageUrl} />
+                  <img alt={name} className="h-full w-full object-cover object-top" src={founderImageSrc} />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-white">
                     <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-white/40 bg-white/15 text-3xl font-bold tracking-tight">
@@ -144,7 +151,7 @@ export default async function AboutDrKawsarAhmedPage() {
                     </div>
                     <strong className="text-lg font-bold">{name}</strong>
                     <span className="mt-1 text-xs text-emerald-100">
-                      {isBn ? "প্রতিষ্ঠাতা ও সিইও" : "Founder & CEO"}
+                      {founderRoleLabel}
                     </span>
                   </div>
                 )}

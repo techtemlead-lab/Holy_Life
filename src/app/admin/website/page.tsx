@@ -20,7 +20,7 @@ export default async function WebsiteCmsPage({ searchParams }: { searchParams: P
         title="Website content management"
         description="Create pages, edit structured sections, manage public navigation, preview drafts, publish safely, and restore previous revisions."
         breadcrumbs={[{ label: "Admin", href: "/admin" }, { label: "Website" }]}
-        actions={<div className="page-header-actions"><ButtonLink href="/admin/blog" variant="secondary">Open Blog department</ButtonLink><ButtonLink href="/admin/website/media" variant="secondary">Media library</ButtonLink><ButtonLink href="/admin/website/settings" variant="secondary">Brand settings</ButtonLink><ButtonLink href="/admin/website/pages/create">Create page</ButtonLink></div>}
+        actions={<div className="page-header-actions"><ButtonLink href="/admin/website/customize">Customize texts &amp; images</ButtonLink><ButtonLink href="/admin/blog" variant="secondary">Open Blog department</ButtonLink><ButtonLink href="/admin/website/media" variant="secondary">Media library</ButtonLink><ButtonLink href="/admin/website/settings" variant="secondary">Brand settings</ButtonLink><ButtonLink href="/admin/website/pages/create" variant="secondary">Create page</ButtonLink></div>}
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}

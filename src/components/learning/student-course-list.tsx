@@ -210,7 +210,17 @@ export async function StudentCourseList({
                     </div>
 
                     <div className="mt-auto space-y-3 pt-1">
-                      {item.paymentAccess.allowed ? (
+                      {item.paymentAccess.approvedBySuperAdmin ? (
+                        <div className="space-y-1.5">
+                          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900">
+                            <span>{isBn ? "সুপার অ্যাডমিন কর্তৃক অনুমোদিত" : "Approved by Super Admin"}</span>
+                          </div>
+                          <ProgressBar
+                            label={isBn ? "কোর্সের অগ্রগতি" : "Course progress"}
+                            value={item.progressPercent}
+                          />
+                        </div>
+                      ) : item.paymentAccess.allowed ? (
                         <ProgressBar
                           label={isBn ? "কোর্সের অগ্রগতি" : "Course progress"}
                           value={item.progressPercent}

@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { BookOpen, Info, Mail, ShieldCheck, UserCheck, UserPlus } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ManagementModeTabs,
   ManagementSearch,
@@ -14,8 +17,8 @@ export const dynamic = "force-dynamic";
 
 const TEAL_BUTTON_STYLE = {
   color: "#ffffff",
-  backgroundColor: "#0f766e",
-  borderColor: "#0f766e",
+  backgroundColor: "#0C2E28",
+  borderColor: "#0C2E28",
 } as const;
 
 export default async function Page({
@@ -29,9 +32,14 @@ export default async function Page({
     status?: string;
     courseId?: string;
     progress?: string;
+    payment?: string;
   }>;
 }) {
-  await requirePermission("learning.enrollments.enrollment.view", "/admin/learning/enrollments");
+  const session = await requirePermission(
+    "learning.enrollments.enrollment.view",
+    "/admin/learning/enrollments",
+  );
+  const isSuperAdmin = session.user.isSuperAdmin;
   const query = await searchParams;
   const mode = query.view === "add" || Boolean(query.error) ? "add" : "data";
   const q = (query.q ?? "").trim().slice(0, 120);
@@ -40,8 +48,13 @@ export default async function Page({
   const progress = ["NOT_STARTED", "IN_PROGRESS", "COMPLETE"].includes(query.progress ?? "")
     ? query.progress ?? ""
     : "";
+  const paymentFilter = ["PAID", "UNPAID", "SUPER_ADMIN_APPROVED", "FREE"].includes(
+    query.payment ?? "",
+  )
+    ? query.payment ?? ""
+    : "";
 
-  const [rawEnrollments, courses, users] = await Promise.all([
+  const [rawEnrollments, pendingEnrollments, courses, users] = await Promise.all([
     mode === "data"
       ? db.courseEnrollment.findMany({
           where: q
@@ -58,9 +71,21 @@ export default async function Page({
             course: true,
             user: { select: { name: true, email: true, phone: true } },
             certificate: true,
+            superAdminApprovedBy: { select: { name: true } },
           },
           orderBy: { updatedAt: "desc" },
           take: 200,
+        })
+      : Promise.resolve([]),
+    mode === "data"
+      ? db.pendingCourseEnrollment.findMany({
+          where: { status: "PENDING" },
+          include: {
+            course: { select: { title: true, price: true, currency: true } },
+            createdBy: { select: { name: true } },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 100,
         })
       : Promise.resolve([]),
     db.course.findMany({
@@ -78,22 +103,37 @@ export default async function Page({
       : Promise.resolve([]),
   ]);
 
-  const enrollments = rawEnrollments.filter(
-    (item) =>
+  const paymentAccess =
+    mode === "data" ? await getCourseEnrollmentPaymentAccessMap(rawEnrollments) : new Map();
+
+  const enrollments = rawEnrollments.filter((item) => {
+    const payment = paymentAccess.get(item.id);
+    const matchesPayment =
+      !paymentFilter ||
+      (paymentFilter === "SUPER_ADMIN_APPROVED"
+        ? Boolean(payment?.approvedBySuperAdmin)
+        : paymentFilter === "FREE"
+          ? !payment?.requiresPayment
+          : paymentFilter === "PAID"
+            ? Boolean(payment?.requiresPayment && payment?.allowed && !payment?.approvedBySuperAdmin)
+            : Boolean(payment?.requiresPayment && !payment?.allowed));
+
+    return (
       (!status || item.status === status) &&
       (!courseId || item.courseId === courseId) &&
+      matchesPayment &&
       (!progress ||
         (progress === "NOT_STARTED"
           ? item.progressPercent === 0
           : progress === "COMPLETE"
             ? item.progressPercent >= 100
-            : item.progressPercent > 0 && item.progressPercent < 100)),
-  );
-  const paymentAccess =
-    mode === "data" ? await getCourseEnrollmentPaymentAccessMap(enrollments) : new Map();
+            : item.progressPercent > 0 && item.progressPercent < 100))
+    );
+  });
 
   const activeCount = rawEnrollments.filter((e) => e.status === "ACTIVE").length;
   const completedCount = rawEnrollments.filter((e) => e.status === "COMPLETED").length;
+  const superAdminApprovedCount = rawEnrollments.filter((e) => Boolean(e.superAdminApprovedAt)).length;
   const avgProgress = rawEnrollments.length
     ? Math.round(rawEnrollments.reduce((sum, e) => sum + e.progressPercent, 0) / rawEnrollments.length)
     : 0;
@@ -103,7 +143,7 @@ export default async function Page({
       <PageHeader
         eyebrow="Learning"
         title="Enrollments"
-        description="Enroll students, monitor payment access and progress bars, issue certificates, or manage active enrollment status."
+        description="Enroll students, monitor payment access, approve unpaid enrollments (Super Admin only), issue certificates, or manage enrollment status."
       />
       <ManagementModeTabs
         addLabel="Add enrollment"
@@ -117,11 +157,88 @@ export default async function Page({
       {mode === "data" ? (
         <>
           <div className="metric-grid">
-            <MetricCard icon="users" label="Total enrollments" value={String(rawEnrollments.length)} helper="Loaded records" tone="learning" />
+            <MetricCard
+              icon="users"
+              label="Total enrollments"
+              value={String(rawEnrollments.length)}
+              helper={`${superAdminApprovedCount} Approved by Super Admin`}
+              tone="learning"
+            />
             <MetricCard icon="activity" label="Active learners" value={String(activeCount)} helper="Currently enrolled" tone="neutral" />
             <MetricCard icon="check" label="Completed" value={String(completedCount)} helper="Eligible for certificate" tone="success" />
             <MetricCard icon="clipboard" label="Average progress" value={`${avgProgress}%`} helper="Across view" tone="warning" />
           </div>
+
+          {pendingEnrollments.length > 0 ? (
+            <SectionCard
+              description="These courses will automatically appear when the student registers or signs in with the matching email."
+              title="Pending email enrollments"
+            >
+              <div className="overflow-x-auto rounded-xl border border-border">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3">Email</th>
+                      <th className="px-4 py-3">Student name</th>
+                      <th className="px-4 py-3">Course</th>
+                      <th className="px-4 py-3">Access rule</th>
+                      <th className="px-4 py-3">Added by</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/70 bg-card">
+                    {pendingEnrollments.map((item) => {
+                      const isPaid = Number(item.course.price) > 0;
+                      return (
+                        <tr className="transition-colors hover:bg-secondary/25" key={item.id}>
+                          <td className="px-4 py-3 text-xs font-semibold text-foreground">{item.email}</td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">{item.studentName ?? "—"}</td>
+                          <td className="px-4 py-3 text-xs font-medium text-foreground">{item.course.title}</td>
+                          <td className="px-4 py-3">
+                            {item.approveWithoutPayment ? (
+                              <div className="space-y-0.5">
+                                <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
+                                {item.approvalReason ? (
+                                  <span className="block text-[11px] text-muted-foreground">{item.approvalReason}</span>
+                                ) : null}
+                              </div>
+                            ) : isPaid ? (
+                              <StatusBadge tone="warning">Payment required on signup</StatusBadge>
+                            ) : (
+                              <StatusBadge tone="neutral">Free</StatusBadge>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground">{item.createdBy?.name ?? "Admin"}</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                            {item.createdAt.toLocaleDateString("en-GB", {
+                              timeZone: "Asia/Dhaka",
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <form
+                              action={`/api/admin/learning/enrollments/pending/${item.id}/cancel`}
+                              method="post"
+                            >
+                              <button
+                                className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100"
+                                type="submit"
+                              >
+                                Cancel
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </SectionCard>
+          ) : null}
 
           <SectionCard
             title="Enrollment data"
@@ -129,8 +246,8 @@ export default async function Page({
           >
             <ManagementSearch
               action="/admin/learning/enrollments"
-              filterCount={3}
-              hasActiveFilters={Boolean(status || courseId || progress)}
+              filterCount={4}
+              hasActiveFilters={Boolean(status || courseId || progress || paymentFilter)}
               placeholder="Search student, email, phone or course"
               query={q}
               resultLabel={`${enrollments.length} shown`}
@@ -141,6 +258,13 @@ export default async function Page({
                 <option value="COMPLETED">Completed</option>
                 <option value="SUSPENDED">Suspended</option>
                 <option value="CANCELLED">Cancelled</option>
+              </select>
+              <select aria-label="Filter enrollments by payment" className="management-filter-control" defaultValue={paymentFilter} name="payment">
+                <option value="">All payment types</option>
+                <option value="PAID">Paid</option>
+                <option value="UNPAID">Unpaid / Due</option>
+                <option value="SUPER_ADMIN_APPROVED">Approved by Super Admin</option>
+                <option value="FREE">Free</option>
               </select>
               <select aria-label="Filter enrollments by course" className="management-filter-control" defaultValue={courseId} name="courseId">
                 <option value="">All courses</option>
@@ -190,7 +314,14 @@ export default async function Page({
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          {payment?.requiresPayment ? (
+                          {payment?.approvedBySuperAdmin ? (
+                            <div className="space-y-1">
+                              <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
+                              <span className="block text-[11px] text-muted-foreground">
+                                By {payment.approvedByName} · {payment.approvalReason}
+                              </span>
+                            </div>
+                          ) : payment?.requiresPayment ? (
                             <div className="space-y-1">
                               <StatusBadge tone={payment.allowed ? "success" : "warning"}>
                                 {payment.status ?? "PAYMENT REQUIRED"}
@@ -225,20 +356,67 @@ export default async function Page({
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          {item.status === "COMPLETED" ? (
-                            <span className="text-[11px] text-muted-foreground">History locked</span>
-                          ) : (
-                            <form action={`/api/admin/learning/enrollments/${item.id}`} className="flex items-center gap-1.5" method="post">
-                              <select className="h-8 rounded-lg border border-border bg-card px-2 text-xs" defaultValue={item.status} name="status">
-                                <option value="ACTIVE">Active</option>
-                                <option value="SUSPENDED">Suspended</option>
-                                <option value="CANCELLED">Cancelled</option>
-                              </select>
-                              <button className="h-8 rounded-lg border border-border bg-secondary px-2.5 text-xs font-medium hover:bg-secondary/80" type="submit">
-                                Update
-                              </button>
-                            </form>
-                          )}
+                          <div className="flex flex-col gap-2">
+                            {item.status === "COMPLETED" ? (
+                              <span className="text-[11px] text-muted-foreground">History locked</span>
+                            ) : (
+                              <form action={`/api/admin/learning/enrollments/${item.id}`} className="flex items-center gap-1.5" method="post">
+                                <select className="h-8 rounded-lg border border-border bg-card px-2 text-xs" defaultValue={item.status} name="status">
+                                  <option value="ACTIVE">Active</option>
+                                  <option value="SUSPENDED">Suspended</option>
+                                  <option value="CANCELLED">Cancelled</option>
+                                </select>
+                                <button className="h-8 rounded-lg border border-border bg-secondary px-2.5 !text-xs !font-medium hover:bg-secondary/80" type="submit">
+                                  Update
+                                </button>
+                              </form>
+                            )}
+
+                            {isSuperAdmin && payment?.requiresPayment && !payment.allowed ? (
+                              <details className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2">
+                                <summary className="cursor-pointer list-none text-xs font-semibold text-emerald-900">
+                                  Approve (Super Admin)
+                                </summary>
+                                <form
+                                  action={`/api/admin/learning/enrollments/${item.id}/super-admin-approve`}
+                                  className="mt-2 space-y-2"
+                                  method="post"
+                                >
+                                  <input name="action" type="hidden" value="approve" />
+                                  <input name="returnTo" type="hidden" value="/admin/learning/enrollments" />
+                                  <input
+                                    className="h-8 w-full min-w-[200px] rounded-md border border-border bg-white px-2.5 text-xs"
+                                    maxLength={300}
+                                    name="reason"
+                                    placeholder="Reason (e.g. Scholarship, VIP, Offline adjustment)"
+                                  />
+                                  <button
+                                    className="inline-flex h-8 w-full items-center justify-center rounded-md px-3 !text-xs !font-semibold !text-white shadow-xs hover:opacity-95"
+                                    style={TEAL_BUTTON_STYLE}
+                                    type="submit"
+                                  >
+                                    Confirm approval
+                                  </button>
+                                </form>
+                              </details>
+                            ) : null}
+
+                            {isSuperAdmin && payment?.approvedBySuperAdmin && item.status !== "COMPLETED" ? (
+                              <form
+                                action={`/api/admin/learning/enrollments/${item.id}/super-admin-approve`}
+                                method="post"
+                              >
+                                <input name="action" type="hidden" value="revoke" />
+                                <input name="returnTo" type="hidden" value="/admin/learning/enrollments" />
+                                <button
+                                  className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100"
+                                  type="submit"
+                                >
+                                  Revoke approval
+                                </button>
+                              </form>
+                            ) : null}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -256,45 +434,281 @@ export default async function Page({
           </SectionCard>
         </>
       ) : (
-        <SectionCard
-          title="Add enrollment"
-          description="Admin enrollment creates the same learning record and paid-course finance account used by self-enrollment."
-        >
-          <form action="/api/admin/learning/enrollments" className="panel-form" method="post">
-            <div className="form-grid two">
-              <label>
-                Course
-                <select name="courseId" required>
-                  <option value="">Choose course</option>
-                  {courses.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.title}
-                      {Number(item.price) > 0 ? ` · ${item.currency} ${Number(item.price).toFixed(2)}` : " · Free"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Student
-                <select name="userId" required>
-                  <option value="">Choose student</option>
-                  {users.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} · {item.email ?? item.phone}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <button
-              className="inline-flex h-10 items-center justify-center rounded-xl border px-6 text-sm font-semibold shadow-xs hover:opacity-95"
-              style={TEAL_BUTTON_STYLE}
-              type="submit"
-            >
-              Enroll
-            </button>
-          </form>
-        </SectionCard>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <Card className="overflow-hidden border-border/80 bg-card shadow-xs xl:col-span-8">
+            <CardHeader className="border-b border-border/60 bg-muted/25 px-6 py-4">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900 text-white shadow-xs">
+                  <UserPlus className="h-5 w-5" />
+                </span>
+                <div>
+                  <CardTitle className="text-base font-bold text-foreground">Enroll a student</CardTitle>
+                  <CardDescription className="mt-0.5 text-xs">
+                    Assign a course to an existing learner or pre-enroll a new student by email. Paid courses sync with the learning finance ledger automatically.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-6">
+              <form action="/api/admin/learning/enrollments" className="space-y-6" method="post">
+                {/* Step 1: Course */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-900 text-[10px] font-bold text-white">
+                      1
+                    </span>
+                    <label
+                      className="text-sm font-semibold text-foreground"
+                      htmlFor="enroll-course-id"
+                    >
+                      Select course
+                    </label>
+                  </div>
+                  <select
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                    id="enroll-course-id"
+                    name="courseId"
+                    required
+                  >
+                    <option value="">Choose a course…</option>
+                    {courses.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                        {Number(item.price) > 0
+                          ? ` · ${item.currency} ${Number(item.price).toFixed(2)}`
+                          : " · Free"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Step 2: Student */}
+                <div className="space-y-3.5 border-t border-border/60 pt-5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-900 text-[10px] font-bold text-white">
+                      2
+                    </span>
+                    <label
+                      className="text-sm font-semibold text-foreground"
+                      htmlFor="enroll-user-id"
+                    >
+                      Choose student
+                    </label>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-medium text-muted-foreground">
+                      Existing student (optional)
+                    </span>
+                    <select
+                      className="h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                      id="enroll-user-id"
+                      name="userId"
+                    >
+                      <option value="">Select an existing account…</option>
+                      {users.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name} · {item.email ?? item.phone}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-3 py-0.5">
+                    <div className="h-px flex-1 bg-border/80" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      or
+                    </span>
+                    <div className="h-px flex-1 bg-border/80" />
+                  </div>
+
+                  <div className="space-y-3.5 rounded-xl border border-border bg-muted/25 p-4">
+                    <div className="flex items-start gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-800">
+                        <Mail className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">
+                          Or enroll manually by email
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          If this email already has an account, they are enrolled immediately. If not registered yet, the course unlocks automatically as soon as they register or sign in with this email.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <label className="block space-y-1.5 text-xs">
+                        <span className="font-semibold text-foreground">Student email</span>
+                        <input
+                          className="h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                          maxLength={320}
+                          name="studentEmail"
+                          placeholder="student@example.com"
+                          type="email"
+                        />
+                      </label>
+                      <label className="block space-y-1.5 text-xs">
+                        <span className="font-semibold text-foreground">
+                          Student name <span className="font-normal text-muted-foreground">(optional)</span>
+                        </span>
+                        <input
+                          className="h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                          maxLength={120}
+                          name="studentName"
+                          placeholder="Full name for tracking"
+                          type="text"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 3: Super Admin Approval */}
+                {isSuperAdmin ? (
+                  <div className="space-y-3.5 border-t border-border/60 pt-5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-900 text-[10px] font-bold text-white">
+                        3
+                      </span>
+                      <span className="text-sm font-semibold text-foreground">
+                        Payment override <span className="text-xs font-normal text-muted-foreground">(Super Admin)</span>
+                      </span>
+                    </div>
+
+                    <div className="space-y-3.5 rounded-xl border border-emerald-200/90 bg-emerald-50/45 p-4">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-emerald-400 accent-emerald-800"
+                          name="approveWithoutPayment"
+                          type="checkbox"
+                        />
+                        <div className="min-w-0">
+                          <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-950">
+                            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" />
+                            <span>Approve without payment (Super Admin)</span>
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-emerald-900/80">
+                            Unlock all paid lessons, quizzes, and certificates immediately without marking fake cash revenue. Shown as <strong>Approved by Super Admin</strong> in all reports.
+                          </span>
+                        </div>
+                      </label>
+
+                      <label className="block space-y-1.5 pl-7 text-xs">
+                        <span className="font-semibold text-emerald-950">
+                          Approval reason <span className="font-normal text-emerald-800/80">(shown in reports)</span>
+                        </span>
+                        <input
+                          className="h-10 w-full rounded-lg border border-emerald-200 bg-white px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                          list="super-admin-approval-reasons"
+                          maxLength={300}
+                          name="reason"
+                          placeholder="e.g. Scholarship, VIP guest, Staff access, Offline cash adjustment"
+                        />
+                        <datalist id="super-admin-approval-reasons">
+                          <option value="Scholarship" />
+                          <option value="VIP guest" />
+                          <option value="Staff access" />
+                          <option value="Offline cash adjustment" />
+                          <option value="Partner / Complimentary" />
+                        </datalist>
+                      </label>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Compact Action Footer */}
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border/60 pt-5">
+                  <Link
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-4 !text-sm !font-medium text-foreground transition hover:bg-muted"
+                    href="/admin/learning/enrollments"
+                  >
+                    Cancel
+                  </Link>
+                  <button
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 !text-sm !font-semibold !text-white shadow-xs transition hover:opacity-95"
+                    style={TEAL_BUTTON_STYLE}
+                    type="submit"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    <span>Enroll student</span>
+                  </button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Right Guide Sidebar */}
+          <aside className="space-y-4 xl:col-span-4">
+            <Card className="border-border/80 bg-card shadow-xs">
+              <CardHeader className="border-b border-border/60 bg-muted/25 px-5 py-3.5">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Info className="h-4 w-4 text-emerald-700" />
+                  <span>How enrollment works</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 p-5 text-xs">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/70">
+                    <UserCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-foreground">Existing account</p>
+                    <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                      Selected students are enrolled right away and notified in their dashboard.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-800 ring-1 ring-sky-200/70">
+                    <Mail className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-foreground">New email pre-enrollment</p>
+                    <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                      Unregistered emails are saved as pending and unlock automatically when the student signs up or logs in.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-800 ring-1 ring-amber-200/70">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-foreground">Super Admin approval</p>
+                    <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                      Waives the payment gate honestly without inflating cash revenue. Marked <strong>Approved by Super Admin</strong> in reports.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 border-t border-border/60 pt-4">
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <BookOpen className="h-3 w-3 text-emerald-700" />
+                      Courses
+                    </span>
+                    <strong className="mt-1 block text-lg font-bold tabular-nums text-foreground">
+                      {courses.length}
+                    </strong>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <UserCheck className="h-3 w-3 text-sky-700" />
+                      Active users
+                    </span>
+                    <strong className="mt-1 block text-lg font-bold tabular-nums text-foreground">
+                      {users.length}
+                    </strong>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </aside>
+        </div>
       )}
     </div>
   );

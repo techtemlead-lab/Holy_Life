@@ -17,6 +17,8 @@ import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MobileFilterDrawer } from "@/components/ui/mobile-filter-drawer";
 import { Separator } from "@/components/ui/separator";
 import { db } from "@/lib/db";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { intlLocale } from "@/lib/i18n/config";
 import { courseLevelLabel, localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -65,7 +67,7 @@ export default async function CoursesPage({
   const priceFilter = normalizePrice(query.price);
   const levelFilter = normalizeLevel(query.level);
 
-  const [{ locale }, rawCourses, categories] = await Promise.all([
+  const [{ locale }, rawCourses, categories, siteContent] = await Promise.all([
     getUiPreferences(),
     listPublishedCourses({
       category: activeCategorySlug || undefined,
@@ -76,6 +78,7 @@ export default async function CoursesPage({
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { courses: { where: { status: "PUBLISHED" } } } } },
     }),
+    getWebsiteContent(),
   ]);
 
   const courses = rawCourses.filter((course) => {
@@ -299,7 +302,7 @@ export default async function CoursesPage({
                     className="information-first-hero m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                     style={{ padding: 0 }}
                   >
-                    {uiText(locale, "learning.courseCatalog")}
+                    {pickLocalized(locale, siteContent.pageHeaders.coursesTitle, uiText(locale, "learning.courseCatalog"))}
                   </h1>
                   <span className="rounded-full border border-[#E3DFD4] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
                     {formatCount(courses.length)}{" "}

@@ -615,7 +615,10 @@ model User {
   assignmentReviews      AssignmentSubmission[] @relation("AssignmentSubmissionReviewedBy")
   learningCoursesCreated Course[] @relation("CourseCreatedBy")
   learningCoursesUpdated Course[] @relation("CourseUpdatedBy")
-  enrollmentsManaged     CourseEnrollment[] @relation("EnrollmentManagedBy")
+  enrollmentsManaged                CourseEnrollment[] @relation("EnrollmentManagedBy")
+  courseEnrollmentsSuperAdminApproved CourseEnrollment[] @relation("EnrollmentSuperAdminApprovedBy")
+  pendingCourseEnrollmentsCreated   PendingCourseEnrollment[] @relation("PendingEnrollmentCreatedBy")
+  pendingCourseEnrollmentsClaimed   PendingCourseEnrollment[] @relation("PendingEnrollmentClaimedBy")
   certificatesIssued     CourseCertificate[] @relation("CertificateIssuedBy")
   reviewsModerated       CourseReview[] @relation("CourseReviewModeratedBy")
   dashboardNotifications DashboardNotification[]
@@ -634,6 +637,9 @@ model User {
   wellnessAssignments     WellnessEnrollment[] @relation("WellnessEnrollmentAssignedBy")
   supportTickets          SupportTicket[]
   supportMessages         SupportMessage[]
+  liveChatThreads         LiveChatThread[] @relation("LiveChatCustomer")
+  assignedLiveChats       LiveChatThread[] @relation("LiveChatAssignedStaff")
+  liveChatMessages        LiveChatMessage[] @relation("LiveChatSender")
   paymentAccounts        PaymentAccount[]
   paymentTransactionsSubmitted PaymentTransaction[] @relation("PaymentTransactionSubmittedBy")
   paymentTransactionsVerified  PaymentTransaction[] @relation("PaymentTransactionVerifiedBy")
@@ -1949,6 +1955,7 @@ model Course {
   updatedBy          User?            @relation("CourseUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   modules            CourseModule[]
   enrollments        CourseEnrollment[]
+  pendingEnrollments PendingCourseEnrollment[]
   quizzes            Quiz[]
   assignments        CourseAssignment[]
   certificates       CourseCertificate[]
@@ -2035,23 +2042,58 @@ model CourseEnrollment {
   startedAt       DateTime?
   completedAt     DateTime?
   expiresAt       DateTime?
-  managedById     String?
-  note            String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  managedById              String?
+  superAdminApprovedAt     DateTime?
+  superAdminApprovedById   String?
+  superAdminApprovalReason String?
+  note                     String?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
 
-  course          Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  user            User             @relation(fields: [userId], references: [id], onDelete: Restrict)
-  managedBy       User?            @relation("EnrollmentManagedBy", fields: [managedById], references: [id], onDelete: SetNull)
-  lessonProgress  LessonProgress[]
-  quizAttempts    QuizAttempt[]
-  assignmentSubmissions AssignmentSubmission[]
-  certificate     CourseCertificate?
-  reviews         CourseReview[]
+  course                   Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  user                     User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  managedBy                User?            @relation("EnrollmentManagedBy", fields: [managedById], references: [id], onDelete: SetNull)
+  superAdminApprovedBy     User?            @relation("EnrollmentSuperAdminApprovedBy", fields: [superAdminApprovedById], references: [id], onDelete: SetNull)
+  lessonProgress           LessonProgress[]
+  quizAttempts             QuizAttempt[]
+  assignmentSubmissions    AssignmentSubmission[]
+  certificate              CourseCertificate?
+  reviews                  CourseReview[]
 
   @@unique([courseId, userId])
   @@index([userId, status, updatedAt])
   @@index([courseId, status, updatedAt])
+  @@index([superAdminApprovedAt])
+}
+
+enum PendingCourseEnrollmentStatus {
+  PENDING
+  CLAIMED
+  CANCELLED
+}
+
+model PendingCourseEnrollment {
+  id                    String                        @id @default(cuid())
+  courseId              String
+  email                 String
+  studentName           String?
+  status                PendingCourseEnrollmentStatus @default(PENDING)
+  approveWithoutPayment Boolean                       @default(false)
+  approvalReason        String?
+  createdById           String?
+  claimedByUserId       String?
+  claimedEnrollmentId   String?
+  claimedAt             DateTime?
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+
+  course                Course                        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdBy             User?                         @relation("PendingEnrollmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  claimedByUser         User?                         @relation("PendingEnrollmentClaimedBy", fields: [claimedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([courseId, email])
+  @@index([email, status])
+  @@index([status, createdAt])
 }
 
 model LessonProgress {
@@ -2881,4 +2923,68 @@ model DailyCashRegister {
 
   @@index([registerDate, status])
   @@index([cashierUserId, registerDate])
+}
+
+enum LiveChatStatus {
+  OPEN
+  ASSIGNED
+  RESOLVED
+  CLOSED
+}
+
+enum LiveChatSenderType {
+  CUSTOMER
+  GUEST
+  STAFF
+  SYSTEM
+}
+
+model LiveChatThread {
+  id                  String            @id @default(cuid())
+  code                String            @unique
+  userId              String?
+  guestTokenHash      String?           @unique
+  visitorName         String
+  visitorPhone        String?
+  visitorEmail        String?
+  visitorIp           String?
+  visitorUserAgent    String?
+  department          String            @default("GENERAL")
+  subject             String?
+  status              LiveChatStatus    @default(OPEN)
+  assignedStaffId     String?
+  customerUnreadCount Int               @default(0)
+  staffUnreadCount    Int               @default(0)
+  lastMessagePreview  String?
+  lastMessageAt       DateTime          @default(now())
+  closedAt            DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  user                User?             @relation("LiveChatCustomer", fields: [userId], references: [id], onDelete: SetNull)
+  assignedStaff       User?             @relation("LiveChatAssignedStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  messages            LiveChatMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([userId, lastMessageAt])
+  @@index([assignedStaffId, status, lastMessageAt])
+  @@index([visitorIp])
+}
+
+model LiveChatMessage {
+  id               String             @id @default(cuid())
+  threadId         String
+  senderType       LiveChatSenderType
+  senderUserId     String?
+  senderName       String
+  body             String
+  attachmentUrl    String?
+  readByCustomerAt DateTime?
+  readByStaffAt    DateTime?
+  createdAt        DateTime           @default(now())
+
+  thread           LiveChatThread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderUser       User?              @relation("LiveChatSender", fields: [senderUserId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt])
 }

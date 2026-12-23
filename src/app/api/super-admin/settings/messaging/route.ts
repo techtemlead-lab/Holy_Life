@@ -130,12 +130,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (action === "test_sms") {
-      const result = await testSmsProviderConfiguration();
+      const testPhone = typeof body.testPhone === "string" ? body.testPhone.trim() : undefined;
+      const result = await testSmsProviderConfiguration(testPhone || undefined);
       await writeAuditLog({
         ...auditBase,
         action: "VERIFY",
         targetId: "sms",
-        metadata: { channel: "SMS", ok: result.ok },
+        metadata: { channel: "SMS", ok: result.ok, sentTest: Boolean(testPhone) },
       });
       return NextResponse.json(result, { status: result.ok ? 200 : 400 });
     }

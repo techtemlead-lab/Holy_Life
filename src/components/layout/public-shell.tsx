@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, PackageSearch, ShoppingBag } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
+import { LiveChatWidget } from "@/components/chat/live-chat-widget";
 import { ActivityTracker } from "@/components/layout/activity-tracker";
 import { PublicDesktopNav } from "@/components/layout/public-desktop-nav";
 import { PublicMobileMenu } from "@/components/layout/public-mobile-menu";
@@ -10,6 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { getWebsiteBranding, getWebsiteNavigation } from "@/lib/cms/queries";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { getCartQuantity } from "@/lib/commerce/queries";
 import { localizeDefaultCmsText } from "@/lib/i18n/default-cms";
 import { localizePublicNavigationLabel } from "@/lib/i18n/navigation";
@@ -169,12 +172,23 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
 }
 
 async function PublicFooter({ locale }: { locale: Locale }) {
-  const [navigation, branding, hidden] = await Promise.all([getWebsiteNavigation(), getWebsiteBranding(), hiddenNavigationHrefs("PUBLIC_SITE")]);
+  const [navigation, branding, hidden, siteContent] = await Promise.all([
+    getWebsiteNavigation(),
+    getWebsiteBranding(),
+    hiddenNavigationHrefs("PUBLIC_SITE"),
+    getWebsiteContent(),
+  ]);
   const localizedFooter = navigation.footer.filter((item) => !hidden.has(item.href)).map((item) => ({
     ...item,
     label: localizePublicNavigationLabel(locale, item.label),
   }));
   const columns = [localizedFooter.slice(0, 5), localizedFooter.slice(5)];
+  const socialLinks = [
+    { label: "Facebook", href: siteContent.footer.facebookUrl },
+    { label: "YouTube", href: siteContent.footer.youtubeUrl },
+    { label: "Instagram", href: siteContent.footer.instagramUrl },
+    { label: "LinkedIn", href: siteContent.footer.linkedinUrl },
+  ].filter((link) => Boolean(link.href));
 
   return (
     <footer className="public-footer">
@@ -185,10 +199,23 @@ async function PublicFooter({ locale }: { locale: Locale }) {
             <span><strong>{branding.name}</strong></span>
           </Link>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            {locale === "bn"
-              ? "ডাক্তার-পরিচালিত সমন্বিত স্বাস্থ্যসেবা, লাইফস্টাইল কোর্স এবং বিশ্বস্ত ওয়েলনেস শপ।"
-              : "Doctor-led integrated healthcare, practical lifestyle courses, and trusted wellness essentials."}
+            {pickLocalized(locale, siteContent.footer.brandDescription)}
           </p>
+          {socialLinks.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+              {socialLinks.map((social) => (
+                <a
+                  className="hover:text-[#0D9488] hover:underline"
+                  href={social.href}
+                  key={social.label}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
         {columns.map((column, index) => (
           <div key={`footer-column-${index}`}>
@@ -205,7 +232,11 @@ async function PublicFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="public-container public-footer-bottom">
-        <span>© {new Date().getFullYear()} {branding.name}. {uiText(locale, "public.rights")}</span>
+        <span>
+          {siteContent.footer.copyrightOverride.trim()
+            ? siteContent.footer.copyrightOverride
+            : `© ${new Date().getFullYear()} ${branding.name}. ${uiText(locale, "public.rights")}`}
+        </span>
         <div>
           <Link href="/track-order">
             {locale === "bn" ? "অর্ডার ট্র্যাক" : "Track order"}
@@ -222,12 +253,29 @@ async function PublicFooter({ locale }: { locale: Locale }) {
 }
 
 export async function PublicShell({ children }: { children: ReactNode }) {
-  const { locale, themePreference } = await getUiPreferences();
+  const [{ locale, themePreference }, branding, session] = await Promise.all([
+    getUiPreferences(),
+    getWebsiteBranding(),
+    getCurrentSession().catch(() => null),
+  ]);
   return (
     <div className="public-site">
       <PublicHeader locale={locale} themePreference={themePreference} />
       <main>{children}</main>
       <PublicFooter locale={locale} />
+      <LiveChatWidget
+        brandName={branding.name}
+        locale={locale}
+        user={
+          session && !session.user.isSuperAdmin && !isAdminUser(session.user)
+            ? {
+                name: session.user.name,
+                email: session.user.email,
+                phone: session.user.phone,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

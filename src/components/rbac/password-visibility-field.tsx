@@ -11,7 +11,7 @@ export function PasswordVisibilityField() {
       <div className="admin-password-control">
         <input
           autoComplete="new-password"
-          minLength={6}
+          minLength={1}
           name="password"
           placeholder="Required only for direct mode"
           type={visible ? "text" : "password"}

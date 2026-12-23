@@ -23,10 +23,7 @@ export function isValidBangladeshPhone(value: string): boolean {
 }
 
 export function validatePassword(value: string): string | null {
-  if (value.length < 6) return "Password must be at least 6 characters.";
+  if (value.length < 1) return "Password is required.";
   if (value.length > 128) return "Password must be 128 characters or fewer.";
-  if (!/[a-z]/.test(value)) return "Password must contain a lowercase letter.";
-  if (!/[A-Z]/.test(value)) return "Password must contain an uppercase letter.";
-  if (!/\d/.test(value)) return "Password must contain a number.";
   return null;
 }

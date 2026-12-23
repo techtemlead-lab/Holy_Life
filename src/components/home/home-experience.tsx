@@ -33,79 +33,36 @@ import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import { listStoreProducts } from "@/lib/commerce/queries";
 import { availableStock } from "@/lib/commerce/stock";
+import { getWebsiteBranding } from "@/lib/cms/queries";
+import { pickLocalized, type ConcernIconKey } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { db } from "@/lib/db";
 import { intlLocale } from "@/lib/i18n/config";
 import { courseLevelLabel, localizedText } from "@/lib/i18n/content";
-import { uiText, type UiTextKey } from "@/lib/i18n/dictionary";
+import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { listPublishedCourses } from "@/lib/learning/queries";
 import { cn } from "@/lib/utils";
 
-const quickServiceTiles: Array<{
-  num: string;
-  href: string;
-  title: UiTextKey;
-  image: string;
-  imageAltEn: string;
-  imageAltBn: string;
-  metaEn: string;
-  metaBn: string;
-  ctaEn: string;
-  ctaBn: string;
-  objectPosition: string;
-}> = [
-  {
-    num: "01",
-    href: "/appointment",
-    title: "home.healthTitle",
-    image: "/home/service-doctor.jpg",
-    imageAltEn: "Holy Life doctors",
-    imageAltBn: "হলি লাইফের অভিজ্ঞ চিকিৎসকবৃন্দ",
-    metaEn: "Video slots & chamber serials",
-    metaBn: "ভিডিও স্লট ও চেম্বার সিরিয়াল",
-    ctaEn: "Book Now",
-    ctaBn: "বুক করুন",
-    objectPosition: "50% 15%",
-  },
-  {
-    num: "02",
-    href: "/courses",
-    title: "home.learningTitle",
-    image: "/home/service-courses.jpg",
-    imageAltEn: "Wellness course nutritionist with tablet",
-    imageAltBn: "পুষ্টি ও স্বাস্থ্যশিক্ষা কোর্স",
-    metaEn: "Free previews & HLC certificates",
-    metaBn: "ফ্রি প্রিভিউ ও যাচাইযোগ্য সনদ",
-    ctaEn: "Explore",
-    ctaBn: "কোর্স দেখুন",
-    objectPosition: "50% 15%",
-  },
-  {
-    num: "03",
-    href: "/shop",
-    title: "home.shopTitle",
-    image: "/home/service-shop.jpg",
-    imageAltEn: "Verified daily vitamins and supplements",
-    imageAltBn: "ভেরিফায়েড স্বাস্থ্য পণ্য ও সাপ্লিমেন্ট",
-    metaEn: "Audited stock & 1-page invoices",
-    metaBn: "ভেরিফায়েড স্টক ও A4 ইনভয়েস",
-    ctaEn: "Shop Store",
-    ctaBn: "শপ দেখুন",
-    objectPosition: "center center",
-  },
-  {
-    num: "04",
-    href: "/dashboard",
-    title: "home.dashboardTitle",
-    image: "/home/service-portal.jpg",
-    imageAltEn: "Digital healthcare member portal smartphone",
-    imageAltBn: "ডিজিটাল প্রেসক্রিপশন ও হেলথ পোর্টাল",
-    metaEn: "Signed A4 Rx, vitals & orders",
-    metaBn: "ডিজিটাল Rx, ভাইটালস ও অর্ডার",
-    ctaEn: "Open Portal",
-    ctaBn: "পোর্টাল খুলুন",
-    objectPosition: "center center",
-  },
+const CONCERN_ICON_MAP: Record<ConcernIconKey, typeof Activity> = {
+  activity: Activity,
+  heart: HeartPulse,
+  scale: Scale,
+  brain: Brain,
+  dumbbell: Dumbbell,
+  stethoscope: Stethoscope,
+  apple: Apple,
+  leaf: Leaf,
+  wind: Wind,
+  users: Users,
+  accessibility: Accessibility,
+};
+
+const DEFAULT_QUICK_IMAGES = [
+  "/home/service-doctor.jpg",
+  "/home/service-courses.jpg",
+  "/home/service-shop.jpg",
+  "/home/service-portal.jpg",
 ];
 
 function getSpecialtyMeta(slug: string, name: string, isBn: boolean) {
@@ -325,7 +282,7 @@ function EditorialHeading({
 }
 
 export async function HomeExperience() {
-  const [{ locale }, session, doctors, allDepartments, courses, products] = await Promise.all([
+  const [{ locale }, session, doctors, allDepartments, courses, products, siteContent, branding] = await Promise.all([
     getUiPreferences(),
     getCurrentSession().catch(() => null),
     listActiveDoctors().catch(() => []),
@@ -339,6 +296,8 @@ export async function HomeExperience() {
       .catch(() => []),
     listPublishedCourses({}).catch(() => []),
     listStoreProducts({}).catch(() => []),
+    getWebsiteContent(),
+    getWebsiteBranding(),
   ]);
 
   const activeDepartments = allDepartments.filter((dept) => dept._count.doctors > 0);
@@ -371,13 +330,13 @@ export async function HomeExperience() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
-                {isBn ? "প্ল্যাটফর্ম সেবা" : "Four Core Pillars"}
+                {pickLocalized(locale, siteContent.quickSection.kicker, isBn ? "প্ল্যাটফর্ম সেবা" : "Four Core Pillars")}
               </span>
               <h2
                 className="mt-1 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                 id="home-quick-title"
               >
-                {uiText(locale, "home.quickTitle")}
+                {pickLocalized(locale, siteContent.quickSection.title, uiText(locale, "home.quickTitle"))}
               </h2>
             </div>
             <Link
@@ -385,16 +344,16 @@ export async function HomeExperience() {
               href="/verify-certificate"
             >
               <Award className="size-3.5 text-[#0D9488]" />
-              <span>{isBn ? "সার্টিফিকেট যাচাই" : "Verify certificate"}</span>
+              <span>{pickLocalized(locale, siteContent.quickSection.certificateLinkLabel, isBn ? "সার্টিফিকেট যাচাই" : "Verify certificate")}</span>
             </Link>
           </div>
 
           <div className="home-quick-grid grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
-            {quickServiceTiles.map((tile) => (
+            {siteContent.quickSection.tiles.map((tile, tIdx) => (
               <Link
                 className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
                 href={tile.href}
-                key={tile.href}
+                key={`${tile.num}-${tile.href}`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-[11px]">
@@ -403,30 +362,30 @@ export async function HomeExperience() {
                   </div>
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800">
                     <img
-                      alt={isBn ? tile.imageAltBn : tile.imageAltEn}
+                      alt={pickLocalized(locale, tile.imageAlt)}
                       className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                       decoding="async"
                       loading="eager"
-                      src={tile.image}
+                      src={tile.image || DEFAULT_QUICK_IMAGES[tIdx] || "/home/service-doctor.jpg"}
                       style={{
                         width: "100%",
                         height: "100%",
                         objectFit: "cover",
-                        objectPosition: tile.objectPosition,
+                        objectPosition: tile.objectPosition || "center center",
                       }}
                     />
                   </div>
                   <div>
                     <h3 className="text-[17px] font-semibold tracking-tight text-[#111A18] dark:text-white">
-                      {uiText(locale, tile.title)}
+                      {pickLocalized(locale, tile.title)}
                     </h3>
                     <p className="mt-0.5 text-xs text-[#5B6A65] dark:text-slate-400">
-                      {isBn ? tile.metaBn : tile.metaEn}
+                      {pickLocalized(locale, tile.meta)}
                     </p>
                   </div>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0C2E28] dark:text-teal-300">
-                  {isBn ? tile.ctaBn : tile.ctaEn}
+                  {pickLocalized(locale, tile.cta)}
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
@@ -447,7 +406,7 @@ export async function HomeExperience() {
                   htmlFor="hl-find-doctor"
                 >
                   <Stethoscope className="size-3.5 text-[#0D9488]" />
-                  {isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialist"}
+                  {pickLocalized(locale, siteContent.quickSection.finderSpecialistLabel, isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialist")}
                 </label>
                 <select
                   className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -473,7 +432,7 @@ export async function HomeExperience() {
                   htmlFor="hl-find-mode"
                 >
                   <Video className="size-3.5 text-[#0D9488]" />
-                  {isBn ? "পরামর্শের মাধ্যম" : "Mode"}
+                  {pickLocalized(locale, siteContent.quickSection.finderModeLabel, isBn ? "পরামর্শের মাধ্যম" : "Mode")}
                 </label>
                 <select
                   className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -496,7 +455,7 @@ export async function HomeExperience() {
                   htmlFor="hl-find-date"
                 >
                   <Calendar className="size-3.5 text-[#0D9488]" />
-                  {isBn ? "তারিখ" : "Date"}
+                  {pickLocalized(locale, siteContent.quickSection.finderDateLabel, isBn ? "তারিখ" : "Date")}
                 </label>
                 <input
                   className="h-11 w-full rounded-lg border border-[#D7D2C5] bg-white px-3 text-sm font-medium text-[#111A18] focus:border-[#0C2E28] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -514,7 +473,7 @@ export async function HomeExperience() {
                 type="submit"
               >
                 <Search className="size-4" />
-                <span>{isBn ? "স্লট খুঁজুন" : "Find Slots"}</span>
+                <span>{pickLocalized(locale, siteContent.quickSection.finderButtonLabel, isBn ? "স্লট খুঁজুন" : "Find Slots")}</span>
               </button>
             </div>
           </form>
@@ -529,39 +488,39 @@ export async function HomeExperience() {
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <div className="space-y-5 lg:col-span-5">
             <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
-              {isBn ? "স্বাস্থ্য সমস্যা" : "Clinical Focus"}
+              {pickLocalized(locale, siteContent.concernsSection.kicker, isBn ? "স্বাস্থ্য সমস্যা" : "Clinical Focus")}
             </span>
             <h2
               className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[42px] sm:leading-[1.08] dark:text-[#F5F3EE]"
               id="home-concerns-title"
             >
-              {isBn
-                ? "আপনার প্রয়োজন অনুযায়ী বিশেষজ্ঞ পরামর্শ নিন"
-                : "Care organized around what you actually need"}
+              {pickLocalized(locale, siteContent.concernsSection.title)}
             </h2>
             <p className="max-w-md text-sm leading-relaxed text-[#4F5E59] sm:text-[15px] dark:text-slate-300">
-              {isBn
-                ? "ডায়াবেটিস, হৃদরোগ, ওজন নিয়ন্ত্রণ কিংবা ঘুমের সমস্যা—যেকোনো বিষয়ে সরাসরি সঠিক চিকিৎসকের সাথে যুক্ত হোন।"
-                : "Instead of guessing which department to pick, start with a common health focus and connect straight with a verified specialist."}
+              {pickLocalized(locale, siteContent.concernsSection.description)}
             </p>
             <div className="pt-2">
               <Link
                 className="group inline-flex items-center gap-2 border-b border-[#0C2E28]/45 pb-1 text-sm font-semibold !text-[#0C2E28] transition hover:border-[#0C2E28] dark:border-teal-400/50 dark:!text-teal-200"
-                href="/appointment"
+                href={siteContent.concernsSection.ctaHref || "/appointment"}
               >
-                <span>{isBn ? "সব সমস্যা দেখুন" : "View all consultation options"}</span>
+                <span>{pickLocalized(locale, siteContent.concernsSection.ctaLabel)}</span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
 
           <div className="divide-y divide-[#DDD8CB] border-y border-[#DDD8CB] lg:col-span-7 dark:divide-slate-800 dark:border-slate-800">
-            {concernTiles.map((concern) => {
-              const ConcernIcon = concern.Icon;
+            {siteContent.concernsSection.items.map((concern) => {
+              const ConcernIcon = CONCERN_ICON_MAP[concern.icon] ?? Stethoscope;
+              const concernHref =
+                concern.href && concern.href !== "/appointment"
+                  ? concern.href
+                  : `/appointment?date=${encodeURIComponent(selectedDate)}`;
               return (
                 <Link
                   className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-white/60 sm:px-3 dark:hover:bg-slate-900/40"
-                  href={`/appointment?date=${encodeURIComponent(selectedDate)}`}
+                  href={concernHref}
                   key={concern.key}
                 >
                   <div className="flex items-start gap-4 min-w-0">
@@ -571,10 +530,10 @@ export async function HomeExperience() {
                     <ConcernIcon className="mt-0.5 size-5 shrink-0 text-[#0D9488]" strokeWidth={1.6} />
                     <div className="min-w-0">
                       <h3 className="text-base font-semibold text-[#111A18] transition-colors group-hover:text-[#0C2E28] sm:text-[17px] dark:text-white">
-                        {isBn ? concern.bnTitle : concern.enTitle}
+                        {pickLocalized(locale, concern.title)}
                       </h3>
                       <p className="mt-0.5 text-xs text-[#5A6964] sm:text-[13px] dark:text-slate-400">
-                        {isBn ? concern.bnHint : concern.enHint}
+                        {pickLocalized(locale, concern.hint)}
                       </p>
                     </div>
                   </div>
@@ -595,15 +554,11 @@ export async function HomeExperience() {
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
             <EditorialHeading
               ctaHref="/our-expertise"
-              ctaLabel={isBn ? "সব বিভাগ" : "View More"}
+              ctaLabel={pickLocalized(locale, siteContent.specialtiesSection.ctaLabel, isBn ? "সব বিভাগ" : "View More")}
               id="home-specialties-title"
-              kicker={isBn ? "ক্লিনিক্যাল বিভাগ" : "Departments"}
-              subtitle={
-                isBn
-                  ? "বিভাগ নির্বাচন করে উপলব্ধ বিশেষজ্ঞদের সময়সূচি দেখুন।"
-                  : "Browse departments to check real-time consultation schedules and fees."
-              }
-              title={isBn ? "কোন বিভাগের ডাক্তার খুঁজছেন?" : "What specialty do you want?"}
+              kicker={pickLocalized(locale, siteContent.specialtiesSection.kicker, isBn ? "ক্লিনিক্যাল বিভাগ" : "Departments")}
+              subtitle={pickLocalized(locale, siteContent.specialtiesSection.subtitle)}
+              title={pickLocalized(locale, siteContent.specialtiesSection.title, isBn ? "কোন বিভাগের ডাক্তার খুঁজছেন?" : "What specialty do you want?")}
             />
 
             <div className="grid grid-cols-2 overflow-hidden rounded-xl border-l border-t border-[#E3DFD4] md:grid-cols-3 lg:grid-cols-4 dark:border-slate-800">
@@ -671,15 +626,11 @@ export async function HomeExperience() {
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
             <EditorialHeading
               ctaHref="/shop"
-              ctaLabel={isBn ? "শপ দেখুন" : "View All"}
+              ctaLabel={pickLocalized(locale, siteContent.productsSection.ctaLabel, isBn ? "শপ দেখুন" : "View All")}
               id="home-products-title"
-              kicker={isBn ? "হেলথস্টোর" : "Apothecary"}
-              subtitle={
-                isBn
-                  ? "স্টক-নিয়ন্ত্রিত পুষ্টি ও সুস্থতার পণ্য, সহজ অনলাইন অর্ডার ও ১-পৃষ্ঠার ইনভয়েস।"
-                  : "Stock-verified daily supplements and wellness essentials with 1-page A4 invoices."
-              }
-              title={isBn ? "জনপ্রিয় হেলদি পণ্যসমূহ" : "Trending Healthy Products"}
+              kicker={pickLocalized(locale, siteContent.productsSection.kicker, isBn ? "হেলথস্টোর" : "Apothecary")}
+              subtitle={pickLocalized(locale, siteContent.productsSection.subtitle)}
+              title={pickLocalized(locale, siteContent.productsSection.title, isBn ? "জনপ্রিয় হেলদি পণ্যসমূহ" : "Trending Healthy Products")}
             />
 
             <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
@@ -795,27 +746,45 @@ export async function HomeExperience() {
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="inline-block h-px w-7 bg-teal-300/70" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200">
-                {isBn ? "বিশ্বস্ত স্বাস্থ্য প্ল্যাটফর্ম" : "Clinical Standard"}
+                {pickLocalized(locale, siteContent.trustSection.kicker, isBn ? "বিশ্বস্ত স্বাস্থ্য প্ল্যাটফর্ম" : "Clinical Standard")}
               </span>
             </div>
             <h2
               className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-white sm:text-[42px] sm:leading-[1.08]"
               id="home-trust-title"
             >
-              {isBn ? "আপনার বিশ্বস্ত স্বাস্থ্যসেবা সঙ্গী" : "Your Trusted Healthcare Partner"}
+              {pickLocalized(locale, siteContent.trustSection.title, isBn ? "আপনার বিশ্বস্ত স্বাস্থ্যসেবা সঙ্গী" : "Your Trusted Healthcare Partner")}
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-teal-50/80 sm:text-[15.5px]">
-              {isBn
-                ? "একই অ্যাকাউন্টে বিশেষজ্ঞ ডাক্তার পরামর্শ, স্বাস্থ্যশিক্ষা কোর্স, ওয়েলনেস প্রোগ্রাম এবং ভেরিফায়েড হেলদি শপ।"
-                : "Doctor-led preventive healthcare, structured wellness courses, and audited healthy essentials — unified in one calm, transparent member experience."}
+              {pickLocalized(locale, siteContent.trustSection.description)}
             </p>
 
             <div className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/15 pt-7 sm:grid-cols-4">
               {[
-                { value: `${formatCount(doctors.length)}+`, label: isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialists" },
-                { value: `${formatCount(courses.length)}+`, label: isBn ? "ওয়েলনেস কোর্স" : "Courses" },
-                { value: `${formatCount(products.length)}+`, label: isBn ? "হেলদি পণ্য" : "Products" },
-                { value: "100%", label: isBn ? "ডিজিটাল Rx" : "Digital Rx" },
+                {
+                  value: siteContent.trustSection.stats[0]?.valueOverride || `${formatCount(doctors.length)}+`,
+                  label: siteContent.trustSection.stats[0]
+                    ? pickLocalized(locale, siteContent.trustSection.stats[0].label)
+                    : isBn ? "বিশেষজ্ঞ চিকিৎসক" : "Specialists",
+                },
+                {
+                  value: siteContent.trustSection.stats[1]?.valueOverride || `${formatCount(courses.length)}+`,
+                  label: siteContent.trustSection.stats[1]
+                    ? pickLocalized(locale, siteContent.trustSection.stats[1].label)
+                    : isBn ? "ওয়েলনেস কোর্স" : "Courses",
+                },
+                {
+                  value: siteContent.trustSection.stats[2]?.valueOverride || `${formatCount(products.length)}+`,
+                  label: siteContent.trustSection.stats[2]
+                    ? pickLocalized(locale, siteContent.trustSection.stats[2].label)
+                    : isBn ? "হেলদি পণ্য" : "Products",
+                },
+                {
+                  value: siteContent.trustSection.stats[3]?.valueOverride || "100%",
+                  label: siteContent.trustSection.stats[3]
+                    ? pickLocalized(locale, siteContent.trustSection.stats[3].label)
+                    : isBn ? "ডিজিটাল Rx" : "Digital Rx",
+                },
               ].map((stat) => (
                 <div key={stat.label}>
                   <strong className="home-editorial-serif block font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tabular-nums text-white sm:text-4xl">
@@ -831,18 +800,16 @@ export async function HomeExperience() {
             <figure className="m-0">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#13423A]">
                 <img
-                  alt={isBn ? "হলি লাইফ ক্লিনিকে ডাক্তারের পরামর্শ" : "Smiling doctor reviewing a care plan with a patient and family"}
+                  alt={pickLocalized(locale, siteContent.trustSection.imageAlt)}
                   className="absolute inset-0 h-full w-full object-cover"
                   decoding="async"
                   loading="eager"
-                  src="/home/trust-care.jpg"
+                  src={siteContent.trustSection.image || "/home/trust-care.jpg"}
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               </div>
               <figcaption className="mt-3 text-xs text-teal-100/70">
-                {isBn
-                  ? "হলি লাইফ মেডিকেল সেন্টার · রংপুর চেম্বার ও সারাদেশে টেলিমেডিসিন"
-                  : "Holy Life Medical Centre · Rangpur Chamber & Nationwide Telemedicine"}
+                {pickLocalized(locale, siteContent.trustSection.imageCaption)}
               </figcaption>
             </figure>
           </div>
@@ -858,15 +825,11 @@ export async function HomeExperience() {
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
             <EditorialHeading
               ctaHref="/our-expertise"
-              ctaLabel={isBn ? "সব চিকিৎসক" : "View All"}
+              ctaLabel={pickLocalized(locale, siteContent.doctorsSection.ctaLabel, isBn ? "সব চিকিৎসক" : "View All")}
               id="home-doctors-title"
-              kicker={isBn ? "বিশেষজ্ঞ টিম" : "Faculty"}
-              subtitle={
-                isBn
-                  ? "প্রোফাইল দেখে সরাসরি অনলাইন ভিডিও বা চেম্বার সিরিয়াল বুক করুন।"
-                  : "Verified physician profiles with transparent fees and direct booking."
-              }
-              title={isBn ? "আমাদের অভিজ্ঞ চিকিৎসকবৃন্দ" : "Our Experienced Specialists"}
+              kicker={pickLocalized(locale, siteContent.doctorsSection.kicker, isBn ? "বিশেষজ্ঞ টিম" : "Faculty")}
+              subtitle={pickLocalized(locale, siteContent.doctorsSection.subtitle)}
+              title={pickLocalized(locale, siteContent.doctorsSection.title, isBn ? "আমাদের অভিজ্ঞ চিকিৎসকবৃন্দ" : "Our Experienced Specialists")}
             />
 
             <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
@@ -984,15 +947,11 @@ export async function HomeExperience() {
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
             <EditorialHeading
               ctaHref="/courses"
-              ctaLabel={isBn ? "সব কোর্স" : "View All"}
+              ctaLabel={pickLocalized(locale, siteContent.coursesSection.ctaLabel, isBn ? "সব কোর্স" : "View All")}
               id="home-courses-title"
-              kicker={isBn ? "একাডেমি" : "Curriculum"}
-              subtitle={
-                isBn
-                  ? "ফ্রি প্রিভিউ লেসন, কুইজ এবং যাচাইযোগ্য ডিজিটাল সার্টিফিকেটসহ শিখুন।"
-                  : "Doctor-led courses with free previews, MCQ quizzes, and verifiable A4 certificates."
-              }
-              title={isBn ? "স্বাস্থ্য ও ওয়েলনেস কোর্সসমূহ" : "Health & Wellness Courses"}
+              kicker={pickLocalized(locale, siteContent.coursesSection.kicker, isBn ? "একাডেমি" : "Curriculum")}
+              subtitle={pickLocalized(locale, siteContent.coursesSection.subtitle)}
+              title={pickLocalized(locale, siteContent.coursesSection.title, isBn ? "স্বাস্থ্য ও ওয়েলনেস কোর্সসমূহ" : "Health & Wellness Courses")}
             />
 
             <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
@@ -1096,7 +1055,11 @@ export async function HomeExperience() {
       ) : null}
 
       {/* 8. Swiss Editorial Process ("How Holy Life Works") */}
-      <HomeHowItWorks locale={locale} />
+      <HomeHowItWorks
+        brandName={branding.name}
+        content={siteContent.howItWorksSection}
+        locale={locale}
+      />
 
       {/* 9. 2-Column Editorial FAQ Split */}
       <section
@@ -1106,18 +1069,16 @@ export async function HomeExperience() {
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <div className="space-y-4 lg:col-span-4">
             <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
-              {isBn ? "সহায়তা ও তথ্য" : "Questions"}
+              {pickLocalized(locale, siteContent.faqSection.kicker, isBn ? "সহায়তা ও তথ্য" : "Questions")}
             </span>
             <h2
               className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[40px] sm:leading-[1.08] dark:text-[#F5F3EE]"
               id="home-faq-title"
             >
-              {isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্ন" : "Frequently asked questions"}
+              {pickLocalized(locale, siteContent.faqSection.title, isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্ন" : "Frequently asked questions")}
             </h2>
             <p className="text-sm leading-relaxed text-[#4F5E59] dark:text-slate-300">
-              {isBn
-                ? "আমাদের সেবা, পেমেন্ট, কোর্স ও সার্টিফিকেট সম্পর্কে সাধারণ প্রশ্নাবলী।"
-                : "Straightforward answers on consultations, payments, prescriptions, courses, and orders."}
+              {pickLocalized(locale, siteContent.faqSection.description)}
             </p>
             <div className="flex flex-wrap gap-5 pt-2 text-xs font-semibold">
               <Link
@@ -1138,14 +1099,14 @@ export async function HomeExperience() {
           </div>
 
           <div className="divide-y divide-[#DDD8CB] border-y border-[#DDD8CB] lg:col-span-8 dark:divide-slate-800 dark:border-slate-800">
-            {faqs.map((faq) => (
-              <details className="group py-5" key={faq.qEn}>
+            {siteContent.faqSection.items.map((faq, idx) => (
+              <details className="group py-5" key={`${idx}-${faq.question.en}`}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#111A18] sm:text-base dark:text-white [&::-webkit-details-marker]:hidden">
-                  <span>{isBn ? faq.qBn : faq.qEn}</span>
+                  <span>{pickLocalized(locale, faq.question)}</span>
                   <ChevronDown className="size-4 shrink-0 text-[#0C2E28] transition-transform duration-200 group-open:rotate-180 dark:text-teal-300" />
                 </summary>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4F5E59] dark:text-slate-300">
-                  {isBn ? faq.aBn : faq.aEn}
+                  {pickLocalized(locale, faq.answer)}
                 </p>
               </details>
             ))}
@@ -1159,20 +1120,16 @@ export async function HomeExperience() {
           <div className="flex flex-col justify-between gap-8 rounded-2xl border border-[#DFD9CB] bg-[#EFECE3] p-8 sm:p-12 lg:flex-row lg:items-center dark:border-slate-800 dark:bg-[#13221F]">
             <div className="max-w-2xl space-y-3">
               <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0C2E28]/75 dark:text-teal-300">
-                {isBn ? "এক অ্যাকাউন্টে সম্পূর্ণ সুস্থতা" : "Begin Your Care"}
+                {pickLocalized(locale, siteContent.closingCta.kicker)}
               </span>
               <h2
                 className="font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[40px] sm:leading-[1.08] dark:text-[#F5F3EE]"
                 id="home-start-title"
               >
-                {isBn
-                  ? "আজই আপনার স্বাস্থ্য ও সুস্থতার যাত্রা শুরু করুন"
-                  : "Start Your Complete Healthcare & Wellness Journey"}
+                {pickLocalized(locale, siteContent.closingCta.title)}
               </h2>
               <p className="text-sm leading-relaxed text-[#4B5A55] sm:text-[15px] dark:text-slate-300">
-                {isBn
-                  ? "অ্যাপয়েন্টমেন্ট, ডিজিটাল প্রেসক্রিপশন, কোর্স, সার্টিফিকেট ও হেলদি শপ অর্ডার—সবকিছু এক জায়গায়।"
-                  : "Manage appointments, signed A4 prescriptions, wellness courses, verifiable certificates, and healthy shop orders from one calm account."}
+                {pickLocalized(locale, siteContent.closingCta.description)}
               </p>
             </div>
 
@@ -1182,10 +1139,10 @@ export async function HomeExperience() {
                   buttonVariants({ size: "lg" }),
                   "h-12 rounded-lg bg-[#0C2E28] px-6 text-sm font-semibold !text-white transition hover:bg-[#13423A]",
                 )}
-                href="/appointment"
+                href={siteContent.closingCta.primaryHref || "/appointment"}
                 style={{ color: "#ffffff", backgroundColor: "#0C2E28" }}
               >
-                <span>{isBn ? "অ্যাপয়েন্টমেন্ট নিন" : "Book a Consultation"}</span>
+                <span>{pickLocalized(locale, siteContent.closingCta.primaryLabel)}</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
@@ -1195,12 +1152,8 @@ export async function HomeExperience() {
               >
                 <span>
                   {accountHref
-                    ? isBn
-                      ? "আমার ড্যাশবোর্ড"
-                      : "Open My Dashboard"
-                    : isBn
-                      ? "ফ্রি অ্যাকাউন্ট"
-                      : "Create Member Account"}
+                    ? pickLocalized(locale, siteContent.closingCta.secondaryMemberLabel, isBn ? "আমার ড্যাশবোর্ড" : "Open My Dashboard")
+                    : pickLocalized(locale, siteContent.closingCta.secondaryGuestLabel, isBn ? "ফ্রি অ্যাকাউন্ট" : "Create Member Account")}
                 </span>
               </Link>
             </div>
@@ -1208,7 +1161,7 @@ export async function HomeExperience() {
         </div>
       </section>
 
-      <HomeFloatingConsult locale={locale} />
+      <HomeFloatingConsult content={siteContent.floatingConsult} locale={locale} />
     </div>
   );
 }

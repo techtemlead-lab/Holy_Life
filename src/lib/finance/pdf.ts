@@ -49,6 +49,18 @@ export type FinanceReportExportData = {
     outstanding: number;
     status: string;
   }>;
+  superAdminApprovedCourses?: Array<{
+    enrollmentId: string;
+    studentName: string;
+    studentContact: string;
+    courseTitle: string;
+    waivedAmount: number;
+    currency: string;
+    approvedByName: string;
+    reason: string;
+    approvedAt: Date | null;
+    label: "Approved by Super Admin";
+  }>;
 };
 
 function sanitizePdfText(value: string): string {

@@ -61,6 +61,9 @@ export default async function ReportsPage({
     getClinicFinancialReport({ from: range.from, to: range.to, periodLabel: resolved.label }),
   ]);
 
+  const approvedCourseRows = clinicReport.superAdminApprovedCourses ?? [];
+  const totalWaivedCourseFees = approvedCourseRows.reduce((sum, item) => sum + item.waivedAmount, 0);
+
   const exportQuery = new URLSearchParams();
   if (resolved.fromStr) exportQuery.set("from", resolved.fromStr);
   if (resolved.toStr) exportQuery.set("to", resolved.toStr);
@@ -204,6 +207,48 @@ export default async function ReportsPage({
                   <td className="tabular-nums font-bold text-amber-700">{formatMoney(d.pendingPayout)}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      {/* Approved by Super Admin (Course Enrollments) */}
+      <SectionCard
+        title="Approved by Super Admin (Course Enrollments)"
+        description={`${approvedCourseRows.length} course enrollment${approvedCourseRows.length === 1 ? "" : "s"} approved without payment · Total waived: ${formatMoney(totalWaivedCourseFees)}`}
+      >
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Waived Fee</th>
+                <th>Status</th>
+                <th>Approved By</th>
+                <th>Reason</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {approvedCourseRows.map((item) => (
+                <tr key={item.enrollmentId}>
+                  <td><strong>{item.studentName}</strong><span>{item.studentContact}</span></td>
+                  <td>{item.courseTitle}</td>
+                  <td className="tabular-nums font-semibold">{formatMoney(item.waivedAmount, item.currency)}</td>
+                  <td><Badge variant="success">Approved by Super Admin</Badge></td>
+                  <td>{item.approvedByName}</td>
+                  <td>{item.reason}</td>
+                  <td>{item.approvedAt ? item.approvedAt.toLocaleDateString("en-BD") : "—"}</td>
+                </tr>
+              ))}
+              {!approvedCourseRows.length ? (
+                <tr>
+                  <td className="py-6 text-center text-muted-foreground" colSpan={7}>
+                    No Super Admin course approvals in this period.
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>

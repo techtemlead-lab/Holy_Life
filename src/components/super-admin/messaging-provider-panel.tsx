@@ -92,6 +92,7 @@ export function MessagingProviderPanel({
   const [twilioFromNumber, setTwilioFromNumber] = useState(initial.sms.twilioFromNumber);
   const [twilioApiUrl, setTwilioApiUrl] = useState(initial.sms.twilioApiUrl);
   const [twilioAuthToken, setTwilioAuthToken] = useState("");
+  const [testPhone, setTestPhone] = useState("");
 
   async function callApi(action: string, payload: Record<string, unknown> = {}) {
     setBusy(action);
@@ -565,15 +566,24 @@ export function MessagingProviderPanel({
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5">
-          <button
-            className="ui-button ui-button-secondary inline-flex items-center gap-1.5"
-            disabled={busy !== null}
-            onClick={() => void callApi("test_sms")}
-            type="button"
-          >
-            <ShieldCheck className="size-3.5" />
-            {busy === "test_sms" ? "Validating..." : "Validate SMS Config"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              className="h-9 w-52 rounded-lg border border-input bg-background px-3 text-xs"
+              onChange={(e) => setTestPhone(e.target.value)}
+              placeholder="Optional test phone (017…)"
+              type="tel"
+              value={testPhone}
+            />
+            <button
+              className="ui-button ui-button-secondary inline-flex items-center gap-1.5"
+              disabled={busy !== null}
+              onClick={() => void callApi("test_sms", { testPhone })}
+              type="button"
+            >
+              <ShieldCheck className="size-3.5" />
+              {busy === "test_sms" ? "Testing..." : testPhone.trim() ? "Send Test SMS" : "Validate SMS Config"}
+            </button>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {settings.sms.provider !== "disabled" ? (
               <button

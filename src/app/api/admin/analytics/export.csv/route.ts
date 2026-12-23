@@ -73,7 +73,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       ...data.productSales.map((product) => [product.name, product.quantity, product.orderValue]),
       [],
       ["Course sales"],
-      ["Course", "Enrollments", "Active", "Completed", "Cancelled", "Suspended", "Completion rate %", "Verified net revenue"],
+      ["Course", "Enrollments", "Active", "Completed", "Cancelled", "Suspended", "Approved by Super Admin", "Completion rate %", "Verified net revenue"],
       ...data.courseSales.map((course) => [
         course.title,
         course.enrollments,
@@ -81,6 +81,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         course.completed,
         course.cancelled,
         course.suspended,
+        course.superAdminApproved,
         course.completionRate,
         course.revenue,
       ]),

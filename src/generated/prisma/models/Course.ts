@@ -458,6 +458,7 @@ export type CourseWhereInput = {
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   modules?: Prisma.CourseModuleListRelationFilter
   enrollments?: Prisma.CourseEnrollmentListRelationFilter
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   assignments?: Prisma.CourseAssignmentListRelationFilter
   certificates?: Prisma.CourseCertificateListRelationFilter
@@ -506,6 +507,7 @@ export type CourseOrderByWithRelationInput = {
   updatedBy?: Prisma.UserOrderByWithRelationInput
   modules?: Prisma.CourseModuleOrderByRelationAggregateInput
   enrollments?: Prisma.CourseEnrollmentOrderByRelationAggregateInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentOrderByRelationAggregateInput
   quizzes?: Prisma.QuizOrderByRelationAggregateInput
   assignments?: Prisma.CourseAssignmentOrderByRelationAggregateInput
   certificates?: Prisma.CourseCertificateOrderByRelationAggregateInput
@@ -557,6 +559,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   modules?: Prisma.CourseModuleListRelationFilter
   enrollments?: Prisma.CourseEnrollmentListRelationFilter
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   assignments?: Prisma.CourseAssignmentListRelationFilter
   certificates?: Prisma.CourseCertificateListRelationFilter
@@ -685,6 +688,7 @@ export type CourseCreateInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -729,6 +733,7 @@ export type CourseUncheckedCreateInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -773,6 +778,7 @@ export type CourseUpdateInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -817,6 +823,7 @@ export type CourseUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -1308,6 +1315,20 @@ export type CourseUpdateOneRequiredWithoutEnrollmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.CourseUpdateWithoutEnrollmentsInput>, Prisma.CourseUncheckedUpdateWithoutEnrollmentsInput>
 }
 
+export type CourseCreateNestedOneWithoutPendingEnrollmentsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedCreateWithoutPendingEnrollmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPendingEnrollmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPendingEnrollmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedCreateWithoutPendingEnrollmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPendingEnrollmentsInput
+  upsert?: Prisma.CourseUpsertWithoutPendingEnrollmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPendingEnrollmentsInput, Prisma.CourseUpdateWithoutPendingEnrollmentsInput>, Prisma.CourseUncheckedUpdateWithoutPendingEnrollmentsInput>
+}
+
 export type CourseCreateNestedOneWithoutQuizzesInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutQuizzesInput, Prisma.CourseUncheckedCreateWithoutQuizzesInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuizzesInput
@@ -1401,6 +1422,7 @@ export type CourseCreateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -1444,6 +1466,7 @@ export type CourseUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -1497,6 +1520,7 @@ export type CourseCreateWithoutUpdatedByInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesCreatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -1540,6 +1564,7 @@ export type CourseUncheckedCreateWithoutUpdatedByInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -1666,6 +1691,7 @@ export type CourseCreateWithoutCategoryInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -1709,6 +1735,7 @@ export type CourseUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -1778,6 +1805,7 @@ export type CourseCreateWithoutInstructorInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -1821,6 +1849,7 @@ export type CourseUncheckedCreateWithoutInstructorInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -1890,6 +1919,7 @@ export type CourseCreateWithoutModulesInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -1933,6 +1963,7 @@ export type CourseUncheckedCreateWithoutModulesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -1992,6 +2023,7 @@ export type CourseUpdateWithoutModulesInput = {
   createdBy?: Prisma.UserUpdateOneWithoutLearningCoursesCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -2035,6 +2067,7 @@ export type CourseUncheckedUpdateWithoutModulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -2078,6 +2111,7 @@ export type CourseCreateWithoutEnrollmentsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -2121,6 +2155,7 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -2180,6 +2215,7 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutLearningCoursesCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -2223,6 +2259,199 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPendingEnrollmentsInput = {
+  id?: string
+  title: string
+  titleBn?: string | null
+  slug: string
+  shortDescription?: string | null
+  shortDescriptionBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  learningOutcomes?: Prisma.CourseCreatelearningOutcomesInput | string[]
+  learningOutcomesBn?: Prisma.CourseCreatelearningOutcomesBnInput | string[]
+  requirements?: Prisma.CourseCreaterequirementsInput | string[]
+  requirementsBn?: Prisma.CourseCreaterequirementsBnInput | string[]
+  level?: $Enums.CourseLevel
+  status?: $Enums.CourseStatus
+  language?: string
+  thumbnailUrl?: string | null
+  trailerUrl?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  compareAtPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  isFeatured?: boolean
+  allowSelfEnrollment?: boolean
+  certificateEnabled?: boolean
+  isFinished?: boolean
+  finishedAt?: Date | string | null
+  estimatedMinutes?: number
+  displayOrder?: number
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  instructor?: Prisma.InstructorProfileCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
+  modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
+  certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPendingEnrollmentsInput = {
+  id?: string
+  categoryId: string
+  instructorId?: string | null
+  title: string
+  titleBn?: string | null
+  slug: string
+  shortDescription?: string | null
+  shortDescriptionBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  learningOutcomes?: Prisma.CourseCreatelearningOutcomesInput | string[]
+  learningOutcomesBn?: Prisma.CourseCreatelearningOutcomesBnInput | string[]
+  requirements?: Prisma.CourseCreaterequirementsInput | string[]
+  requirementsBn?: Prisma.CourseCreaterequirementsBnInput | string[]
+  level?: $Enums.CourseLevel
+  status?: $Enums.CourseStatus
+  language?: string
+  thumbnailUrl?: string | null
+  trailerUrl?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  compareAtPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  isFeatured?: boolean
+  allowSelfEnrollment?: boolean
+  certificateEnabled?: boolean
+  isFinished?: boolean
+  finishedAt?: Date | string | null
+  estimatedMinutes?: number
+  displayOrder?: number
+  publishedAt?: Date | string | null
+  archivedAt?: Date | string | null
+  createdById?: string | null
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPendingEnrollmentsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedCreateWithoutPendingEnrollmentsInput>
+}
+
+export type CourseUpsertWithoutPendingEnrollmentsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedUpdateWithoutPendingEnrollmentsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedCreateWithoutPendingEnrollmentsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPendingEnrollmentsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPendingEnrollmentsInput, Prisma.CourseUncheckedUpdateWithoutPendingEnrollmentsInput>
+}
+
+export type CourseUpdateWithoutPendingEnrollmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortDescriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.CourseUpdatelearningOutcomesInput | string[]
+  learningOutcomesBn?: Prisma.CourseUpdatelearningOutcomesBnInput | string[]
+  requirements?: Prisma.CourseUpdaterequirementsInput | string[]
+  requirementsBn?: Prisma.CourseUpdaterequirementsBnInput | string[]
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trailerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  compareAtPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneRequiredWithoutCoursesNestedInput
+  instructor?: Prisma.InstructorProfileUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutLearningCoursesCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
+  modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
+  certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPendingEnrollmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  instructorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortDescriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.CourseUpdatelearningOutcomesInput | string[]
+  learningOutcomesBn?: Prisma.CourseUpdatelearningOutcomesBnInput | string[]
+  requirements?: Prisma.CourseUpdaterequirementsInput | string[]
+  requirementsBn?: Prisma.CourseUpdaterequirementsBnInput | string[]
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trailerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  compareAtPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -2267,6 +2496,7 @@ export type CourseCreateWithoutQuizzesInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2310,6 +2540,7 @@ export type CourseUncheckedCreateWithoutQuizzesInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2369,6 +2600,7 @@ export type CourseUpdateWithoutQuizzesInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2412,6 +2644,7 @@ export type CourseUncheckedUpdateWithoutQuizzesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2455,6 +2688,7 @@ export type CourseCreateWithoutAssignmentsInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2498,6 +2732,7 @@ export type CourseUncheckedCreateWithoutAssignmentsInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2557,6 +2792,7 @@ export type CourseUpdateWithoutAssignmentsInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2600,6 +2836,7 @@ export type CourseUncheckedUpdateWithoutAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2643,6 +2880,7 @@ export type CourseCreateWithoutCertificatesInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2686,6 +2924,7 @@ export type CourseUncheckedCreateWithoutCertificatesInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2745,6 +2984,7 @@ export type CourseUpdateWithoutCertificatesInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2788,6 +3028,7 @@ export type CourseUncheckedUpdateWithoutCertificatesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2831,6 +3072,7 @@ export type CourseCreateWithoutReviewsInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutLearningCoursesUpdatedInput
   modules?: Prisma.CourseModuleCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateCreateNestedManyWithoutCourseInput
@@ -2874,6 +3116,7 @@ export type CourseUncheckedCreateWithoutReviewsInput = {
   updatedAt?: Date | string
   modules?: Prisma.CourseModuleUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCourseInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCourseInput
   certificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutCourseInput
@@ -2933,6 +3176,7 @@ export type CourseUpdateWithoutReviewsInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -2976,6 +3220,7 @@ export type CourseUncheckedUpdateWithoutReviewsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -3092,6 +3337,7 @@ export type CourseUpdateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -3135,6 +3381,7 @@ export type CourseUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -3215,6 +3462,7 @@ export type CourseUpdateWithoutUpdatedByInput = {
   createdBy?: Prisma.UserUpdateOneWithoutLearningCoursesCreatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -3258,6 +3506,7 @@ export type CourseUncheckedUpdateWithoutUpdatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -3375,6 +3624,7 @@ export type CourseUpdateWithoutCategoryInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -3418,6 +3668,7 @@ export type CourseUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -3535,6 +3786,7 @@ export type CourseUpdateWithoutInstructorInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutLearningCoursesUpdatedNestedInput
   modules?: Prisma.CourseModuleUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUpdateManyWithoutCourseNestedInput
@@ -3578,6 +3830,7 @@ export type CourseUncheckedUpdateWithoutInstructorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.CourseModuleUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  pendingEnrollments?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCourseNestedInput
   certificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutCourseNestedInput
@@ -3629,6 +3882,7 @@ export type CourseUncheckedUpdateManyWithoutInstructorInput = {
 export type CourseCountOutputType = {
   modules: number
   enrollments: number
+  pendingEnrollments: number
   quizzes: number
   assignments: number
   certificates: number
@@ -3638,6 +3892,7 @@ export type CourseCountOutputType = {
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   modules?: boolean | CourseCountOutputTypeCountModulesArgs
   enrollments?: boolean | CourseCountOutputTypeCountEnrollmentsArgs
+  pendingEnrollments?: boolean | CourseCountOutputTypeCountPendingEnrollmentsArgs
   quizzes?: boolean | CourseCountOutputTypeCountQuizzesArgs
   assignments?: boolean | CourseCountOutputTypeCountAssignmentsArgs
   certificates?: boolean | CourseCountOutputTypeCountCertificatesArgs
@@ -3666,6 +3921,13 @@ export type CourseCountOutputTypeCountModulesArgs<ExtArgs extends runtime.Types.
  */
 export type CourseCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CourseEnrollmentWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPendingEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PendingCourseEnrollmentWhereInput
 }
 
 /**
@@ -3739,6 +4001,7 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedBy?: boolean | Prisma.Course$updatedByArgs<ExtArgs>
   modules?: boolean | Prisma.Course$modulesArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  pendingEnrollments?: boolean | Prisma.Course$pendingEnrollmentsArgs<ExtArgs>
   quizzes?: boolean | Prisma.Course$quizzesArgs<ExtArgs>
   assignments?: boolean | Prisma.Course$assignmentsArgs<ExtArgs>
   certificates?: boolean | Prisma.Course$certificatesArgs<ExtArgs>
@@ -3876,6 +4139,7 @@ export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedBy?: boolean | Prisma.Course$updatedByArgs<ExtArgs>
   modules?: boolean | Prisma.Course$modulesArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  pendingEnrollments?: boolean | Prisma.Course$pendingEnrollmentsArgs<ExtArgs>
   quizzes?: boolean | Prisma.Course$quizzesArgs<ExtArgs>
   assignments?: boolean | Prisma.Course$assignmentsArgs<ExtArgs>
   certificates?: boolean | Prisma.Course$certificatesArgs<ExtArgs>
@@ -3904,6 +4168,7 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     modules: Prisma.$CourseModulePayload<ExtArgs>[]
     enrollments: Prisma.$CourseEnrollmentPayload<ExtArgs>[]
+    pendingEnrollments: Prisma.$PendingCourseEnrollmentPayload<ExtArgs>[]
     quizzes: Prisma.$QuizPayload<ExtArgs>[]
     assignments: Prisma.$CourseAssignmentPayload<ExtArgs>[]
     certificates: Prisma.$CourseCertificatePayload<ExtArgs>[]
@@ -4345,6 +4610,7 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   updatedBy<T extends Prisma.Course$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   modules<T extends Prisma.Course$modulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$modulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseModulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollments<T extends Prisma.Course$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pendingEnrollments<T extends Prisma.Course$pendingEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$pendingEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PendingCourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quizzes<T extends Prisma.Course$quizzesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$quizzesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Course$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   certificates<T extends Prisma.Course$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseCertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4916,6 +5182,30 @@ export type Course$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.CourseEnrollmentScalarFieldEnum | Prisma.CourseEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Course.pendingEnrollments
+ */
+export type Course$pendingEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PendingCourseEnrollment
+   */
+  select?: Prisma.PendingCourseEnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PendingCourseEnrollment
+   */
+  omit?: Prisma.PendingCourseEnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PendingCourseEnrollmentInclude<ExtArgs> | null
+  where?: Prisma.PendingCourseEnrollmentWhereInput
+  orderBy?: Prisma.PendingCourseEnrollmentOrderByWithRelationInput | Prisma.PendingCourseEnrollmentOrderByWithRelationInput[]
+  cursor?: Prisma.PendingCourseEnrollmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PendingCourseEnrollmentScalarFieldEnum | Prisma.PendingCourseEnrollmentScalarFieldEnum[]
 }
 
 /**

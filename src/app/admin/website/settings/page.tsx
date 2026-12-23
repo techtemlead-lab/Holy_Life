@@ -1,4 +1,4 @@
-import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
 import { requireWebsitePermission } from "@/lib/cms/admin";
 import { getWebsiteBranding } from "@/lib/cms/queries";
@@ -18,6 +18,11 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
         eyebrow="Website configuration"
         title="Brand, logo, favicon & clinic settings"
         description="These values drive the website name, browser tab title & favicon, public header, footer, Contact page map, WhatsApp support CTAs, and sidebars."
+        actions={
+          <ButtonLink href="/admin/website/customize" variant="secondary">
+            Customize texts &amp; images
+          </ButtonLink>
+        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Website", href: "/admin/website" },

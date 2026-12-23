@@ -764,3 +764,32 @@ export const OperationalRunStatus = {
 } as const
 
 export type OperationalRunStatus = (typeof OperationalRunStatus)[keyof typeof OperationalRunStatus]
+
+
+export const PendingCourseEnrollmentStatus = {
+  PENDING: 'PENDING',
+  CLAIMED: 'CLAIMED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PendingCourseEnrollmentStatus = (typeof PendingCourseEnrollmentStatus)[keyof typeof PendingCourseEnrollmentStatus]
+
+
+export const LiveChatStatus = {
+  OPEN: 'OPEN',
+  ASSIGNED: 'ASSIGNED',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type LiveChatStatus = (typeof LiveChatStatus)[keyof typeof LiveChatStatus]
+
+
+export const LiveChatSenderType = {
+  CUSTOMER: 'CUSTOMER',
+  GUEST: 'GUEST',
+  STAFF: 'STAFF',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type LiveChatSenderType = (typeof LiveChatSenderType)[keyof typeof LiveChatSenderType]

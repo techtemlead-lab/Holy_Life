@@ -19,7 +19,7 @@ export function PasswordInput({
   autoComplete,
   placeholder,
   required = true,
-  minLength = 6,
+  minLength = 1,
   maxLength = 128,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);

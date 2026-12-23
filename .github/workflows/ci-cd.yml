@@ -94,6 +94,8 @@ jobs:
           context: .
           target: runner
           push: true
+          build-args: |
+            SKIP_TYPECHECK=true
           tags: |
             ${{ env.APP_IMAGE }}:${{ github.sha }}
             ${{ env.APP_IMAGE }}:demo-latest

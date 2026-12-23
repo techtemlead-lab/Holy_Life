@@ -1,7 +1,9 @@
 import type { MessagingAutomationKind } from "@/generated/prisma/client";
 import { addDaysToDateInput, dateInputToUtc, formatDisplayDate, formatDisplayTime, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
+import { getAutoSmsSettings } from "@/lib/messaging/auto-sms";
 import { messagingConfig } from "@/lib/messaging/config";
+import { getRuntimeSmsProviderConfig } from "@/lib/messaging/provider-vault";
 import { cancelQueuedAutomaticMessaging, queueAutomaticMessaging } from "@/lib/messaging/service";
 
 const DHAKA_UTC_OFFSET_MINUTES = 6 * 60;
@@ -48,7 +50,7 @@ async function scheduleAppointmentReminder(input: {
   appointmentDate: Date;
   startTime: string;
   doctorName: string;
-}, now: Date): Promise<number> {
+}, now: Date, reminderHours: number): Promise<number> {
   const appointmentAt = dateTimeInDhakaAsUtc(input.appointmentDate, input.startTime);
   const reference = {
     automationKind: "APPOINTMENT_REMINDER" as MessagingAutomationKind,
@@ -61,7 +63,7 @@ async function scheduleAppointmentReminder(input: {
     return 0;
   }
 
-  const scheduledAt = new Date(appointmentAt.getTime() - messagingConfig.appointmentReminderHours * 60 * 60 * 1000);
+  const scheduledAt = new Date(appointmentAt.getTime() - reminderHours * 60 * 60 * 1000);
   const scheduleVersion = `${utcDateToInput(input.appointmentDate)}:${input.startTime}`;
   const dedupeKey = `appointment:${input.id}:reminder:${scheduleVersion}`;
 
@@ -83,7 +85,7 @@ async function scheduleFollowUpReminder(input: {
   followUpDate: Date;
   appointment: { userId: string | null; id: string; code: string };
   doctor: { name: string };
-}, now: Date): Promise<number> {
+}, now: Date, reminderDays: number): Promise<number> {
   if (!input.appointment.userId) return 0;
 
   const reference = {
@@ -93,7 +95,7 @@ async function scheduleFollowUpReminder(input: {
   };
   const followUpDay = new Date(input.followUpDate);
   const reminderDay = new Date(followUpDay);
-  reminderDay.setUTCDate(reminderDay.getUTCDate() - messagingConfig.followUpReminderDays);
+  reminderDay.setUTCDate(reminderDay.getUTCDate() - reminderDays);
   const scheduledAt = dateAtDhakaHourAsUtc(reminderDay, FOLLOW_UP_REMINDER_LOCAL_HOUR);
   const followUpDate = utcDateToInput(followUpDay);
   const dedupeKey = `follow-up:${input.id}:reminder:${followUpDate}`;
@@ -112,9 +114,21 @@ async function scheduleFollowUpReminder(input: {
 }
 
 export async function sweepMessagingAutomations(now = new Date()) {
-  if (!messagingConfig.autoChannels.length) {
+  const [autoSmsSettings, smsRuntime] = await Promise.all([
+    getAutoSmsSettings(),
+    getRuntimeSmsProviderConfig(),
+  ]);
+  const hasAutoSms = autoSmsSettings.enabled && smsRuntime.configured;
+  if (!messagingConfig.autoChannels.length && !hasAutoSms) {
     return { appointmentReminders: 0, followUpReminders: 0, eligibleDeliveries: 0 };
   }
+
+  const reminderHours = autoSmsSettings.appointmentReminderHours ?? messagingConfig.appointmentReminderHours;
+  const reminderDays = autoSmsSettings.followUpReminderDays ?? messagingConfig.followUpReminderDays;
+  const shouldRunAppointmentReminders =
+    messagingConfig.autoChannels.length > 0 || autoSmsSettings.triggers.APPOINTMENT_REMINDER;
+  const shouldRunFollowUpReminders =
+    messagingConfig.autoChannels.length > 0 || autoSmsSettings.triggers.FOLLOW_UP_REMINDER;
 
   const today = todayInDhaka(now);
   const through = addDaysToDateInput(today, messagingConfig.automationLookaheadDays);
@@ -122,37 +136,41 @@ export async function sweepMessagingAutomations(now = new Date()) {
   const dateThrough = dateInputToUtc(through);
 
   const [appointments, followUps] = await Promise.all([
-    db.appointment.findMany({
-      where: {
-        status: "CONFIRMED",
-        userId: { not: null },
-        appointmentDate: { gte: dateFrom, lte: dateThrough },
-      },
-      select: {
-        id: true,
-        userId: true,
-        code: true,
-        appointmentDate: true,
-        startTime: true,
-        doctor: { select: { name: true } },
-      },
-      orderBy: [{ appointmentDate: "asc" }, { startTime: "asc" }],
-      take: 1000,
-    }),
-    db.clinicalEncounter.findMany({
-      where: {
-        followUpDate: { gte: dateFrom, lte: dateThrough },
-        appointment: { userId: { not: null } },
-      },
-      select: {
-        id: true,
-        followUpDate: true,
-        appointment: { select: { id: true, userId: true, code: true } },
-        doctor: { select: { name: true } },
-      },
-      orderBy: { followUpDate: "asc" },
-      take: 1000,
-    }),
+    shouldRunAppointmentReminders
+      ? db.appointment.findMany({
+          where: {
+            status: "CONFIRMED",
+            userId: { not: null },
+            appointmentDate: { gte: dateFrom, lte: dateThrough },
+          },
+          select: {
+            id: true,
+            userId: true,
+            code: true,
+            appointmentDate: true,
+            startTime: true,
+            doctor: { select: { name: true } },
+          },
+          orderBy: [{ appointmentDate: "asc" }, { startTime: "asc" }],
+          take: 1000,
+        })
+      : Promise.resolve([]),
+    shouldRunFollowUpReminders
+      ? db.clinicalEncounter.findMany({
+          where: {
+            followUpDate: { gte: dateFrom, lte: dateThrough },
+            appointment: { userId: { not: null } },
+          },
+          select: {
+            id: true,
+            followUpDate: true,
+            appointment: { select: { id: true, userId: true, code: true } },
+            doctor: { select: { name: true } },
+          },
+          orderBy: { followUpDate: "asc" },
+          take: 1000,
+        })
+      : Promise.resolve([]),
   ]);
 
   let appointmentReminders = 0;
@@ -168,7 +186,7 @@ export async function sweepMessagingAutomations(now = new Date()) {
       appointmentDate: appointment.appointmentDate,
       startTime: appointment.startTime,
       doctorName: appointment.doctor.name,
-    }, now);
+    }, now, reminderHours);
     if (queued > 0) appointmentReminders += 1;
     eligibleDeliveries += queued;
   }
@@ -180,7 +198,7 @@ export async function sweepMessagingAutomations(now = new Date()) {
       followUpDate: followUp.followUpDate,
       appointment: followUp.appointment,
       doctor: followUp.doctor,
-    }, now);
+    }, now, reminderDays);
     if (queued > 0) followUpReminders += 1;
     eligibleDeliveries += queued;
   }

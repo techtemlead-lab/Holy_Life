@@ -1,6 +1,7 @@
 import { CACHE_TAGS, cachedQuery } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 import { getCourseEnrollmentPaymentAccessMap } from "@/lib/learning/access";
+import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
 
 export async function listPublishedCourses(input: { category?: string | null; q?: string | null } = {}) {
   const loader = () =>
@@ -54,6 +55,9 @@ export async function getPublishedCourse(slug: string) {
 }
 
 export async function listStudentEnrollments(userId: string, mode: "all" | "active" | "completed" = "all") {
+  await claimPendingCourseEnrollmentsForUser({ userId }).catch((err) => {
+    console.error("Claim pending enrollments on dashboard load failed", err);
+  });
   const enrollments = await db.courseEnrollment.findMany({
     where: { userId, ...(mode === "active" ? { status: "ACTIVE" } : mode === "completed" ? { status: "COMPLETED" } : {}) },
     include: { course: { include: { category: true, instructor: true, modules: { include: { lessons: { where: { isPublished: true }, select: { id: true } } } } } }, certificate: true },

@@ -5,6 +5,7 @@ import type {
 } from "@/generated/prisma/client";
 import { deliverNotificationEmailViaRuntimeSmtp } from "@/lib/auth/delivery";
 import { db } from "@/lib/db";
+import { classifyAutoSmsEvent } from "@/lib/messaging/auto-sms";
 import { getRuntimeEmailProviderConfig } from "@/lib/messaging/provider-vault";
 import { queueAutomaticMessaging } from "@/lib/messaging/service";
 import {
@@ -23,33 +24,32 @@ function inferAutomationContext(dedupeKey: string): AutomationContext {
   if (appointmentStatus) {
     return { automationKind: "APPOINTMENT_CONFIRMATION", referenceType: "Appointment", referenceId: appointmentStatus[1] };
   }
-
   const gateway = /^gateway:([^:]+):succeeded$/.exec(dedupeKey);
   if (gateway) {
     return { automationKind: "PAYMENT_CONFIRMATION", referenceType: "PaymentGatewayAttempt", referenceId: gateway[1] };
   }
-
   const paymentVerified = /^payment:([^:]+):(verified|review:VERIFIED)$/.exec(dedupeKey);
   if (paymentVerified) {
     return { automationKind: "PAYMENT_CONFIRMATION", referenceType: "PaymentTransaction", referenceId: paymentVerified[1] };
   }
-
   const order = /^order:([^:]+):status:/.exec(dedupeKey);
   if (order) {
     return { automationKind: "ORDER_STATUS", referenceType: "CommerceOrder", referenceId: order[1] };
   }
-
   const course = /^course:[^:]+:enrollment:([^:]+)$/.exec(dedupeKey);
   if (course) {
     return { automationKind: "COURSE_ENROLLMENT_CONFIRMATION", referenceType: "CourseEnrollment", referenceId: course[1] };
   }
-
   const program = /^wellness:([^:]+):enrollment$/.exec(dedupeKey);
   if (program) {
     return { automationKind: "PROGRAM_ENROLLMENT_CONFIRMATION", referenceType: "WellnessEnrollment", referenceId: program[1] };
   }
-
-  return { automationKind: null, referenceType: null, referenceId: null };
+  const classified = classifyAutoSmsEvent(dedupeKey);
+  return {
+    automationKind: classified.automationKind,
+    referenceType: classified.referenceType,
+    referenceId: classified.referenceId,
+  };
 }
 
 export async function createDashboardNotification(input: {

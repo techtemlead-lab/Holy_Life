@@ -343,6 +343,11 @@ export type CourseResource = Prisma.CourseResourceModel
  */
 export type CourseEnrollment = Prisma.CourseEnrollmentModel
 /**
+ * Model PendingCourseEnrollment
+ * 
+ */
+export type PendingCourseEnrollment = Prisma.PendingCourseEnrollmentModel
+/**
  * Model LessonProgress
  * 
  */
@@ -512,3 +517,13 @@ export type ClinicExpense = Prisma.ClinicExpenseModel
  * 
  */
 export type DailyCashRegister = Prisma.DailyCashRegisterModel
+/**
+ * Model LiveChatThread
+ * 
+ */
+export type LiveChatThread = Prisma.LiveChatThreadModel
+/**
+ * Model LiveChatMessage
+ * 
+ */
+export type LiveChatMessage = Prisma.LiveChatMessageModel

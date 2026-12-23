@@ -137,16 +137,16 @@ async function createSslCommerzPaymentGatewayAttempt(input: {
     if (!accountUser) {
       throw new PaymentGatewayError("Online payment requires a user-owned payment account.");
     }
-    if (!accountUser.email || !accountUser.emailVerifiedAt) {
-      throw new PaymentGatewayError("A verified email address is required for online payment.");
+    if (!accountUser.phone) {
+      throw new PaymentGatewayError("A phone number is required for online payment.");
     }
-    if (!accountUser.phone || !accountUser.phoneVerifiedAt) {
-      throw new PaymentGatewayError("A verified phone number is required for online payment.");
+    if (!accountUser.phoneVerifiedAt && !accountUser.emailVerifiedAt) {
+      throw new PaymentGatewayError("A verified phone number or email address is required for online payment.");
     }
 
     const customer = {
       name: accountUser.name,
-      email: accountUser.email,
+      email: accountUser.email ?? `patient.${accountUser.phone}@holylife.example`,
       phone: accountUser.phone,
     };
 
@@ -340,11 +340,11 @@ async function createBkashPaymentGatewayAttempt(input: {
 
     const accountUser = account.user;
     if (!accountUser) throw new PaymentGatewayError("Online payment requires a user-owned payment account.");
-    if (!accountUser.email || !accountUser.emailVerifiedAt) {
-      throw new PaymentGatewayError("A verified email address is required for online payment.");
+    if (!accountUser.phone) {
+      throw new PaymentGatewayError("A phone number is required for online payment.");
     }
-    if (!accountUser.phone || !accountUser.phoneVerifiedAt) {
-      throw new PaymentGatewayError("A verified phone number is required for online payment.");
+    if (!accountUser.phoneVerifiedAt && !accountUser.emailVerifiedAt) {
+      throw new PaymentGatewayError("A verified phone number or email address is required for online payment.");
     }
 
     let verifiedPayments = Number(account.openingPaidAmount);

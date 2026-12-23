@@ -699,12 +699,20 @@ export function SuperAdminSettingsWorkspace({
                   </span>
                 </div>
               </div>
-              <Badge
-                className="w-fit border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
-                variant="outline"
-              >
-                Synced with /admin/website/settings
-              </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0C2E28] px-3 text-xs font-semibold text-white transition hover:bg-[#13423A]"
+                  href="/admin/website/customize"
+                >
+                  Customize all website texts &amp; images
+                </Link>
+                <Badge
+                  className="w-fit border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+                  variant="outline"
+                >
+                  Synced with /admin/website/settings
+                </Badge>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

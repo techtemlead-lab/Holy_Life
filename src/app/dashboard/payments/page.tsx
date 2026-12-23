@@ -63,8 +63,11 @@ export default async function UnifiedPaymentsPage({
   const commerceOrderIds = accounts
     .filter((account) => account.domain === "COMMERCE" && account.referenceType === "CommerceOrder")
     .map((account) => account.referenceId);
+  const learningEnrollmentIds = accounts
+    .filter((account) => account.domain === "LEARNING" && account.referenceType === "CourseEnrollment")
+    .map((account) => account.referenceId);
 
-  const [appointmentRows, cancelledOrders] = await Promise.all([
+  const [appointmentRows, cancelledOrders, superAdminApprovedEnrollments] = await Promise.all([
     appointmentIds.length
       ? db.appointment.findMany({
           where: { id: { in: appointmentIds } },
@@ -77,7 +80,19 @@ export default async function UnifiedPaymentsPage({
           select: { id: true },
         })
       : Promise.resolve([]),
+    learningEnrollmentIds.length
+      ? db.courseEnrollment.findMany({
+          where: { id: { in: learningEnrollmentIds }, superAdminApprovedAt: { not: null } },
+          select: { id: true, superAdminApprovalReason: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const superAdminApprovalByEnrollmentId = new Map(
+    superAdminApprovedEnrollments.map((row) => [
+      row.id,
+      row.superAdminApprovalReason ?? "Approved by Super Admin",
+    ]),
+  );
   const cancelledAppointmentIds = new Set(
     appointmentRows.filter((row) => row.status === "CANCELLED").map((row) => row.id),
   );
@@ -128,13 +143,22 @@ export default async function UnifiedPaymentsPage({
       account.referenceType === "CommerceOrder" &&
       cancelledOrderIds.has(account.referenceId));
 
+  const isSuperAdminApprovedCourse = (account: (typeof accounts)[number]) =>
+    account.domain === "LEARNING" &&
+    account.referenceType === "CourseEnrollment" &&
+    superAdminApprovalByEnrollmentId.has(account.referenceId);
+
   const totalPaid = accounts.reduce((sum, account) => sum + account.balance.netPaid, 0);
   const totalOutstanding = accounts
-    .filter((account) => !isAccountCancelled(account))
+    .filter((account) => !isAccountCancelled(account) && !isSuperAdminApprovedCourse(account))
     .reduce((sum, account) => sum + account.balance.outstanding, 0);
 
   const getAccountPaymentMeta = (account: (typeof accounts)[number]) => {
     const isCancelled = isAccountCancelled(account);
+    const isSuperAdminApproved = isSuperAdminApprovedCourse(account);
+    const approvalReason = isSuperAdminApproved
+      ? superAdminApprovalByEnrollmentId.get(account.referenceId) ?? "Approved by Super Admin"
+      : null;
     const genuinePending = account.transactions
       .filter((tx) => tx.type === "PAYMENT" && tx.status === "PENDING" && !isUncompletedExternalGatewayTx(tx))
       .reduce((sum, tx) => sum + Number(tx.amount), 0);
@@ -147,6 +171,7 @@ export default async function UnifiedPaymentsPage({
     const canShowReceipt = account.balance.netPaid > 0 && Boolean(verifiedReceiptTx);
     const canPayRow =
       !isCancelled &&
+      !isSuperAdminApproved &&
       account.balance.outstanding > 0 &&
       account.balance.status !== "REFUNDED" &&
       availableToPay > 0;
@@ -154,6 +179,8 @@ export default async function UnifiedPaymentsPage({
     const displayDomain = account.domain === "COMMERCE" ? "Shop" : paymentStatusLabel(account.domain);
     return {
       isCancelled,
+      isSuperAdminApproved,
+      approvalReason,
       genuinePending,
       availableToPay,
       canPayRow,
@@ -296,10 +323,14 @@ export default async function UnifiedPaymentsPage({
                       <td>
                         {meta.isCancelled ? (
                           <StatusBadge tone="danger">Cancelled</StatusBadge>
+                        ) : meta.isSuperAdminApproved ? (
+                          <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
                         ) : (
                           <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
                         )}
-                        {latestTx ? (
+                        {meta.isSuperAdminApproved && meta.approvalReason ? (
+                          <span>{meta.approvalReason}</span>
+                        ) : latestTx ? (
                           <span>
                             {dateFormatter.format(latestTx.createdAt)} ·{" "}
                             {gatewayDisplayLabelFromTx(latestTx) ??
@@ -369,6 +400,8 @@ export default async function UnifiedPaymentsPage({
                     </div>
                     {meta.isCancelled ? (
                       <StatusBadge tone="danger">Cancelled</StatusBadge>
+                    ) : meta.isSuperAdminApproved ? (
+                      <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
                     ) : (
                       <StatusBadge tone={tone(account.balance.status)}>{paymentStatusLabel(account.balance.status)}</StatusBadge>
                     )}

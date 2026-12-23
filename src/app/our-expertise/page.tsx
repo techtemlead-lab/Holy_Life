@@ -8,6 +8,8 @@ import { Separator } from "@/components/ui/separator";
 import { listActiveDoctors } from "@/lib/appointments/queries";
 import { todayInDhaka } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { intlLocale } from "@/lib/i18n/config";
 import { localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -41,7 +43,7 @@ export default async function OurExpertisePage({
   const searchTerm = rawSearch.toLowerCase();
   const departmentSlug = (query.department ?? "").trim();
 
-  const [{ locale }, rawDoctors, departments] = await Promise.all([
+  const [{ locale }, rawDoctors, departments, siteContent] = await Promise.all([
     getUiPreferences(),
     listActiveDoctors(departmentSlug || null),
     db.medicalDepartment.findMany({
@@ -55,6 +57,7 @@ export default async function OurExpertisePage({
         _count: { select: { doctors: { where: { status: "ACTIVE" } } } },
       },
     }),
+    getWebsiteContent(),
   ]);
 
   const doctors = searchTerm
@@ -228,7 +231,7 @@ export default async function OurExpertisePage({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DFD4] pb-4 dark:border-slate-800">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1 className="m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]">
-                    {uiText(locale, "doctors.title")}
+                    {pickLocalized(locale, siteContent.pageHeaders.doctorsTitle, uiText(locale, "doctors.title"))}
                   </h1>
                   <span className="information-first-stat inline-flex items-center gap-1 rounded-full border border-[#E3DFD4] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
                     <strong className="text-[#111A18] dark:text-white">

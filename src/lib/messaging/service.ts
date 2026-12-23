@@ -8,7 +8,13 @@ import type {
 } from "@/generated/prisma/client";
 import { appOrigin } from "@/lib/auth/config";
 import { db } from "@/lib/db";
+import {
+  classifyAutoSmsEvent,
+  getAutoSmsSettings,
+  isAutoSmsTriggerEnabled,
+} from "@/lib/messaging/auto-sms";
 import { messagingConfig } from "@/lib/messaging/config";
+import { getRuntimeSmsProviderConfig } from "@/lib/messaging/provider-vault";
 import { normalizeSmsPhone, smsAutomationTemplateCode, smsPhoneLookupCandidates } from "@/lib/messaging/sms";
 import { renderMessageTemplate } from "@/lib/messaging/template";
 
@@ -222,7 +228,20 @@ export async function queueAutomaticMessaging(input: {
   message?: string | null;
   href?: string | null;
 }): Promise<number> {
-  if (!messagingConfig.autoChannels.length) return 0;
+  const [autoSmsSettings, smsRuntime] = await Promise.all([
+    getAutoSmsSettings(),
+    getRuntimeSmsProviderConfig(),
+  ]);
+  const effectiveChannels = new Set<MessagingChannel>(messagingConfig.autoChannels);
+  if (autoSmsSettings.enabled && smsRuntime.configured) {
+    effectiveChannels.add("SMS");
+  }
+  if (!effectiveChannels.size) return 0;
+
+  const classified = classifyAutoSmsEvent(input.dedupeKey, input.automationKind);
+  const resolvedAutomationKind = input.automationKind ?? classified.automationKind;
+  const resolvedRefType = input.referenceType ?? classified.referenceType;
+  const resolvedRefId = input.referenceId ?? classified.referenceId;
 
   const user = await db.user.findFirst({
     where: { id: input.userId, status: "ACTIVE" },
@@ -251,8 +270,8 @@ export async function queueAutomaticMessaging(input: {
   if (input.message) bodyParts.push(input.message);
   if (link) bodyParts.push(link);
   const body = bodyParts.join("\n\n");
-  const smsTemplateCode = smsAutomationTemplateCode(input.automationKind);
-  const smsTemplate = smsTemplateCode && messagingConfig.autoChannels.includes("SMS")
+  const smsTemplateCode = smsAutomationTemplateCode(input.automationKind) ?? smsAutomationTemplateCode(classified.automationKind);
+  const smsTemplate = smsTemplateCode && effectiveChannels.has("SMS")
     ? await db.messagingTemplate.findFirst({
         where: { code: smsTemplateCode, channel: "SMS", status: "ACTIVE" },
         select: { id: true, body: true },
@@ -264,18 +283,30 @@ export async function queueAutomaticMessaging(input: {
     message: input.message ?? "",
     appUrl,
     link,
-    referenceType: input.referenceType ?? "",
-    referenceId: input.referenceId ?? "",
+    referenceType: resolvedRefType ?? "",
+    referenceId: resolvedRefId ?? "",
   };
   let eligibleDeliveries = 0;
+  const now = new Date();
+  const nextAttemptAt = input.scheduledAt && input.scheduledAt.getTime() > now.getTime() ? input.scheduledAt : now;
+  const isDueImmediately = nextAttemptAt.getTime() <= now.getTime();
 
-  for (const channel of messagingConfig.autoChannels) {
+  for (const channel of effectiveChannels) {
     if (!channelAllowed(user, channel, "SERVICE")) continue;
-    const target = targetForChannel(user, channel);
+    if (channel === "SMS") {
+      if (classified.skipAutoSms) continue;
+      if (!isAutoSmsTriggerEnabled(autoSmsSettings, classified.triggerKey)) continue;
+    }
+
+    let target = targetForChannel(user, channel);
+    if (!target && channel === "SMS" && autoSmsSettings.allowUnverifiedServicePhone && user.phone) {
+      target = normalizeSmsPhone(user.phone);
+    }
     if (!target) continue;
 
-    await db.messagingDelivery.upsert({
-      where: { dedupeKey: `auto:${channel}:${user.id}:${input.dedupeKey}` },
+    const dedupeKey = `auto:${channel}:${user.id}:${input.dedupeKey}`;
+    const saved = await db.messagingDelivery.upsert({
+      where: { dedupeKey },
       update: {},
       create: {
         userId: user.id,
@@ -285,15 +316,26 @@ export async function queueAutomaticMessaging(input: {
         target,
         subject: channel === "EMAIL" ? input.title : null,
         body: channel === "SMS" ? renderMessageTemplate(smsTemplate?.body ?? body, smsVariables) : body,
-        dedupeKey: `auto:${channel}:${user.id}:${input.dedupeKey}`,
+        dedupeKey,
         maxAttempts: messagingConfig.maxAttempts,
-        nextAttemptAt: input.scheduledAt && input.scheduledAt.getTime() > Date.now() ? input.scheduledAt : new Date(),
-        automationKind: input.automationKind ?? null,
-        referenceType: input.referenceType?.slice(0, 120) ?? null,
-        referenceId: input.referenceId?.slice(0, 191) ?? null,
+        nextAttemptAt,
+        automationKind: resolvedAutomationKind ?? null,
+        referenceType: resolvedRefType?.slice(0, 120) ?? null,
+        referenceId: resolvedRefId?.slice(0, 191) ?? null,
       },
+      select: { id: true, status: true },
     });
     eligibleDeliveries += 1;
+
+    // Instant automatic SMS dispatch when provider is connected and delivery is due now
+    if (channel === "SMS" && smsRuntime.configured && isDueImmediately && saved.status === "QUEUED") {
+      try {
+        const { dispatchSingleMessagingDelivery } = await import("@/lib/messaging/dispatcher");
+        await dispatchSingleMessagingDelivery(saved.id);
+      } catch (error) {
+        console.error("Instant auto-SMS dispatch failed (will retry via queue)", error);
+      }
+    }
   }
   return eligibleDeliveries;
 }

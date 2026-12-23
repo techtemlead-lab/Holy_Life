@@ -17,6 +17,8 @@ import {
 } from "@/lib/appointments/time";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { intlLocale } from "@/lib/i18n/config";
 import { localizedOptionalText, localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -61,13 +63,14 @@ export default async function AppointmentPage({
       ? requestedDate
       : today;
 
-  const [departments, doctors, session] = await Promise.all([
+  const [departments, doctors, session, siteContent] = await Promise.all([
     db.medicalDepartment.findMany({
       where: { isActive: true, doctors: { some: { status: "ACTIVE" } } },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     }),
     listActiveDoctors(params.department ?? null),
     getCurrentSession(),
+    getWebsiteContent(),
   ]);
 
   const selectedDoctorId = doctors.some((doctor) => doctor.id === params.doctorId)
@@ -102,12 +105,10 @@ export default async function AppointmentPage({
           <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="space-y-1.5">
               <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
-                {isBn
-                  ? "পরামর্শ · অনলাইন ভিডিও ও চেম্বার সিরিয়াল"
-                  : "Consultations · Online Video & Chamber Serial"}
+                {pickLocalized(locale, siteContent.pageHeaders.appointmentEyebrow)}
               </span>
               <h1 className="m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-3xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-[38px] sm:leading-[1.1] dark:text-[#F5F3EE]">
-                {uiText(locale, "appointment.book")}
+                {pickLocalized(locale, siteContent.pageHeaders.appointmentTitle, uiText(locale, "appointment.book"))}
               </h1>
             </div>
 
@@ -140,10 +141,10 @@ export default async function AppointmentPage({
 
             <div className="space-y-1.5">
               <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
-                {uiText(locale, "appointment.availability")}
+                {pickLocalized(locale, siteContent.pageHeaders.appointmentAvailabilityEyebrow, uiText(locale, "appointment.availability"))}
               </span>
               <h2 className="font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]">
-                {uiText(locale, "appointment.chooseDoctorDateTime")}
+                {pickLocalized(locale, siteContent.pageHeaders.appointmentAvailabilityTitle, uiText(locale, "appointment.chooseDoctorDateTime"))}
               </h2>
             </div>
 

@@ -139,7 +139,7 @@ export default async function AnalyticsPage({
               <tbody>
                 {data.courseSales.length ? data.courseSales.map((course) => (
                   <tr key={course.id}>
-                    <td><strong>{course.title}</strong><span>{course.active} active · {course.cancelled} cancelled</span></td>
+                    <td><strong>{course.title}</strong><span>{course.active} active · {course.cancelled} cancelled{course.superAdminApproved > 0 ? ` · ${course.superAdminApproved} Approved by Super Admin` : ""}</span></td>
                     <td>{course.enrollments}</td>
                     <td>{course.completed}</td>
                     <td>{course.completionRate.toFixed(1)}%</td>

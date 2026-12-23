@@ -53,12 +53,18 @@ export default async function RegisterPage({
         </label>
         <div className="auth-field-grid">
           <label className="auth-field">
-            <span>{uiText(locale, "auth.emailAddress")}</span>
-            <input autoComplete="email" maxLength={254} name="email" placeholder="name@example.com" type="email" />
+            <span>{uiText(locale, "auth.mobileNumber")}</span>
+            <input autoComplete="tel" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" required />
           </label>
           <label className="auth-field">
-            <span>{uiText(locale, "auth.mobileNumber")}</span>
-            <input autoComplete="tel" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" />
+            <span>{uiText(locale, "auth.emailAddressOptional")}</span>
+            <input
+              autoComplete="email"
+              maxLength={254}
+              name="email"
+              placeholder={locale === "bn" ? "name@example.com (ঐচ্ছিক)" : "name@example.com (Optional)"}
+              type="email"
+            />
           </label>
         </div>
         <p className="auth-field-help">{uiText(locale, "auth.contactHelp")}</p>

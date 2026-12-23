@@ -7,6 +7,9 @@ import { PublicShell } from "@/components/layout/public-shell";
 import { blogReadingMinutes } from "@/lib/blog/content";
 import { listPublishedBlogPosts } from "@/lib/blog/queries";
 import { getPublishedWebsitePage } from "@/lib/cms/queries";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
+import { getUiPreferences } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +46,11 @@ export default async function BlogIndexPage({
   const category = (query.category ?? "").trim().slice(0, 100);
   const requestedPage = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
 
-  const [cmsPage, result] = await Promise.all([
+  const [cmsPage, result, siteContent, { locale }] = await Promise.all([
     getPublishedWebsitePage("blog"),
     listPublishedBlogPosts({ q, category, page: requestedPage, pageSize: 9 }),
+    getWebsiteContent(),
+    getUiPreferences(),
   ]);
 
   const listing = (
@@ -53,8 +58,8 @@ export default async function BlogIndexPage({
       <div className="public-container">
         <div className="blog-index-heading">
           <div>
-            <span className="content-kicker">Holy Life articles</span>
-            <h2>{q || category ? "Filtered articles" : "Latest articles"}</h2>
+            <span className="content-kicker">{pickLocalized(locale, siteContent.pageHeaders.blogKicker)}</span>
+            <h2>{q || category ? (locale === "bn" ? "ফিল্টারকৃত নিবন্ধ" : "Filtered articles") : pickLocalized(locale, siteContent.pageHeaders.blogTitle)}</h2>
           </div>
           <span className="information-first-stat"><strong>{result.total}</strong> published</span>
         </div>

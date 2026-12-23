@@ -135,6 +135,7 @@ export async function platformAnalytics(range: AnalyticsRange) {
     learningRevenue,
     productSalesRaw,
     courseStatusRaw,
+    courseSuperAdminApprovedRaw,
     doctorStatusRaw,
     appointmentStatusRaw,
     programStatusRaw,
@@ -212,6 +213,14 @@ export async function platformAnalytics(range: AnalyticsRange) {
     db.courseEnrollment.groupBy({
       by: ["courseId", "status"],
       where: enrolledAt ? { enrolledAt } : undefined,
+      _count: { _all: true },
+    }),
+    db.courseEnrollment.groupBy({
+      by: ["courseId"],
+      where: {
+        superAdminApprovedAt: { not: null },
+        ...(enrolledAt ? { enrolledAt } : {}),
+      },
       _count: { _all: true },
     }),
     db.appointment.groupBy({
@@ -389,6 +398,10 @@ export async function platformAnalytics(range: AnalyticsRange) {
   const doctorNameMap = new Map(doctorNames.map((item) => [item.id, item]));
   const programNameMap = new Map(programNames.map((item) => [item.id, item.name]));
 
+  const courseSuperAdminApprovedMap = new Map(
+    courseSuperAdminApprovedRaw.map((item) => [item.courseId, item._count._all]),
+  );
+
   const courseSales = [...courseIds]
     .map((courseId) => {
       const stats = courseStats.get(courseId) ?? { total: 0, active: 0, completed: 0, cancelled: 0, suspended: 0 };
@@ -400,6 +413,7 @@ export async function platformAnalytics(range: AnalyticsRange) {
         completed: stats.completed,
         cancelled: stats.cancelled,
         suspended: stats.suspended,
+        superAdminApproved: courseSuperAdminApprovedMap.get(courseId) ?? 0,
         completionRate: percent(stats.completed, stats.total - stats.cancelled),
         revenue: Math.max(0, courseRevenueByCourse.get(courseId) ?? 0),
       };

@@ -116,6 +116,7 @@ export const ModelName = {
   CourseLesson: 'CourseLesson',
   CourseResource: 'CourseResource',
   CourseEnrollment: 'CourseEnrollment',
+  PendingCourseEnrollment: 'PendingCourseEnrollment',
   LessonProgress: 'LessonProgress',
   Quiz: 'Quiz',
   QuizQuestion: 'QuizQuestion',
@@ -149,7 +150,9 @@ export const ModelName = {
   DoctorPayout: 'DoctorPayout',
   FinanceRefundRequest: 'FinanceRefundRequest',
   ClinicExpense: 'ClinicExpense',
-  DailyCashRegister: 'DailyCashRegister'
+  DailyCashRegister: 'DailyCashRegister',
+  LiveChatThread: 'LiveChatThread',
+  LiveChatMessage: 'LiveChatMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1366,12 +1369,34 @@ export const CourseEnrollmentScalarFieldEnum = {
   completedAt: 'completedAt',
   expiresAt: 'expiresAt',
   managedById: 'managedById',
+  superAdminApprovedAt: 'superAdminApprovedAt',
+  superAdminApprovedById: 'superAdminApprovedById',
+  superAdminApprovalReason: 'superAdminApprovalReason',
   note: 'note',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
+
+
+export const PendingCourseEnrollmentScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  email: 'email',
+  studentName: 'studentName',
+  status: 'status',
+  approveWithoutPayment: 'approveWithoutPayment',
+  approvalReason: 'approvalReason',
+  createdById: 'createdById',
+  claimedByUserId: 'claimedByUserId',
+  claimedEnrollmentId: 'claimedEnrollmentId',
+  claimedAt: 'claimedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PendingCourseEnrollmentScalarFieldEnum = (typeof PendingCourseEnrollmentScalarFieldEnum)[keyof typeof PendingCourseEnrollmentScalarFieldEnum]
 
 
 export const LessonProgressScalarFieldEnum = {
@@ -2043,6 +2068,48 @@ export const DailyCashRegisterScalarFieldEnum = {
 } as const
 
 export type DailyCashRegisterScalarFieldEnum = (typeof DailyCashRegisterScalarFieldEnum)[keyof typeof DailyCashRegisterScalarFieldEnum]
+
+
+export const LiveChatThreadScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  userId: 'userId',
+  guestTokenHash: 'guestTokenHash',
+  visitorName: 'visitorName',
+  visitorPhone: 'visitorPhone',
+  visitorEmail: 'visitorEmail',
+  visitorIp: 'visitorIp',
+  visitorUserAgent: 'visitorUserAgent',
+  department: 'department',
+  subject: 'subject',
+  status: 'status',
+  assignedStaffId: 'assignedStaffId',
+  customerUnreadCount: 'customerUnreadCount',
+  staffUnreadCount: 'staffUnreadCount',
+  lastMessagePreview: 'lastMessagePreview',
+  lastMessageAt: 'lastMessageAt',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LiveChatThreadScalarFieldEnum = (typeof LiveChatThreadScalarFieldEnum)[keyof typeof LiveChatThreadScalarFieldEnum]
+
+
+export const LiveChatMessageScalarFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  senderType: 'senderType',
+  senderUserId: 'senderUserId',
+  senderName: 'senderName',
+  body: 'body',
+  attachmentUrl: 'attachmentUrl',
+  readByCustomerAt: 'readByCustomerAt',
+  readByStaffAt: 'readByStaffAt',
+  createdAt: 'createdAt'
+} as const
+
+export type LiveChatMessageScalarFieldEnum = (typeof LiveChatMessageScalarFieldEnum)[keyof typeof LiveChatMessageScalarFieldEnum]
 
 
 export const SortOrder = {

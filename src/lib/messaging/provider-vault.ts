@@ -2,7 +2,12 @@ import nodemailer from "nodemailer";
 import { authConfig } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import { messagingConfig, type MessagingProviderConfig, type SmsProviderType } from "@/lib/messaging/config";
-import { isSmsProviderConfigured, validateProviderHttpsUrl } from "@/lib/messaging/providers";
+import {
+  deliverSmsViaProvider,
+  isSmsProviderConfigured,
+  validateProviderHttpsUrl,
+} from "@/lib/messaging/providers";
+import { normalizeSmsPhone } from "@/lib/messaging/sms";
 import {
   decryptGatewaySecret,
   encryptGatewaySecret,
@@ -544,17 +549,57 @@ export async function testEmailProviderConnection(
   return { ok, message, settings: await getPublicMessagingProviderSettings() };
 }
 
-export async function testSmsProviderConfiguration(): Promise<{
+export async function testSmsProviderConfiguration(testPhone?: string): Promise<{
   ok: boolean;
   message: string;
   settings: PublicMessagingProviderSettings;
 }> {
   const vault = await readVault();
   const runtime = await getRuntimeSmsProviderConfig();
-  const ok = runtime.configured;
-  const message = ok
-    ? `SMS provider (${runtime.config.smsProvider.toUpperCase()}) credentials and HTTPS endpoint are valid and ready for OTP delivery.`
-    : "SMS provider is not configured or enabled yet.";
+  if (!runtime.configured) {
+    const message = "SMS provider is not configured or enabled yet.";
+    if (vault.sms) {
+      vault.sms.lastTestedAt = new Date().toISOString();
+      vault.sms.lastTestStatus = "failed";
+      vault.sms.lastTestMessage = message;
+      await writeVault(vault);
+    }
+    return { ok: false, message, settings: await getPublicMessagingProviderSettings() };
+  }
+
+  let ok = true;
+  let message = `SMS provider (${runtime.config.smsProvider.toUpperCase()}) credentials and HTTPS endpoint are valid and ready for OTP and automatic SMS delivery.`;
+
+  const rawTarget = testPhone?.trim();
+  if (rawTarget) {
+    const normalized = normalizeSmsPhone(rawTarget);
+    if (!normalized) {
+      ok = false;
+      message = "Enter a valid mobile number (e.g., 017XXXXXXXX or +88017XXXXXXXX).";
+    } else {
+      try {
+        const result = await deliverSmsViaProvider(
+          {
+            target: normalized,
+            body: "Holy Life SMS test: Your automatic SMS and OTP gateway is connected and working properly.",
+            referenceId: `hl-test-${Date.now()}`,
+          },
+          runtime.config,
+        );
+        message = `Test SMS sent successfully to ${normalized}${result.providerMessageId ? ` (ref: ${result.providerMessageId})` : ""}.`;
+      } catch (err) {
+        ok = false;
+        message = redactSecret(
+          err instanceof Error ? err.message : "Test SMS delivery failed.",
+          [
+            runtime.config.sslWirelessApiToken,
+            runtime.config.bulkSmsBdApiKey,
+            runtime.config.twilioAuthToken,
+          ],
+        );
+      }
+    }
+  }
 
   if (vault.sms) {
     vault.sms.lastTestedAt = new Date().toISOString();

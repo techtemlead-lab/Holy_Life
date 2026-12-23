@@ -31,6 +31,8 @@ import {
   type StoreStockFilter,
 } from "@/lib/commerce/queries";
 import { db } from "@/lib/db";
+import { pickLocalized } from "@/lib/cms/site-content";
+import { getWebsiteContent } from "@/lib/cms/site-content-service";
 import { intlLocale } from "@/lib/i18n/config";
 import { localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -78,7 +80,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const searchTerm = query.q?.trim() || "";
   const requestedPage = parsePageNumber(query.page);
 
-  const [{ locale }, session, pagination, categories] = await Promise.all([
+  const [{ locale }, session, pagination, categories, siteContent] = await Promise.all([
     getUiPreferences(),
     getCurrentSession(),
     listStoreProductsPaginated({
@@ -94,6 +96,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { products: { where: { status: "ACTIVE" } } } } },
     }),
+    getWebsiteContent(),
   ]);
 
   const products = pagination.items;
@@ -351,7 +354,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                     className="information-first-hero m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                     style={{ padding: 0 }}
                   >
-                    {uiText(locale, "commerce.shopEyebrow")}
+                    {pickLocalized(locale, siteContent.pageHeaders.shopTitle, uiText(locale, "commerce.shopEyebrow"))}
                   </h1>
                   <span className="rounded-full border border-[#E3DFD4] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
                     {formatCount(pagination.totalItems)}{" "}
