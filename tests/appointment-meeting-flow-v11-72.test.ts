@@ -73,8 +73,8 @@ test("V11.73 appointments list integrates live payment status and bKash/SSLComme
   assert.match(modal, /Verified via SSLCommerz Success &amp; IPN Webhook/);
   assert.match(modal, /initiateAction = "\/api\/payments\/gateway\/initiate"/);
   assert.match(modal, /Choose payment gateway/);
-  assert.doesNotMatch(modal, /action="\/api\/dashboard\/payments\/submit"/);
-  assert.doesNotMatch(modal, /Submit for verification/);
+  assert.match(modal, /action="\/api\/dashboard\/payments\/submit"/);
+  assert.match(modal, /Submit TrxID for verification/);
   assert.match(modal, /value="BKASH"/);
   assert.match(modal, /value="SSLCOMMERZ"/);
 

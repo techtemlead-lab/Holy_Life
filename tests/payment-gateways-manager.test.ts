@@ -334,7 +334,7 @@ test("appointment payment callbacks normalize encoded question marks, preserve r
   assert.match(earningsSrc, /isUncompletedExternalGatewayTx/);
 });
 
-test("unified payments, appointment modal, and checkout use online-only gateway chooser modal with no manual payment UI", () => {
+test("unified payments, appointment modal, and checkout support online gateway chooser and manual TrxID submission", () => {
   const modalSrc = read("src/components/appointments/appointment-pay-modal.tsx");
   const paymentsPage = read("src/app/dashboard/payments/page.tsx");
   const checkoutFields = read("src/components/commerce/checkout-payment-fields.tsx");
@@ -342,15 +342,14 @@ test("unified payments, appointment modal, and checkout use online-only gateway 
   assert.match(modalSrc, /role="dialog"/);
   assert.match(modalSrc, /role="radiogroup"/);
   assert.match(modalSrc, /Choose payment gateway/);
-  assert.doesNotMatch(modalSrc, /Manual payment/);
-  assert.doesNotMatch(modalSrc, /Submit for verification/);
-  assert.doesNotMatch(modalSrc, /\/api\/dashboard\/payments\/submit/);
+  assert.match(modalSrc, /\/api\/dashboard\/payments\/submit/);
+  assert.match(modalSrc, /Submit TrxID for verification/);
 
   assert.match(paymentsPage, /<GatewayPayModal/);
   assert.match(paymentsPage, /defaultOpen/);
   assert.doesNotMatch(paymentsPage, /ManualPaymentChannelPicker/);
   assert.doesNotMatch(paymentsPage, /\/api\/dashboard\/payments\/submit/);
 
-  assert.doesNotMatch(checkoutFields, /MANUAL_PAYMENT/);
-  assert.doesNotMatch(checkoutFields, /manualPaymentReference/);
+  assert.match(checkoutFields, /MANUAL_PAYMENT/);
+  assert.match(checkoutFields, /manualPaymentReference/);
 });
