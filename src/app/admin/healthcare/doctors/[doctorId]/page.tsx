@@ -6,6 +6,7 @@ import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/u
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { formatDisplayDate } from "@/lib/appointments/time";
+import { isDoctorRecordingAllowed } from "@/lib/consultation/recordings-service";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,10 @@ export default async function DoctorDetailPage({
   ]);
 
   if (!doctor) notFound();
+
+  const recordingEnabled = session.user.isSuperAdmin
+    ? await isDoctorRecordingAllowed(doctor.id)
+    : false;
 
   return (
     <div className="doctor-profile-detail-page doctor-profile-editor-page">
@@ -171,6 +176,33 @@ export default async function DoctorDetailPage({
               <div className="table-empty">No appointments yet.</div>
             )}
           </SectionCard>
+
+          {session.user.isSuperAdmin ? (
+            <SectionCard
+              description="When enabled, both this doctor and patients in this doctor's online consultations can record calls. Doctor recordings are shared with both; patient recordings remain private to that patient only."
+              title="Video call recording access"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-muted-foreground">Permission status</span>
+                  <StatusBadge tone={recordingEnabled ? "success" : "neutral"}>
+                    {recordingEnabled ? "ENABLED" : "DISABLED"}
+                  </StatusBadge>
+                </div>
+                <form action="/api/super-admin/healthcare/recording-access" method="post">
+                  <input name="doctorId" type="hidden" value={doctor.id} />
+                  <input name="enabled" type="hidden" value={recordingEnabled ? "false" : "true"} />
+                  <input name="returnTo" type="hidden" value={`/admin/healthcare/doctors/${doctor.id}`} />
+                  <button
+                    className={`ui-button w-full ${recordingEnabled ? "ui-button-quiet" : "ui-button-primary"}`}
+                    type="submit"
+                  >
+                    {recordingEnabled ? "Disable video recording" : "Enable video recording"}
+                  </button>
+                </form>
+              </div>
+            </SectionCard>
+          ) : null}
 
           {doctor.status !== "ARCHIVED" ? (
             <SectionCard

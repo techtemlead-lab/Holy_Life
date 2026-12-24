@@ -123,6 +123,7 @@ export async function GET(
         return;
       }
 
+      // Both JOINED and WAITING streams remain open with heartbeat until admitted or closed.
       heartbeatTimer = setInterval(() => {
         safeEnqueue(encoder.encode(": ping\n\n"));
       }, 15_000);

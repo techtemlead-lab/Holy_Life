@@ -524,3 +524,22 @@ html[data-theme="dark"],
     margin: 0 !important;
   }
 }
+
+@keyframes hl-reaction-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1.1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -175px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -225px) scale(0.92);
+  }
+}

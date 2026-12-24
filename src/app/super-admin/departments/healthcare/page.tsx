@@ -8,14 +8,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
+import { getRecordingEnabledDoctorIds } from "@/lib/consultation/recordings-service";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function SuperAdminHealthcareDepartmentPage() {
+export default async function SuperAdminHealthcareDepartmentPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ success?: string; error?: string }>;
+}) {
   await requireSuperAdminSession("/super-admin/departments/healthcare");
 
-  const [activeDoctors, activePatients, pendingAppointments, activePrograms, departments] = await Promise.all([
+  const [query, activeDoctors, activePatients, pendingAppointments, activePrograms, departments, doctors, recordingEnabledIds] = await Promise.all([
+    searchParams ? searchParams : Promise.resolve({} as { success?: string; error?: string }),
     db.doctorProfile.count({ where: { status: "ACTIVE" } }),
     db.patientProfile.count({ where: { status: "ACTIVE" } }),
     db.appointment.count({ where: { status: "PENDING" } }),
@@ -25,6 +31,19 @@ export default async function SuperAdminHealthcareDepartmentPage() {
       select: { id: true, name: true, nameBn: true, isActive: true, _count: { select: { doctors: true, appointments: true } } },
       take: 24,
     }),
+    db.doctorProfile.findMany({
+      where: { status: { not: "ARCHIVED" } },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        status: true,
+        department: { select: { name: true } },
+      },
+      take: 50,
+    }),
+    getRecordingEnabledDoctorIds(),
   ]);
 
   return (
@@ -36,6 +55,9 @@ export default async function SuperAdminHealthcareDepartmentPage() {
         description="Owner-level visibility into doctors, patients, appointments, wellness programs, and medical departments. Operational work continues in the same permission-aware Admin workspace."
         actions={<ButtonLink href="/admin/healthcare/appointments" icon="calendar">Open healthcare operations</ButtonLink>}
       />
+
+      {query.error ? <div className="form-alert error">{query.error}</div> : null}
+      {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <div className="metric-grid metric-grid-four department-control-metrics">
         <MetricCard icon="doctor" label="Active doctors" value={String(activeDoctors)} helper="Available profiles" tone="health" />
@@ -63,6 +85,62 @@ export default async function SuperAdminHealthcareDepartmentPage() {
           </div>
         </SectionCard>
       </div>
+
+      <SectionCard
+        className="department-data-card"
+        title="Video call recording access"
+        description="Super Admin control: when enabled for a doctor, both the doctor and the patient can record. Doctor recordings are shared with both; patient recordings remain private to that patient only."
+      >
+        <div className="data-table-wrap">
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Doctor</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Recording access</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {doctors.map((doctor) => {
+                const enabled = recordingEnabledIds.has(doctor.id);
+                return (
+                  <TableRow key={doctor.id}>
+                    <TableCell>
+                      <strong>{doctor.name}</strong>
+                      <span className="ml-2 font-mono text-xs text-muted-foreground">{doctor.code}</span>
+                    </TableCell>
+                    <TableCell>{doctor.department.name}</TableCell>
+                    <TableCell>
+                      <StatusBadge tone={enabled ? "success" : "neutral"}>
+                        {enabled ? "ENABLED" : "DISABLED"}
+                      </StatusBadge>
+                    </TableCell>
+                    <TableCell>
+                      <form action="/api/super-admin/healthcare/recording-access" method="post">
+                        <input name="doctorId" type="hidden" value={doctor.id} />
+                        <input name="enabled" type="hidden" value={enabled ? "false" : "true"} />
+                        <input name="returnTo" type="hidden" value="/super-admin/departments/healthcare" />
+                        <button
+                          className={`ui-button ${enabled ? "ui-button-quiet" : "ui-button-primary"}`}
+                          type="submit"
+                        >
+                          {enabled ? "Disable recording" : "Enable recording"}
+                        </button>
+                      </form>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+              {!doctors.length ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={4}>No doctor profiles found yet.</TableCell>
+                </TableRow>
+              ) : null}
+            </TableBody>
+          </Table>
+        </div>
+      </SectionCard>
 
       <SectionCard className="department-data-card" title="Medical departments" description={`${departments.length} configured departments`} action={<ButtonLink href="/admin/healthcare/departments" variant="quiet">Manage departments</ButtonLink>}>
         <div className="data-table-wrap">

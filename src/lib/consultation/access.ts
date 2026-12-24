@@ -1,5 +1,6 @@
 import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
 import type { AuthenticatedUser } from "@/lib/auth/session";
+import { isDoctorRecordingAllowed } from "@/lib/consultation/recordings-service";
 import { db } from "@/lib/db";
 
 export const JOINABLE_CONSULTATION_STATUSES = [
@@ -24,6 +25,8 @@ export type ConsultationAuthorizationResult =
       status: "AUTHORIZED";
       roomId: string;
       appointmentCode: string;
+      doctorId: string;
+      canRecord: boolean;
       role: ConsultationRole;
       selfUserId: string;
       selfName: string;
@@ -124,10 +127,14 @@ export async function authorizeConsultationRoom(
     };
   }
 
+  const canRecord = await isDoctorRecordingAllowed(appointment.doctor.id);
+
   return {
     status: "AUTHORIZED",
     roomId: appointment.id,
     appointmentCode: appointment.code,
+    doctorId: appointment.doctor.id,
+    canRecord,
     role,
     selfUserId: user.id,
     selfName: role === "doctor" ? appointment.doctor.name : appointment.patientName || appointment.patient.name,
@@ -140,5 +147,69 @@ export async function authorizeConsultationRoom(
     returnHref,
     doctorPatientChartHref:
       role === "doctor" ? `/admin/healthcare/patients/${appointment.patient.id}?tab=prescription` : null,
+  };
+}
+
+export type ConsultationParticipantResult =
+  | { status: "NOT_FOUND" }
+  | { status: "FORBIDDEN" }
+  | {
+      status: "AUTHORIZED";
+      roomId: string;
+      appointmentCode: string;
+      doctorId: string;
+      canRecord: boolean;
+      role: ConsultationRole;
+      selfUserId: string;
+      selfName: string;
+    };
+
+/**
+ * Authorizes an assigned doctor or patient regardless of appointment status so
+ * recordings can still be listed, streamed, downloaded, or deleted after a visit ends.
+ */
+export async function authorizeConsultationParticipant(
+  rawRoomId: string,
+  user: AuthenticatedUser,
+): Promise<ConsultationParticipantResult> {
+  const roomKey = rawRoomId.trim().slice(0, 128);
+  if (!roomKey) return { status: "NOT_FOUND" };
+
+  const appointment = await db.appointment.findFirst({
+    where: {
+      OR: [{ id: roomKey }, { code: roomKey }],
+    },
+    select: {
+      id: true,
+      code: true,
+      userId: true,
+      patientName: true,
+      patient: { select: { userId: true, name: true } },
+      doctor: { select: { id: true, userId: true, name: true } },
+    },
+  });
+
+  if (!appointment) return { status: "NOT_FOUND" };
+
+  const isAssignedDoctor = Boolean(appointment.doctor.userId && appointment.doctor.userId === user.id);
+  const isAssignedPatient =
+    Boolean(appointment.userId && appointment.userId === user.id) ||
+    Boolean(appointment.patient.userId && appointment.patient.userId === user.id);
+
+  if (!isAssignedDoctor && !isAssignedPatient) {
+    return { status: "FORBIDDEN" };
+  }
+
+  const role: ConsultationRole = isAssignedDoctor ? "doctor" : "patient";
+  const canRecord = await isDoctorRecordingAllowed(appointment.doctor.id);
+  return {
+    status: "AUTHORIZED",
+    roomId: appointment.id,
+    appointmentCode: appointment.code,
+    doctorId: appointment.doctor.id,
+    canRecord,
+    role,
+    selfUserId: user.id,
+    selfName: role === "doctor" ? appointment.doctor.name : appointment.patientName || appointment.patient.name,
   };
 }

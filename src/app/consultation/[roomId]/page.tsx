@@ -102,6 +102,7 @@ export default async function ConsultationRoomPage({
   return (
     <WebRtcVideoRoom
       appointmentCode={access.appointmentCode}
+      canRecord={access.canRecord}
       dateLabel={access.dateLabel}
       departmentName={access.departmentName}
       doctorPatientChartHref={access.doctorPatientChartHref}

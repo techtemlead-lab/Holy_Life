@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AppointmentPayModal } from "@/components/appointments/appointment-pay-modal";
 import { AppointmentStatusBadge, DoctorAvatar } from "@/components/appointments/appointment-ui";
 import { DashboardAppointmentList } from "@/components/appointments/dashboard-appointment-list";
+import { ConsultationRecordingsCard } from "@/components/consultation/consultation-recordings-card";
 import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { DocumentModalTrigger } from "@/components/finance/document-modal-trigger";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -18,6 +19,11 @@ import type { AppointmentStatus } from "@/generated/prisma/client";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
 import { meetingPlatformLabel } from "@/lib/appointments/validation";
+import { canViewerDeleteRecording } from "@/lib/consultation/recordings";
+import {
+  isDoctorRecordingAllowed,
+  listVisibleAppointmentRecordings,
+} from "@/lib/consultation/recordings-service";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 import { getManualPaymentAccounts } from "@/lib/finance/manual-accounts";
@@ -257,10 +263,26 @@ export default async function AppointmentViewPage({
     effectivePaymentStatus !== "REFUNDED";
 
   const onlineProviders = availablePaymentGatewayProviders();
-  const [activeGateways, manualAccounts] = await Promise.all([
+  const [activeGateways, manualAccounts, doctorRecordingEnabled, visibleRecordings] = await Promise.all([
     listActiveRuntimeGateways({ doctorProfileId: appointment.doctorId }),
     getManualPaymentAccounts(),
+    appointment.consultationMode === "ONLINE"
+      ? isDoctorRecordingAllowed(appointment.doctorId)
+      : Promise.resolve(false),
+    appointment.consultationMode === "ONLINE"
+      ? listVisibleAppointmentRecordings(appointment.id, {
+          userId: session.user.id,
+          role: "patient",
+        })
+      : Promise.resolve([]),
   ]);
+  const recordingItems = visibleRecordings.map((item) => ({
+    ...item,
+    canDelete: canViewerDeleteRecording(item, {
+      userId: session.user.id,
+      isSuperAdmin: session.user.isSuperAdmin,
+    }),
+  }));
   const onlineIdentityReady = Boolean(
     user?.email && user.emailVerifiedAt && user.phone && user.phoneVerifiedAt,
   );
@@ -668,6 +690,20 @@ export default async function AppointmentViewPage({
                   </Card>
                 ))}
               </div>
+            </SectionCard>
+          ) : null}
+
+          {isOnline && (doctorRecordingEnabled || recordingItems.length > 0) ? (
+            <SectionCard
+              description="Watch or download recordings from your online video consultation. Your own recordings are private to you."
+              title="Consultation video recordings"
+            >
+              <ConsultationRecordingsCard
+                appointmentId={appointment.id}
+                recordingEnabled={doctorRecordingEnabled}
+                recordings={recordingItems}
+                viewerRole="patient"
+              />
             </SectionCard>
           ) : null}
 

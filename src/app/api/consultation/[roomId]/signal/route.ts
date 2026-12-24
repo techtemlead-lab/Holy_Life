@@ -1,10 +1,14 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { assertSameOrigin } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { authorizeConsultationRoom } from "@/lib/consultation/access";
 import {
+  admitWaitingParticipant,
   leaveConsultationRoom,
+  rejectWaitingParticipant,
   relayConsultationSignal,
+  setConsultationWaitingRoom,
   updateConsultationMedia,
 } from "@/lib/consultation/realtime";
 
@@ -14,6 +18,12 @@ export const runtime = "nodejs";
 type SignalBody = {
   type?: unknown;
   participantId?: unknown;
+  targetParticipantId?: unknown;
+  enabled?: unknown;
+  isRecording?: unknown;
+  emoji?: unknown;
+  text?: unknown;
+  id?: unknown;
   sdp?: unknown;
   candidate?: unknown;
   audioEnabled?: unknown;
@@ -169,6 +179,135 @@ export async function POST(
         fromParticipantId: participantId,
         userId: session.user.id,
         event: { type: "request-offer" },
+      });
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "reaction": {
+      const emoji = typeof body?.emoji === "string" ? body.emoji.trim().slice(0, 16) : "";
+      if (!emoji) {
+        return NextResponse.json(
+          { error: "Emoji reaction is required." },
+          { status: 400, headers: NO_STORE_HEADERS },
+        );
+      }
+      const result = relayConsultationSignal({
+        roomId: access.roomId,
+        fromParticipantId: participantId,
+        userId: session.user.id,
+        event: { type: "reaction", emoji, senderName: access.selfName },
+      });
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "chat-message": {
+      const text = typeof body?.text === "string" ? body.text.trim().slice(0, 500) : "";
+      if (!text) {
+        return NextResponse.json(
+          { error: "Message text is required." },
+          { status: 400, headers: NO_STORE_HEADERS },
+        );
+      }
+      const id =
+        typeof body?.id === "string" && body.id.trim()
+          ? body.id.trim().slice(0, 80)
+          : randomUUID();
+      const result = relayConsultationSignal({
+        roomId: access.roomId,
+        fromParticipantId: participantId,
+        userId: session.user.id,
+        event: {
+          type: "chat-message",
+          id,
+          text,
+          senderName: access.selfName,
+          senderRole: access.role,
+          sentAt: new Date().toISOString(),
+        },
+      });
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "set-waiting-room": {
+      const enabled = Boolean(body?.enabled);
+      const result = setConsultationWaitingRoom(access.roomId, enabled, access.role);
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true, enabled: result.enabled }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "admit-participant": {
+      const targetParticipantId =
+        typeof body?.targetParticipantId === "string" ? body.targetParticipantId.trim() : "";
+      if (!targetParticipantId) {
+        return NextResponse.json(
+          { error: "targetParticipantId is required." },
+          { status: 400, headers: NO_STORE_HEADERS },
+        );
+      }
+      const result = admitWaitingParticipant(access.roomId, targetParticipantId, access.role);
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "reject-participant": {
+      const targetParticipantId =
+        typeof body?.targetParticipantId === "string" ? body.targetParticipantId.trim() : "";
+      if (!targetParticipantId) {
+        return NextResponse.json(
+          { error: "targetParticipantId is required." },
+          { status: 400, headers: NO_STORE_HEADERS },
+        );
+      }
+      const result = rejectWaitingParticipant(access.roomId, targetParticipantId, access.role);
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
+    case "recording-status": {
+      const isRecording = Boolean(body?.isRecording);
+      const result = relayConsultationSignal({
+        roomId: access.roomId,
+        fromParticipantId: participantId,
+        userId: session.user.id,
+        event: {
+          type: "recording-status",
+          isRecording,
+          recorderName: access.selfName,
+          recorderRole: access.role,
+        },
       });
       if (!result.ok) {
         return NextResponse.json(

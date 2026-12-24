@@ -28,6 +28,7 @@ import { StatusBadge } from "@/components/ui/panel-ui";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ManualPaymentReviewCard } from "@/components/finance/manual-payment-review-card";
+import { ConsultationRecordingsCard } from "@/components/consultation/consultation-recordings-card";
 import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -46,6 +47,11 @@ import {
   utcDateToInput,
 } from "@/lib/appointments/time";
 import { meetingPlatformLabel } from "@/lib/appointments/validation";
+import { canViewerDeleteRecording } from "@/lib/consultation/recordings";
+import {
+  isDoctorRecordingAllowed,
+  listVisibleAppointmentRecordings,
+} from "@/lib/consultation/recordings-service";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -134,7 +140,7 @@ export default async function AppointmentDetailPage({
     (canFinanceDomainAction(session.user, "HEALTHCARE", "record") || isAssignedDoctor) &&
     appointment.status !== "CANCELLED";
   const rescheduleDate = utcDateToInput(appointment.appointmentDate);
-  const [availability, paymentAccount] = await Promise.all([
+  const [availability, paymentAccount, doctorRecordingEnabled, visibleRecordings] = await Promise.all([
     rescheduleAllowed ? getDoctorAvailability(appointment.doctorId, rescheduleDate) : Promise.resolve(null),
     canViewPaymentPanel
       ? db.paymentAccount.findUnique({
@@ -170,7 +176,22 @@ export default async function AppointmentDetailPage({
           },
         })
       : Promise.resolve(null),
+    isOnlineAppointment ? isDoctorRecordingAllowed(appointment.doctorId) : Promise.resolve(false),
+    isOnlineAppointment
+      ? listVisibleAppointmentRecordings(appointment.id, {
+          userId: session.user.id,
+          role: "doctor",
+        })
+      : Promise.resolve([]),
   ]);
+
+  const recordingItems = visibleRecordings.map((item) => ({
+    ...item,
+    canDelete: canViewerDeleteRecording(item, {
+      userId: session.user.id,
+      isSuperAdmin: session.user.isSuperAdmin,
+    }),
+  }));
 
   const totalFee = paymentAccount ? Number(paymentAccount.amountDue) : Number(appointment.fee);
   const paidAmount = paymentAccount
@@ -878,6 +899,25 @@ export default async function AppointmentDetailPage({
                 <p className="mt-1 text-sm leading-relaxed text-rose-900/90 dark:text-rose-200">
                   {appointment.cancellationReason}
                 </p>
+              </div>
+            </Card>
+          ) : null}
+
+          {/* Consultation Video Recordings (Doctor view: strictly shared BOTH recordings only) */}
+          {isOnlineAppointment && (doctorRecordingEnabled || recordingItems.length > 0) ? (
+            <Card className="overflow-hidden rounded-2xl border-border/75 shadow-2xs">
+              <div className="border-b border-border/70 px-5 py-4">
+                <h2 className="text-[15px] font-bold tracking-tight text-foreground">
+                  Consultation video recordings
+                </h2>
+              </div>
+              <div className="p-5">
+                <ConsultationRecordingsCard
+                  appointmentId={appointment.id}
+                  recordingEnabled={doctorRecordingEnabled}
+                  recordings={recordingItems}
+                  viewerRole="doctor"
+                />
               </div>
             </Card>
           ) : null}

@@ -3,15 +3,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  admitWaitingParticipant,
   getConsultationRealtimeStats,
   joinConsultationRoom,
   leaveConsultationRoom,
   MAX_PARTICIPANTS_PER_ROOM,
+  rejectWaitingParticipant,
   relayConsultationSignal,
   resetConsultationRoomsForTest,
+  setConsultationWaitingRoom,
   updateConsultationMedia,
   type ConsultationSignalEvent,
 } from "../src/lib/consultation/realtime";
+import {
+  optimizeOpusSdp,
+  VIDEO_EFFECT_PRESETS,
+} from "../src/lib/consultation/video-effects";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
@@ -132,6 +139,31 @@ test("in-memory consultation signaling hub enforces 1-on-1 rooms, reconnect evic
   assert.deepEqual(reqOfferRes, { ok: true, delivered: 1 });
   assert.equal(docEvents.at(-1)?.type, "request-offer");
 
+  const reactionRes = relayConsultationSignal({
+    roomId: "room-1",
+    fromParticipantId: "p-pat-1",
+    userId: "user-pat",
+    event: { type: "reaction", emoji: "👍", senderName: "Demo Member" },
+  });
+  assert.deepEqual(reactionRes, { ok: true, delivered: 1 });
+  assert.equal(docEvents.at(-1)?.type, "reaction");
+
+  const chatRes = relayConsultationSignal({
+    roomId: "room-1",
+    fromParticipantId: "p-doc-1",
+    userId: "user-doc",
+    event: {
+      type: "chat-message",
+      id: "m-1",
+      text: "Please upload your latest BP report.",
+      senderName: "Dr. Sadia Rahman",
+      senderRole: "doctor",
+      sentAt: "2026-12-24T11:00:00.000Z",
+    },
+  });
+  assert.deepEqual(chatRes, { ok: true, delivered: 1 });
+  assert.equal(patEvents.at(-1)?.type, "chat-message");
+
   const mediaRes = updateConsultationMedia({
     roomId: "room-1",
     fromParticipantId: "p-pat-1",
@@ -176,6 +208,92 @@ test("in-memory consultation signaling hub enforces 1-on-1 rooms, reconnect evic
   assert.deepEqual(getConsultationRealtimeStats(), { activeRooms: 0, activeParticipants: 0 });
 });
 
+test("waiting room gates patient entry when enabled by doctor and supports admit/reject", () => {
+  resetConsultationRoomsForTest();
+  const docEvents: ConsultationSignalEvent[] = [];
+  const patEvents: ConsultationSignalEvent[] = [];
+  let patClosed = false;
+
+  // Only doctor can enable waiting room
+  assert.equal(setConsultationWaitingRoom("room-wr", true, "patient").ok, false);
+  assert.deepEqual(setConsultationWaitingRoom("room-wr", true, "doctor"), { ok: true, enabled: true });
+
+  const docJoin = joinConsultationRoom({
+    roomId: "room-wr",
+    participantId: "p-doc",
+    userId: "u-doc",
+    name: "Dr. Kawsar",
+    role: "doctor",
+    media: { audioEnabled: true, videoEnabled: true, screenSharing: false },
+    send: (e) => docEvents.push(e),
+    close: () => undefined,
+  });
+  assert.equal(docJoin.status, "JOINED");
+
+  const patWait = joinConsultationRoom({
+    roomId: "room-wr",
+    participantId: "p-pat",
+    userId: "u-pat",
+    name: "Patient A",
+    role: "patient",
+    media: { audioEnabled: true, videoEnabled: true, screenSharing: false },
+    send: (e) => patEvents.push(e),
+    close: () => {
+      patClosed = true;
+    },
+  });
+  assert.equal(patWait.status, "WAITING");
+  assert.equal(patEvents[0]?.type, "waiting-room-pending");
+  assert.ok(docEvents.some((e) => e.type === "knock-request" && e.participant.participantId === "p-pat"));
+
+  // Patient cannot self-admit
+  assert.equal(admitWaitingParticipant("room-wr", "p-pat", "patient").ok, false);
+  assert.deepEqual(admitWaitingParticipant("room-wr", "p-pat", "doctor"), { ok: true });
+  assert.ok(patEvents.some((e) => e.type === "room-joined"));
+  assert.ok(docEvents.some((e) => e.type === "user-joined" && e.peer.participantId === "p-pat"));
+
+  // Reject flow closes waiting entry cleanly
+  assert.equal(leaveConsultationRoom("room-wr", "p-pat", "u-pat"), true);
+  patClosed = false;
+  const patWait2 = joinConsultationRoom({
+    roomId: "room-wr",
+    participantId: "p-pat-2",
+    userId: "u-pat",
+    name: "Patient A",
+    role: "patient",
+    media: { audioEnabled: true, videoEnabled: true, screenSharing: false },
+    send: (e) => patEvents.push(e),
+    close: () => {
+      patClosed = true;
+    },
+  });
+  assert.equal(patWait2.status, "WAITING");
+  assert.deepEqual(rejectWaitingParticipant("room-wr", "p-pat-2", "doctor"), { ok: true });
+  assert.equal(patClosed, true);
+  assert.ok(patEvents.some((e) => e.type === "waiting-room-rejected"));
+});
+
+test("video effects catalog and Opus SDP voice tuning work safely", () => {
+  assert.ok(VIDEO_EFFECT_PRESETS.some((p) => p.id === "puppy-ears"));
+  assert.ok(VIDEO_EFFECT_PRESETS.some((p) => p.id === "underwater"));
+  assert.ok(VIDEO_EFFECT_PRESETS.some((p) => p.id === "karaoke-mic"));
+  assert.ok(VIDEO_EFFECT_PRESETS.some((p) => p.id === "soft-blur"));
+
+  const sampleSdp = [
+    "v=0",
+    "m=audio 9 UDP/TLS/RTP/SAVPF 111",
+    "a=rtpmap:111 opus/48000/2",
+    "a=fmtp:111 minptime=10;stereo=0",
+  ].join("\r\n");
+  const optimized = optimizeOpusSdp(sampleSdp);
+  assert.match(optimized, /useinbandfec=1/);
+  assert.match(optimized, /usedtx=1/);
+  assert.match(optimized, /minptime=10/);
+
+  const noFmtpSdp = ["v=0", "a=rtpmap:111 opus/48000/2"].join("\n");
+  assert.match(optimizeOpusSdp(noFmtpSdp), /a=fmtp:111 minptime=10;useinbandfec=1;usedtx=1/);
+});
+
 test("built-in Next.js consultation SSE stream and signal routes enforce auth and CSRF guards", () => {
   assert.equal(existsSync(join(process.cwd(), "signaling-server")), false);
 
@@ -192,7 +310,19 @@ test("built-in Next.js consultation SSE stream and signal routes enforce auth an
   assert.match(signalRoute, /getCurrentSession\(\)/);
   assert.match(signalRoute, /authorizeConsultationRoom\(roomId,\s*session\.user\)/);
   assert.match(signalRoute, /no-store/);
-  for (const type of ["offer", "answer", "ice-candidate", "toggle-media", "request-offer", "leave-room"]) {
+  for (const type of [
+    "offer",
+    "answer",
+    "ice-candidate",
+    "toggle-media",
+    "request-offer",
+    "reaction",
+    "chat-message",
+    "set-waiting-room",
+    "admit-participant",
+    "reject-participant",
+    "leave-room",
+  ]) {
     assert.match(signalRoute, new RegExp(`case "${type}"`), `Missing signal case: ${type}`);
   }
 });
@@ -245,6 +375,15 @@ test("WebRtcVideoRoom uses built-in EventSource + POST signaling, raw WebRTC, mo
     "request-offer",
     "rollback",
     "Retry connection",
+    "swappedView",
+    "setPointerCapture",
+    "requestPictureInPicture",
+    "noiseSuppression",
+    "QuickHD",
+    "End-to-end encrypted",
+    "AudioWaveformAvatar",
+    "CallSideDrawer",
+    "FloatingReactionsOverlay",
     "remoteMedia.screenSharing",
     "onunmute",
     "Connected with",
