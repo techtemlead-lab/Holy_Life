@@ -123,6 +123,15 @@ test("in-memory consultation signaling hub enforces 1-on-1 rooms, reconnect evic
   assert.deepEqual(iceRes, { ok: true, delivered: 1 });
   assert.equal(patEvents.at(-1)?.type, "ice-candidate");
 
+  const reqOfferRes = relayConsultationSignal({
+    roomId: "room-1",
+    fromParticipantId: "p-pat-1",
+    userId: "user-pat",
+    event: { type: "request-offer" },
+  });
+  assert.deepEqual(reqOfferRes, { ok: true, delivered: 1 });
+  assert.equal(docEvents.at(-1)?.type, "request-offer");
+
   const mediaRes = updateConsultationMedia({
     roomId: "room-1",
     fromParticipantId: "p-pat-1",
@@ -183,7 +192,7 @@ test("built-in Next.js consultation SSE stream and signal routes enforce auth an
   assert.match(signalRoute, /getCurrentSession\(\)/);
   assert.match(signalRoute, /authorizeConsultationRoom\(roomId,\s*session\.user\)/);
   assert.match(signalRoute, /no-store/);
-  for (const type of ["offer", "answer", "ice-candidate", "toggle-media", "leave-room"]) {
+  for (const type of ["offer", "answer", "ice-candidate", "toggle-media", "request-offer", "leave-room"]) {
     assert.match(signalRoute, new RegExp(`case "${type}"`), `Missing signal case: ${type}`);
   }
 });
@@ -229,6 +238,13 @@ test("WebRtcVideoRoom uses built-in EventSource + POST signaling, raw WebRTC, mo
     "addTransceiver",
     "getTransceivers",
     "sendrecv",
+    "preservePendingIce",
+    "enqueueSignal",
+    "createDataChannel",
+    "ondatachannel",
+    "request-offer",
+    "rollback",
+    "Retry connection",
     "remoteMedia.screenSharing",
     "onunmute",
     "Connected with",

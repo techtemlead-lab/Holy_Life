@@ -51,15 +51,22 @@ const navigationItems: NavigationSeed[] = [
   { key: "dashboard.healthcare", title: "Healthcare", iconKey: "heart", order: 20, depth: 0, department: "HEALTHCARE", surface: "USER_DASHBOARD" },
   { key: "dashboard.healthcare.appointments", title: "Appointments", href: "/dashboard/healthcare/appointments", order: 10, depth: 1, department: "HEALTHCARE", parentKey: "dashboard.healthcare", surface: "USER_DASHBOARD" },
   { key: "dashboard.healthcare.prescriptions", title: "Prescriptions", href: "/dashboard/healthcare/prescriptions", order: 20, depth: 1, department: "HEALTHCARE", parentKey: "dashboard.healthcare", surface: "USER_DASHBOARD" },
+  { key: "dashboard.healthcare.records", title: "Health records", href: "/dashboard/healthcare/records", order: 30, depth: 1, department: "HEALTHCARE", parentKey: "dashboard.healthcare", surface: "USER_DASHBOARD" },
+  { key: "dashboard.healthcare.programs", title: "Wellness programs", href: "/dashboard/healthcare/programs", order: 40, depth: 1, department: "HEALTHCARE", parentKey: "dashboard.healthcare", surface: "USER_DASHBOARD" },
   { key: "dashboard.learning", title: "Learning", iconKey: "learning", order: 30, depth: 0, department: "LEARNING", surface: "USER_DASHBOARD" },
   { key: "dashboard.learning.courses", title: "My courses", href: "/dashboard/learning/courses", order: 10, depth: 1, department: "LEARNING", parentKey: "dashboard.learning", surface: "USER_DASHBOARD" },
   { key: "dashboard.learning.assignments", title: "Assignments", href: "/dashboard/learning/assignments", order: 20, depth: 1, department: "LEARNING", parentKey: "dashboard.learning", surface: "USER_DASHBOARD" },
+  { key: "dashboard.learning.resources", title: "Resources", href: "/dashboard/learning/resources", order: 30, depth: 1, department: "LEARNING", parentKey: "dashboard.learning", surface: "USER_DASHBOARD" },
+  { key: "dashboard.learning.certificates", title: "Certificates", href: "/dashboard/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "dashboard.learning", surface: "USER_DASHBOARD" },
   { key: "dashboard.shopping", title: "Shopping", iconKey: "shop", order: 40, depth: 0, department: "COMMERCE", surface: "USER_DASHBOARD" },
   { key: "dashboard.shopping.orders", title: "My orders", href: "/dashboard/shopping/orders", order: 10, depth: 1, department: "COMMERCE", parentKey: "dashboard.shopping", surface: "USER_DASHBOARD" },
+  { key: "dashboard.shopping.refunds", title: "Refund requests", href: "/dashboard/shopping/refunds", order: 20, depth: 1, department: "COMMERCE", parentKey: "dashboard.shopping", surface: "USER_DASHBOARD" },
   { key: "dashboard.activity", title: "Activity", href: "/dashboard/activity", iconKey: "activity", order: 50, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.payments", title: "Payments", href: "/dashboard/payments", iconKey: "file", order: 60, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.saved", title: "Saved items", href: "/dashboard/saved", iconKey: "heart", order: 70, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.notifications", title: "Notifications", href: "/dashboard/notifications", iconKey: "bell", order: 80, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
+  { key: "dashboard.live-chat", title: "Live chat", href: "/dashboard/chat", iconKey: "message", order: 84, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
+  { key: "dashboard.support", title: "Support", href: "/dashboard/support", iconKey: "message", order: 86, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.profile", title: "Profile & security", href: "/dashboard/profile", iconKey: "profile", order: 90, depth: 0, department: "SYSTEM", surface: "USER_DASHBOARD" },
   { key: "dashboard.profile.addresses", title: "Address book", href: "/dashboard/profile/addresses", order: 10, depth: 1, department: "SYSTEM", parentKey: "dashboard.profile", surface: "USER_DASHBOARD" },
   { key: "dashboard.profile.security", title: "Security & sessions", href: "/dashboard/profile/security", order: 20, depth: 1, department: "SYSTEM", parentKey: "dashboard.profile", surface: "USER_DASHBOARD" },
@@ -73,6 +80,8 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.healthcare.patients", title: "Patients", href: "/admin/healthcare/patients", order: 20, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.patients.patient.view", surface: "ADMIN_PANEL" },
   { key: "admin.healthcare.clinical-records", title: "Clinical records", href: "/admin/healthcare/patients/records", order: 22, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.patients.clinical-record.view", surface: "ADMIN_PANEL" },
   { key: "admin.healthcare.prescriptions", title: "Prescriptions", href: "/admin/healthcare/prescriptions", order: 24, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.prescriptions.prescription.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.programs", title: "Wellness programs", href: "/admin/healthcare/programs", order: 26, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "healthcare.wellness.program.view", surface: "ADMIN_PANEL" },
+  { key: "admin.healthcare.finance", title: "My finance & wallet", href: "/admin/healthcare/finance", order: 28, depth: 1, department: "HEALTHCARE", parentKey: "admin.healthcare", requiredPermissionKey: "system.finance.doctor-wallet.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce", title: "E-commerce", iconKey: "shop", order: 30, depth: 0, department: "COMMERCE", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce.products", title: "Product management", href: "/admin/commerce/products", order: 10, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.product.view", surface: "ADMIN_PANEL" },
   { key: "admin.commerce.categories", title: "Categories & brands", href: "/admin/commerce/products/categories", order: 12, depth: 1, department: "COMMERCE", parentKey: "admin.commerce", requiredPermissionKey: "commerce.catalog.category.manage", surface: "ADMIN_PANEL" },
@@ -90,12 +99,26 @@ const navigationItems: NavigationSeed[] = [
   { key: "admin.learning.certificates", title: "Certificates", href: "/admin/learning/certificates", order: 40, depth: 1, department: "LEARNING", parentKey: "admin.learning", requiredPermissionKey: "learning.certificates.certificate.issue", surface: "ADMIN_PANEL" },
   { key: "admin.blog", title: "Blog management", href: "/admin/blog", iconKey: "file", order: 50, depth: 0, department: "BLOG", requiredPermissionKey: "blog.content.article.view", surface: "ADMIN_PANEL" },
   { key: "admin.website", title: "Website management", href: "/admin/website", iconKey: "globe", order: 52, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.view", surface: "ADMIN_PANEL" },
+  { key: "admin.website.customize", title: "Customize texts & images", href: "/admin/website/customize", iconKey: "settings", order: 53, depth: 0, department: "WEBSITE", requiredPermissionKey: "website.cms.content.edit", surface: "ADMIN_PANEL" },
   { key: "admin.messages", title: "Communications", href: "/admin/messages", iconKey: "message", order: 55, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.messaging.campaign.view", surface: "ADMIN_PANEL" },
+  { key: "admin.messages.live-chat", title: "Live chat", href: "/admin/messages/live-chat", order: 10, depth: 1, department: "SYSTEM", parentKey: "admin.messages", requiredPermissionKey: "system.messaging.campaign.view", surface: "ADMIN_PANEL" },
+  { key: "admin.messages.support", title: "Support tickets", href: "/admin/messages/support", order: 20, depth: 1, department: "SYSTEM", parentKey: "admin.messages", requiredPermissionKey: "system.messaging.campaign.view", surface: "ADMIN_PANEL" },
   { key: "admin.finance", title: "Finance & reports", iconKey: "reports", order: 60, depth: 0, department: "SYSTEM", surface: "ADMIN_PANEL" },
   { key: "admin.finance.payments", title: "Manual payments", href: "/admin/finance/payments", order: 10, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.billing", title: "Billing & fees", href: "/admin/finance/billing", order: 12, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.billing.collect", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.payouts", title: "Doctor payouts", href: "/admin/finance/payouts", order: 14, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payout.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.refunds", title: "Refunds", href: "/admin/finance/refunds", order: 16, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.refund.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.expenses", title: "Expenses & cash", href: "/admin/finance/expenses", order: 18, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.expense.manage", surface: "ADMIN_PANEL" },
   { key: "admin.finance.transactions", title: "Transactions", href: "/admin/finance/transactions", order: 20, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.finance.payment.view", surface: "ADMIN_PANEL" },
+  { key: "admin.finance.audit", title: "Finance audit", href: "/admin/finance/audit", order: 22, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.audit.audit-log.view", surface: "ADMIN_PANEL" },
   { key: "admin.finance.reports", title: "Revenue reports", href: "/admin/reports", order: 30, depth: 1, department: "SYSTEM", parentKey: "admin.finance", requiredPermissionKey: "system.reports.financial-report.view", surface: "ADMIN_PANEL" },
   { key: "admin.notifications", title: "Notifications", href: "/admin/notifications", iconKey: "bell", order: 70, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.notifications.notification.manage", surface: "ADMIN_PANEL" },
+  { key: "admin.analytics", title: "Platform analytics", href: "/admin/analytics", iconKey: "dashboard", order: 72, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.analytics.platform.view", surface: "ADMIN_PANEL" },
+  { key: "admin.audit", title: "Audit trail", href: "/admin/audit", iconKey: "clipboard", order: 74, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.audit.audit-log.view", surface: "ADMIN_PANEL" },
+  { key: "admin.operations.backups", title: "Backup assurance", href: "/admin/operations/backups", iconKey: "shield", order: 76, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.operations.backup.view", surface: "ADMIN_PANEL" },
+  { key: "admin.launch-readiness", title: "Launch readiness", href: "/admin/launch-readiness", iconKey: "dashboard", order: 78, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.operations.launch-readiness.view", surface: "ADMIN_PANEL" },
+  { key: "admin.payment-gateways", title: "Payment gateways", href: "/admin/payment-gateways", iconKey: "shield", order: 80, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.finance.gateway.view", surface: "ADMIN_PANEL" },
+  { key: "admin.settings", title: "Settings", href: "/admin/settings", iconKey: "settings", order: 82, depth: 0, department: "SYSTEM", requiredPermissionKey: "system.settings.setting.manage", surface: "ADMIN_PANEL" },
 
   { key: "super.overview", title: "System overview", href: "/super-admin", iconKey: "dashboard", order: 10, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
   { key: "super.administration", title: "Administration", iconKey: "users", order: 20, depth: 0, department: "SYSTEM", surface: "SUPER_ADMIN_PANEL" },
@@ -386,6 +409,55 @@ async function seedPermissionsAndRoles(): Promise<void> {
     });
   }
 
+  // Always ensure MASTER_ADMIN has every catalog permission on every idempotent seed run.
+  const masterAdminRole = await prisma.role.findUnique({
+    where: { code: "MASTER_ADMIN" },
+    select: { id: true },
+  });
+  if (masterAdminRole) {
+    for (const permissionId of permissionsByKey.values()) {
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: masterAdminRole.id, permissionId } },
+        update: { allowed: true },
+        create: { roleId: masterAdminRole.id, permissionId, allowed: true },
+      });
+    }
+  }
+
+  // One-time additive sync for all system role presets so newly introduced catalog permissions
+  // are granted on existing production databases without overwriting intentional owner overrides.
+  const presetSyncMarker = await prisma.systemSetting.findUnique({
+    where: { key: "rbac.system-role-presets.sync-v2" },
+    select: { key: true },
+  });
+  if (!presetSyncMarker) {
+    for (const preset of ROLE_PRESETS) {
+      if (preset.patterns.length === 0) continue;
+      const role = await prisma.role.findUnique({
+        where: { code: preset.code },
+        select: { id: true },
+      });
+      if (!role) continue;
+      for (const key of permissionKeysForPatterns(preset.patterns)) {
+        const permissionId = permissionsByKey.get(key);
+        if (!permissionId) continue;
+        await prisma.rolePermission.upsert({
+          where: { roleId_permissionId: { roleId: role.id, permissionId } },
+          update: preset.code === "MASTER_ADMIN" ? { allowed: true } : {},
+          create: { roleId: role.id, permissionId, allowed: true },
+        });
+      }
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "rbac.system-role-presets.sync-v2" },
+      update: { value: { version: 2, appliedAt: new Date().toISOString() } },
+      create: {
+        key: "rbac.system-role-presets.sync-v2",
+        value: { version: 2, appliedAt: new Date().toISOString() },
+      },
+    });
+  }
+
   await prisma.systemSetting.upsert({
     where: { key: "phase3.rbac.seed-version" },
     update: { value: { version: 1, appliedAt: new Date().toISOString() } },
@@ -433,6 +505,79 @@ async function seedNavigation(): Promise<void> {
       select: { id: true },
     });
     idsByKey.set(item.key, record.id);
+  }
+
+  // One-time repair for production environments where stale/partial navigation.visibility.v1
+  // entries hid operational admin routes before newer routes (like My finance & wallet) existed.
+  // Backs up the previous setting once and never overwrites future intentional hides.
+  const visibilityRepairMarker = await prisma.systemSetting.findUnique({
+    where: { key: "navigation.visibility.repair-v1" },
+    select: { key: true },
+  });
+  if (!visibilityRepairMarker) {
+    const existingVisibility = await prisma.systemSetting.findUnique({
+      where: { key: "navigation.visibility.v1" },
+      select: { value: true },
+    });
+    const rawValue = existingVisibility?.value;
+    const data =
+      rawValue && typeof rawValue === "object" && !Array.isArray(rawValue)
+        ? (rawValue as Record<string, unknown>)
+        : null;
+    const hasHiddenEntries = Boolean(
+      data &&
+        ((Array.isArray(data.PUBLIC_SITE) && data.PUBLIC_SITE.length > 0) ||
+          (Array.isArray(data.USER_DASHBOARD) && data.USER_DASHBOARD.length > 0) ||
+          (Array.isArray(data.ADMIN_PANEL) && data.ADMIN_PANEL.length > 0)),
+    );
+    if (hasHiddenEntries && existingVisibility) {
+      await prisma.systemSetting.upsert({
+        where: { key: "navigation.visibility.repair-v1.backup" },
+        update: { value: existingVisibility.value as Prisma.InputJsonValue },
+        create: {
+          key: "navigation.visibility.repair-v1.backup",
+          value: existingVisibility.value as Prisma.InputJsonValue,
+        },
+      });
+      await prisma.systemSetting.upsert({
+        where: { key: "navigation.visibility.v1" },
+        update: {
+          value: {
+            version: 1,
+            PUBLIC_SITE: [],
+            USER_DASHBOARD: [],
+            ADMIN_PANEL: [],
+          },
+        },
+        create: {
+          key: "navigation.visibility.v1",
+          value: {
+            version: 1,
+            PUBLIC_SITE: [],
+            USER_DASHBOARD: [],
+            ADMIN_PANEL: [],
+          },
+        },
+      });
+    }
+    await prisma.systemSetting.upsert({
+      where: { key: "navigation.visibility.repair-v1" },
+      update: {
+        value: {
+          version: 1,
+          repairedHiddenEntries: hasHiddenEntries,
+          appliedAt: new Date().toISOString(),
+        },
+      },
+      create: {
+        key: "navigation.visibility.repair-v1",
+        value: {
+          version: 1,
+          repairedHiddenEntries: hasHiddenEntries,
+          appliedAt: new Date().toISOString(),
+        },
+      },
+    });
   }
 }
 

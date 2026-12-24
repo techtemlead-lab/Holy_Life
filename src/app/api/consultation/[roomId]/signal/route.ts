@@ -163,6 +163,22 @@ export async function POST(
       return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
     }
 
+    case "request-offer": {
+      const result = relayConsultationSignal({
+        roomId: access.roomId,
+        fromParticipantId: participantId,
+        userId: session.user.id,
+        event: { type: "request-offer" },
+      });
+      if (!result.ok) {
+        return NextResponse.json(
+          { error: result.error },
+          { status: result.status, headers: NO_STORE_HEADERS },
+        );
+      }
+      return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
+    }
+
     case "leave-room": {
       leaveConsultationRoom(access.roomId, participantId, session.user.id);
       return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });

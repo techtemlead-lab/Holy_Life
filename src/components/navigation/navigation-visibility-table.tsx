@@ -110,6 +110,25 @@ export function NavigationVisibilityTable({
         </div>
       </div>
 
+      {counts.hidden > 0 ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/70 bg-amber-50/80 px-4 py-3 text-sm text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-100"
+          role="status"
+        >
+          <span>
+            <strong>{counts.hidden}</strong> navigation {counts.hidden === 1 ? "route is" : "routes are"} currently hidden on this surface.
+          </span>
+          <form action="/api/super-admin/navigation/visibility" method="post">
+            <input name="surface" type="hidden" value={surface} />
+            <input name="action" type="hidden" value="show-all" />
+            <input name="returnTo" type="hidden" value={returnTo} />
+            <button className="ui-button ui-button-primary" type="submit">
+              Show all hidden ({counts.hidden})
+            </button>
+          </form>
+        </div>
+      ) : null}
+
       <AutoFilterForm action={baseHref} className="navigation-control-toolbar">
         <label className="navigation-search-field">
           <span className="sr-only">Search navigation items</span>

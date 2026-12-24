@@ -10,11 +10,16 @@ function uniqueHrefs(hrefs: string[]) {
   return [...new Set(hrefs)];
 }
 
-export default async function NavigationControlPage() {
+export default async function NavigationControlPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ error?: string; success?: string }>;
+}) {
   await requireSuperAdminSession("/super-admin/control/navigation");
 
-  const [publicNavigation, publicHidden, dashboardHidden, adminHidden] =
+  const [query, publicNavigation, publicHidden, dashboardHidden, adminHidden] =
     await Promise.all([
+      searchParams ? searchParams : Promise.resolve({} as { error?: string; success?: string }),
       getWebsiteNavigation(),
       hiddenNavigationHrefs("PUBLIC_SITE"),
       hiddenNavigationHrefs("USER_DASHBOARD"),
@@ -33,6 +38,7 @@ export default async function NavigationControlPage() {
 
   const surfaces = [
     {
+      surfaceKey: "PUBLIC_SITE" as const,
       label: "Public website",
       description: "Header and footer visibility for CMS-managed public pages.",
       href: "/super-admin/control/public-site",
@@ -41,6 +47,7 @@ export default async function NavigationControlPage() {
       hidden: publicHrefs.filter((href) => publicHidden.has(href)).length,
     },
     {
+      surfaceKey: "USER_DASHBOARD" as const,
       label: "User dashboard",
       description: "Member workspace menu visibility; access control remains server-side.",
       href: "/super-admin/control/dashboard",
@@ -49,6 +56,7 @@ export default async function NavigationControlPage() {
       hidden: dashboardHrefs.filter((href) => dashboardHidden.has(href)).length,
     },
     {
+      surfaceKey: "ADMIN_PANEL" as const,
       label: "Admin panel",
       description: "Operational menu visibility layered on top of RBAC permissions.",
       href: "/super-admin/control/admin-panel",
@@ -70,6 +78,9 @@ export default async function NavigationControlPage() {
         eyebrow="Owner control"
         title="Navigation control"
       />
+
+      {query.error ? <div className="form-alert error">{query.error}</div> : null}
+      {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
       <div className="three-column-grid platform-control-grid platform-navigation-grid">
         {surfaces.map((surface) => {
@@ -104,9 +115,22 @@ export default async function NavigationControlPage() {
                   </div>
                 </div>
 
-                <ButtonLink href={surface.href} variant="secondary">
-                  {surface.action}
-                </ButtonLink>
+                <div className="flex flex-wrap items-center gap-2">
+                  {surface.hidden > 0 ? (
+                    <form action="/api/super-admin/navigation/visibility" method="post">
+                      <input name="surface" type="hidden" value={surface.surfaceKey} />
+                      <input name="action" type="hidden" value="show-all" />
+                      <input name="returnTo" type="hidden" value="/super-admin/control/navigation" />
+                      <button className="ui-button ui-button-primary" type="submit">
+                        Show all hidden ({surface.hidden})
+                      </button>
+                    </form>
+                  ) : null}
+
+                  <ButtonLink href={surface.href} variant="secondary">
+                    {surface.action}
+                  </ButtonLink>
+                </div>
               </div>
             </SectionCard>
           );

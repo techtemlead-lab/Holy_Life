@@ -121,3 +121,17 @@ export async function setManyNavigationVisibility(
   });
   invalidateCacheTags(CACHE_TAGS.navigationVisibility);
 }
+
+export async function clearNavigationVisibility(
+  surface: ConfigurableNavigationSurface,
+): Promise<number> {
+  const config = await navigationVisibility();
+  const previousCount = (config[surface] ?? []).length;
+  await db.systemSetting.upsert({
+    where: { key: NAVIGATION_VISIBILITY_SETTING_KEY },
+    update: { value: { ...config, version: 1, [surface]: [] } },
+    create: { key: NAVIGATION_VISIBILITY_SETTING_KEY, value: { ...config, version: 1, [surface]: [] } },
+  });
+  invalidateCacheTags(CACHE_TAGS.navigationVisibility);
+  return previousCount;
+}

@@ -96,6 +96,7 @@ export default async function DepartmentControlPage({
     const hiddenCount = candidates.filter((item) => item.hidden).length;
     const visibleCount = candidates.length - hiddenCount;
     const enabled = candidates.length === 0 || hiddenCount !== candidates.length;
+    const partiallyHidden = hiddenCount > 0 && visibleCount > 0;
 
     return {
       ...department,
@@ -103,6 +104,7 @@ export default async function DepartmentControlPage({
       hiddenCount,
       visibleCount,
       enabled,
+      partiallyHidden,
       surfaces: {
         public: publicEntries.length,
         dashboard: dashboardEntries.length,
@@ -160,8 +162,20 @@ export default async function DepartmentControlPage({
           >
             <div className="platform-department-card-body">
               <div className="platform-department-status-row">
-                <StatusBadge tone={department.enabled ? "success" : "neutral"}>
-                  {department.enabled ? "ENABLED" : "HIDDEN"}
+                <StatusBadge
+                  tone={
+                    department.partiallyHidden
+                      ? "warning"
+                      : department.enabled
+                        ? "success"
+                        : "neutral"
+                  }
+                >
+                  {department.partiallyHidden
+                    ? "PARTIALLY HIDDEN"
+                    : department.enabled
+                      ? "ENABLED"
+                      : "HIDDEN"}
                 </StatusBadge>
                 <span>
                   {department.hiddenCount === 0
@@ -186,26 +200,49 @@ export default async function DepartmentControlPage({
               </div>
 
               <div className="platform-department-actions">
-                <form
-                  action={`/api/super-admin/departments/${department.code}/visibility`}
-                  method="post"
-                >
-                  <input
-                    name="visible"
-                    type="hidden"
-                    value={department.enabled ? "false" : "true"}
-                  />
-                  <button
-                    className={`ui-button ${
-                      department.enabled ? "ui-button-quiet" : "ui-button-primary"
-                    }`}
-                    type="submit"
+                {department.partiallyHidden ? (
+                  <>
+                    <form
+                      action={`/api/super-admin/departments/${department.code}/visibility`}
+                      method="post"
+                    >
+                      <input name="visible" type="hidden" value="true" />
+                      <button className="ui-button ui-button-primary" type="submit">
+                        Show department navigation
+                      </button>
+                    </form>
+                    <form
+                      action={`/api/super-admin/departments/${department.code}/visibility`}
+                      method="post"
+                    >
+                      <input name="visible" type="hidden" value="false" />
+                      <button className="ui-button ui-button-quiet" type="submit">
+                        Hide department navigation
+                      </button>
+                    </form>
+                  </>
+                ) : (
+                  <form
+                    action={`/api/super-admin/departments/${department.code}/visibility`}
+                    method="post"
                   >
-                    {department.enabled
-                      ? "Hide department navigation"
-                      : "Show department navigation"}
-                  </button>
-                </form>
+                    <input
+                      name="visible"
+                      type="hidden"
+                      value={department.enabled ? "false" : "true"}
+                    />
+                    <button
+                      className={`ui-button ${
+                        department.enabled ? "ui-button-quiet" : "ui-button-primary"
+                      }`}
+                      type="submit"
+                    >
+                      {department.enabled
+                        ? "Hide department navigation"
+                        : "Show department navigation"}
+                    </button>
+                  </form>
+                )}
 
                 <ButtonLink href={department.href} variant="secondary">
                   Open department

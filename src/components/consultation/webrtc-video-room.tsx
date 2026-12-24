@@ -270,6 +270,7 @@ export function WebRtcVideoRoom({
   const [hasAudioAccess, setHasAudioAccess] = useState(false);
   const [hasCameraAccess, setHasCameraAccess] = useState(false);
   const [isRequestingMedia, setIsRequestingMedia] = useState(false);
+  const [showRetryButton, setShowRetryButton] = useState(false);
   const [micStatus, setMicStatus] = useState<DeviceDiagnostic>({ permission: "unknown", count: null });
   const [camStatus, setCamStatus] = useState<DeviceDiagnostic>({ permission: "unknown", count: null });
 
@@ -281,9 +282,13 @@ export function WebRtcVideoRoom({
   const remoteAudioStreamRef = useRef<MediaStream | null>(null);
   const remoteVideoStreamRef = useRef<MediaStream | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
+  const dataChannelRef = useRef<RTCDataChannel | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
   const participantIdRef = useRef<string | null>(null);
   const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
+  const signalQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const settingLocalDescriptionRef = useRef(false);
+  const bufferedLocalIceRef = useRef<RTCIceCandidateInit[]>([]);
   const isOffererRef = useRef(false);
   const iceRestartAttemptedRef = useRef(false);
   const acquiringMediaRef = useRef(false);
@@ -357,16 +362,28 @@ export function WebRtcVideoRoom({
     }
   }, []);
 
-  const closePeerConnection = useCallback(() => {
+  const closePeerConnection = useCallback((options?: { preservePendingIce?: boolean }) => {
+    if (dataChannelRef.current) {
+      dataChannelRef.current.onopen = null;
+      dataChannelRef.current.onclose = null;
+      dataChannelRef.current.onerror = null;
+      dataChannelRef.current.close();
+      dataChannelRef.current = null;
+    }
     if (pcRef.current) {
       pcRef.current.onicecandidate = null;
       pcRef.current.ontrack = null;
+      pcRef.current.ondatachannel = null;
       pcRef.current.onconnectionstatechange = null;
       pcRef.current.oniceconnectionstatechange = null;
       pcRef.current.close();
       pcRef.current = null;
     }
-    pendingIceRef.current = [];
+    settingLocalDescriptionRef.current = false;
+    bufferedLocalIceRef.current = [];
+    if (!options?.preservePendingIce) {
+      pendingIceRef.current = [];
+    }
     if (remoteAudioStreamRef.current) {
       stopStreamTracks(remoteAudioStreamRef.current);
       remoteAudioStreamRef.current = null;
@@ -424,9 +441,50 @@ export function WebRtcVideoRoom({
     [roomId],
   );
 
+  const enqueueSignal = useCallback(
+    (payload: Record<string, unknown>): Promise<boolean> => {
+      const run = () => postSignal(payload);
+      const next = signalQueueRef.current.then(run, run);
+      signalQueueRef.current = next.then(
+        () => undefined,
+        () => undefined,
+      );
+      return next;
+    },
+    [postSignal],
+  );
+
+  const sendOfferWithOrdering = useCallback(
+    async (
+      pc: RTCPeerConnection,
+      options?: { iceRestart?: boolean },
+    ): Promise<boolean> => {
+      settingLocalDescriptionRef.current = true;
+      bufferedLocalIceRef.current = [];
+      try {
+        const offer = await pc.createOffer(options);
+        await pc.setLocalDescription(offer);
+        const offerPromise = enqueueSignal({ type: "offer", sdp: pc.localDescription });
+        settingLocalDescriptionRef.current = false;
+        const queuedLocalIce = bufferedLocalIceRef.current;
+        bufferedLocalIceRef.current = [];
+        for (const candidate of queuedLocalIce) {
+          void enqueueSignal({ type: "ice-candidate", candidate });
+        }
+        return await offerPromise;
+      } catch (err) {
+        settingLocalDescriptionRef.current = false;
+        bufferedLocalIceRef.current = [];
+        throw err;
+      }
+    },
+    [enqueueSignal],
+  );
+
   const fullCleanup = useCallback(() => {
     const activeParticipantId = participantIdRef.current;
     participantIdRef.current = null;
+    signalQueueRef.current = Promise.resolve();
     if (activeParticipantId) {
       sendLeaveBeacon(activeParticipantId);
     }
@@ -445,9 +503,9 @@ export function WebRtcVideoRoom({
 
   const emitMediaState = useCallback(
     (next: MediaStatus) => {
-      void postSignal({ type: "toggle-media", ...next });
+      void enqueueSignal({ type: "toggle-media", ...next });
     },
-    [postSignal],
+    [enqueueSignal],
   );
 
   const refreshDeviceDiagnostics = useCallback(async () => {
@@ -690,9 +748,7 @@ export function WebRtcVideoRoom({
           }
           if (needsRenegotiation && pc.signalingState === "stable" && participantIdRef.current) {
             try {
-              const offer = await pc.createOffer();
-              await pc.setLocalDescription(offer);
-              await postSignal({ type: "offer", sdp: pc.localDescription });
+              await sendOfferWithOrdering(pc);
             } catch {
               // Non-fatal: peer will receive media on next negotiation
             }
@@ -770,10 +826,10 @@ export function WebRtcVideoRoom({
       emitMediaState,
       facingMode,
       getCurrentMediaStatus,
-      postSignal,
       refreshDeviceDiagnostics,
       selectedAudioDeviceId,
       selectedVideoDeviceId,
+      sendOfferWithOrdering,
     ],
   );
 
@@ -897,8 +953,8 @@ export function WebRtcVideoRoom({
   }, []);
 
   const createPeerConnection = useCallback(
-    (mode: "offerer" | "answerer") => {
-      closePeerConnection();
+    (mode: "offerer" | "answerer", options?: { preservePendingIce?: boolean }) => {
+      closePeerConnection({ preservePendingIce: options?.preservePendingIce });
       const pc = new RTCPeerConnection(buildRtcConfiguration());
       pcRef.current = pc;
 
@@ -914,7 +970,75 @@ export function WebRtcVideoRoom({
         remoteVideoRef.current.srcObject = remoteVideoStream;
       }
 
+      const markConnected = () => {
+        iceRestartAttemptedRef.current = false;
+        setConnectionState("Connected");
+        setCallError(null);
+        setShowRetryButton(false);
+        void playRemoteAudio();
+        void remoteVideoRef.current?.play().catch(() => undefined);
+      };
+
+      const syncPeerConnectionState = (targetPc: RTCPeerConnection) => {
+        if (!mountedRef.current || pcRef.current !== targetPc) return;
+        const connState = targetPc.connectionState;
+        const iceState = targetPc.iceConnectionState;
+
+        if (
+          connState === "connected" ||
+          (typeof connState !== "string" &&
+            (iceState === "connected" || iceState === "completed"))
+        ) {
+          markConnected();
+          return;
+        }
+
+        if (connState === "failed" || iceState === "failed") {
+          setConnectionState("Reconnecting");
+          if (!iceRestartAttemptedRef.current) {
+            iceRestartAttemptedRef.current = true;
+            if (isOffererRef.current) {
+              void sendOfferWithOrdering(targetPc, { iceRestart: true }).catch(() => {
+                if (mountedRef.current) {
+                  setCallError("Connection interrupted. Please check your internet or rejoin.");
+                }
+              });
+            } else {
+              void enqueueSignal({ type: "request-offer" });
+            }
+          }
+          return;
+        }
+
+        if (connState === "disconnected" || iceState === "disconnected") {
+          setConnectionState("Reconnecting");
+          return;
+        }
+
+        if (connState === "connecting") {
+          setConnectionState("Connecting");
+        }
+      };
+
+      const attachDataChannel = (channel: RTCDataChannel) => {
+        dataChannelRef.current = channel;
+        channel.onopen = () => {
+          if (!mountedRef.current || pcRef.current !== pc) return;
+          syncPeerConnectionState(pc);
+          if (
+            pc.connectionState === "connected" ||
+            pc.iceConnectionState === "connected" ||
+            pc.iceConnectionState === "completed"
+          ) {
+            markConnected();
+          }
+        };
+      };
+
       if (mode === "offerer") {
+        // Lightweight DataChannel ensures SCTP/DTLS completes reliably even on zero-track calls.
+        attachDataChannel(pc.createDataChannel("consultation-sync", { ordered: true }));
+
         // Always negotiate bidirectional sendrecv audio + video transceivers so peers
         // without a webcam/mic can still receive video, audio, and screen shares cleanly.
         const liveAudioTrack =
@@ -943,6 +1067,10 @@ export function WebRtcVideoRoom({
         } else {
           pc.addTransceiver("video", { direction: "sendrecv" });
         }
+      } else {
+        pc.ondatachannel = (event) => {
+          attachDataChannel(event.channel);
+        };
       }
 
       pc.ontrack = (event) => {
@@ -1007,59 +1135,93 @@ export function WebRtcVideoRoom({
       };
 
       pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          void postSignal({
-            type: "ice-candidate",
-            candidate: event.candidate.toJSON(),
-          });
+        if (!event.candidate) return;
+        const json = event.candidate.toJSON();
+        if (settingLocalDescriptionRef.current) {
+          bufferedLocalIceRef.current.push(json);
+          return;
         }
+        void enqueueSignal({
+          type: "ice-candidate",
+          candidate: json,
+        });
       };
 
       pc.onconnectionstatechange = () => {
-        if (!mountedRef.current) return;
-        const state = pc.connectionState;
-        if (state === "connected") {
-          iceRestartAttemptedRef.current = false;
-          setConnectionState("Connected");
-          setCallError(null);
-          void playRemoteAudio();
-          void remoteVideoRef.current?.play().catch(() => undefined);
-        } else if (state === "connecting") {
-          setConnectionState("Connecting");
-        } else if (state === "disconnected") {
-          setConnectionState("Reconnecting");
-        } else if (state === "failed") {
-          setConnectionState("Reconnecting");
-          if (isOffererRef.current && !iceRestartAttemptedRef.current) {
-            iceRestartAttemptedRef.current = true;
-            void (async () => {
-              try {
-                const restartOffer = await pc.createOffer({ iceRestart: true });
-                await pc.setLocalDescription(restartOffer);
-                await postSignal({ type: "offer", sdp: pc.localDescription });
-              } catch {
-                if (mountedRef.current) {
-                  setCallError("Connection interrupted. Please check your internet or rejoin.");
-                }
-              }
-            })();
-          }
-        }
+        syncPeerConnectionState(pc);
       };
 
       pc.oniceconnectionstatechange = () => {
-        if (!mountedRef.current) return;
-        if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-          setConnectionState("Connected");
-        } else if (pc.iceConnectionState === "disconnected") {
-          setConnectionState("Reconnecting");
-        }
+        syncPeerConnectionState(pc);
       };
 
       return pc;
     },
-    [closePeerConnection, playRemoteAudio, postSignal],
+    [closePeerConnection, enqueueSignal, playRemoteAudio, sendOfferWithOrdering],
   );
+
+  const retryConnection = useCallback(async () => {
+    const pc = pcRef.current;
+    if (!mountedRef.current || stageRef.current !== "in-call") return;
+    if (pc?.connectionState === "connected") {
+      setConnectionState("Connected");
+      setShowRetryButton(false);
+      return;
+    }
+    setCallError(null);
+    setConnectionState("Connecting");
+    if (isOffererRef.current || role === "doctor") {
+      isOffererRef.current = true;
+      try {
+        const canRestartInPlace =
+          pc &&
+          pc.signalingState === "stable" &&
+          pc.connectionState !== "failed" &&
+          pc.connectionState !== "closed";
+        const targetPc = canRestartInPlace
+          ? pc
+          : createPeerConnection("offerer", { preservePendingIce: !pc });
+        await sendOfferWithOrdering(
+          targetPc,
+          canRestartInPlace ? { iceRestart: true } : undefined,
+        );
+      } catch {
+        if (mountedRef.current) {
+          setCallError("Connection interrupted. Please check your internet or rejoin.");
+        }
+      }
+    } else {
+      await enqueueSignal({ type: "request-offer" });
+    }
+  }, [createPeerConnection, enqueueSignal, role, sendOfferWithOrdering]);
+
+  // Stuck-in-connecting automatic recovery watchdog + delayed Retry button
+  useEffect(() => {
+    if (
+      stage !== "in-call" ||
+      !remotePeer ||
+      (connectionState !== "Connecting" && connectionState !== "Reconnecting")
+    ) {
+      return;
+    }
+    const firstAttempt = window.setTimeout(() => {
+      if (!mountedRef.current || pcRef.current?.connectionState === "connected") return;
+      void retryConnection();
+    }, 6_000);
+    const showRetryTimer = window.setTimeout(() => {
+      if (!mountedRef.current || pcRef.current?.connectionState === "connected") return;
+      setShowRetryButton(true);
+    }, 8_000);
+    const secondAttempt = window.setTimeout(() => {
+      if (!mountedRef.current || pcRef.current?.connectionState === "connected") return;
+      void retryConnection();
+    }, 14_000);
+    return () => {
+      window.clearTimeout(firstAttempt);
+      window.clearTimeout(showRetryTimer);
+      window.clearTimeout(secondAttempt);
+    };
+  }, [connectionState, remotePeer, retryConnection, stage]);
 
   // Built-in Next.js SSE + POST signaling lifecycle while in-call
   useEffect(() => {
@@ -1084,7 +1246,7 @@ export function WebRtcVideoRoom({
     };
 
     const sendMediaSync = () => {
-      void postSignal({
+      void enqueueSignal({
         type: "toggle-media",
         ...getCurrentMediaStatus(),
       });
@@ -1098,6 +1260,7 @@ export function WebRtcVideoRoom({
       participantIdRef.current = payload.participantId;
       setCallError(null);
       setRoomFullMessage(null);
+      setShowRetryButton(false);
 
       const peer = payload.peers?.[0] ?? null;
       if (peer) {
@@ -1116,6 +1279,7 @@ export function WebRtcVideoRoom({
       const payload = parseEventData<{ message?: string }>(event);
       participantIdRef.current = null;
       setRoomFullMessage(payload?.message || "This consultation room already has 2 participants.");
+      setShowRetryButton(false);
       setConnectionState("Ended");
       es.close();
     };
@@ -1129,14 +1293,13 @@ export function WebRtcVideoRoom({
 
       isOffererRef.current = true;
       iceRestartAttemptedRef.current = false;
+      setShowRetryButton(false);
       setRemotePeer(peer);
       if (peer.media) setRemoteMedia(peer.media);
       setConnectionState("Connecting");
       try {
         const pc = createPeerConnection("offerer");
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        const sent = await postSignal({ type: "offer", sdp: pc.localDescription });
+        const sent = await sendOfferWithOrdering(pc);
         if (!sent && mountedRef.current) {
           setCallError("Failed to send video offer. Check your connection and try rejoining.");
         }
@@ -1152,13 +1315,29 @@ export function WebRtcVideoRoom({
       const payload = parseEventData<{ sdp?: RTCSessionDescriptionInit }>(event);
       if (!payload?.sdp) return;
 
-      isOffererRef.current = false;
-      setConnectionState("Connecting");
+      const isPolite = role === "patient";
+      const existingPc = pcRef.current;
+      if (existingPc?.connectionState !== "connected") {
+        setConnectionState("Connecting");
+      }
+
       try {
-        const pc =
-          pcRef.current && pcRef.current.signalingState !== "closed"
-            ? pcRef.current
-            : createPeerConnection("answerer");
+        const shouldCreateNew =
+          !existingPc ||
+          existingPc.signalingState === "closed" ||
+          existingPc.connectionState === "failed";
+        const pc = shouldCreateNew
+          ? createPeerConnection("answerer", { preservePendingIce: !existingPc })
+          : existingPc;
+
+        if (pc.signalingState !== "stable") {
+          if (!isPolite) {
+            return;
+          }
+          await pc.setLocalDescription({ type: "rollback" });
+        }
+
+        isOffererRef.current = false;
         await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
 
         // Attach local audio/video/screen tracks to the matching transceivers created by the offer
@@ -1183,9 +1362,27 @@ export function WebRtcVideoRoom({
         }
 
         await flushPendingIce(pc);
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        const sent = await postSignal({ type: "answer", sdp: pc.localDescription });
+
+        settingLocalDescriptionRef.current = true;
+        bufferedLocalIceRef.current = [];
+        let sent = false;
+        try {
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          const answerPromise = enqueueSignal({ type: "answer", sdp: pc.localDescription });
+          settingLocalDescriptionRef.current = false;
+          const queuedLocalIce = bufferedLocalIceRef.current;
+          bufferedLocalIceRef.current = [];
+          for (const candidate of queuedLocalIce) {
+            void enqueueSignal({ type: "ice-candidate", candidate });
+          }
+          sent = await answerPromise;
+        } catch (answerErr) {
+          settingLocalDescriptionRef.current = false;
+          bufferedLocalIceRef.current = [];
+          throw answerErr;
+        }
+
         if (!sent && mountedRef.current) {
           setCallError("Failed to respond to video offer. Check your connection.");
         }
@@ -1193,6 +1390,35 @@ export function WebRtcVideoRoom({
       } catch (err) {
         console.error("Failed handling WebRTC offer", err);
         setCallError("Failed to connect to the other participant.");
+      }
+    };
+
+    const onRequestOffer = async () => {
+      if (!mountedRef.current) return;
+      isOffererRef.current = true;
+      iceRestartAttemptedRef.current = false;
+      setConnectionState((current) => (current === "Connected" ? current : "Connecting"));
+      try {
+        const existingPc = pcRef.current;
+        const canRestartInPlace =
+          existingPc &&
+          existingPc.signalingState === "stable" &&
+          existingPc.connectionState !== "failed" &&
+          existingPc.connectionState !== "closed";
+        const pc = canRestartInPlace
+          ? existingPc
+          : createPeerConnection("offerer", { preservePendingIce: !existingPc });
+        const sent = await sendOfferWithOrdering(
+          pc,
+          canRestartInPlace ? { iceRestart: true } : undefined,
+        );
+        if (!sent && mountedRef.current) {
+          setCallError("Failed to send video offer. Check your connection and try rejoining.");
+        }
+        sendMediaSync();
+      } catch (err) {
+        console.error("Failed recreating WebRTC offer", err);
+        setCallError("Failed to start the video handshake. Try rejoining.");
       }
     };
 
@@ -1245,6 +1471,7 @@ export function WebRtcVideoRoom({
       if (!mountedRef.current) return;
       closePeerConnection();
       setRemotePeer(null);
+      setShowRetryButton(false);
       setConnectionState("Waiting");
     };
 
@@ -1255,6 +1482,7 @@ export function WebRtcVideoRoom({
     es.addEventListener("answer", onAnswer);
     es.addEventListener("ice-candidate", onIceCandidate);
     es.addEventListener("toggle-media", onToggleMedia);
+    es.addEventListener("request-offer", onRequestOffer);
     es.addEventListener("user-left", onUserLeft);
 
     es.onerror = () => {
@@ -1283,6 +1511,7 @@ export function WebRtcVideoRoom({
       window.removeEventListener("pagehide", onPageHide);
       const activeParticipantId = participantIdRef.current;
       participantIdRef.current = null;
+      signalQueueRef.current = Promise.resolve();
       if (activeParticipantId) {
         sendLeaveBeacon(activeParticipantId);
       }
@@ -1293,6 +1522,7 @@ export function WebRtcVideoRoom({
       es.removeEventListener("answer", onAnswer);
       es.removeEventListener("ice-candidate", onIceCandidate);
       es.removeEventListener("toggle-media", onToggleMedia);
+      es.removeEventListener("request-offer", onRequestOffer);
       es.removeEventListener("user-left", onUserLeft);
       es.close();
       if (eventSourceRef.current === es) {
@@ -1303,12 +1533,14 @@ export function WebRtcVideoRoom({
   }, [
     closePeerConnection,
     createPeerConnection,
+    enqueueSignal,
     flushPendingIce,
     getCurrentMediaStatus,
     playRemoteAudio,
-    postSignal,
+    role,
     roomId,
     sendLeaveBeacon,
+    sendOfferWithOrdering,
     stage,
   ]);
 
@@ -1470,6 +1702,7 @@ export function WebRtcVideoRoom({
     setRoomFullMessage(null);
     setDurationSeconds(0);
     setConnectionState("Waiting");
+    setShowRetryButton(false);
     setAudioPlaybackBlocked(false);
     // Unlock audio playback within the direct user click gesture
     if (remoteAudioRef.current) {
@@ -1995,6 +2228,19 @@ export function WebRtcVideoRoom({
                     `Establishing encrypted peer-to-peer connection with ${peerName}...`
                   )}
                 </p>
+                {remotePeer &&
+                showRetryButton &&
+                (connectionState === "Connecting" || connectionState === "Reconnecting") ? (
+                  <button
+                    className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-600/80 px-4 !text-xs !font-semibold !text-white transition hover:bg-emerald-600"
+                    onClick={() => void retryConnection()}
+                    style={{ color: "#ffffff" }}
+                    type="button"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>Retry connection</span>
+                  </button>
+                ) : null}
               </div>
             </div>
           ) : null}

@@ -66,6 +66,11 @@ export type ConsultationSignalEvent =
       audioEnabled: boolean;
       videoEnabled: boolean;
       screenSharing: boolean;
+    }
+  | {
+      type: "request-offer";
+      roomId: string;
+      from: string;
     };
 
 type RoomParticipantEntry = {
@@ -249,7 +254,8 @@ export function relayConsultationSignal(input: {
   event:
     | { type: "offer"; sdp: unknown }
     | { type: "answer"; sdp: unknown }
-    | { type: "ice-candidate"; candidate: unknown };
+    | { type: "ice-candidate"; candidate: unknown }
+    | { type: "request-offer" };
 }): { ok: true; delivered: number } | { ok: false; error: string; status: number } {
   const room = getRooms().get(input.roomId);
   if (!room) {
