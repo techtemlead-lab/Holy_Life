@@ -1,6 +1,14 @@
 import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -149,40 +157,40 @@ export default async function FinanceRefundsPage({
       {/* Refund Requests Workflow Table */}
       <SectionCard title="Refund workflow queue" description={`${requests.length} refund request(s)`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Reference &amp; Customer</th>
-                <th>Policy / Reason</th>
-                <th>Amounts</th>
-                <th>Status</th>
-                <th>Workflow Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Code</TableHead>
+                <TableHead>Reference &amp; Customer</TableHead>
+                <TableHead>Policy / Reason</TableHead>
+                <TableHead>Amounts</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Workflow Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {requests.map((r) => (
-                <tr key={r.id}>
-                  <td><strong>{r.code}</strong><span>{r.createdAt.toLocaleDateString("en-BD")}</span></td>
-                  <td>
+                <TableRow key={r.id}>
+                  <TableCell><strong>{r.code}</strong><span>{r.createdAt.toLocaleDateString("en-BD")}</span></TableCell>
+                  <TableCell>
                     <strong>{r.account.referenceCode}</strong>
                     <span>{r.account.user?.name ?? r.appointment?.patientName ?? "Guest"} · {r.cancelledBy ?? "PATIENT"}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span className="block max-w-[260px] text-[11px] text-teal-700">{r.policyRule}</span>
                     <span className="block text-[11px] text-muted-foreground">{r.reason}</span>
-                  </td>
-                  <td className="tabular-nums">
+                  </TableCell>
+                  <TableCell className="tabular-nums">
                     <strong>Req: {formatMoney(r.requestedAmount, r.account.currency)}</strong>
                     {r.approvedAmount ? <span>App: {formatMoney(r.approvedAmount, r.account.currency)}</span> : null}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={r.status === "REFUNDED" ? "success" : r.status === "REJECTED" ? "destructive" : r.status === "APPROVED" ? "info" : "warning"}>
                       {r.status}
                     </Badge>
                     {r.transactionReference ? <span className="mt-1 block font-mono text-[10px]">Ref: {r.transactionReference}</span> : null}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {canManage && (r.status === "REQUESTED" || r.status === "APPROVED") ? (
                       <form action="/api/admin/finance/refunds" className="flex flex-wrap items-center gap-1.5" method="post">
                         <input name="intent" type="hidden" value="review" />
@@ -210,18 +218,18 @@ export default async function FinanceRefundsPage({
                         {r.paymentTransaction?.code ?? r.reviewedBy?.name ?? "Completed"}
                       </span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!requests.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={6}>
                     No refund requests logged yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

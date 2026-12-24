@@ -119,7 +119,7 @@ test("public track API and customer/admin UI pages expose end-to-end order track
   assert.match(customerDetail, /id="tracking"/);
   assert.match(customerDetail, /Open public tracker/);
   assert.match(publicShell, /href="\/track-order"/);
-  assert.match(publicShell, /public-track-shortcut/);
+  assert.match(publicShell, /title=\{locale === "bn" \? "অর্ডার ট্র্যাক করুন" : "Track order"\}/);
   assert.match(publicShell, /PackageSearch/);
 
   const mobileMenu = fs.readFileSync("src/components/layout/public-mobile-menu.tsx", "utf8");
@@ -130,9 +130,7 @@ test("public track API and customer/admin UI pages expose end-to-end order track
   assert.match(panelShell, /surface === "dashboard"/);
   assert.match(panelShell, /href="\/track-order"/);
   assert.match(panelShell, /PackageSearch/);
-
-  const css = fs.readFileSync("src/app/globals.css", "utf8");
-  assert.match(css, /\.public-header-v20 \.public-track-shortcut/);
+  assert.match(publicShell, /inline-flex size-9 shrink-0 items-center justify-center/);
 });
 
 test("orderCredentialMatches accepts matching phone or case-insensitive email", () => {

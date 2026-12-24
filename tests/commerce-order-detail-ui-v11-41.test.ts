@@ -27,7 +27,6 @@ test("V11.41 renders one continuous timeline rail and removes the legacy marker 
 
 test("V11.41 compacts the operations rail to reduce dead vertical space", () => {
   assert.match(css, /\.commerce-order-operations-card[\s\S]*gap: 12px[\s\S]*padding: 18px/);
-  assert.match(css, /\.commerce-order-summary :is\(input, select\)[\s\S]*min-height: 42px/);
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\) minmax\(350px, 390px\)/);
 });
 

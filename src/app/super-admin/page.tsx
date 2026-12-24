@@ -9,6 +9,14 @@ import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DashboardAreaChart,
   DashboardBarChart,
   DashboardDonutChart,
@@ -66,12 +74,13 @@ export default async function SuperAdminPage({
         }
       >
         {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
-        <form action="/api/super-admin/login" className="auth-form" method="post">
+        <form action="/api/super-admin/login" className="space-y-4" method="post">
           <input name="returnTo" type="hidden" value={returnTo} />
-          <label className="auth-field">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
             <span>{uiText(locale, "auth.superAdminEmail")}</span>
             <input
               autoComplete="username"
+              className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20"
               maxLength={254}
               name="email"
               placeholder={uiText(locale, "auth.superAdminEmail")}
@@ -85,8 +94,8 @@ export default async function SuperAdminPage({
             name="password"
             placeholder={uiText(locale, "auth.ownerPasswordPlaceholder")}
           />
-          <p className="auth-field-help">{uiText(locale, "auth.ownerCredentialHelp")}</p>
-          <button className="public-primary-button auth-submit" type="submit">
+          <p className="text-xs leading-relaxed text-muted-foreground">{uiText(locale, "auth.ownerCredentialHelp")}</p>
+          <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">
             {uiText(locale, "auth.openSuperAdmin")}
           </button>
         </form>
@@ -435,34 +444,34 @@ export default async function SuperAdminPage({
                 </div>
 
                 {platformEarnings.topDoctorEarnings.length ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          <th className="py-2 pr-2">Doctor</th>
-                          <th className="px-2 py-2 text-right">Visits</th>
-                          <th className="px-2 py-2 text-right">Scheduled</th>
-                          <th className="py-2 pl-2 text-right">Earned</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/60">
+                  <div className="data-table-wrap">
+                    <Table className="data-table text-xs">
+                      <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="py-2 pr-2">Doctor</TableHead>
+                          <TableHead className="px-2 py-2 text-right">Visits</TableHead>
+                          <TableHead className="px-2 py-2 text-right">Scheduled</TableHead>
+                          <TableHead className="py-2 pl-2 text-right">Earned</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {platformEarnings.topDoctorEarnings.map((doc) => (
-                          <tr key={doc.doctorId}>
-                            <td className="py-2 pr-2">
+                          <TableRow key={doc.doctorId}>
+                            <TableCell className="py-2 pr-2">
                               <strong className="block font-medium text-foreground">{doc.doctorName}</strong>
                               <span className="block truncate text-[11px] text-muted-foreground">{doc.specialization}</span>
-                            </td>
-                            <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">{doc.visits}</td>
-                            <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                            </TableCell>
+                            <TableCell className="px-2 py-2 text-right tabular-nums text-muted-foreground">{doc.visits}</TableCell>
+                            <TableCell className="px-2 py-2 text-right tabular-nums text-muted-foreground">
                               {formatMoney(doc.billed, "BDT")}
-                            </td>
-                            <td className="py-2 pl-2 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+                            </TableCell>
+                            <TableCell className="py-2 pl-2 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                               {formatMoney(doc.collected, "BDT")}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">No doctor appointment earnings recorded yet.</p>

@@ -124,7 +124,7 @@ export default async function AboutDrKawsarAhmedPage() {
     <PublicShell>
       {/* Hero Profile Card */}
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-emerald-50 via-background to-teal-50/50 dark:from-emerald-950/30 dark:via-background dark:to-background">
-        <div className="public-container py-12 md:py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
           <div className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
             <Link className="hover:text-foreground" href="/">
               {isBn ? "হোম" : "Home"}
@@ -254,8 +254,8 @@ export default async function AboutDrKawsarAhmedPage() {
       </section>
 
       {/* Clinical Philosophy & Pillars */}
-      <section className="public-section">
-        <div className="public-container space-y-8">
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto w-full max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               {isBn ? "চিকিৎসা দর্শন" : "Clinical philosophy"}
@@ -294,8 +294,8 @@ export default async function AboutDrKawsarAhmedPage() {
       </section>
 
       {/* Chamber Schedule */}
-      <section className="public-section public-section-soft">
-        <div className="public-container grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="border-t border-border/60 bg-secondary/35 py-14 sm:py-20">
+        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div>

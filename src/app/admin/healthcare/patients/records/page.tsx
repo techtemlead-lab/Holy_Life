@@ -2,6 +2,14 @@ import Link from "next/link";
 import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { PatientDirectorySearch } from "@/components/clinical/patient-directory-search";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requirePermission } from "@/lib/auth/authorization";
 import { clinicalPatientAccessWhere } from "@/lib/clinical/access";
@@ -100,37 +108,37 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
       </section>
       <SectionCard title="Accessible patients">
         <div className="data-table-wrap doctor-desktop-table">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Patient</th>
-                <th>Clinical profile</th>
-                <th>Clinical visits</th>
-                <th>Vitals</th>
-                <th>Prescriptions</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Patient</TableHead>
+                <TableHead>Clinical profile</TableHead>
+                <TableHead>Clinical visits</TableHead>
+                <TableHead>Vitals</TableHead>
+                <TableHead>Prescriptions</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {patients.map((patient) => (
-                <tr key={patient.id}>
-                  <td>
+                <TableRow key={patient.id}>
+                  <TableCell>
                     <Link href={`/admin/healthcare/patients/${patient.id}`}>
                       <strong>{patient.name}</strong>
                       <span>
                         {patient.patientCode} · {patient.phone}
                       </span>
                     </Link>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge tone={patient.clinicalProfile ? "success" : "neutral"}>
                       {patient.clinicalProfile ? "Recorded" : "Empty"}
                     </StatusBadge>
-                  </td>
-                  <td>{patient._count.appointments}</td>
-                  <td>{patient._count.vitals}</td>
-                  <td>{patient._count.prescriptions}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{patient._count.appointments}</TableCell>
+                  <TableCell>{patient._count.vitals}</TableCell>
+                  <TableCell>{patient._count.prescriptions}</TableCell>
+                  <TableCell>
                     <Link
                       aria-label={`Open ${patient.name} clinical record`}
                       className="ui-button ui-button-secondary"
@@ -138,11 +146,11 @@ export default async function ClinicalRecordsPage({ searchParams }: { searchPara
                     >
                       Open
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {patients.length === 0 ? <div className="table-empty">No accessible clinical records match this search.</div> : null}
         </div>
 

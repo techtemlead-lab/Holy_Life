@@ -64,6 +64,14 @@ test("Tailwind CSS v4 entry and Neutral Slate/Zinc shadcn theme layer are wired 
   const themeCss = read("src/app/shadcn-theme.css");
   assert.match(themeCss, /--background:\s*#fafafa;/);
   assert.match(themeCss, /--sidebar:\s*#09090b;/);
+  assert.match(themeCss, /@layer legacy \{/);
+
+  const globalsCss = read("src/app/globals.css");
+  assert.match(globalsCss, /@layer theme, base, legacy, components, utilities;/);
+  assert.match(globalsCss, /@layer legacy \{/);
+
+  const doctorCss = read("src/app/admin/doctor-workspace.css");
+  assert.match(doctorCss, /@layer legacy \{/);
 
   const rootLayout = read("src/app/layout.tsx");
   assert.match(rootLayout, /import "\.\/globals\.css";/);
@@ -113,4 +121,188 @@ test("Member Dashboard retired member-dashboard.css and clinical/modal kits use 
     const content = read(file);
     assert.match(content, /@\/lib\/utils/, `${file} should use cn() from @/lib/utils`);
   }
+});
+
+test("Tailwind v4 @layer components modernizes shared legacy primitives and core admin hubs use shadcn Table", () => {
+  const tailwindCss = read("src/app/tailwind.css");
+  assert.match(tailwindCss, /@layer components \{/);
+  for (const selector of [
+    ".data-table-wrap",
+    ".ui-button",
+    ".form-alert",
+    ".panel-form",
+    ".rbac-summary-card",
+    ".finance-balance-grid",
+    ".settings-toggle-row",
+    ".admin-two-column",
+    ".dashboard-summary-card",
+    ".public-primary-button",
+    ".commerce-checkout-section",
+  ]) {
+    assert.ok(tailwindCss.includes(selector), `Expected ${selector} in tailwind.css @layer components`);
+  }
+
+  const convertedTableFiles = [
+    "src/components/commerce/admin-product-list.tsx",
+    "src/components/commerce/admin-order-list.tsx",
+    "src/components/learning/admin-course-list.tsx",
+    "src/app/admin/learning/enrollments/page.tsx",
+    "src/components/finance/department-payment-workspace.tsx",
+    "src/app/admin/website/blog/page.tsx",
+    "src/app/super-admin/administration/admins/page.tsx",
+    "src/app/super-admin/administration/users/page.tsx",
+    "src/app/admin/finance/page.tsx",
+    "src/app/admin/finance/billing/page.tsx",
+    "src/app/admin/finance/expenses/page.tsx",
+    "src/app/admin/finance/payouts/page.tsx",
+    "src/app/admin/finance/refunds/page.tsx",
+    "src/app/admin/finance/transactions/page.tsx",
+    "src/app/admin/finance/audit/page.tsx",
+    "src/app/admin/analytics/page.tsx",
+    "src/app/admin/reports/page.tsx",
+    "src/app/admin/healthcare/departments/page.tsx",
+    "src/app/admin/healthcare/finance/page.tsx",
+    "src/app/admin/healthcare/patients/history/page.tsx",
+    "src/app/admin/healthcare/patients/records/page.tsx",
+    "src/app/admin/healthcare/prescriptions/compare/page.tsx",
+    "src/app/admin/healthcare/programs/page.tsx",
+    "src/app/admin/learning/page.tsx",
+    "src/app/admin/learning/certificates/page.tsx",
+    "src/app/admin/learning/reports/page.tsx",
+    "src/app/admin/learning/reviews/page.tsx",
+    "src/app/admin/commerce/products/inventory/page.tsx",
+    "src/app/admin/commerce/orders/returns/page.tsx",
+    "src/app/admin/website/page.tsx",
+    "src/app/admin/website/blog/categories/page.tsx",
+    "src/app/admin/website/blog/tags/page.tsx",
+    "src/app/admin/messages/page.tsx",
+    "src/app/admin/audit/page.tsx",
+    "src/app/admin/operations/backups/page.tsx",
+    "src/components/navigation/navigation-visibility-table.tsx",
+    "src/app/super-admin/page.tsx",
+    "src/app/super-admin/audit/page.tsx",
+    "src/app/super-admin/backup/page.tsx",
+    "src/app/super-admin/security/page.tsx",
+    "src/app/super-admin/departments/blog/page.tsx",
+    "src/app/super-admin/departments/commerce/page.tsx",
+    "src/app/super-admin/departments/healthcare/page.tsx",
+    "src/app/super-admin/departments/learning/page.tsx",
+    "src/components/super-admin/super-admin-settings-workspace.tsx",
+    "src/app/dashboard/page.tsx",
+    "src/app/dashboard/payments/page.tsx",
+    "src/app/dashboard/healthcare/prescriptions/page.tsx",
+    "src/components/healthcare/health-records-interactive.tsx",
+  ];
+
+  for (const file of convertedTableFiles) {
+    const content = read(file);
+    assert.match(content, /@\/components\/ui\/table/, `Expected shadcn Table import in ${file}`);
+    assert.doesNotMatch(content, /<table\b/, `Expected no raw <table> tag in ${file}`);
+  }
+});
+
+function stripMediaPrintBlocks(css: string): string {
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const idx = css.indexOf("@media print", i);
+    if (idx === -1) {
+      out += css.slice(i);
+      break;
+    }
+    out += css.slice(i, idx);
+    const open = css.indexOf("{", idx);
+    if (open === -1) break;
+    let depth = 1;
+    let j = open + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === "{") depth++;
+      else if (css[j] === "}") depth--;
+      j++;
+    }
+    i = j;
+  }
+  return out;
+}
+
+test("Phase 1 migrated Shared Core UI classes are removed from non-print globals.css and implemented with Tailwind", () => {
+  const globalsCss = read("src/app/globals.css");
+  const nonPrintCss = stripMediaPrintBlocks(globalsCss);
+  for (const removedSelector of [
+    /\.icon-button\b/,
+    /\.panel-sidebar\b/,
+    /\.panel-topbar\b/,
+    /\.workspace-search\b/,
+    /\.public-mobile-drawer\b/,
+    /\.theme-toggle-button\b/,
+  ]) {
+    assert.doesNotMatch(
+      nonPrintCss,
+      removedSelector,
+      `Expected migrated Phase 1 selector ${removedSelector} to be deleted from non-print globals.css`,
+    );
+  }
+
+  const panelShell = read("src/components/layout/panel-shell.tsx");
+  assert.match(panelShell, /bg-card\/95/);
+  assert.doesNotMatch(panelShell, /className="panel-topbar"/);
+  assert.doesNotMatch(panelShell, /className="panel-app/);
+
+  const sidebar = read("src/components/ui/sidebar.tsx");
+  assert.match(sidebar, /bg-zinc-950/);
+  assert.doesNotMatch(sidebar, /panel-sidebar/);
+});
+
+test("Phase 2 migrated Public Site classes are removed from non-print globals.css and implemented with Tailwind", () => {
+  const globalsCss = read("src/app/globals.css");
+  const nonPrintCss = stripMediaPrintBlocks(globalsCss);
+  for (const removedSelector of [
+    /\.public-header\b/,
+    /\.public-footer\b/,
+    /\.cms-hero\b/,
+    /\.blog-card\b/,
+    /\.commerce-cart-layout\b/,
+    /\.commerce-order-success-page\b/,
+    /\.learning-store-card\b/,
+  ]) {
+    assert.doesNotMatch(
+      nonPrintCss,
+      removedSelector,
+      `Expected migrated Phase 2 selector ${removedSelector} to be deleted from non-print globals.css`,
+    );
+  }
+
+  const publicShell = read("src/components/layout/public-shell.tsx");
+  assert.doesNotMatch(publicShell, /public-header-v20/);
+  assert.doesNotMatch(publicShell, /public-footer-grid/);
+  assert.match(publicShell, /sticky top-0 z-40/);
+
+  const renderer = read("src/components/cms/public-page-renderer.tsx");
+  assert.doesNotMatch(renderer, /cms-hero-grid/);
+  assert.match(renderer, /HERO_TONE_BG/);
+});
+
+test("Phase 3 migrated Member Dashboard and Auth classes are removed from non-print globals.css", () => {
+  const globalsCss = read("src/app/globals.css");
+  const nonPrintCss = stripMediaPrintBlocks(globalsCss);
+  for (const removedSelector of [
+    /\.member-hero-banner\b/,
+    /\.member-kpi-grid\b/,
+    /\.unified-notification-list\b/,
+    /\.unified-saved-grid\b/,
+    /\.auth-brand-panel\b/,
+    /\.auth-card\b/,
+    /\.auth-demo-box\b/,
+    /\.session-list\b/,
+  ]) {
+    assert.doesNotMatch(
+      nonPrintCss,
+      removedSelector,
+      `Expected migrated Phase 3 selector ${removedSelector} to be deleted from non-print globals.css`,
+    );
+  }
+
+  const demoLogin = read("src/components/auth/demo-login-panel.tsx");
+  assert.match(demoLogin, /closest\("\[data-auth-card\]"\)/);
+  assert.doesNotMatch(demoLogin, /closest\("\.auth-card"\)/);
 });

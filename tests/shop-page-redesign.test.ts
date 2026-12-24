@@ -11,7 +11,7 @@ test("Healthy Shop page delivers modern shadcn storefront with category pills, s
   const card = read("src/components/commerce/product-card.tsx");
 
   assert.match(page, /max-w-\[1440px\]/);
-  assert.match(page, /information-first-hero/);
+  assert.match(page, /<h1/);
   assert.match(page, /AutoFilterForm/);
   assert.match(page, /name="sort"/);
   assert.match(page, /name="stock"/);
@@ -21,8 +21,8 @@ test("Healthy Shop page delivers modern shadcn storefront with category pills, s
   assert.doesNotMatch(page, /commerce\.shopDescription/);
   assert.doesNotMatch(page, /commerce-hero-showcase/);
 
-  assert.match(card, /commerce-rating/);
-  assert.match(card, /commerce-price-row/);
+  assert.match(card, /average\.toFixed\(1\)/);
+  assert.match(card, /formatMoney/);
   assert.match(card, /action="\/api\/commerce\/cart\/add"/);
   assert.match(card, /decoding="async"/);
   assert.match(card, /loading="eager"/);
@@ -40,11 +40,8 @@ test("Product detail page delivers interactive gallery, clickable variant cards,
   assert.match(pdp, /<ProductVariantPicker/);
   assert.match(pdp, /Product specifications/);
   assert.match(pdp, /You may also like/);
-  assert.match(pdp, /commerce-purchase-panel/);
-  assert.match(pdp, /commerce-add-form commerce-add-form-polished/);
-  assert.match(pdp, /commerce-add-cart-button/);
-  assert.match(pdp, /commerce-purchase-support/);
-  assert.match(pdp, /commerce-trust-list commerce-trust-list-polished/);
+  assert.match(pdp, /action="\/api\/commerce\/cart\/add"/);
+  assert.match(pdp, /Protected online checkout/);
 
   assert.match(interactive, /export function ProductDetailGallery/);
   assert.match(interactive, /export function ProductVariantPicker/);

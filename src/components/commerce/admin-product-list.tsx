@@ -1,5 +1,14 @@
 import Link from "next/link";
 import { ProductThumbnail } from "@/components/commerce/product-thumbnail";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   ButtonLink,
   EmptyState,
@@ -200,24 +209,25 @@ export async function AdminProductList({
         ) : (
           <>
             <div className="data-table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Default price</th>
-                    <th>Stock</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="data-table">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Product</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Default price</TableHead>
+                    <TableHead>Stock</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {pageProducts.map((product) => {
                     const variant = product.variants[0];
                     const image = product.images[0] ?? null;
+                    const totalStock = product.variants.reduce((sum, item) => sum + item.stockOnHand, 0);
                     return (
-                      <tr key={product.id}>
-                        <td>
+                      <TableRow key={product.id}>
+                        <TableCell>
                           <div className="flex items-center gap-3">
                             <Link className="shrink-0" href={`/admin/commerce/products/${product.id}`}>
                               <ProductThumbnail
@@ -226,35 +236,59 @@ export async function AdminProductList({
                               />
                             </Link>
                             <div className="min-w-0">
-                              <strong>{product.name}</strong>
-                              <span>{variant?.sku ?? "No SKU"}</span>
+                              <strong className="block truncate text-[13px] font-semibold text-foreground">
+                                {product.name}
+                              </strong>
+                              <span className="mt-0.5 block font-mono text-[11px] text-muted-foreground">
+                                {variant?.sku ?? "No SKU"}
+                              </span>
                             </div>
                           </div>
-                        </td>
-                        <td>
-                          {product.category.name}
-                          {product.brand ? <span>{product.brand.name}</span> : null}
-                        </td>
-                        <td>{variant ? formatMoney(variant.price.toString()) : "—"}</td>
-                        <td>{product.variants.reduce((sum, item) => sum + item.stockOnHand, 0)}</td>
-                        <td>
+                        </TableCell>
+                        <TableCell>
+                          <span className="block text-[13px] font-medium text-foreground">
+                            {product.category.name}
+                          </span>
+                          {product.brand ? (
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                              {product.brand.name}
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap font-semibold tabular-nums text-foreground">
+                          {variant ? formatMoney(variant.price.toString()) : "—"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <Badge
+                            variant={
+                              totalStock <= 0
+                                ? "destructive"
+                                : totalStock <= 5
+                                  ? "warning"
+                                  : "secondary"
+                            }
+                          >
+                            {totalStock} in stock
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge tone={product.status === "ACTIVE" ? "success" : "warning"}>
                             {product.status}
                           </StatusBadge>
-                        </td>
-                        <td>
+                        </TableCell>
+                        <TableCell className="text-right">
                           <Link
                             className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-secondary"
                             href={`/admin/commerce/products/${product.id}`}
                           >
                             Manage
                           </Link>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
             {pagination.totalPages > 1 ? (
               <nav

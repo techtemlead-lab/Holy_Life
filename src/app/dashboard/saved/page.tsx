@@ -21,7 +21,7 @@ export default async function SavedItemsPage({
   const courseCount = items.filter((item) => item.itemType === "COURSE").length;
 
   return (
-    <div className="dashboard-page member-page-stack">
+    <div className="space-y-6">
       <PageHeader
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Saved items" }]}
         eyebrow="Personal collection"
@@ -42,17 +42,25 @@ export default async function SavedItemsPage({
       {query.error ? <div className="panel-inline-alert panel-inline-alert-error">{query.error}</div> : null}
       <SectionCard title="Your saved collection" description={`${items.length} saved item${items.length === 1 ? "" : "s"}.`}>
         {items.length ? (
-          <div className="unified-saved-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <article key={item.id}>
-                <Link className="unified-saved-media" href={item.href}>
-                  {item.imageUrl ? <img alt="" src={item.imageUrl} /> : <span>HL</span>}
+              <article
+                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-secondary/15 transition hover:border-emerald-700/30 hover:shadow-sm"
+                key={item.id}
+              >
+                <Link
+                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-secondary/40 text-sm font-bold text-muted-foreground"
+                  href={item.href}
+                >
+                  {item.imageUrl ? <img alt="" className="h-full w-full object-cover" src={item.imageUrl} /> : <span>HL</span>}
                 </Link>
-                <div className="unified-saved-copy">
+                <div className="flex flex-1 flex-col gap-2 p-4">
                   <StatusBadge tone="info">{titleCaseStatus(item.itemType)}</StatusBadge>
-                  <h2><Link href={item.href}>{item.title}</Link></h2>
-                  <p>{item.description}</p>
-                  <div className="unified-inline-actions">
+                  <h2 className="text-base font-bold leading-snug text-foreground">
+                    <Link className="transition hover:text-[#0d9488]" href={item.href}>{item.title}</Link>
+                  </h2>
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
                     <Link className="ui-button ui-button-primary" href={item.href}>Open</Link>
                     <form action="/api/dashboard/saved/toggle" method="post">
                       <input name="itemType" type="hidden" value={item.itemType} />

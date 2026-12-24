@@ -45,18 +45,18 @@ export default async function AdminLoginPage({
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
-      <AuthRedirectForm action="/api/admin/login" className="auth-form">
+      <AuthRedirectForm action="/api/admin/login" className="space-y-4">
         <input name="returnTo" type="hidden" value={returnTo} />
-        <label className="auth-field">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
           <span>{uiText(locale, "auth.emailOrPhone")}</span>
-          <input autoComplete="username" maxLength={254} name="identifier" placeholder="admin@example.com or 01XXXXXXXXX" required />
+          <input autoComplete="username" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" maxLength={254} name="identifier" placeholder="admin@example.com or 01XXXXXXXXX" required />
         </label>
         <PasswordInput autoComplete="current-password" label={uiText(locale, "auth.password")} name="password" placeholder={uiText(locale, "auth.enterPassword")} />
-        <div className="auth-form-row">
-          <span className="auth-security-note">{uiText(locale, "auth.adminCredentialHelp")}</span>
-          <Link href="/admin-forgot-password">{uiText(locale, "auth.forgotPassword")}</Link>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">{uiText(locale, "auth.adminCredentialHelp")}</span>
+          <Link className="shrink-0 whitespace-nowrap font-semibold text-[#0e5849] hover:underline dark:text-emerald-400" href="/admin-forgot-password">{uiText(locale, "auth.forgotPassword")}</Link>
         </div>
-        <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "auth.openAdmin")}</button>
+        <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">{uiText(locale, "auth.openAdmin")}</button>
       </AuthRedirectForm>
       {demoAccounts.length > 0 ? <DemoLoginPanel accounts={demoAccounts} locale={locale} surface="admin" /> : null}
     </AuthShell>

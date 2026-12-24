@@ -146,7 +146,7 @@ export function CheckoutPaymentFields({
   ];
 
   return (
-    <div className="commerce-checkout-payment-fields space-y-3">
+    <div className="space-y-3">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {methodOptions.map((option) => {
           const IconComponent = option.icon;
@@ -156,11 +156,21 @@ export function CheckoutPaymentFields({
               key={option.value}
               type="button"
               onClick={() => setPaymentMethod(option.value)}
-              className={`checkout-select-card ${isSelected ? "is-selected" : ""}`}
+              className={`rounded-xl border p-3.5 text-left transition ${
+                isSelected
+                  ? "border-teal-600 bg-teal-50/50 ring-2 ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/30"
+                  : "border-border bg-card hover:border-teal-600/40 hover:bg-secondary/30"
+              }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <IconComponent className="size-4 text-teal-600 dark:text-teal-400" />
-                <span className={`checkout-radio-dot ${isSelected ? "is-selected" : ""}`}>
+                <span
+                  className={`flex size-4 items-center justify-center rounded-full border ${
+                    isSelected
+                      ? "border-teal-600 bg-teal-600"
+                      : "border-muted-foreground/40 bg-background"
+                  }`}
+                >
                   {isSelected ? <Check className="size-2.5 text-white" /> : null}
                 </span>
               </div>
@@ -176,7 +186,7 @@ export function CheckoutPaymentFields({
       </div>
 
       {/* Keep accessible synchronized select for form submission & tests */}
-      <label className="sr-only commerce-checkout-field commerce-checkout-payment-option">
+      <label className="sr-only">
         <span>{labels.paymentOption}</span>
         <select
           name="paymentMethod"
@@ -197,7 +207,7 @@ export function CheckoutPaymentFields({
         </select>
       </label>
 
-      <p className="commerce-checkout-payment-hint" aria-live="polite">
+      <p className="text-xs leading-relaxed text-muted-foreground" aria-live="polite">
         {paymentHint}
       </p>
 
@@ -205,7 +215,7 @@ export function CheckoutPaymentFields({
       {manualEnabled ? (
         <div
           aria-hidden={paymentMethod !== "MANUAL_PAYMENT"}
-          className="commerce-manual-payment-fields space-y-3 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4 dark:border-teal-900/60 dark:bg-teal-950/25"
+          className="space-y-3 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4 dark:border-teal-900/60 dark:bg-teal-950/25"
           hidden={paymentMethod !== "MANUAL_PAYMENT"}
         >
           <div className="space-y-1.5">
@@ -335,10 +345,10 @@ export function CheckoutPaymentFields({
 
       <div
         aria-hidden={paymentMethod !== "ONLINE_GATEWAY"}
-        className="commerce-manual-payment-fields space-y-2.5"
+        className="space-y-2.5"
         hidden={paymentMethod !== "ONLINE_GATEWAY"}
       >
-        <label className="sr-only commerce-checkout-field">
+        <label className="sr-only">
           <span>Online provider</span>
           <select
             name="gatewayProvider"
@@ -363,7 +373,11 @@ export function CheckoutPaymentFields({
                   key={gateway.code}
                   type="button"
                   onClick={() => setSelectedProvider(gateway.code)}
-                  className={`checkout-select-card ${selected ? "is-selected" : ""}`}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    selected
+                      ? "border-teal-600 bg-teal-50/50 ring-2 ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/30"
+                      : "border-border bg-card hover:border-teal-600/40 hover:bg-secondary/30"
+                  }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">

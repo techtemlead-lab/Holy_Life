@@ -4,6 +4,10 @@ import { clientIp, assertSameOrigin, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
+import {
+  applyDoctorAccountInTransaction,
+  resolveDoctorAccountPlan,
+} from "@/lib/appointments/doctor-account";
 import { formCheckbox, formInteger, formLongText, formMoney, formText } from "@/lib/appointments/validation";
 import { isValidBangladeshPhone, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { db } from "@/lib/db";
@@ -20,7 +24,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "healthcare.doctors.doctor.edit")) return appointmentRedirect(request, path, "error", "Doctor edit permission is required.");
-    const existing = await db.doctorProfile.findFirst({ where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user, "healthcare.doctors.doctor.edit")] }, select: { id: true, profileImage: { select: { id: true } } } });
+    const existing = await db.doctorProfile.findFirst({ where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user, "healthcare.doctors.doctor.edit")] }, select: { id: true, userId: true, profileImage: { select: { id: true } } } });
     if (!existing) return appointmentRedirect(request, "/admin/healthcare/doctors", "error", "Doctor profile not found.");
     const form = await request.formData();
     const name = formText(form, "name", 100);
@@ -43,35 +47,50 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const statusRaw = formText(form, "status", 20);
     const status = statusRaw === "INACTIVE" || statusRaw === "ARCHIVED" ? statusRaw : "ACTIVE";
     const profileImageUrl = removeProfileImage ? null : (imageResult.image || existing.profileImage ? doctorProfileImageUrl(doctorId) : null);
-    await db.$transaction(async (tx) => {
+    const accountCheck = await resolveDoctorAccountPlan(form, email, {
+      isEdit: true,
+      existingUserId: existing.userId,
+    });
+    if (accountCheck.error || !accountCheck.plan) {
+      return appointmentRedirect(request, path, "error", accountCheck.error ?? "Invalid doctor login setup.");
+    }
+
+    const accountResult = await db.$transaction(async (tx) => {
+      const result = await applyDoctorAccountInTransaction(tx, accountCheck.plan, {
+        actorId: session.user.id,
+        doctorName: name,
+        doctorPhone: phone,
+      });
+
       await tx.doctorProfile.update({
         where: { id: doctorId },
         data: {
-        code,
-        slug,
-        departmentId,
-        name,
-        nameBn: formText(form, "nameBn", 100) || null,
-        email,
-        phone,
-        designation: formText(form, "designation", 100) || "Consultant",
-        designationBn: formText(form, "designationBn", 100) || null,
-        specialization,
-        specializationBn: formText(form, "specializationBn", 160) || null,
-        qualifications: formText(form, "qualifications", 300) || null,
-        qualificationsBn: formText(form, "qualificationsBn", 300) || null,
-        experienceYears: formInteger(form, "experienceYears", 0, 0, 80),
-        bio: formLongText(form, "bio", 3000) || null,
-        bioBn: formLongText(form, "bioBn", 3000) || null,
-        consultationFee: formMoney(form, "consultationFee", 0),
-        followUpFee: formMoney(form, "followUpFee", 0),
-        roomLabel: formText(form, "roomLabel", 100) || null,
-        roomLabelBn: formText(form, "roomLabelBn", 100) || null,
-        location: formText(form, "location", 200) || null,
-        locationBn: formText(form, "locationBn", 200) || null,
-        isFeatured: formCheckbox(form, "isFeatured"),
-        displayOrder: formInteger(form, "displayOrder", 100, 0, 10000),
-        status,
+          code,
+          slug,
+          userId: result.userId ?? existing.userId,
+          departmentId,
+          name,
+          nameBn: formText(form, "nameBn", 100) || null,
+          email,
+          phone,
+          designation: formText(form, "designation", 100) || "Consultant",
+          designationBn: formText(form, "designationBn", 100) || null,
+          specialization,
+          specializationBn: formText(form, "specializationBn", 160) || null,
+          qualifications: formText(form, "qualifications", 300) || null,
+          qualificationsBn: formText(form, "qualificationsBn", 300) || null,
+          experienceYears: formInteger(form, "experienceYears", 0, 0, 80),
+          bio: formLongText(form, "bio", 3000) || null,
+          bioBn: formLongText(form, "bioBn", 3000) || null,
+          consultationFee: formMoney(form, "consultationFee", 0),
+          followUpFee: formMoney(form, "followUpFee", 0),
+          roomLabel: formText(form, "roomLabel", 100) || null,
+          roomLabelBn: formText(form, "roomLabelBn", 100) || null,
+          location: formText(form, "location", 200) || null,
+          locationBn: formText(form, "locationBn", 200) || null,
+          isFeatured: formCheckbox(form, "isFeatured"),
+          displayOrder: formInteger(form, "displayOrder", 100, 0, 10000),
+          status,
           imageUrl: profileImageUrl,
         },
       });
@@ -84,9 +103,36 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           update: imageResult.image,
         });
       }
+      return result;
     });
-    await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "HEALTHCARE", targetType: "DoctorProfile", targetId: doctorId, metadata: { code, slug, name, departmentId, status, profileImage: removeProfileImage ? "REMOVED" : imageResult.image ? "UPLOADED" : "UNCHANGED" }, ipAddress: clientIp(request), userAgent: userAgent(request) });
-    return appointmentRedirect(request, path, "success", "Doctor profile updated.");
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: "UPDATE",
+      department: "HEALTHCARE",
+      targetType: "DoctorProfile",
+      targetId: doctorId,
+      metadata: {
+        code,
+        slug,
+        name,
+        departmentId,
+        status,
+        profileImage: removeProfileImage ? "REMOVED" : imageResult.image ? "UPLOADED" : "UNCHANGED",
+        accountAction: accountResult.action,
+        linkedUserId: accountResult.userId ?? existing.userId,
+      },
+      ipAddress: clientIp(request),
+      userAgent: userAgent(request),
+    });
+    const successMessage =
+      accountResult.action === "CREATED"
+        ? `Doctor profile updated and login account created (${accountResult.loginEmail}).`
+        : accountResult.action === "LINKED"
+          ? `Doctor profile updated and linked to ${accountResult.loginEmail}.`
+          : accountResult.action === "PASSWORD_RESET"
+            ? "Doctor profile updated and login password reset."
+            : "Doctor profile updated.";
+    return appointmentRedirect(request, path, "success", successMessage);
   } catch (error) {
     console.error("Doctor update failed", error);
     return appointmentRedirect(request, path, "error", "Doctor profile could not be updated.");

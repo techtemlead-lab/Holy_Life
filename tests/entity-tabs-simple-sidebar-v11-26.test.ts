@@ -9,7 +9,6 @@ function read(path: string) {
 test("V11.26 restores the simple sidebar without Data/Add branches", () => {
   const navigation = read("src/config/navigation.ts");
   const shell = read("src/components/layout/panel-shell.tsx");
-  const css = read("src/app/globals.css");
 
   assert.doesNotMatch(navigation, /id: "admin-products-data"/);
   assert.doesNotMatch(navigation, /id: "admin-products-add"/);
@@ -17,7 +16,7 @@ test("V11.26 restores the simple sidebar without Data/Add branches", () => {
   assert.doesNotMatch(navigation, /id: "admin-shipping-add"/);
   assert.doesNotMatch(shell, /function SidebarTreeItem/);
   assert.match(shell, /function SidebarMainSection/);
-  assert.match(css, /\.sidebar-submenu-depth-2,[\s\S]*display: none !important/);
+  assert.doesNotMatch(shell, /sidebar-submenu-depth-2/);
 });
 
 test("V11.26 Product management is entity-first with local compact Add tabs", () => {

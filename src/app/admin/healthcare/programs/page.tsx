@@ -7,6 +7,14 @@ import {
   SectionCard,
   StatusBadge,
 } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { WellnessProgramFilters } from "@/components/wellness/wellness-program-filters";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
@@ -195,44 +203,44 @@ export default async function WellnessProgramsPage({
               description={locale === "bn" ? "প্রোগ্রাম খুলে প্ল্যান, সদস্য, অগ্রগতি এবং চেক-ইন পরিচালনা করুন।" : "Open a program to manage its plan, participants, progress, and check-ins."}
             >
               <div className="data-table-wrap">
-                <table className="data-table wellness-program-table">
-                  <thead>
-                    <tr>
-                      <th>{locale === "bn" ? "প্রোগ্রাম" : "Program"}</th>
-                      <th>{locale === "bn" ? "কোচ" : "Coach"}</th>
-                      <th>{locale === "bn" ? "প্ল্যান" : "Plan"}</th>
-                      <th>{locale === "bn" ? "সদস্য" : "Members"}</th>
-                      <th>{locale === "bn" ? "স্ট্যাটাস" : "Status"}</th>
-                      <th>{locale === "bn" ? "অ্যাকশন" : "Action"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="data-table wellness-program-table">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>{locale === "bn" ? "প্রোগ্রাম" : "Program"}</TableHead>
+                      <TableHead>{locale === "bn" ? "কোচ" : "Coach"}</TableHead>
+                      <TableHead>{locale === "bn" ? "প্ল্যান" : "Plan"}</TableHead>
+                      <TableHead>{locale === "bn" ? "সদস্য" : "Members"}</TableHead>
+                      <TableHead>{locale === "bn" ? "স্ট্যাটাস" : "Status"}</TableHead>
+                      <TableHead>{locale === "bn" ? "অ্যাকশন" : "Action"}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {programs.map((program) => (
-                      <tr key={program.id}>
-                        <td>
+                      <TableRow key={program.id}>
+                        <TableCell>
                           <strong>{locale === "bn" ? program.nameBn || program.name : program.name}</strong>
                           <span>{program.slug}</span>
-                        </td>
-                        <td>{program.coach?.name ?? "—"}</td>
-                        <td>
+                        </TableCell>
+                        <TableCell>{program.coach?.name ?? "—"}</TableCell>
+                        <TableCell>
                           <strong>{program.durationDays} {locale === "bn" ? "দিন" : "days"}</strong>
                           <span>{Number(program.price) > 0 ? formatMoney(program.price, program.currency) : (locale === "bn" ? "ফ্রি" : "Free")}</span>
                           <span>{program._count.milestones} {locale === "bn" ? "মাইলস্টোন" : "milestones"}</span>
-                        </td>
-                        <td>{program._count.enrollments}</td>
-                        <td><StatusBadge tone={statusTone(program.status)}>{program.status}</StatusBadge></td>
-                        <td>
+                        </TableCell>
+                        <TableCell>{program._count.enrollments}</TableCell>
+                        <TableCell><StatusBadge tone={statusTone(program.status)}>{program.status}</StatusBadge></TableCell>
+                        <TableCell>
                           <ButtonLink href={`/admin/healthcare/programs/${program.id}`} variant="secondary">
                             {locale === "bn" ? "খুলুন" : "Open"}
                           </ButtonLink>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
                     {!programs.length ? (
-                      <tr><td colSpan={6}>{locale === "bn" ? "কোনো প্রোগ্রাম পাওয়া যায়নি।" : "No program matches the current filters."}</td></tr>
+                      <TableRow className="hover:bg-transparent"><TableCell colSpan={6}>{locale === "bn" ? "কোনো প্রোগ্রাম পাওয়া যায়নি।" : "No program matches the current filters."}</TableCell></TableRow>
                     ) : null}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </SectionCard>
           </>

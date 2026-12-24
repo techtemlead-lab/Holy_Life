@@ -8,6 +8,14 @@ import {
   SectionCard,
   StatusBadge,
 } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -87,22 +95,22 @@ export default async function MedicalDepartmentsPage({
 
           <SectionCard title="Department data">
             <div className="data-table-wrap medical-department-table-wrap">
-              <table className="data-table medical-department-table">
-                <thead>
-                  <tr>
-                    <th>Department</th><th>Code</th><th>Order</th><th>Doctors</th><th>Appointments</th><th>Status</th><th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="data-table medical-department-table">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Department</TableHead><TableHead>Code</TableHead><TableHead>Order</TableHead><TableHead>Doctors</TableHead><TableHead>Appointments</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {departments.map((department) => (
-                    <tr key={department.id}>
-                      <td data-label="Department"><strong>{department.name}</strong><span>{department.nameBn ?? "বাংলা নাম যোগ করা হয়নি"}</span></td>
-                      <td data-label="Code"><strong>{department.code}</strong><span>/{department.slug}</span></td>
-                      <td data-label="Order">{department.displayOrder}</td>
-                      <td data-label="Doctors">{department._count.doctors}</td>
-                      <td data-label="Appointments">{department._count.appointments}</td>
-                      <td data-label="Status"><StatusBadge tone={department.isActive ? "success" : "neutral"}>{department.isActive ? "Active" : "Archived"}</StatusBadge></td>
-                      <td data-label="Action">
+                    <TableRow key={department.id}>
+                      <TableCell data-label="Department"><strong>{department.name}</strong><span>{department.nameBn ?? "বাংলা নাম যোগ করা হয়নি"}</span></TableCell>
+                      <TableCell data-label="Code"><strong>{department.code}</strong><span>/{department.slug}</span></TableCell>
+                      <TableCell data-label="Order">{department.displayOrder}</TableCell>
+                      <TableCell data-label="Doctors">{department._count.doctors}</TableCell>
+                      <TableCell data-label="Appointments">{department._count.appointments}</TableCell>
+                      <TableCell data-label="Status"><StatusBadge tone={department.isActive ? "success" : "neutral"}>{department.isActive ? "Active" : "Archived"}</StatusBadge></TableCell>
+                      <TableCell data-label="Action">
                         <div className="department-row-actions">
                           <DepartmentEditDialog department={{ id: department.id, name: department.name, nameBn: department.nameBn, code: department.code, slug: department.slug, description: department.description, descriptionBn: department.descriptionBn, displayOrder: department.displayOrder }} />
                           {department.isActive ? (
@@ -111,12 +119,12 @@ export default async function MedicalDepartmentsPage({
                             <form action={`/api/admin/healthcare/departments/${department.id}/restore`} method="post"><button className="table-action-button" type="submit">Restore</button></form>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                  {!departments.length ? <tr><td colSpan={7}>No department matches this search.</td></tr> : null}
-                </tbody>
-              </table>
+                  {!departments.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={7}>No department matches this search.</TableCell></TableRow> : null}
+                </TableBody>
+              </Table>
             </div>
           </SectionCard>
         </>

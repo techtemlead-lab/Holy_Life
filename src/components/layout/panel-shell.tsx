@@ -160,28 +160,34 @@ function SidebarSubsection({
   const isBranchActive = itemContainsPath(item, pathname);
   const label = localizeNavigationLabel(locale, item.label);
   const className = [
-    "sidebar-link",
-    "sidebar-link-depth-1",
-    isBranchActive ? "is-active" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+    isBranchActive
+      ? "bg-emerald-500/15 font-semibold text-emerald-300"
+      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+  ].join(" ");
 
   if (!href) {
     return null;
   }
 
   return (
-    <li className="sidebar-item sidebar-subsection-item">
+    <li>
       <Link
         aria-current={isBranchActive ? "page" : undefined}
         className={className}
         href={href}
         onClick={onNavigate}
       >
-        <span className="sidebar-link-marker" aria-hidden="true" />
-        <span className="sidebar-link-label">{label}</span>
-        {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+        <span
+          className={`size-1.5 shrink-0 rounded-full ${isBranchActive ? "bg-emerald-400" : "bg-zinc-600"}`}
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {item.badge ? (
+          <span className="ml-auto rounded-full bg-emerald-600/25 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+            {item.badge}
+          </span>
+        ) : null}
       </Link>
     </li>
   );
@@ -191,6 +197,7 @@ function SidebarMainSection({
   item,
   pathname,
   isOpen,
+  compact,
   onToggle,
   onNavigate,
   locale,
@@ -198,6 +205,7 @@ function SidebarMainSection({
   item: NavigationItem;
   pathname: string;
   isOpen: boolean;
+  compact: boolean;
   onToggle: (id: string) => void;
   onNavigate: () => void;
   locale: Locale;
@@ -207,11 +215,13 @@ function SidebarMainSection({
   const isExactActive = Boolean(item.href && pathname === item.href && !hasChildren);
   const label = localizeNavigationLabel(locale, item.label);
   const className = [
-    "sidebar-link",
-    "sidebar-link-depth-0",
-    hasChildren ? "sidebar-main-trigger" : "",
-    isExactActive ? "is-active" : "",
-    isBranchActive && !isExactActive ? "is-branch-active" : "",
+    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+    compact ? "lg:justify-center lg:px-2" : "",
+    isExactActive
+      ? "bg-emerald-500/15 font-semibold text-emerald-300"
+      : isBranchActive
+        ? "bg-zinc-900 text-zinc-100"
+        : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100",
   ]
     .filter(Boolean)
     .join(" ");
@@ -219,16 +229,30 @@ function SidebarMainSection({
   const content = (
     <>
       {item.icon ? (
-        <span className="sidebar-link-icon">
+        <span className="inline-flex size-5 shrink-0 items-center justify-center opacity-90">
           <Icon name={item.icon} size={17} />
         </span>
       ) : (
-        <span className="sidebar-link-marker" aria-hidden="true" />
+        <span className="size-1.5 shrink-0 rounded-full bg-current opacity-60" aria-hidden="true" />
       )}
-      <span className="sidebar-link-label">{label}</span>
-      {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+      <span className={`min-w-0 flex-1 truncate text-left ${compact ? "lg:hidden" : ""}`}>
+        {label}
+      </span>
+      {item.badge ? (
+        <span
+          className={`ml-auto rounded-full bg-emerald-600/25 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 ${
+            compact ? "lg:hidden" : ""
+          }`}
+        >
+          {item.badge}
+        </span>
+      ) : null}
       {hasChildren ? (
-        <span className={`sidebar-chevron ${isOpen ? "is-open" : ""}`}>
+        <span
+          className={`ml-auto inline-flex shrink-0 transition-transform duration-150 ${
+            isOpen ? "rotate-90" : ""
+          } ${compact ? "lg:hidden" : ""}`}
+        >
           <Icon name="chevron-right" size={14} />
         </span>
       ) : null}
@@ -236,8 +260,8 @@ function SidebarMainSection({
   );
 
   return (
-    <li className={`sidebar-item sidebar-main-item ${isOpen ? "is-open" : ""}`}>
-      <div className="sidebar-link-row">
+    <li>
+      <div>
         {hasChildren ? (
           <button
             aria-expanded={isOpen}
@@ -260,7 +284,11 @@ function SidebarMainSection({
       </div>
 
       {hasChildren && isOpen ? (
-        <ul className="sidebar-submenu sidebar-submenu-depth-1">
+        <ul
+          className={`mt-1 ml-4 space-y-0.5 border-l border-zinc-800 pl-3 ${
+            compact ? "lg:hidden" : ""
+          }`}
+        >
           {item.children?.map((child) => (
             <SidebarSubsection
               item={child}
@@ -333,29 +361,40 @@ function WorkspaceContextTabs({
   if (!groups.length) return null;
 
   return (
-    <div className="panel-context-tabs" aria-label="Workspace section tabs">
+    <div
+      className="mb-5 space-y-2.5 border-b border-border/70 pb-3.5"
+      aria-label="Workspace section tabs"
+    >
       {groups.map((group, groupIndex) => (
-        <section
-          className={`panel-context-tab-group panel-context-tab-group-${groupIndex + 1}`}
-          key={`${group.label}-${groupIndex}`}
-        >
-          <div className="panel-context-tab-heading">
-            <span className="panel-context-tab-kicker">{group.label}</span>
+        <section className="space-y-1.5" key={`${group.label}-${groupIndex}`}>
+          <div className="flex items-center gap-2">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {group.label}
+            </span>
           </div>
 
           <nav
-            className="panel-context-tab-list"
+            className="flex flex-wrap items-center gap-1.5"
             aria-label={groupIndex === 0 ? "Section pages" : "Page views"}
           >
             {group.tabs.map((tab) => (
               <Link
                 aria-current={tab.active ? "page" : undefined}
-                className={`panel-context-tab-pill ${tab.active ? "is-active" : ""}`}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                  tab.active
+                    ? "border-emerald-800 bg-emerald-800 text-white shadow-xs dark:border-emerald-600 dark:bg-emerald-600"
+                    : "border-border bg-card text-foreground hover:bg-secondary"
+                }`}
                 href={tab.href}
                 key={tab.href}
+                style={tab.active ? { color: "#ffffff" } : undefined}
               >
-                <span className="panel-context-tab-leading" aria-hidden="true">
-                  {tab.icon ? <Icon name={tab.icon} size={14} /> : <span className="panel-context-tab-dot" />}
+                <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+                  {tab.icon ? (
+                    <Icon name={tab.icon} size={14} />
+                  ) : (
+                    <span className="size-1.5 rounded-full bg-current opacity-60" />
+                  )}
                 </span>
                 <span>{tab.label}</span>
               </Link>
@@ -454,36 +493,44 @@ export function PanelShell({
 
   return (
     <div
-      className={`panel-app panel-surface-${surface} ${compact ? "is-compact" : ""} ${
-        lockHorizontalPan ? "panel-lock-horizontal-pan" : ""
+      className={`flex min-h-screen w-full bg-background text-foreground ${
+        lockHorizontalPan ? "overflow-x-clip" : ""
       }`}
     >
       <ActivityTracker surface={surface} />
       <button
         aria-label={`${uiText(locale, "common.close")} navigation`}
-        className={`sidebar-backdrop ${mobileOpen ? "is-visible" : ""}`}
+        className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${
+          mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
         onClick={handleBackdropClick}
         tabIndex={mobileOpen ? 0 : -1}
         type="button"
       />
 
-      <Sidebar className={mobileOpen ? "is-mobile-open" : ""} surface={surface}>
+      <Sidebar compact={compact} mobileOpen={mobileOpen} surface={surface}>
         <SidebarHeader>
-          <Link className="sidebar-brand" href="/" onClick={closeMobileNavigation}>
+          <Link
+            className="flex min-w-0 items-center gap-2.5 text-zinc-100 no-underline"
+            href="/"
+            onClick={closeMobileNavigation}
+          >
             <span
-              className="brand-mark brand-mark-holy-life flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-200/80 bg-teal-50/90 dark:border-teal-800/60 dark:bg-teal-950/50"
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-800/60 bg-teal-950/60"
               aria-hidden="true"
             >
               <HolyLifeMark size={34} className="size-6 object-contain" src={brandLogoUrl} />
             </span>
-            <span className="sidebar-brand-copy">
-              <strong>{brandName}</strong>
+            <span className={`min-w-0 ${compact ? "lg:hidden" : ""}`}>
+              <strong className="block truncate text-sm font-bold tracking-tight text-white">
+                {brandName}
+              </strong>
               <SidebarSurfaceBadge label={title} surface={surface} />
             </span>
           </Link>
           <button
             aria-label={`${uiText(locale, "common.close")} sidebar`}
-            className="icon-button sidebar-mobile-close"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 lg:hidden"
             onClick={closeMobileNavigation}
             type="button"
           >
@@ -494,12 +541,13 @@ export function PanelShell({
         <span className="sr-only">{subtitle}</span>
 
         <SidebarContent aria-label={`${title} navigation`}>
-          <SidebarGroupLabel>
+          <SidebarGroupLabel className={compact ? "lg:hidden" : undefined}>
             {locale === "bn" ? "মেনু" : "Navigation"}
           </SidebarGroupLabel>
-          <ul className="sidebar-menu">
+          <ul className="space-y-1">
             {liveNavigation.map((item) => (
               <SidebarMainSection
+                compact={compact}
                 isOpen={openMainId === item.id}
                 item={item}
                 key={item.id}
@@ -513,18 +561,23 @@ export function PanelShell({
         </SidebarContent>
 
         <SidebarFooter>
-          <div className="sidebar-footer-card">
-            <div className="sidebar-user-avatar" aria-hidden="true">
+          <div className="flex items-center gap-2.5 rounded-xl border border-zinc-800/90 bg-zinc-900/70 p-2.5">
+            <div
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white"
+              aria-hidden="true"
+            >
               {getPersonInitials(userName)}
             </div>
-            <div className="sidebar-user-copy">
-              <strong>{userName}</strong>
-              <span>{userRole}</span>
+            <div className={`min-w-0 flex-1 ${compact ? "lg:hidden" : ""}`}>
+              <strong className="block truncate text-xs font-semibold text-zinc-100">
+                {userName}
+              </strong>
+              <span className="block truncate text-[11px] text-zinc-400">{userRole}</span>
             </div>
-            <form action="/api/auth/logout" method="post">
+            <form action="/api/auth/logout" className={compact ? "lg:hidden" : undefined} method="post">
               <button
                 aria-label={uiText(locale, "common.signOut")}
-                className="icon-button sidebar-logout-button"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-rose-300"
                 title={uiText(locale, "common.signOut")}
                 type="submit"
               >
@@ -535,13 +588,13 @@ export function PanelShell({
         </SidebarFooter>
       </Sidebar>
 
-      <div className="panel-main">
-        <header className="panel-topbar">
-          <div className="topbar-leading">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               aria-expanded={mobileOpen}
               aria-label={`${uiText(locale, "common.open")} navigation`}
-              className="icon-button topbar-mobile-menu"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
               onClick={toggleMobileNavigation}
               type="button"
             >
@@ -549,7 +602,7 @@ export function PanelShell({
             </button>
             <button
               aria-label={compact ? `${uiText(locale, "common.expand")} sidebar` : `${uiText(locale, "common.collapse")} sidebar`}
-              className="icon-button topbar-desktop-menu"
+              className="hidden size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:inline-flex"
               onClick={() => setCompact((current: boolean) => !current)}
               type="button"
             >
@@ -558,12 +611,12 @@ export function PanelShell({
             <WorkspaceSearch locale={locale} navigation={navigation} />
           </div>
 
-          <div className="topbar-actions">
+          <div className="flex shrink-0 items-center gap-2">
             <PreferencesMenu locale={locale} themePreference={themePreference} />
             {surface === "dashboard" ? (
               <Link
                 aria-label={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
-                className="topbar-public-link"
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex"
                 href="/track-order"
                 title={locale === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track order"}
               >
@@ -571,7 +624,10 @@ export function PanelShell({
                 <span>{locale === "bn" ? "অর্ডার ট্র্যাক" : "Track order"}</span>
               </Link>
             ) : null}
-            <Link className="topbar-public-link" href="/">
+            <Link
+              className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex"
+              href="/"
+            >
               <Icon name="globe" size={17} />
               <span>{uiText(locale, "common.publicSite")}</span>
             </Link>
@@ -581,13 +637,18 @@ export function PanelShell({
               onUnreadChange={setLiveUnreadCount}
               surface={surface}
             />
-            <Link className="topbar-user-avatar" href={profileHref} aria-label={uiText(locale, "public.myAccount")}>
+            <Link
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-xs font-bold text-white transition hover:opacity-90"
+              href={profileHref}
+              aria-label={uiText(locale, "public.myAccount")}
+              style={{ color: "#ffffff" }}
+            >
               {getPersonInitials(userName)}
             </Link>
           </div>
         </header>
 
-        <main className="panel-content">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <WorkspaceContextTabs
             locale={locale}
             navigation={navigation}

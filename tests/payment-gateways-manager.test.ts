@@ -288,7 +288,7 @@ test("CSP permits HTTPS gateway redirects, callback parser handles second query 
   const runtimeSrc = read("src/lib/payments/gateway/runtime.ts");
   const vaultSrc = read("src/lib/payments/gateway/vault.ts");
   const ipnRoute = read("src/app/api/payments/gateway/ipn/[provider]/route.ts");
-  const themeCss = read("src/app/shadcn-theme.css");
+  const checkoutFields = read("src/components/commerce/checkout-payment-fields.tsx");
   const paymentsPage = read("src/app/dashboard/payments/page.tsx");
 
   assert.match(nextCfg, /"form-action 'self' https:"/);
@@ -307,7 +307,7 @@ test("CSP permits HTTPS gateway redirects, callback parser handles second query 
   assert.match(runtimeSrc, /input\.provider === "uddoktapay"/);
   assert.match(vaultSrc, /provider === "shurjopay"/);
   assert.match(ipnRoute, /verifyExternalGatewayCallback/);
-  assert.match(themeCss, /\.checkout-v2 \.commerce-manual-payment-fields\s*\{\s*display:\s*block;/);
+  assert.match(checkoutFields, /hidden=\{paymentMethod !== "MANUAL_PAYMENT"\}/);
   assert.match(paymentsPage, /key=\{selectedAccount\.id\}/);
   assert.match(paymentsPage, /gatewayDisplayLabelFromTx/);
 });

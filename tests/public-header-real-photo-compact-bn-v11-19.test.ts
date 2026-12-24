@@ -8,24 +8,20 @@ function read(path: string) {
 
 test("V11.19 desktop navigation exposes the current page with aria-current and active styling", () => {
   const nav = read("src/components/layout/public-desktop-nav.tsx");
-  const css = read("src/app/globals.css");
 
   assert.match(nav, /usePathname/);
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(nav, /className=\{active \? "is-active" : undefined\}/);
-  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active/);
+  assert.match(nav, /bg-emerald-50 px-2\.5 py-1\.5 text-\[13px\] font-semibold text-\[#0e5849\]/);
 });
 
 test("V11.20 uses one compact premium header with centered navigation and right-side utilities", () => {
   const shell = read("src/components/layout/public-shell.tsx");
-  const css = read("src/app/globals.css");
 
-  assert.match(shell, /public-header-row-v20/);
-  assert.match(shell, /public-header-center-v20/);
-  assert.match(shell, /public-header-actions-v20/);
-  assert.match(shell, /public-desktop-preferences/);
-  assert.match(css, /--public-header-v20-height: 72px/);
-  assert.match(css, /\.public-header-row-v20 \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+  assert.match(shell, /max-w-\[1440px\] items-center justify-between/);
+  assert.match(shell, /hidden min-w-0 flex-1 items-center justify-center xl:flex/);
+  assert.match(shell, /flex shrink-0 items-center/);
+  assert.match(shell, /<PreferencesMenu/);
+  assert.match(shell, /h-16/);
 });
 
 test("V11.19 shortens Bengali Home and About hero copy without changing English CMS copy", () => {

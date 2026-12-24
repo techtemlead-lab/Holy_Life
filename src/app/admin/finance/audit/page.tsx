@@ -2,6 +2,14 @@ import { redirect } from "next/navigation";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { listFinanceAuditLogs } from "@/lib/finance/clinic-service";
@@ -50,37 +58,37 @@ export default async function FinanceAuditPage() {
         description="Clear separation of duties between Admin, Accountant, Receptionist, and Doctor."
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th className="text-center">Admin / Finance Mgr</th>
-                <th className="text-center">Accountant</th>
-                <th className="text-center">Receptionist</th>
-                <th className="text-center">Doctor</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Capability</TableHead>
+                <TableHead className="text-center">Admin / Finance Mgr</TableHead>
+                <TableHead className="text-center">Accountant</TableHead>
+                <TableHead className="text-center">Receptionist</TableHead>
+                <TableHead className="text-center">Doctor</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {ROLE_MATRIX.map((row) => (
-                <tr key={row.capability}>
-                  <td className="font-medium">{row.capability}</td>
+                <TableRow key={row.capability}>
+                  <TableCell className="font-medium">{row.capability}</TableCell>
                   {[row.admin, row.accountant, row.receptionist, row.doctor].map((allowed, i) => (
-                    <td className="text-center" key={i}>
+                    <TableCell className="text-center" key={i}>
                       {allowed ? (
-                        <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                        <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
                           <Check className="size-3.5" />
                         </span>
                       ) : (
-                        <span className="inline-flex size-6 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                        <span className="inline-flex size-6 items-center justify-center rounded-full bg-secondary text-muted-foreground">
                           <X className="size-3.5" />
                         </span>
                       )}
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -89,52 +97,52 @@ export default async function FinanceAuditPage() {
         description={`Showing latest ${logs.length} financial audit events`}
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Actor</th>
-                <th>Action</th>
-                <th>Target</th>
-                <th>Details</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Timestamp</TableHead>
+                <TableHead>Actor</TableHead>
+                <TableHead>Action</TableHead>
+                <TableHead>Target</TableHead>
+                <TableHead>Details</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {logs.map((log) => (
-                <tr key={log.id}>
-                  <td className="whitespace-nowrap text-xs">
+                <TableRow key={log.id}>
+                  <TableCell className="whitespace-nowrap text-xs">
                     {log.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <strong>{log.actor?.name ?? "System"}</strong>
                     <span>{log.actor?.email ?? ""}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={log.targetType.includes("Void") ? "destructive" : log.action === "CREATE" ? "success" : "info"}>
                       {log.action}
                     </Badge>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <strong className="inline-flex items-center gap-1">
                       <ShieldCheck className="size-3.5 text-teal-600" />
                       {log.targetType}
                     </strong>
                     {log.targetId ? <span className="font-mono text-[10px]">{log.targetId}</span> : null}
-                  </td>
-                  <td className="max-w-[340px] truncate font-mono text-[11px] text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="max-w-[340px] truncate font-mono text-[11px] text-muted-foreground">
                     {log.metadata ? JSON.stringify(log.metadata) : "—"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!logs.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={5}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={5}>
                     No finance audit events recorded yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

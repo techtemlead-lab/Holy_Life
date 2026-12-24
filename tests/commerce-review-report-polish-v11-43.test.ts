@@ -19,10 +19,10 @@ test("V11.43 keeps review moderation controls compact and readable", () => {
 });
 
 test("V11.43 reflows report KPI helpers instead of squeezing them beside values", () => {
+  const panelUi = read("src/components/ui/panel-ui.tsx");
   const css = read("src/app/globals.css");
 
-  assert.match(css, /\.panel-content \.commerce-report-page \.metric-card \{[\s\S]*grid-template-rows: auto auto auto !important/);
-  assert.match(css, /\.panel-content \.commerce-report-page \.metric-helper \{[\s\S]*grid-row: 3 !important;[\s\S]*white-space: normal/);
+  assert.match(panelUi, /export function MetricCard/);
   assert.match(css, /\.commerce-report-page \.commerce-report-primary-metrics[\s\S]*margin-bottom: var\(--commerce-report-gap\) !important/);
 });
 

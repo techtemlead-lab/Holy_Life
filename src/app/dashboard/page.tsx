@@ -6,6 +6,14 @@ import { Card } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ButtonLink, EmptyState, ProgressBar, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DashboardAreaChart,
   DashboardBarChart,
   DashboardDonutChart,
@@ -174,45 +182,83 @@ export default async function DashboardPage() {
     },
   ];
 
+  const kpiToneClasses: Record<"health" | "learning" | "commerce" | "neutral", string> = {
+    health: "border-emerald-200/80 hover:border-emerald-400/70 dark:border-emerald-900/60",
+    learning: "border-indigo-200/80 hover:border-indigo-400/70 dark:border-indigo-900/60",
+    commerce: "border-teal-200/80 hover:border-teal-400/70 dark:border-teal-900/60",
+    neutral: "border-border hover:border-foreground/25",
+  };
+
+  const kpiIconToneClasses: Record<"health" | "learning" | "commerce" | "neutral", string> = {
+    health: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+    learning: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+    commerce: "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300",
+    neutral: "bg-secondary text-foreground",
+  };
+
   return (
-    <div className="member-dashboard-home">
-      <section className="member-hero-banner" aria-label={isBn ? "সদস্য স্বাগতম প্যানেল" : "Member welcome overview"}>
-        <div className="member-hero-copy">
-          <span className="member-hero-date">
+    <div className="space-y-6">
+      <section
+        className="grid grid-cols-1 gap-6 rounded-3xl border border-emerald-800/20 bg-gradient-to-br from-[#0e5849] via-[#0c4b3f] to-[#0a3830] p-6 text-white shadow-lg lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.75fr)] lg:items-center lg:p-8"
+        aria-label={isBn ? "সদস্য স্বাগতম প্যানেল" : "Member welcome overview"}
+      >
+        <div className="min-w-0 space-y-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-emerald-50">
             <Icon name="calendar" size={14} />
             {formatDhakaToday(locale)}
           </span>
-          <h1>{`${localizedGreeting(hour, locale)}, ${firstName}`}</h1>
-          <p>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-[2.1rem]">
+            {`${localizedGreeting(hour, locale)}, ${firstName}`}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-emerald-50/85 sm:text-[15px]">
             {isBn
               ? "স্বাস্থ্যসেবা, অনলাইন কোর্স, শপিং অর্ডার এবং পেমেন্ট সবকিছু এক পরিচ্ছন্ন ড্যাশবোর্ড থেকে পরিচালনা করুন।"
               : "Manage consultations, courses, wellness orders, and payments in one calm, connected workspace."}
           </p>
-          <div className="member-hero-actions">
-            <Link className="member-hero-btn-primary" href="/appointment">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Link
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#0e5849] shadow-xs transition hover:bg-emerald-50"
+              href="/appointment"
+              style={{ color: "#0e5849" }}
+            >
               <Icon name="calendar" size={16} />
               <span>{isBn ? "অ্যাপয়েন্টমেন্ট বুক করুন" : "Book appointment"}</span>
             </Link>
-            <Link className="member-hero-btn-secondary" href="/dashboard/healthcare/prescriptions">
+            <Link
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              href="/dashboard/healthcare/prescriptions"
+              style={{ color: "#ffffff" }}
+            >
               <Icon name="clipboard" size={16} />
               <span>{isBn ? "প্রেসক্রিপশন" : "Prescriptions"}</span>
             </Link>
-            <Link className="member-hero-btn-secondary" href="/dashboard/healthcare/records">
+            <Link
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              href="/dashboard/healthcare/records"
+              style={{ color: "#ffffff" }}
+            >
               <Icon name="activity" size={16} />
               <span>{isBn ? "হেলথ রেকর্ডস" : "Health records"}</span>
             </Link>
           </div>
         </div>
 
-        <Link className="member-hero-readiness" href="/dashboard/profile">
-          <div className="member-hero-readiness-top">
-            <span>{isBn ? "প্রোফাইল প্রস্তুতি" : "Profile readiness"}</span>
-            <strong>{summary.profileCompletion}%</strong>
+        <Link
+          className="group flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-5 text-white backdrop-blur-sm transition hover:bg-white/15"
+          href="/dashboard/profile"
+          style={{ color: "#ffffff" }}
+        >
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-medium text-emerald-50/90">{isBn ? "প্রোফাইল প্রস্তুতি" : "Profile readiness"}</span>
+            <strong className="text-xl font-bold tabular-nums text-white">{summary.profileCompletion}%</strong>
           </div>
-          <div className="member-hero-progress-track" aria-hidden="true">
-            <span style={{ width: `${Math.min(100, Math.max(0, summary.profileCompletion))}%` }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+            <span
+              className="block h-full rounded-full bg-emerald-300 transition-all"
+              style={{ width: `${Math.min(100, Math.max(0, summary.profileCompletion))}%` }}
+            />
           </div>
-          <small>
+          <small className="text-xs text-emerald-50/80">
             {summary.profileCompletion === 100
               ? isBn
                 ? "আপনার প্রোফাইল সম্পূর্ণ প্রস্তুত"
@@ -221,27 +267,34 @@ export default async function DashboardPage() {
                 ? "দ্রুত চেকআউটের জন্য তথ্য সম্পন্ন করুন"
                 : "Add health & address details"}
           </small>
-          <span className="member-hero-readiness-link">
+          <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 transition group-hover:translate-x-0.5">
             <span>{isBn ? "প্রোফাইল সম্পন্ন করুন" : "Complete profile"}</span>
-            <Icon name="arrow-right" size={15} />
+            <Icon name="arrow-right" size={14} />
           </span>
         </Link>
       </section>
 
-      <section className="member-kpi-grid" aria-label="Dashboard summary">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Dashboard summary">
         {kpis.map((item) => (
-          <Link className={`member-kpi-card member-kpi-tone-${item.tone}`} href={item.href} key={item.href}>
-            <div className="member-kpi-top">
-              <span className="member-kpi-icon">
-                <Icon name={item.icon} size={20} />
+          <Link
+            className={cn(
+              "group flex flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md",
+              kpiToneClasses[item.tone],
+            )}
+            href={item.href}
+            key={item.href}
+          >
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-xl", kpiIconToneClasses[item.tone])}>
+                <Icon name={item.icon} size={19} />
               </span>
-              <span className="member-kpi-arrow" aria-hidden="true">
+              <span className="text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true">
                 <Icon name="arrow-right" size={15} />
               </span>
             </div>
-            <strong className="member-kpi-value">{item.value}</strong>
-            <span className="member-kpi-label">{item.label}</span>
-            <span className="member-kpi-helper">{item.helper}</span>
+            <strong className="text-3xl font-bold tracking-tight text-foreground tabular-nums">{item.value}</strong>
+            <span className="text-sm font-semibold text-foreground">{item.label}</span>
+            <span className="text-xs text-muted-foreground">{item.helper}</span>
           </Link>
         ))}
       </section>
@@ -393,8 +446,8 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <div className="content-grid content-grid-main unified-dashboard-grid member-workspace-grid">
-        <div className="content-stack">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.85fr)]">
+        <div className="min-w-0 space-y-6">
           <SectionCard
             title={isBn ? "আসন্ন স্বাস্থ্যসেবা" : "Upcoming healthcare"}
             description={
@@ -409,29 +462,35 @@ export default async function DashboardPage() {
             }
           >
             {summary.recentAppointments.length ? (
-              <div className="compact-list">
+              <div className="divide-y divide-border/70">
                 {summary.recentAppointments.map((appointment) => (
                   <Link
-                    className="compact-list-item unified-list-link"
+                    className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 transition-colors hover:bg-secondary/35 sm:rounded-xl sm:px-2"
                     href={`/dashboard/healthcare/appointments/${appointment.id}`}
                     key={appointment.id}
                   >
-                    <div className="list-avatar list-avatar-health">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                       {appointment.doctor.name
                         .split(" ")
                         .slice(1, 3)
                         .map((part) => part[0])
                         .join("") || "DR"}
                     </div>
-                    <div className="compact-list-copy">
-                      <strong>{localizedText(locale, appointment.doctor.name, appointment.doctor.nameBn)}</strong>
-                      <span>
+                    <div className="min-w-0 flex-1">
+                      <strong className="block truncate text-sm font-semibold text-foreground">
+                        {localizedText(locale, appointment.doctor.name, appointment.doctor.nameBn)}
+                      </strong>
+                      <span className="block truncate text-xs text-muted-foreground">
                         {appointment.code} · {appointment.serviceType}
                       </span>
                     </div>
-                    <div className="compact-list-meta">
-                      <strong>{formatDisplayDate(appointment.appointmentDate)}</strong>
-                      <span>{formatDisplayTime(appointment.startTime)}</span>
+                    <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+                      <strong className="text-xs font-semibold text-foreground">
+                        {formatDisplayDate(appointment.appointmentDate)}
+                      </strong>
+                      <span className="text-[11px] text-muted-foreground">
+                        {formatDisplayTime(appointment.startTime)}
+                      </span>
                       <StatusBadge tone={dashboardStatusTone(appointment.status)}>
                         {titleCaseStatus(appointment.status)}
                       </StatusBadge>
@@ -562,31 +621,36 @@ export default async function DashboardPage() {
             }
           >
             {summary.activeEnrollment ? (
-              <div className="course-progress-card">
-                <div className="course-progress-art" aria-hidden="true">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[116px_minmax(0,1fr)] sm:items-center">
+                <div
+                  className="flex min-h-[116px] items-end rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 p-4 text-2xl font-extrabold tracking-tight text-white"
+                  aria-hidden="true"
+                >
                   HL
                 </div>
-                <div className="course-progress-copy">
-                  <span className="content-kicker">
+                <div className="min-w-0 space-y-2.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                     {localizedText(
                       locale,
                       summary.activeEnrollment.course.category.name,
                       summary.activeEnrollment.course.category.nameBn,
                     )}
                   </span>
-                  <h3>
+                  <h3 className="text-base font-bold text-foreground">
                     {localizedText(
                       locale,
                       summary.activeEnrollment.course.title,
                       summary.activeEnrollment.course.titleBn,
                     )}
                   </h3>
-                  <p>{summary.activeEnrollment.course.instructor?.name ?? "Holy Life Academy"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {summary.activeEnrollment.course.instructor?.name ?? "Holy Life Academy"}
+                  </p>
                   <ProgressBar
                     label={isBn ? "কোর্স অগ্রগতি" : "Course completion"}
                     value={summary.activeEnrollment.progressPercent}
                   />
-                  <div className="unified-inline-actions">
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     {firstLesson ? (
                       <ButtonLink href={`/courses/${summary.activeEnrollment.course.slug}/learn/${firstLesson.id}`}>
                         {isBn ? "পড়া চালিয়ে যান" : "Continue learning"}
@@ -626,19 +690,19 @@ export default async function DashboardPage() {
             }
           >
             {summary.recentOrders.length ? (
-              <div className="simple-table-wrap">
-                <table className="simple-table">
-                  <thead>
-                    <tr>
-                      <th>{isBn ? "অর্ডার" : "Order"}</th>
-                      <th>{isBn ? "অবস্থা" : "Status"}</th>
-                      <th>{isBn ? "মোট" : "Total"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <div className="data-table-wrap simple-table-wrap">
+                <Table className="simple-table">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>{isBn ? "অর্ডার" : "Order"}</TableHead>
+                      <TableHead>{isBn ? "অবস্থা" : "Status"}</TableHead>
+                      <TableHead>{isBn ? "মোট" : "Total"}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {summary.recentOrders.map((order) => (
-                      <tr key={order.id}>
-                        <td>
+                      <TableRow key={order.id}>
+                        <TableCell>
                           <Link
                             className="flex flex-col gap-0.5"
                             href={`/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`}
@@ -655,19 +719,19 @@ export default async function DashboardPage() {
                                   : "items"}
                             </span>
                           </Link>
-                        </td>
-                        <td>
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge tone={dashboardStatusTone(order.status)}>
                             {titleCaseStatus(order.status)}
                           </StatusBadge>
-                        </td>
-                        <td>
-                          <strong>{formatMoney(order.grandTotal.toString(), order.currency)}</strong>
-                        </td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>
+                          <strong className="tabular-nums">{formatMoney(order.grandTotal.toString(), order.currency)}</strong>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             ) : (
               <EmptyState
@@ -684,20 +748,27 @@ export default async function DashboardPage() {
           </SectionCard>
         </div>
 
-        <div className="content-stack">
+        <div className="min-w-0 space-y-6">
           <SectionCard
             title={isBn ? "দ্রুত কাজ" : "Quick actions"}
             description={
               isBn ? "আপনার প্রয়োজনীয় কাজগুলোতে এক ক্লিকেই যান।" : "Move directly to your most common tasks."
             }
           >
-            <div className="member-quick-tiles">
+            <div className="grid grid-cols-2 gap-2.5">
               {quickTiles.map((tile) => (
-                <Link className={`member-quick-tile member-quick-tone-${tile.tone}`} href={tile.href} key={tile.href}>
-                  <span className="member-quick-tile-icon">
-                    <Icon name={tile.icon} size={18} />
+                <Link
+                  className={cn(
+                    "flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition hover:-translate-y-0.5 hover:shadow-xs",
+                    kpiToneClasses[tile.tone],
+                  )}
+                  href={tile.href}
+                  key={tile.href}
+                >
+                  <span className={cn("inline-flex size-8 items-center justify-center rounded-lg", kpiIconToneClasses[tile.tone])}>
+                    <Icon name={tile.icon} size={17} />
                   </span>
-                  <span className="member-quick-tile-label">{tile.label}</span>
+                  <span className="text-xs font-semibold text-foreground">{tile.label}</span>
                 </Link>
               ))}
             </div>
@@ -717,25 +788,33 @@ export default async function DashboardPage() {
             }
           >
             {summary.notifications.length ? (
-              <div className="unified-overview-notifications">
+              <div className="divide-y divide-border/70">
                 {summary.notifications.map((notification) => (
                   <Link
-                    className={notification.isRead ? "is-read" : "is-unread"}
+                    className={cn(
+                      "flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0 transition-colors hover:bg-secondary/35 sm:rounded-lg sm:px-2",
+                      notification.isRead ? "opacity-75" : "",
+                    )}
                     href={notification.href ?? "/dashboard/notifications"}
                     key={notification.id}
                   >
-                    <span>
-                      <strong>{notification.title}</strong>
-                      {notification.message ? <small>{notification.message}</small> : null}
+                    <span className="min-w-0 space-y-0.5">
+                      <strong className="block truncate text-xs font-semibold text-foreground">{notification.title}</strong>
+                      {notification.message ? (
+                        <small className="line-clamp-2 block text-[11px] text-muted-foreground">{notification.message}</small>
+                      ) : null}
                     </span>
                     {!notification.isRead ? (
-                      <span className="unified-unread-dot" aria-label={isBn ? "অপঠিত" : "Unread"} />
+                      <span
+                        className="mt-1 size-2 shrink-0 rounded-full bg-emerald-600"
+                        aria-label={isBn ? "অপঠিত" : "Unread"}
+                      />
                     ) : null}
                   </Link>
                 ))}
               </div>
             ) : (
-              <p className="muted-copy member-empty-note">
+              <p className="text-sm text-muted-foreground">
                 {isBn ? "এখনো কোনো অ্যাকাউন্ট নোটিফিকেশন নেই।" : "No account notifications yet."}
               </p>
             )}

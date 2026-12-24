@@ -31,7 +31,7 @@ export default async function SecurityPage({
   const maxSessions = process.env.MAX_ACTIVE_SESSIONS ?? "8";
 
   return (
-    <div className="dashboard-page member-page-stack">
+    <div className="space-y-6">
       <PageHeader
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile", href: "/dashboard/profile" }, { label: "Security & sessions" }]}
         description="See where your account is signed in and revoke any session you do not recognize."
@@ -48,18 +48,23 @@ export default async function SecurityPage({
       />
       {params.error ? <div className="panel-inline-alert panel-inline-alert-error">{params.error}</div> : null}
       {params.success ? <div className="panel-inline-alert panel-inline-alert-success">{params.success}</div> : null}
-      <div className="content-stack">
+      <div className="space-y-6">
         <SectionCard title="Active sessions" description={`A maximum of ${process.env.MAX_ACTIVE_SESSIONS ?? "8"} active sessions is allowed per account.`}>
-          <div className="session-list">
+          <div className="divide-y divide-border/70">
             {sessions.map((item) => {
               const isCurrent = item.id === current.id;
               return (
-                <article className="session-item" key={item.id}>
-                  <div className="session-device-icon">{(item.deviceLabel ?? "U").charAt(0)}</div>
-                  <div className="session-copy">
-                    <div><strong>{item.deviceLabel ?? "Unknown device"}</strong>{isCurrent ? <StatusBadge tone="success">Current</StatusBadge> : null}</div>
-                    <span>Last active {formatter.format(item.lastSeenAt)} · IP {item.ipAddress ?? "Unavailable"}</span>
-                    <small>Signed in {formatter.format(item.createdAt)} · Expires {formatter.format(item.expiresAt)}</small>
+                <article className="flex flex-wrap items-center gap-3 py-3.5 first:pt-0 last:pb-0" key={item.id}>
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-[#0e5849] dark:bg-emerald-950/60 dark:text-emerald-300">
+                    {(item.deviceLabel ?? "U").charAt(0)}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-sm font-semibold text-foreground">{item.deviceLabel ?? "Unknown device"}</strong>
+                      {isCurrent ? <StatusBadge tone="success">Current</StatusBadge> : null}
+                    </div>
+                    <span className="block text-xs text-muted-foreground">Last active {formatter.format(item.lastSeenAt)} · IP {item.ipAddress ?? "Unavailable"}</span>
+                    <small className="block text-[11px] text-muted-foreground">Signed in {formatter.format(item.createdAt)} · Expires {formatter.format(item.expiresAt)}</small>
                   </div>
                   <form action={`/api/auth/sessions/${item.id}/revoke`} method="post">
                     <button className="ui-button ui-button-secondary" type="submit">{isCurrent ? "Sign out" : "Revoke"}</button>
@@ -70,13 +75,16 @@ export default async function SecurityPage({
           </div>
         </SectionCard>
         <SectionCard title="Recent security activity" description="Basic audit history for your own authentication events.">
-          <div className="security-event-list">
+          <div className="divide-y divide-border/70">
             {recentEvents.length ? recentEvents.map((event) => (
-              <div key={event.id}>
-                <span><strong>{event.action.replaceAll("_", " ")}</strong><small>{event.ipAddress ?? "IP unavailable"}</small></span>
-                <time dateTime={event.createdAt.toISOString()}>{formatter.format(event.createdAt)}</time>
+              <div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm" key={event.id}>
+                <span className="space-y-0.5">
+                  <strong className="block text-xs font-semibold text-foreground">{event.action.replaceAll("_", " ")}</strong>
+                  <small className="block text-[11px] text-muted-foreground">{event.ipAddress ?? "IP unavailable"}</small>
+                </span>
+                <time className="text-xs text-muted-foreground" dateTime={event.createdAt.toISOString()}>{formatter.format(event.createdAt)}</time>
               </div>
-            )) : <p className="muted-copy">No security events recorded yet.</p>}
+            )) : <p className="text-sm text-muted-foreground">No security events recorded yet.</p>}
           </div>
         </SectionCard>
       </div>

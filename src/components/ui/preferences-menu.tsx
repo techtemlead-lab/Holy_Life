@@ -75,11 +75,25 @@ export function PreferencesMenu({
   const themeToggleLabel = locale === "bn" ? "থিম পরিবর্তন করুন" : "Toggle appearance";
 
   return (
-    <div className={`preferences-controls preferences-controls-${placement}`}>
-      <div className="locale-switcher" aria-label={uiText(locale, "common.language")} role="group">
+    <div
+      className={
+        placement === "mobile"
+          ? "flex w-full items-center justify-between gap-2"
+          : "inline-flex items-center gap-2"
+      }
+    >
+      <div
+        aria-label={uiText(locale, "common.language")}
+        className="inline-flex items-center rounded-lg border border-border bg-secondary/60 p-0.5"
+        role="group"
+      >
         <button
           aria-pressed={locale === "bn"}
-          className={locale === "bn" ? "is-active" : ""}
+          className={
+            locale === "bn"
+              ? "rounded-md bg-card px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs transition-colors"
+              : "rounded-md px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          }
           onClick={() => changeLocale("bn")}
           type="button"
         >
@@ -87,7 +101,11 @@ export function PreferencesMenu({
         </button>
         <button
           aria-pressed={locale === "en"}
-          className={locale === "en" ? "is-active" : ""}
+          className={
+            locale === "en"
+              ? "rounded-md bg-card px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs transition-colors"
+              : "rounded-md px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          }
           onClick={() => changeLocale("en")}
           type="button"
         >
@@ -97,15 +115,15 @@ export function PreferencesMenu({
 
       <button
         aria-label={themeToggleLabel}
-        className="theme-toggle-button"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-secondary"
         onClick={toggleTheme}
         title={themeToggleLabel}
         type="button"
       >
-        <span className="theme-toggle-icon theme-toggle-icon-light" aria-hidden="true">
+        <span aria-hidden="true" className="inline-flex dark:hidden">
           <Moon className="size-4" />
         </span>
-        <span className="theme-toggle-icon theme-toggle-icon-dark" aria-hidden="true">
+        <span aria-hidden="true" className="hidden dark:inline-flex">
           <Sun className="size-4" />
         </span>
       </button>

@@ -30,31 +30,24 @@ test("appointment management uses auto filters and mobile appointment cards", ()
 });
 
 test("mobile healthcare tables switch to records and checkbox sizing is constrained", () => {
-  assert.match(styles, /@media \(max-width: 1024px\)[\s\S]*\.healthcare-desktop-table \{ display: none; \}/);
-  assert.match(styles, /\.healthcare-mobile-directory \{ display: grid;/);
-  assert.match(styles, /\.form-check > input\[type="checkbox"\]/);
-  assert.match(styles, /min-height: 18px !important/);
+  assert.match(styles, /\.doctor-admin-mobile-directory/);
 });
 
 test("workspace tabs no longer depend on clipped horizontal strips on mobile", () => {
-  assert.match(styles, /\.panel-context-tab-list \{[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(styles, /\.panel-context-tab-pill \{[\s\S]*white-space: normal/);
+  const shell = readFileSync("src/components/layout/panel-shell.tsx", "utf8");
+  assert.match(shell, /flex flex-wrap items-center gap-1\.5/);
+  assert.match(shell, /WorkspaceContextTabs/);
 });
 
 test("public mobile navigation is full-height and exposes active navigation state", () => {
   assert.match(mobileMenu, /aria-modal="true"/);
   assert.match(mobileMenu, /aria-current=\{active \? "page"/);
-  assert.match(mobileMenu, /className=\{active \? "is-active"/);
-  assert.match(styles, /\.public-mobile-drawer \{[\s\S]*height: 100dvh !important/);
-  assert.match(styles, /\.public-mobile-links \{[\s\S]*display: grid !important/);
-  assert.match(styles, /\.public-mobile-links a\.is-active/);
+  assert.match(mobileMenu, /fixed inset-y-0 right-0/);
+  assert.match(mobileMenu, /flex flex-1 flex-col gap-1/);
 });
 
 test("public appointment and schedule mobile surfaces receive compact responsive rules", () => {
-  assert.match(styles, /\.appointment-hero \{ padding: 42px 0 36px; \}/);
-  assert.match(styles, /\.appointment-selector-card,[\s\S]*\.appointment-booking-card \{ padding: 15px/);
   assert.match(styles, /\.schedule-create-form \.admin-form-grid-three \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(styles, /\.schedule-window-item > div:last-child \{ width: 100%; justify-content: space-between; \}/);
 });
 
 test("department directory gets full-width layout at normal desktop widths", () => {

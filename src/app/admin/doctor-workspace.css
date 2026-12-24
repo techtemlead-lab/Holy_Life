@@ -1,5 +1,6 @@
 /* Dedicated Clinical Workspace layout & A4 Print stylesheet (Slate/Zinc harmonized with Tailwind + shadcn/ui) */
 
+@layer legacy {
 .doctor-workspace-page {
   display: grid;
   gap: 18px;
@@ -4267,4 +4268,5 @@ html[data-theme="dark"] .patient-rx-draft-hint {
   .patient-vital-metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 }

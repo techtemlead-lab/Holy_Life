@@ -96,10 +96,18 @@ export function NotificationList({
   };
 
   return (
-    <div className="unified-notification-list">
+    <div className="divide-y divide-border/70">
       {items.map((notification) => (
-        <article className={notification.isRead ? "is-read" : "is-unread"} key={notification.id}>
-          <span className="unified-notification-icon" aria-hidden="true">
+        <article
+          className={`flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start ${
+            notification.isRead ? "opacity-80" : ""
+          }`}
+          key={notification.id}
+        >
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0e5849] dark:bg-emerald-950/60 dark:text-emerald-300"
+            aria-hidden="true"
+          >
             <Icon
               name={
                 notification.department === "HEALTHCARE"
@@ -110,18 +118,20 @@ export function NotificationList({
                       ? "learning"
                       : "bell"
               }
-              size={19}
+              size={18}
             />
           </span>
-          <div className="unified-notification-copy">
-            <div>
-              <strong>{notification.title}</strong>
-              {!notification.isRead ? <span className="unified-unread-dot" aria-label="Unread" /> : null}
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2">
+              <strong className="text-sm font-semibold text-foreground">{notification.title}</strong>
+              {!notification.isRead ? (
+                <span className="size-2 shrink-0 rounded-full bg-emerald-600" aria-label="Unread" />
+              ) : null}
             </div>
-            {notification.message ? <p>{notification.message}</p> : null}
-            <span>{formatCreatedAt(notification.createdAt)}</span>
+            {notification.message ? <p className="text-xs leading-relaxed text-muted-foreground">{notification.message}</p> : null}
+            <span className="block text-[11px] text-muted-foreground">{formatCreatedAt(notification.createdAt)}</span>
           </div>
-          <div className="unified-notification-actions">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <StatusBadge tone={dashboardStatusTone(notification.kind)}>
               {titleCaseStatus(notification.kind)}
             </StatusBadge>

@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -49,21 +57,21 @@ export default async function SuperAdminCommerceDepartmentPage() {
 
       <SectionCard className="department-data-card" title="Recent orders" description={`${recentOrders.length} latest orders`} action={<ButtonLink href="/admin/commerce/orders" variant="quiet">Manage orders</ButtonLink>}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Order</TableHead><TableHead>Customer</TableHead><TableHead>Status</TableHead><TableHead>Payment</TableHead><TableHead>Total</TableHead></TableRow></TableHeader>
+            <TableBody>
               {recentOrders.map((order) => (
-                <tr key={order.id}>
-                  <td><strong>{order.code}</strong><span>{order.createdAt.toLocaleDateString("en-BD")}</span></td>
-                  <td>{order.customerName}</td>
-                  <td><StatusBadge tone={order.status === "DELIVERED" ? "success" : order.status === "CANCELLED" ? "danger" : "info"}>{order.status}</StatusBadge></td>
-                  <td><StatusBadge tone={order.paymentStatus === "PAID" ? "success" : order.paymentStatus === "UNPAID" ? "warning" : "info"}>{order.paymentStatus}</StatusBadge></td>
-                  <td>{order.currency} {order.grandTotal.toString()}</td>
-                </tr>
+                <TableRow key={order.id}>
+                  <TableCell><strong>{order.code}</strong><span>{order.createdAt.toLocaleDateString("en-BD")}</span></TableCell>
+                  <TableCell>{order.customerName}</TableCell>
+                  <TableCell><StatusBadge tone={order.status === "DELIVERED" ? "success" : order.status === "CANCELLED" ? "danger" : "info"}>{order.status}</StatusBadge></TableCell>
+                  <TableCell><StatusBadge tone={order.paymentStatus === "PAID" ? "success" : order.paymentStatus === "UNPAID" ? "warning" : "info"}>{order.paymentStatus}</StatusBadge></TableCell>
+                  <TableCell className="tabular-nums font-semibold">{order.currency} {order.grandTotal.toString()}</TableCell>
+                </TableRow>
               ))}
-              {!recentOrders.length ? <tr><td colSpan={5}>No orders have been placed yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!recentOrders.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No orders have been placed yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

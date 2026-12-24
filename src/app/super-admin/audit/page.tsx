@@ -1,4 +1,12 @@
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -37,23 +45,23 @@ export default async function AuditPage() {
       />
       <SectionCard title="Recent events" description="The newest 200 events are shown. Sensitive metadata is intentionally summarized.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Source</th></tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent"><TableHead>Time</TableHead><TableHead>Actor</TableHead><TableHead>Action</TableHead><TableHead>Target</TableHead><TableHead>Source</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {events.map((event) => (
-                <tr key={event.id}>
-                  <td><strong>{formatter.format(event.createdAt)}</strong><span>{event.department ?? "SYSTEM"}</span></td>
-                  <td><strong>{event.actor?.name ?? "System / anonymous"}</strong><span>{event.actor?.email ?? event.actor?.phone ?? "No account"}</span></td>
-                  <td><StatusBadge tone={securityActions.has(event.action) ? "info" : "neutral"}>{event.action.replaceAll("_", " ")}</StatusBadge></td>
-                  <td><strong>{event.targetType}</strong><span>{event.targetId ?? "No target ID"}</span></td>
-                  <td><strong>{event.ipAddress ?? "Not recorded"}</strong><span>Proxy trust: {process.env.TRUST_PROXY === "true" ? "enabled" : "disabled"}</span></td>
-                </tr>
+                <TableRow key={event.id}>
+                  <TableCell><strong>{formatter.format(event.createdAt)}</strong><span>{event.department ?? "SYSTEM"}</span></TableCell>
+                  <TableCell><strong>{event.actor?.name ?? "System / anonymous"}</strong><span>{event.actor?.email ?? event.actor?.phone ?? "No account"}</span></TableCell>
+                  <TableCell><StatusBadge tone={securityActions.has(event.action) ? "info" : "neutral"}>{event.action.replaceAll("_", " ")}</StatusBadge></TableCell>
+                  <TableCell><strong>{event.targetType}</strong><span>{event.targetId ?? "No target ID"}</span></TableCell>
+                  <TableCell><strong>{event.ipAddress ?? "Not recorded"}</strong><span>Proxy trust: {process.env.TRUST_PROXY === "true" ? "enabled" : "disabled"}</span></TableCell>
+                </TableRow>
               ))}
-              {events.length === 0 ? <tr><td colSpan={5}><span>No audit events recorded yet.</span></td></tr> : null}
-            </tbody>
-          </table>
+              {events.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}><span>No audit events recorded yet.</span></TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </>

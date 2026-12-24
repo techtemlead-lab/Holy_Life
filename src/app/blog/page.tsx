@@ -54,25 +54,45 @@ export default async function BlogIndexPage({
   ]);
 
   const listing = (
-    <section className="public-section blog-index-section">
-      <div className="public-container">
-        <div className="blog-index-heading">
-          <div>
-            <span className="content-kicker">{pickLocalized(locale, siteContent.pageHeaders.blogKicker)}</span>
-            <h2>{q || category ? (locale === "bn" ? "ফিল্টারকৃত নিবন্ধ" : "Filtered articles") : pickLocalized(locale, siteContent.pageHeaders.blogTitle)}</h2>
+    <section className="py-12 sm:py-16">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">
+              {pickLocalized(locale, siteContent.pageHeaders.blogKicker)}
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {q || category ? (locale === "bn" ? "ফিল্টারকৃত নিবন্ধ" : "Filtered articles") : pickLocalized(locale, siteContent.pageHeaders.blogTitle)}
+            </h2>
           </div>
-          <span className="information-first-stat"><strong>{result.total}</strong> published</span>
+          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground shadow-2xs">
+            <strong className="font-bold text-foreground">{result.total}</strong> published
+          </span>
         </div>
 
-        <AutoFilterForm action="/blog" className="blog-public-filter">
-          <label>
+        <AutoFilterForm
+          action="/blog"
+          className="mb-8 flex flex-wrap items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-2xs"
+        >
+          <label className="min-w-[220px] flex-1">
             <span className="sr-only">Search articles</span>
-            <input defaultValue={q} maxLength={120} name="q" placeholder="Search articles" type="search" />
+            <input
+              className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
+              defaultValue={q}
+              maxLength={120}
+              name="q"
+              placeholder="Search articles"
+              type="search"
+            />
           </label>
 
-          <label>
+          <label className="w-full sm:w-56">
             <span className="sr-only">Filter by category</span>
-            <select defaultValue={category} name="category">
+            <select
+              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              defaultValue={category}
+              name="category"
+            >
               <option value="">All categories</option>
               {result.categories.map((item) => (
                 <option key={item.id} value={item.slug}>{item.name}</option>
@@ -80,37 +100,68 @@ export default async function BlogIndexPage({
             </select>
           </label>
 
-          {q || category ? <Link className="public-secondary-button" href="/blog">Clear</Link> : null}
+          {q || category ? (
+            <Link className="public-secondary-button h-10 rounded-xl px-4 text-xs" href="/blog">
+              Clear
+            </Link>
+          ) : null}
         </AutoFilterForm>
 
         {result.items.length ? (
-          <div className="blog-card-grid">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {result.items.map((post) => {
               const publishDate = post.publishedAt ?? post.createdAt;
               return (
-                <article className={`blog-card ${post.isFeatured ? "is-featured" : ""}`} key={post.id}>
-                  <Link className="blog-card-cover" href={`/blog/${post.slug}`}>
+                <article
+                  className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-2xs transition hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-md ${
+                    post.isFeatured ? "border-emerald-500/40 ring-1 ring-emerald-500/15" : "border-border/80"
+                  }`}
+                  key={post.id}
+                >
+                  <Link className="block aspect-[16/10] w-full overflow-hidden bg-secondary/40" href={`/blog/${post.slug}`}>
                     {post.coverImageUrl ? (
-                      <img alt={post.coverImageAlt || post.title} decoding="async" loading="lazy" src={post.coverImageUrl} />
+                      <img
+                        alt={post.coverImageAlt || post.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        decoding="async"
+                        loading="lazy"
+                        src={post.coverImageUrl}
+                      />
                     ) : (
-                      <span className="blog-card-placeholder">Holy Life</span>
+                      <span className="flex h-full w-full items-center justify-center text-sm font-bold text-muted-foreground">
+                        Holy Life
+                      </span>
                     )}
                   </Link>
 
-                  <div className="blog-card-body">
-                    <div className="blog-card-meta">
-                      <span>{post.category?.name ?? "Health article"}</span>
-                      <span>{publishDate.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                  <div className="flex flex-1 flex-col gap-3 p-5">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="truncate uppercase tracking-wider text-[#0d9488]">
+                        {post.category?.name ?? "Health article"}
+                      </span>
+                      <span className="shrink-0 text-muted-foreground">
+                        {publishDate.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                      </span>
                     </div>
 
-                    <h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
-                    {post.excerpt ? <p>{post.excerpt}</p> : null}
+                    <h3 className="text-lg font-bold leading-snug tracking-tight text-foreground">
+                      <Link className="transition-colors hover:text-[#0d9488]" href={`/blog/${post.slug}`}>
+                        {post.title}
+                      </Link>
+                    </h3>
+                    {post.excerpt ? (
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        {post.excerpt}
+                      </p>
+                    ) : null}
 
-                    <div className="blog-card-footer">
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
                       {post.author?.doctorProfile?.status === "ACTIVE" ? (
-                        <Link href={`/our-expertise/${post.author.doctorProfile.slug}`}>{post.authorName}</Link>
+                        <Link className="font-semibold text-foreground hover:text-[#0d9488] hover:underline" href={`/our-expertise/${post.author.doctorProfile.slug}`}>
+                          {post.authorName}
+                        </Link>
                       ) : (
-                        <span>{post.authorName}</span>
+                        <span className="font-semibold text-foreground">{post.authorName}</span>
                       )}
                       <span>{blogReadingMinutes(post.body)} min read</span>
                     </div>
@@ -120,26 +171,30 @@ export default async function BlogIndexPage({
             })}
           </div>
         ) : (
-          <div className="commerce-empty-public">
-            <h2>No published articles found</h2>
-            <p>Try another search or category.</p>
-            <Link className="public-secondary-button" href="/blog">View all articles</Link>
+          <div className="rounded-2xl border border-dashed border-border bg-secondary/30 p-12 text-center">
+            <h2 className="text-lg font-bold text-foreground">No published articles found</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">Try another search or category.</p>
+            <Link className="public-secondary-button mt-5 rounded-xl px-4 text-sm" href="/blog">
+              View all articles
+            </Link>
           </div>
         )}
 
         {result.pageCount > 1 ? (
-          <nav className="blog-public-pagination" aria-label="Blog pagination">
+          <nav className="mt-10 flex items-center justify-center gap-4" aria-label="Blog pagination">
             <Link
               aria-disabled={result.page <= 1}
-              className={`public-secondary-button ${result.page <= 1 ? "is-disabled" : ""}`}
+              className={`public-secondary-button h-9 rounded-xl px-4 text-xs ${result.page <= 1 ? "pointer-events-none opacity-50" : ""}`}
               href={pageHref({ q, category, page: Math.max(1, result.page - 1) })}
             >
               Previous
             </Link>
-            <span>Page {result.page} of {result.pageCount}</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Page {result.page} of {result.pageCount}
+            </span>
             <Link
               aria-disabled={result.page >= result.pageCount}
-              className={`public-secondary-button ${result.page >= result.pageCount ? "is-disabled" : ""}`}
+              className={`public-secondary-button h-9 rounded-xl px-4 text-xs ${result.page >= result.pageCount ? "pointer-events-none opacity-50" : ""}`}
               href={pageHref({ q, category, page: Math.min(result.pageCount, result.page + 1) })}
             >
               Next
@@ -160,9 +215,9 @@ export default async function BlogIndexPage({
         />
       ) : (
         <>
-          <section className="public-section public-section-muted">
-            <div className="public-container information-first-hero">
-              <h1>Health Articles</h1>
+          <section className="border-b border-border/70 bg-secondary/35 py-10 sm:py-12">
+            <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Health Articles</h1>
             </div>
           </section>
           {listing}

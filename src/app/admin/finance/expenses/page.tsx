@@ -3,6 +3,14 @@ import { Ban, CheckCircle2, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -151,43 +159,43 @@ export default async function FinanceExpensesAndCashPage({
         ) : null}
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Register</th>
-                <th>Cashier</th>
-                <th>Opening / Expected</th>
-                <th>Counted / Variance</th>
-                <th>Handover</th>
-                <th>Status</th>
-                <th>Verify</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Register</TableHead>
+                <TableHead>Cashier</TableHead>
+                <TableHead>Opening / Expected</TableHead>
+                <TableHead>Counted / Variance</TableHead>
+                <TableHead>Handover</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Verify</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {registers.map((reg) => (
-                <tr key={reg.id}>
-                  <td><strong>{reg.code}</strong><span>{reg.registerDate.toISOString().slice(0, 10)}</span></td>
-                  <td>{reg.cashier.name}</td>
-                  <td className="tabular-nums">
+                <TableRow key={reg.id}>
+                  <TableCell><strong>{reg.code}</strong><span>{reg.registerDate.toISOString().slice(0, 10)}</span></TableCell>
+                  <TableCell>{reg.cashier.name}</TableCell>
+                  <TableCell className="tabular-nums">
                     <strong>Exp: {formatMoney(reg.expectedClosingCash)}</strong>
                     <span>Open: {formatMoney(reg.openingCash)} · Cash+: {formatMoney(reg.systemCashCollected)}</span>
-                  </td>
-                  <td className="tabular-nums">
+                  </TableCell>
+                  <TableCell className="tabular-nums">
                     <strong>{reg.countedClosingCash != null ? formatMoney(reg.countedClosingCash) : "—"}</strong>
                     <span className={Number(reg.variance) !== 0 ? "text-rose-700 font-semibold" : "text-emerald-700"}>
                       Var: {formatMoney(reg.variance)}
                     </span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <strong>{reg.handoverTo ?? "—"}</strong>
                     <span>{reg.handoverNote ?? ""}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={reg.status === "VERIFIED" ? "success" : reg.status === "CLOSED" ? "info" : "warning"}>
                       {reg.status}
                     </Badge>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {canVerify && reg.status === "CLOSED" ? (
                       <form action="/api/admin/finance/cash-register" method="post">
                         <input name="intent" type="hidden" value="verify" />
@@ -199,18 +207,18 @@ export default async function FinanceExpensesAndCashPage({
                     ) : (
                       <span className="text-[11px] text-muted-foreground">{reg.verifiedBy?.name ?? "—"}</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!registers.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={7}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={7}>
                     No cash register shifts recorded yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -270,31 +278,31 @@ export default async function FinanceExpensesAndCashPage({
         ) : null}
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Code &amp; Date</th>
-                <th>Category</th>
-                <th>Title &amp; Vendor</th>
-                <th>Method</th>
-                <th>Amount</th>
-                <th>Status / Void</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Code &amp; Date</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Title &amp; Vendor</TableHead>
+                <TableHead>Method</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Status / Void</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {expenses.map((e) => (
-                <tr key={e.id}>
-                  <td><strong>{e.code}</strong><span>{e.expenseDate.toISOString().slice(0, 10)}</span></td>
-                  <td><Badge variant="outline">{expenseCategoryLabel(e.category)}</Badge></td>
-                  <td>
+                <TableRow key={e.id}>
+                  <TableCell><strong>{e.code}</strong><span>{e.expenseDate.toISOString().slice(0, 10)}</span></TableCell>
+                  <TableCell><Badge variant="outline">{expenseCategoryLabel(e.category)}</Badge></TableCell>
+                  <TableCell>
                     <strong className={e.isVoided ? "line-through text-muted-foreground" : ""}>{e.title}</strong>
                     <span>{e.vendor ?? e.referenceNo ?? "—"}</span>
-                  </td>
-                  <td>{e.paymentMethod}</td>
-                  <td className={`tabular-nums font-semibold ${e.isVoided ? "line-through text-muted-foreground" : ""}`}>
+                  </TableCell>
+                  <TableCell>{e.paymentMethod}</TableCell>
+                  <TableCell className={`tabular-nums font-semibold ${e.isVoided ? "line-through text-muted-foreground" : ""}`}>
                     {formatMoney(e.amount, e.currency)}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {e.isVoided ? (
                       <div>
                         <Badge variant="secondary">VOIDED</Badge>
@@ -313,18 +321,18 @@ export default async function FinanceExpensesAndCashPage({
                     ) : (
                       <Badge variant="success">ACTIVE</Badge>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!expenses.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={6}>
                     No clinic expenses logged yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

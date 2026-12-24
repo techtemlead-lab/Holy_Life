@@ -1,5 +1,13 @@
 import type { Prisma, UserStatus } from "@/generated/prisma/client";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { UserControlFilters } from "@/components/super-admin/user-control-filters";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
@@ -126,22 +134,44 @@ export default async function UserManagementPage({
 
       <SectionCard title="User accounts" description="Showing up to 100 matching accounts. Owner account is intentionally excluded.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>User</th><th>Type</th><th>Roles</th><th>Sessions</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>User</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Roles</TableHead>
+                <TableHead>Sessions</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {users.map((user) => (
-                <tr key={user.id}>
-                  <td><strong>{user.name}</strong><span>{user.email ?? user.phone ?? "No contact"}<br />Created {formatter.format(user.createdAt)}</span></td>
-                  <td><StatusBadge tone="info">{accountType(user)}</StatusBadge></td>
-                  <td><span>{user.roles.map(({ role }) => role.name).join(", ") || "Member account"}</span></td>
-                  <td><strong>{user.sessions.length}</strong><span>active</span></td>
-                  <td><StatusBadge tone={statusTone(user.status)}>{user.status}</StatusBadge></td>
-                  <td><ButtonLink href={`/super-admin/administration/users/${user.id}`} variant="secondary">Control</ButtonLink></td>
-                </tr>
+                <TableRow key={user.id}>
+                  <TableCell>
+                    <strong className="block font-semibold text-foreground">{user.name}</strong>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {user.email ?? user.phone ?? "No contact"}
+                      <br />
+                      Created {formatter.format(user.createdAt)}
+                    </span>
+                  </TableCell>
+                  <TableCell><StatusBadge tone="info">{accountType(user)}</StatusBadge></TableCell>
+                  <TableCell><span className="text-xs text-muted-foreground">{user.roles.map(({ role }) => role.name).join(", ") || "Member account"}</span></TableCell>
+                  <TableCell className="tabular-nums"><strong>{user.sessions.length}</strong><span>active</span></TableCell>
+                  <TableCell><StatusBadge tone={statusTone(user.status)}>{user.status}</StatusBadge></TableCell>
+                  <TableCell className="text-right"><ButtonLink href={`/super-admin/administration/users/${user.id}`} variant="secondary">Control</ButtonLink></TableCell>
+                </TableRow>
               ))}
-              {users.length === 0 ? <tr><td colSpan={6}><span>No account matches the current filters.</span></td></tr> : null}
-            </tbody>
-          </table>
+              {users.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={6}>
+                    No account matches the current filters.
+                  </TableCell>
+                </TableRow>
+              ) : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </>

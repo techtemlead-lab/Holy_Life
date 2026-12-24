@@ -58,29 +58,54 @@ export default async function ExpertiseProfilePage({ params, searchParams }: { p
 
   return (
     <PublicShell>
-      <section className="public-section doctor-profile-page">
-        <div className="public-container doctor-profile-grid">
-          <aside className="doctor-profile-card">
-            <div className="doctor-profile-portrait"><DoctorAvatar imageUrl={doctor.imageUrl} name={doctorName} /></div>
-            <span className="content-kicker">{departmentName}</span>
-            <h1>{doctorName}</h1>
-            <p>{designation} · {specialization}</p>
+      <section className="py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8">
+          <aside className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <div className="flex justify-center">
+              <DoctorAvatar imageUrl={doctor.imageUrl} name={doctorName} size="large" />
+            </div>
+            <div className="space-y-1.5 text-center">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">{departmentName}</span>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">{doctorName}</h1>
+              <p className="text-sm text-muted-foreground">{designation} · {specialization}</p>
+            </div>
             {query.success ? <div className="form-alert success">{query.success}</div> : null}
             {query.error ? <div className="form-alert error">{query.error}</div> : null}
-            <div className="doctor-profile-facts">
-              <span><Icon name="file" size={17} />{qualifications ?? uiText(locale, "doctor.clinicalConsultant")}</span>
-              <span><Icon name="activity" size={17} />{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "doctor.yearsExperience")}</span>
-              <span><Icon name="appointment" size={17} />{uiText(locale, "doctor.consultation")} ৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span>
-              {location ? <span><Icon name="home" size={17} />{location}{roomLabel ? ` · ${roomLabel}` : ""}</span> : null}
+            <div className="space-y-2.5 border-y border-border/70 py-4 text-sm text-foreground">
+              <span className="flex items-start gap-2.5"><Icon name="file" size={17} /><span>{qualifications ?? uiText(locale, "doctor.clinicalConsultant")}</span></span>
+              <span className="flex items-center gap-2.5"><Icon name="activity" size={17} /><span>{new Intl.NumberFormat(numberLocale).format(doctor.experienceYears)} {uiText(locale, "doctor.yearsExperience")}</span></span>
+              <span className="flex items-center gap-2.5"><Icon name="appointment" size={17} /><span>{uiText(locale, "doctor.consultation")} ৳{Number(doctor.consultationFee).toLocaleString(numberLocale)}</span></span>
+              {location ? <span className="flex items-start gap-2.5"><Icon name="home" size={17} /><span>{location}{roomLabel ? ` · ${roomLabel}` : ""}</span></span> : null}
             </div>
-            <div className="public-detail-actions">
-              <Link className="public-primary-button" href={`/appointment?doctorId=${doctor.id}&date=${todayInDhaka()}#book`}>{uiText(locale, "doctor.checkAvailability")}</Link>
-              <SaveButton className="public-secondary-button" itemType="DOCTOR" referenceId={doctor.id} returnTo={`/our-expertise/${doctor.slug}`} saved={saved} />
+            <div className="flex flex-col gap-2.5">
+              <Link className="public-primary-button h-10 w-full rounded-xl text-sm" href={`/appointment?doctorId=${doctor.id}&date=${todayInDhaka()}#book`}>{uiText(locale, "doctor.checkAvailability")}</Link>
+              <SaveButton className="public-secondary-button h-10 w-full rounded-xl text-sm" itemType="DOCTOR" referenceId={doctor.id} returnTo={`/our-expertise/${doctor.slug}`} saved={saved} />
             </div>
           </aside>
-          <div className="doctor-profile-content">
-            <div><span className="content-kicker">{uiText(locale, "doctor.about")}</span><h2>{uiText(locale, "doctor.clinicalProfile")}</h2><p>{bio ?? uiText(locale, "doctor.defaultBio")}</p></div>
-            <div className="doctor-schedule-public"><span className="content-kicker">{uiText(locale, "doctor.weeklySchedule")}</span><h2>{uiText(locale, "doctor.regularHours")}</h2><div className="doctor-schedule-list">{doctor.schedules.map((schedule) => <div key={schedule.id}><strong>{weekdayLabel(schedule.weekday, numberLocale)}</strong><span>{formatDisplayTime(schedule.startTime, numberLocale)} – {formatDisplayTime(schedule.endTime, numberLocale)}</span><small>{new Intl.NumberFormat(numberLocale).format(schedule.slotMinutes)}-{uiText(locale, "doctor.minuteSlots")}{schedule.breakStart && schedule.breakEnd ? ` · ${uiText(locale, "doctor.break")} ${formatDisplayTime(schedule.breakStart, numberLocale)}–${formatDisplayTime(schedule.breakEnd, numberLocale)}` : ""}</small></div>)}</div></div>
+          <div className="space-y-8">
+            <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-6 shadow-2xs sm:p-8">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">{uiText(locale, "doctor.about")}</span>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">{uiText(locale, "doctor.clinicalProfile")}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15.5px]">{bio ?? uiText(locale, "doctor.defaultBio")}</p>
+            </div>
+            <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-6 shadow-2xs sm:p-8">
+              <div>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">{uiText(locale, "doctor.weeklySchedule")}</span>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">{uiText(locale, "doctor.regularHours")}</h2>
+              </div>
+              <div className="divide-y divide-border/70">
+                {doctor.schedules.map((schedule) => (
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-sm" key={schedule.id}>
+                    <strong className="font-semibold text-foreground">{weekdayLabel(schedule.weekday, numberLocale)}</strong>
+                    <span className="font-medium text-foreground">{formatDisplayTime(schedule.startTime, numberLocale)} – {formatDisplayTime(schedule.endTime, numberLocale)}</span>
+                    <small className="w-full text-xs text-muted-foreground sm:w-auto">
+                      {new Intl.NumberFormat(numberLocale).format(schedule.slotMinutes)}-{uiText(locale, "doctor.minuteSlots")}
+                      {schedule.breakStart && schedule.breakEnd ? ` · ${uiText(locale, "doctor.break")} ${formatDisplayTime(schedule.breakStart, numberLocale)}–${formatDisplayTime(schedule.breakEnd, numberLocale)}` : ""}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>

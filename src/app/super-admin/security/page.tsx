@@ -1,4 +1,12 @@
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { db } from "@/lib/db";
@@ -138,39 +146,39 @@ export default async function SuperAdminSecurityPage({
         </form>
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>IP Address</th>
-                <th>Source</th>
-                <th>Reason</th>
-                <th>Hits</th>
-                <th>Status / Expires</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>IP Address</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>Reason</TableHead>
+                <TableHead>Hits</TableHead>
+                <TableHead>Status / Expires</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {blockedIps.map((entry) => {
                 const isActive = entry.blockedUntil === null || entry.blockedUntil > now;
                 return (
-                  <tr key={entry.id}>
-                    <td>
+                  <TableRow key={entry.id}>
+                    <TableCell>
                       <strong className="font-mono">{entry.ipAddress}</strong>
                       <span>Updated {formatter.format(entry.updatedAt)}</span>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <StatusBadge tone={entry.source === "AUTO" ? "warning" : "info"}>
                         {entry.source}
                       </StatusBadge>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span>{entry.reason}</span>
                       {entry.blockedBy?.name ? (
-                        <small className="block text-slate-400">By {entry.blockedBy.name}</small>
+                        <small className="block text-muted-foreground">By {entry.blockedBy.name}</small>
                       ) : null}
-                    </td>
-                    <td className="tabular-nums"><strong>{entry.hitCount}</strong></td>
-                    <td>
+                    </TableCell>
+                    <TableCell className="tabular-nums"><strong>{entry.hitCount}</strong></TableCell>
+                    <TableCell>
                       {isActive ? (
                         <StatusBadge tone="danger">
                           {entry.blockedUntil
@@ -180,8 +188,8 @@ export default async function SuperAdminSecurityPage({
                       ) : (
                         <StatusBadge tone="neutral">Expired</StatusBadge>
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <form action="/api/super-admin/security/ip-blocks" method="post">
                         <input name="action" type="hidden" value="unblock" />
                         <input name="id" type="hidden" value={entry.id} />
@@ -189,19 +197,19 @@ export default async function SuperAdminSecurityPage({
                           Unblock
                         </button>
                       </form>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
               {blockedIps.length === 0 ? (
-                <tr>
-                  <td colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={6}>
                     <span>No IP addresses are currently blocked. Auto-protection is active.</span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -210,34 +218,34 @@ export default async function SuperAdminSecurityPage({
         description="Suspending an account immediately revokes all active sessions. Owner accounts are protected from this interface."
       >
         <div className="data-table-wrap">
-          <table className="data-table security-admin-table">
-            <thead>
-              <tr>
-                <th>Account</th>
-                <th>Role</th>
-                <th>Verification</th>
-                <th>Sessions</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table security-admin-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Account</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Verification</TableHead>
+                <TableHead>Sessions</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {users.map((user) => (
-                <tr key={user.id}>
-                  <td>
+                <TableRow key={user.id}>
+                  <TableCell>
                     <strong>{user.name}</strong>
                     <span>{user.email ?? user.phone ?? "No contact"} · Joined {formatter.format(user.createdAt)}</span>
-                  </td>
-                  <td>{user.roles.map(({ role }) => role.name).join(", ") || "No role"}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{user.roles.map(({ role }) => role.name).join(", ") || "No role"}</TableCell>
+                  <TableCell>
                     <div className="table-status-stack">
                       {user.email ? <StatusBadge tone={user.emailVerifiedAt ? "success" : "warning"}>Email {user.emailVerifiedAt ? "verified" : "pending"}</StatusBadge> : null}
                       {user.phone ? <StatusBadge tone={user.phoneVerifiedAt ? "success" : "warning"}>Phone {user.phoneVerifiedAt ? "verified" : "pending"}</StatusBadge> : null}
                     </div>
-                  </td>
-                  <td><strong>{user.sessions.length}</strong><span>active</span></td>
-                  <td><StatusBadge tone={user.status === "ACTIVE" ? "success" : "danger"}>{user.status}</StatusBadge></td>
-                  <td>
+                  </TableCell>
+                  <TableCell><strong>{user.sessions.length}</strong><span>active</span></TableCell>
+                  <TableCell><StatusBadge tone={user.status === "ACTIVE" ? "success" : "danger"}>{user.status}</StatusBadge></TableCell>
+                  <TableCell>
                     <div className="table-action-stack">
                       <form action={`/api/super-admin/users/${user.id}/status`} method="post">
                         <input name="status" type="hidden" value={user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} />
@@ -249,14 +257,14 @@ export default async function SuperAdminSecurityPage({
                         <button className="ui-button ui-button-secondary" disabled={user.sessions.length === 0} type="submit">Force logout</button>
                       </form>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {users.length === 0 ? (
-                <tr><td colSpan={6}><span>No non-owner accounts have been created.</span></td></tr>
+                <TableRow className="hover:bg-transparent"><TableCell colSpan={6}><span>No non-owner accounts have been created.</span></TableCell></TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

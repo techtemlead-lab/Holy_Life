@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -58,20 +66,20 @@ export default async function SuperAdminHealthcareDepartmentPage() {
 
       <SectionCard className="department-data-card" title="Medical departments" description={`${departments.length} configured departments`} action={<ButtonLink href="/admin/healthcare/departments" variant="quiet">Manage departments</ButtonLink>}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Department</th><th>Doctors</th><th>Appointments</th><th>Status</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Department</TableHead><TableHead>Doctors</TableHead><TableHead>Appointments</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+            <TableBody>
               {departments.map((department) => (
-                <tr key={department.id}>
-                  <td><strong>{department.name}</strong>{department.nameBn ? <span>{department.nameBn}</span> : null}</td>
-                  <td>{department._count.doctors}</td>
-                  <td>{department._count.appointments}</td>
-                  <td><StatusBadge tone={department.isActive ? "success" : "neutral"}>{department.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></td>
-                </tr>
+                <TableRow key={department.id}>
+                  <TableCell><strong>{department.name}</strong>{department.nameBn ? <span>{department.nameBn}</span> : null}</TableCell>
+                  <TableCell className="tabular-nums">{department._count.doctors}</TableCell>
+                  <TableCell className="tabular-nums">{department._count.appointments}</TableCell>
+                  <TableCell><StatusBadge tone={department.isActive ? "success" : "neutral"}>{department.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></TableCell>
+                </TableRow>
               ))}
-              {!departments.length ? <tr><td colSpan={4}>No medical departments have been created yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!departments.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={4}>No medical departments have been created yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { WebsitePageStatusBadge } from "@/components/cms/page-status";
 import { requireWebsitePermission } from "@/lib/cms/admin";
 import { db } from "@/lib/db";
@@ -32,22 +40,22 @@ export default async function WebsiteCmsPage({ searchParams }: { searchParams: P
       </div>
       <SectionCard title="Website pages" description="System pages can be edited and published but remain protected from archive. Custom pages support draft, publish, archive, and revision restore.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Page</th><th>Status</th><th>Content</th><th>Navigation</th><th>Updated</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Page</TableHead><TableHead>Status</TableHead><TableHead>Content</TableHead><TableHead>Navigation</TableHead><TableHead>Updated</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>
               {pages.map((page) => (
-                <tr key={page.id}>
-                  <td><strong>{page.title}</strong><span>/{page.slug === "home" ? "" : page.slug}{page.isSystem ? " · system" : " · custom"}</span></td>
-                  <td><WebsitePageStatusBadge status={page.status} /></td>
-                  <td><strong>{page._count.sections} sections</strong><span>{page._count.revisions} revisions · v{page.version}</span></td>
-                  <td><strong>{page.showInHeader ? "Header" : "—"}</strong><span>{page.showInFooter ? "Footer" : "Not in footer"}</span></td>
-                  <td><strong>{page.updatedAt.toLocaleDateString("en-GB")}</strong><span>{page.updatedBy?.name ?? "System"}</span></td>
-                  <td><ButtonLink href={`/admin/website/pages/${page.id}`} variant="secondary">Edit page</ButtonLink></td>
-                </tr>
+                <TableRow key={page.id}>
+                  <TableCell><strong>{page.title}</strong><span>/{page.slug === "home" ? "" : page.slug}{page.isSystem ? " · system" : " · custom"}</span></TableCell>
+                  <TableCell><WebsitePageStatusBadge status={page.status} /></TableCell>
+                  <TableCell><strong>{page._count.sections} sections</strong><span>{page._count.revisions} revisions · v{page.version}</span></TableCell>
+                  <TableCell><strong>{page.showInHeader ? "Header" : "—"}</strong><span>{page.showInFooter ? "Footer" : "Not in footer"}</span></TableCell>
+                  <TableCell><strong>{page.updatedAt.toLocaleDateString("en-GB")}</strong><span>{page.updatedBy?.name ?? "System"}</span></TableCell>
+                  <TableCell><ButtonLink href={`/admin/website/pages/${page.id}`} variant="secondary">Edit page</ButtonLink></TableCell>
+                </TableRow>
               ))}
-              {pages.length === 0 ? <tr><td colSpan={6}>No CMS pages are available yet. Create or publish the required public pages before launch.</td></tr> : null}
-            </tbody>
-          </table>
+              {pages.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={6}>No CMS pages are available yet. Create or publish the required public pages before launch.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </>

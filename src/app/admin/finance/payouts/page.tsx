@@ -3,6 +3,14 @@ import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -93,36 +101,36 @@ export default async function DoctorPayoutsPage({
         title="Doctor-wise commission rules & wallet ledger"
         description="Set the clinic/platform share per doctor (% percentage or fixed BDT per paid visit). Remaining share goes to the doctor's wallet."
       >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground">
-                <th className="py-2.5 pr-3">Doctor</th>
-                <th className="px-2 py-2.5">Visits</th>
-                <th className="px-2 py-2.5">Collected</th>
-                <th className="px-2 py-2.5">Clinic Share</th>
-                <th className="px-2 py-2.5">Doctor Earning</th>
-                <th className="px-2 py-2.5">Withdrawn</th>
-                <th className="px-2 py-2.5">Pending Wallet</th>
-                <th className="py-2.5 pl-3">Commission Rule (Clinic Share)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70">
+        <div className="data-table-wrap">
+          <Table className="data-table min-w-[980px] text-xs">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="py-2.5 pr-3">Doctor</TableHead>
+                <TableHead className="px-2 py-2.5">Visits</TableHead>
+                <TableHead className="px-2 py-2.5">Collected</TableHead>
+                <TableHead className="px-2 py-2.5">Clinic Share</TableHead>
+                <TableHead className="px-2 py-2.5">Doctor Earning</TableHead>
+                <TableHead className="px-2 py-2.5">Withdrawn</TableHead>
+                <TableHead className="px-2 py-2.5">Pending Wallet</TableHead>
+                <TableHead className="py-2.5 pl-3">Commission Rule (Clinic Share)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {ledger.map((row) => (
-                <tr key={row.doctorId}>
-                  <td className="py-3 pr-3">
+                <TableRow key={row.doctorId}>
+                  <TableCell className="py-3 pr-3">
                     <Link className="font-semibold text-teal-700 hover:underline" href={`/admin/healthcare/finance?doctorId=${row.doctorId}`}>
                       {row.doctorName}
                     </Link>
                     <span className="block text-[11px] text-muted-foreground">{row.departmentName}</span>
-                  </td>
-                  <td className="px-2 py-3 tabular-nums">{row.appointmentCount}</td>
-                  <td className="px-2 py-3 tabular-nums font-medium">{formatMoney(row.collectedAmount)}</td>
-                  <td className="px-2 py-3 tabular-nums text-teal-700">{formatMoney(row.clinicCommission)}</td>
-                  <td className="px-2 py-3 tabular-nums font-semibold">{formatMoney(row.doctorEarning)}</td>
-                  <td className="px-2 py-3 tabular-nums text-emerald-700">{formatMoney(row.withdrawnAmount)}</td>
-                  <td className="px-2 py-3 tabular-nums font-bold text-amber-700">{formatMoney(row.pendingBalance)}</td>
-                  <td className="py-2 pl-3">
+                  </TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums">{row.appointmentCount}</TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums font-medium">{formatMoney(row.collectedAmount)}</TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums text-teal-700">{formatMoney(row.clinicCommission)}</TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums font-semibold">{formatMoney(row.doctorEarning)}</TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums text-emerald-700">{formatMoney(row.withdrawnAmount)}</TableCell>
+                  <TableCell className="px-2 py-3 tabular-nums font-bold text-amber-700">{formatMoney(row.pendingBalance)}</TableCell>
+                  <TableCell className="py-2 pl-3">
                     {canCommission ? (
                       <form action="/api/admin/finance/commissions" className="flex flex-wrap items-center gap-1.5" method="post">
                         <input name="doctorId" type="hidden" value={row.doctorId} />
@@ -158,11 +166,11 @@ export default async function DoctorPayoutsPage({
                         {row.ruleType === "PERCENTAGE" ? `${row.clinicShareValue}%` : `BDT ${row.clinicShareValue}`}
                       </span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -233,35 +241,35 @@ export default async function DoctorPayoutsPage({
       {/* Payout History */}
       <SectionCard title="Payout & settlement history" description={`${payouts.length} payout record(s)`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Doctor</th>
-                <th>Method &amp; Account</th>
-                <th>Amount</th>
-                <th>Transfer / TrxID</th>
-                <th>Status</th>
-                <th>Update</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Code</TableHead>
+                <TableHead>Doctor</TableHead>
+                <TableHead>Method &amp; Account</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Transfer / TrxID</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Update</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {payouts.map((p) => (
-                <tr key={p.id}>
-                  <td><strong>{p.code}</strong><span>{p.createdAt.toLocaleDateString("en-BD")}</span></td>
-                  <td><strong>{p.doctor.name}</strong><span>{p.doctor.code}</span></td>
-                  <td><strong>{p.method}</strong><span>{p.accountDetails}</span></td>
-                  <td className="tabular-nums font-semibold">{formatMoney(p.amount, p.currency)}</td>
-                  <td>
+                <TableRow key={p.id}>
+                  <TableCell><strong>{p.code}</strong><span>{p.createdAt.toLocaleDateString("en-BD")}</span></TableCell>
+                  <TableCell><strong>{p.doctor.name}</strong><span>{p.doctor.code}</span></TableCell>
+                  <TableCell><strong>{p.method}</strong><span>{p.accountDetails}</span></TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(p.amount, p.currency)}</TableCell>
+                  <TableCell>
                     <strong>{p.transactionRef ?? "—"}</strong>
                     <span>{p.transferDate ? p.transferDate.toISOString().slice(0, 10) : "Pending date"}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={p.status === "PAID" ? "success" : p.status === "CANCELLED" ? "destructive" : "warning"}>
                       {p.status}
                     </Badge>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {canPayout && p.status !== "PAID" && p.status !== "CANCELLED" ? (
                       <form action="/api/admin/finance/payouts" className="flex flex-wrap items-center gap-1" method="post">
                         <input name="intent" type="hidden" value="status" />
@@ -277,18 +285,18 @@ export default async function DoctorPayoutsPage({
                     ) : (
                       <span className="text-[11px] text-muted-foreground">{p.processedBy?.name ?? "Locked"}</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!payouts.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={7}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={7}>
                     No doctor payouts recorded yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

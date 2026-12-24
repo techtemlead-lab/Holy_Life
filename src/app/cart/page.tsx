@@ -22,8 +22,8 @@ export default async function CartPage({
   if (!session) {
     return (
       <PublicShell>
-        <div className="public-container commerce-public-account-page">
-          <div className="dashboard-page commerce-dashboard-page">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="space-y-6">
             <PageHeader
               eyebrow={uiText(locale, "cart.eyebrow")}
               title={uiText(locale, "cart.title")}
@@ -65,7 +65,7 @@ export default async function CartPage({
 
   return (
     <PublicShell>
-      <div className="public-container commerce-public-account-page">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <CartView userId={session.user.id} error={query.error} success={query.success} />
       </div>
     </PublicShell>

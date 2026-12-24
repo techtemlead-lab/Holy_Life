@@ -5,6 +5,14 @@ import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ButtonLink, EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
@@ -61,44 +69,44 @@ export default async function DashboardPrescriptionsPage() {
         {prescriptions.length ? (
           <>
             <div className="data-table-wrap hidden md:block">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Prescription</th>
-                    <th>Diagnosis</th>
-                    <th>Visit</th>
-                    <th>Doctor</th>
-                    <th>Medicines</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="data-table">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Prescription</TableHead>
+                    <TableHead>Diagnosis</TableHead>
+                    <TableHead>Visit</TableHead>
+                    <TableHead>Doctor</TableHead>
+                    <TableHead>Medicines</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {prescriptions.map((prescription) => (
-                    <tr key={prescription.id}>
-                      <td>
+                    <TableRow key={prescription.id}>
+                      <TableCell>
                         <Link href={`/dashboard/healthcare/prescriptions/${prescription.id}`}>
                           <strong>{prescription.code}</strong>
                           <span>Version {prescription.version}</span>
                         </Link>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <span className="line-clamp-2 max-w-[200px] text-xs font-medium text-foreground">
                           {prescription.diagnosis?.trim() || "—"}
                         </span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <strong>{formatDisplayDate(prescription.appointment.appointmentDate)}</strong>
                         <span>{prescription.appointment.code}</span>
-                      </td>
-                      <td>{prescription.doctor.name}</td>
-                      <td>{prescription._count.items}</td>
-                      <td>
+                      </TableCell>
+                      <TableCell>{prescription.doctor.name}</TableCell>
+                      <TableCell className="tabular-nums">{prescription._count.items}</TableCell>
+                      <TableCell>
                         <StatusBadge tone={prescriptionStatusTone(prescription.status)}>
                           {prescriptionStatusLabel(prescription.status)}
                         </StatusBadge>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Link
                             className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 px-3 text-xs font-semibold")}
@@ -118,11 +126,11 @@ export default async function DashboardPrescriptionsPage() {
                             prescriptionId={prescription.id}
                           />
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
 
             <div className="grid gap-3 md:hidden">

@@ -6,6 +6,14 @@ import {
   SectionCard,
   StatusBadge,
 } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
@@ -149,16 +157,16 @@ export default async function Page({
         </ManagementSearch>
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr><th>Product / SKU</th><th>Price</th><th>On hand</th><th>Threshold</th><th>Adjust</th></tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent"><TableHead>Product / SKU</TableHead><TableHead>Price</TableHead><TableHead>On hand</TableHead><TableHead>Threshold</TableHead><TableHead>Adjust</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {variants.map((variant) => (
-                <tr key={variant.id}>
-                  <td><strong>{variant.product.name}</strong><span>{variant.name} · {variant.sku}</span></td>
-                  <td>{formatMoney(variant.price.toString())}</td>
-                  <td>
+                <TableRow key={variant.id}>
+                  <TableCell><strong>{variant.product.name}</strong><span>{variant.name} · {variant.sku}</span></TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(variant.price.toString())}</TableCell>
+                  <TableCell>
                     <StatusBadge
                       tone={
                         variant.stockOnHand <= 0
@@ -170,9 +178,9 @@ export default async function Page({
                     >
                       {variant.stockOnHand}
                     </StatusBadge>
-                  </td>
-                  <td>{variant.lowStockAt}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell className="tabular-nums">{variant.lowStockAt}</TableCell>
+                  <TableCell>
                     <form action="/api/admin/commerce/inventory" className="table-inline-form" method="post">
                       <input name="variantId" type="hidden" value={variant.id} />
                       <select name="type">
@@ -186,12 +194,12 @@ export default async function Page({
                       <input name="note" placeholder="Reason" />
                       <button className="ui-button ui-button-quiet" type="submit">Post</button>
                     </form>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-              {!variants.length ? <tr><td colSpan={5}>No inventory record matches this search.</td></tr> : null}
-            </tbody>
-          </table>
+              {!variants.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No inventory record matches this search.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

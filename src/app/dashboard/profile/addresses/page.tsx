@@ -74,7 +74,7 @@ function AddressFields({
           name="addressLine2"
         />
       </label>
-      <div className="form-grid form-grid-two unified-address-subgrid">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label>
           Area
           <input
@@ -109,7 +109,7 @@ function AddressFields({
           />
         </label>
       </div>
-      <label className="checkbox-row">
+      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
         <input
           defaultChecked={address?.isDefault ?? false}
           name="isDefault"
@@ -148,7 +148,7 @@ export default async function AddressBookPage({
     : addresses;
 
   return (
-    <div className="dashboard-page management-mode-stack member-page-stack">
+    <div className="space-y-6">
       <PageHeader
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard" },
@@ -166,14 +166,17 @@ export default async function AddressBookPage({
         <SectionCard title="Saved address data">
           <ManagementSearch action="/dashboard/profile/addresses" placeholder="Search name, phone or address" query={query.q ?? ""} resultLabel={`${shownAddresses.length} shown`} />
           {shownAddresses.length ? (
-            <div className="unified-address-list">
+            <div className="space-y-3">
               {shownAddresses.map((address) => (
-                <article key={address.id}>
-                  <div className="unified-address-summary">
-                    <span className="content-kicker">{address.label}</span>
-                    <h3>{address.recipientName}</h3>
-                    <p>{address.phone}</p>
-                    <address>
+                <article
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-secondary/20 p-4 sm:flex-row sm:items-start"
+                  key={address.id}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0d9488]">{address.label}</span>
+                    <h3 className="text-base font-bold text-foreground">{address.recipientName}</h3>
+                    <p className="text-xs font-medium text-muted-foreground">{address.phone}</p>
+                    <address className="not-italic text-sm leading-relaxed text-foreground/85">
                       {address.addressLine1}
                       {address.addressLine2 ? `, ${address.addressLine2}` : ""}
                       {address.area ? `, ${address.area}` : ""}, {address.city}
@@ -181,9 +184,15 @@ export default async function AddressBookPage({
                       {address.postalCode ? ` ${address.postalCode}` : ""}
                     </address>
                   </div>
-                  <div className="unified-address-actions">
+                  <div className="flex flex-wrap items-center gap-2">
                     {address.isDefault ? <StatusBadge tone="success">Default</StatusBadge> : <form action={`/api/dashboard/addresses/${address.id}/default`} method="post"><button className="ui-button ui-button-secondary" type="submit">Set default</button></form>}
-                    <details className="unified-address-edit"><summary className="ui-button ui-button-quiet">Edit</summary><form action={`/api/dashboard/addresses/${address.id}`} className="unified-address-form" method="post"><AddressFields address={address} /><button className="ui-button ui-button-primary" type="submit">Update address</button></form></details>
+                    <details className="w-full sm:w-auto">
+                      <summary className="ui-button ui-button-quiet cursor-pointer list-none">Edit</summary>
+                      <form action={`/api/dashboard/addresses/${address.id}`} className="panel-form mt-3 space-y-3 rounded-xl border border-border bg-card p-4" method="post">
+                        <AddressFields address={address} />
+                        <button className="ui-button ui-button-primary" type="submit">Update address</button>
+                      </form>
+                    </details>
                     <form action={`/api/dashboard/addresses/${address.id}/delete`} method="post"><button className="ui-button ui-button-quiet" type="submit">Delete</button></form>
                   </div>
                 </article>
@@ -195,7 +204,7 @@ export default async function AddressBookPage({
         </SectionCard>
       ) : (
         <SectionCard title="Add address">
-          <form action="/api/dashboard/addresses" className="unified-address-form" method="post">
+          <form action="/api/dashboard/addresses" className="panel-form space-y-4" method="post">
             <AddressFields address={{ label: "Home", recipientName: session.user.name, phone: session.user.phone ?? "", addressLine1: "", addressLine2: null, area: null, city: "", district: null, postalCode: null, isDefault: addresses.length === 0 }} />
             <button className="ui-button ui-button-primary" type="submit">Save address</button>
           </form>

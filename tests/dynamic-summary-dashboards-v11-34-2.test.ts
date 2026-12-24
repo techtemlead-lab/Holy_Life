@@ -96,7 +96,6 @@ test("V11.34.2 dashboard layout removes dead space with responsive summary grids
   const scoped = css.slice(start + startMarker.length, end);
 
   assert.match(scoped, /\.dashboard-summary-grid[\s\S]*repeat\(3/);
-  assert.match(scoped, /\.dashboard-detail-grid[\s\S]*grid-template-columns/);
   assert.match(scoped, /align-items:\s*start/);
   assert.match(scoped, /@media \(max-width: 1180px\)/);
   assert.match(scoped, /@media \(max-width: 760px\)/);

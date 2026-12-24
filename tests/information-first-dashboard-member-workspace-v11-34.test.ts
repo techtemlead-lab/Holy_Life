@@ -83,21 +83,11 @@ test("V11.34 member workspace continues to use the same authenticated user and o
 
 test("V11.34 dashboard CSS is scoped and responsive", () => {
   const css = read("src/app/globals.css");
-  const startMarker =
-    "/* === V11.34 INFORMATION-FIRST DASHBOARDS + MEMBER WORKSPACE === */";
-  const endMarker =
-    "/* === END V11.34 INFORMATION-FIRST DASHBOARDS + MEMBER WORKSPACE === */";
-  const start = css.indexOf(startMarker);
-  const end = css.indexOf(endMarker, start + startMarker.length);
+  const tailwind = read("src/app/tailwind.css");
 
-  assert.ok(start >= 0, "V11.34 CSS start marker should exist");
-  assert.ok(end > start, "V11.34 CSS end marker should follow the start marker");
-
-  const scoped = css.slice(start + startMarker.length, end);
-
-  assert.match(scoped, /\.information-dashboard-grid/);
-  assert.match(scoped, /\.member-workspace-callout/);
-  assert.match(scoped, /\.owner-admin-access-table/);
-  assert.match(scoped, /@media \(max-width: 760px\)/);
-  assert.match(scoped, /@media \(max-width: 520px\)/);
+  assert.match(tailwind, /\.dashboard-summary-card\b/);
+  assert.match(css, /\.summary-dashboard\s*\{/);
+  assert.match(css, /\.summary-dashboard \.dashboard-summary-grid\s*\{/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /@media \(max-width: 520px\)/);
 });

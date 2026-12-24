@@ -21,6 +21,14 @@ import {
 } from "lucide-react";
 import { MessagingProviderPanel } from "@/components/super-admin/messaging-provider-panel";
 import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { RuntimeCacheStats } from "@/lib/cache/runtime-cache";
 import type { WebsiteBranding } from "@/lib/cms/types";
@@ -1074,43 +1082,43 @@ export function SuperAdminSettingsWorkspace({
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-xs">
-                <thead className="border-b border-border bg-muted/35 text-[11px] uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-5 py-3 font-semibold">Timestamp (Dhaka)</th>
-                    <th className="px-5 py-3 font-semibold">Actor</th>
-                    <th className="px-5 py-3 font-semibold">Target</th>
-                    <th className="px-5 py-3 font-semibold">Summary</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+            <div className="data-table-wrap border-0 rounded-none shadow-none">
+              <Table className="data-table min-w-[600px] text-xs">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-5 py-3">Timestamp (Dhaka)</TableHead>
+                    <TableHead className="px-5 py-3">Actor</TableHead>
+                    <TableHead className="px-5 py-3">Target</TableHead>
+                    <TableHead className="px-5 py-3">Summary</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {auditLogs.map((log) => (
-                    <tr className="hover:bg-muted/20" key={log.id}>
-                      <td className="whitespace-nowrap px-5 py-3 font-mono text-[11px] text-muted-foreground">
+                    <TableRow key={log.id}>
+                      <TableCell className="whitespace-nowrap px-5 py-3 font-mono text-[11px] text-muted-foreground">
                         {log.createdAtLabel}
-                      </td>
-                      <td className="px-5 py-3 font-semibold text-foreground">{log.actorName}</td>
-                      <td className="px-5 py-3">
+                      </TableCell>
+                      <TableCell className="px-5 py-3 font-semibold text-foreground">{log.actorName}</TableCell>
+                      <TableCell className="px-5 py-3">
                         <Badge className="font-mono text-[10px]" variant="outline">
                           {log.targetType}
                         </Badge>
-                      </td>
-                      <td className="px-5 py-3 text-muted-foreground">{log.summary}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="px-5 py-3 text-muted-foreground">{log.summary}</TableCell>
+                    </TableRow>
                   ))}
                   {auditLogs.length === 0 ? (
-                    <tr>
-                      <td
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell
                         className="px-5 py-8 text-center text-muted-foreground"
                         colSpan={4}
                       >
                         No settings changes recorded yet.
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ) : null}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

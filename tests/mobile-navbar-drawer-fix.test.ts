@@ -28,11 +28,16 @@ test("panel mobile sidebar protects against ghost-click auto-hide, preserves sti
 });
 
 test("mobile drawer and sidebar CSS use elevated z-index, solid surface, and safe cart badge positioning", () => {
-  const css = read("src/app/globals.css");
-  assert.match(css, /\.public-mobile-backdrop\s*\{[^}]*z-index:\s*110\s*!important/);
-  assert.match(css, /\.public-mobile-drawer\s*\{[^}]*z-index:\s*120\s*!important/);
-  assert.match(css, /\.panel-app\.is-compact \.panel-sidebar\.is-mobile-open/);
-  assert.match(css, /\.public-header-v20 \.public-cart-count\s*\{[^}]*position:\s*absolute/);
+  const menu = read("src/components/layout/public-mobile-menu.tsx");
+  const sidebar = read("src/components/ui/sidebar.tsx");
+  const shell = read("src/components/layout/public-shell.tsx");
+  assert.match(menu, /z-\[100\]/);
+  assert.match(menu, /z-\[110\]/);
+  assert.match(menu, /bg-card/);
+  assert.match(sidebar, /z-50/);
+  assert.match(sidebar, /mobileOpen \? "translate-x-0" : "-translate-x-full"/);
+  assert.match(shell, /relative inline-flex size-9/);
+  assert.match(shell, /absolute -right-1\.5 -top-1\.5/);
 });
 
 test("shop and courses pages move filters into a safe mobile drawer while preserving desktop sidebar", () => {

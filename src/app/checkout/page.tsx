@@ -41,8 +41,8 @@ export default async function CheckoutPage({
   if (!hasVerifiedContact(session.user)) {
     return (
       <PublicShell>
-        <div className="public-container commerce-public-account-page">
-          <div className="dashboard-page commerce-dashboard-page">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="space-y-6">
             <PageHeader
               title={uiText(locale, "checkout.verifyTitle")}
               description={uiText(locale, "checkout.verifyDescription")}
@@ -89,8 +89,8 @@ export default async function CheckoutPage({
   if (items.length === 0) {
     return (
       <PublicShell>
-        <div className="public-container commerce-public-account-page commerce-checkout-page">
-          <div className="dashboard-page commerce-dashboard-page">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="space-y-6">
             <PageHeader
               eyebrow={uiText(locale, "checkout.eyebrow")}
               title={uiText(locale, "checkout.title")}
@@ -101,8 +101,8 @@ export default async function CheckoutPage({
                 </Link>
               }
             />
-            {query.error ? <div className="form-alert error commerce-checkout-alert">{query.error}</div> : null}
-            <SectionCard className="commerce-checkout-card" title={uiText(locale, "cart.section")}>
+            {query.error ? <div className="form-alert error">{query.error}</div> : null}
+            <SectionCard title={uiText(locale, "cart.section")}>
               <EmptyState
                 icon="cart"
                 title={uiText(locale, "cart.emptyTitle")}
@@ -158,8 +158,8 @@ export default async function CheckoutPage({
 
   return (
     <PublicShell>
-      <div className="public-container commerce-public-account-page commerce-checkout-page checkout-v2">
-        <div className="dashboard-page commerce-dashboard-page space-y-5">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="space-y-5">
           {/* Top Breadcrumb + Progress Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 shadow-xs">
             <div className="space-y-1">
@@ -202,7 +202,7 @@ export default async function CheckoutPage({
           </div>
 
           {query.error ? (
-            <div className="form-alert error commerce-checkout-alert">{query.error}</div>
+            <div className="form-alert error">{query.error}</div>
           ) : null}
 
           <CheckoutLiveProvider
@@ -211,22 +211,27 @@ export default async function CheckoutPage({
             subtotal={subtotal}
             taxTotal={taxTotal}
           >
-            <div className="commerce-checkout-layout commerce-checkout-layout-polished checkout-v2-grid">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="min-w-0">
                 <form
                   action="/api/commerce/checkout"
-                  className="panel-form commerce-checkout-form space-y-5"
+                  className="panel-form space-y-5"
                   method="post"
                 >
                   <input name="checkoutKey" type="hidden" value={generateCheckoutKey(session.user.id)} />
 
                   {/* Step 01: Contact & Shipping Address */}
-                  <section className="checkout-card commerce-checkout-section">
-                    <div className="commerce-checkout-section-heading">
-                      <span aria-hidden="true">01</span>
+                  <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:p-6">
+                    <div className="mb-4 flex items-start gap-3">
+                      <span
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 font-mono text-xs font-bold text-[#0e5849] dark:bg-emerald-950/60 dark:text-emerald-300"
+                        aria-hidden="true"
+                      >
+                        01
+                      </span>
                       <div>
-                        <h3>{uiText(locale, "checkout.contactTitle")}</h3>
-                        <p>{uiText(locale, "checkout.contactDescription")}</p>
+                        <h3 className="text-base font-bold text-foreground">{uiText(locale, "checkout.contactTitle")}</h3>
+                        <p className="text-xs text-muted-foreground">{uiText(locale, "checkout.contactDescription")}</p>
                       </div>
                     </div>
 
@@ -253,12 +258,17 @@ export default async function CheckoutPage({
                   </section>
 
                   {/* Step 02: Delivery Options & Coupon */}
-                  <section className="checkout-card commerce-checkout-section">
-                    <div className="commerce-checkout-section-heading">
-                      <span aria-hidden="true">02</span>
+                  <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:p-6">
+                    <div className="mb-4 flex items-start gap-3">
+                      <span
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 font-mono text-xs font-bold text-[#0e5849] dark:bg-emerald-950/60 dark:text-emerald-300"
+                        aria-hidden="true"
+                      >
+                        02
+                      </span>
                       <div>
-                        <h3>{uiText(locale, "checkout.deliveryTitle")}</h3>
-                        <p>{uiText(locale, "checkout.deliveryDescription")}</p>
+                        <h3 className="text-base font-bold text-foreground">{uiText(locale, "checkout.deliveryTitle")}</h3>
+                        <p className="text-xs text-muted-foreground">{uiText(locale, "checkout.deliveryDescription")}</p>
                       </div>
                     </div>
 
@@ -270,12 +280,17 @@ export default async function CheckoutPage({
                   </section>
 
                   {/* Step 03: Payment Method & Active Gateways */}
-                  <section className="checkout-card commerce-checkout-section">
-                    <div className="commerce-checkout-section-heading">
-                      <span aria-hidden="true">03</span>
+                  <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:p-6">
+                    <div className="mb-4 flex items-start gap-3">
+                      <span
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 font-mono text-xs font-bold text-[#0e5849] dark:bg-emerald-950/60 dark:text-emerald-300"
+                        aria-hidden="true"
+                      >
+                        03
+                      </span>
                       <div>
-                        <h3>{uiText(locale, "checkout.paymentTitle")}</h3>
-                        <p>{uiText(locale, "checkout.paymentDescription")}</p>
+                        <h3 className="text-base font-bold text-foreground">{uiText(locale, "checkout.paymentTitle")}</h3>
+                        <p className="text-xs text-muted-foreground">{uiText(locale, "checkout.paymentDescription")}</p>
                       </div>
                     </div>
 
@@ -295,8 +310,8 @@ export default async function CheckoutPage({
                   </section>
 
                   {/* Order Note */}
-                  <section className="checkout-card commerce-checkout-section commerce-checkout-note-section">
-                    <label className="commerce-checkout-note-label block">
+                  <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:p-6">
+                    <label className="block">
                       <span className="mb-1.5 block text-xs font-semibold text-foreground">
                         {uiText(locale, "checkout.orderNote")}
                       </span>
@@ -309,7 +324,7 @@ export default async function CheckoutPage({
                   </section>
 
                   {/* Submit Bar */}
-                  <div className="checkout-card flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-2xs sm:flex-row sm:items-center sm:p-6">
                     <div className="space-y-1 text-xs text-muted-foreground">
                       {!canUseOnlineGateway ? <p>{uiText(locale, "checkout.gatewayNote")}</p> : null}
                       <span className="flex items-center gap-1.5">
@@ -327,8 +342,8 @@ export default async function CheckoutPage({
               </div>
 
               {/* Sticky Order Summary Sidebar */}
-              <aside className="commerce-order-summary commerce-checkout-summary checkout-v2-summary">
-                <div className="checkout-summary-header">
+              <aside className="space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-sm lg:sticky lg:top-24 sm:p-6">
+                <div className="flex items-start justify-between gap-2 border-b border-border/70 pb-3.5">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                       {uiText(locale, "checkout.eyebrow")}
@@ -343,7 +358,7 @@ export default async function CheckoutPage({
                   </span>
                 </div>
 
-                <div className="checkout-summary-products commerce-checkout-summary-products pr-1">
+                <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
                   {items.map((item) => {
                     const productName = localizedText(
                       locale,
@@ -393,7 +408,7 @@ export default async function CheckoutPage({
                   })}
                 </div>
 
-                <div className="checkout-summary-counts text-xs">
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
                   <div className="rounded-xl border border-border/70 bg-secondary/30 px-3 py-2">
                     <span className="block text-[10px] font-medium text-muted-foreground">
                       {uiText(locale, "checkout.units")}
@@ -420,7 +435,7 @@ export default async function CheckoutPage({
                   totalLabel="Total payable"
                 />
 
-                <div className="checkout-summary-note text-[11px] text-muted-foreground">
+                <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-secondary/35 p-3 text-[11px] text-muted-foreground">
                   <Truck className="mt-0.5 size-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
                   <p>{uiText(locale, "checkout.finalNote")}</p>
                 </div>

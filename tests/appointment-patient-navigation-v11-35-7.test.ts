@@ -25,7 +25,7 @@ test("V11.35.7 adds explicit Open actions to all Patient management directories"
   assert.match(patientList, /<TableHead className="text-right">Action<\/TableHead>/);
   assert.match(patientList, />\s*Open\s*<\/Link>/);
   for (const source of [visitHistory, healthRecords]) {
-    assert.match(source, /<th>Action<\/th>/);
+    assert.match(source, /<(?:th|TableHead)>Action<\/(?:th|TableHead)>/);
     assert.match(source, />\s*Open\s*<\/Link>/);
   }
 

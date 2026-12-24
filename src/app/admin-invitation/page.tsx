@@ -18,13 +18,13 @@ export default async function AdminInvitationPage({ searchParams }: { searchPara
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
       {!valid ? <AuthAlert type="error">{uiText(locale, "auth.invitationInvalid")}</AuthAlert> : (
-        <AuthRedirectForm action="/api/admin-invitation/accept" className="auth-form">
+        <AuthRedirectForm action="/api/admin-invitation/accept" className="space-y-4">
           <input name="token" type="hidden" value={token} />
-          <div className="auth-alert auth-alert-info"><strong>{invitation?.email}</strong><br />{uiText(locale, "auth.roles")}: {invitation?.roles.map(({ role, dataScope }) => `${role.name} (${dataScope})`).join(", ")}</div>
+          <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/35 dark:text-sky-100"><strong>{invitation?.email}</strong><br />{uiText(locale, "auth.roles")}: {invitation?.roles.map(({ role, dataScope }) => `${role.name} (${dataScope})`).join(", ")}</div>
           <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.newPassword")} name="password" />
           <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.confirmNewPassword")} name="confirmPassword" />
           <PasswordRequirements />
-          <button className="ui-button ui-button-primary auth-submit" type="submit">{uiText(locale, "auth.acceptInvitation")}</button>
+          <button className="ui-button ui-button-primary h-11 w-full rounded-xl text-sm" type="submit">{uiText(locale, "auth.acceptInvitation")}</button>
         </AuthRedirectForm>
       )}
     </AuthShell>

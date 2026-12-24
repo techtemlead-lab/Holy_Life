@@ -335,7 +335,7 @@ export default async function ProductPage({
 
                   <Separator className="bg-[#ECE8DE] dark:bg-slate-800" />
 
-                  <div className="commerce-purchase-panel space-y-5">
+                  <div className="space-y-5">
                     {query.error ? (
                       <div
                         className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
@@ -349,7 +349,7 @@ export default async function ProductPage({
                     {query.success ? (
                       <div
                         aria-live="polite"
-                        className="commerce-product-feedback flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                         role="status"
                       >
                         <div className="flex items-center gap-2">
@@ -369,7 +369,7 @@ export default async function ProductPage({
 
                     <form
                       action="/api/commerce/cart/add"
-                      className="commerce-add-form commerce-add-form-polished space-y-5"
+                      className="space-y-5"
                       method="post"
                     >
                       <input name="returnSlug" type="hidden" value={product.slug} />
@@ -381,7 +381,7 @@ export default async function ProductPage({
                       />
 
                       <button
-                        className="commerce-add-cart-button inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold !text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
+                        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold !text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
                         disabled={!anyInStock}
                         style={{
                           color: "#ffffff",
@@ -398,7 +398,7 @@ export default async function ProductPage({
                       </button>
                     </form>
 
-                    <div className="commerce-purchase-support space-y-3 pt-1">
+                    <div className="space-y-3 pt-1">
                       <SaveButton
                         className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D7D2C5] bg-white px-4 text-xs font-semibold text-[#111A18] transition hover:border-[#0C2E28] hover:bg-[#F7F5EF] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         itemType="PRODUCT"
@@ -407,7 +407,7 @@ export default async function ProductPage({
                         saved={saved}
                       />
 
-                      <div className="commerce-trust-list commerce-trust-list-polished flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#5B6A65] dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#5B6A65] dark:text-slate-400">
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="size-3.5 text-[#0D9488]" />
                           {isBn ? "নিরাপদ অনলাইন পেমেন্ট" : "Protected online checkout"}

@@ -48,41 +48,52 @@ export async function AuthShell({
   }));
 
   return (
-    <main className="auth-page auth-shell-v2 bg-background text-foreground">
-      <div className="auth-grid">
-        <section className="auth-brand-panel">
-          <Link className="public-brand auth-brand" href="/">
-            <span className="auth-brand-mark" aria-hidden="true">
+    <main className="min-h-screen w-full bg-background text-foreground">
+      <div className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]">
+        <section className="flex flex-col justify-between gap-8 bg-gradient-to-br from-[#0e5849] via-[#0b4439] to-[#082d26] p-6 text-white sm:p-10 lg:p-12">
+          <Link className="inline-flex items-center gap-3 text-white no-underline" href="/">
+            <span
+              className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10"
+              aria-hidden="true"
+            >
               <HolyLifeMark size={42} src={branding.logoUrl} />
             </span>
-            <span className="auth-brand-wordmark">
-              <strong>{siteName}</strong>
-              <small>{isBn ? "ইন্টিগ্রেটেড হেলথ ও ওয়েলনেস" : branding.tagline || "Integrated Health & Wellness"}</small>
+            <span className="min-w-0 leading-tight">
+              <strong className="block text-lg font-bold tracking-tight text-white">{siteName}</strong>
+              <small className="block text-xs text-emerald-100/80">
+                {isBn ? "ইন্টিগ্রেটেড হেলথ ও ওয়েলনেস" : branding.tagline || "Integrated Health & Wellness"}
+              </small>
             </span>
           </Link>
 
-          <div className="auth-brand-copy">
+          <div className="max-w-xl space-y-6 py-4">
             <Badge
-              className="auth-eyebrow border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+              className="border-emerald-300/35 bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-100"
               variant="outline"
             >
               {pickLocalized(locale, siteContent.authShell.badge, uiText(locale, "auth.oneSecureAccount"))}
             </Badge>
-            <h1 className="tracking-tight text-white">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
               {pickLocalized(locale, siteContent.authShell.headline, uiText(locale, "auth.brandTitle"))}
             </h1>
 
-            <div className="auth-trust-grid">
+            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
               {highlights.map((item) => {
                 const ItemIcon = item.icon;
                 return (
-                  <div className="auth-trust-card" key={item.title}>
-                    <span className="auth-trust-icon" aria-hidden="true">
+                  <div
+                    className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"
+                    key={item.title}
+                  >
+                    <span
+                      className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-200"
+                      aria-hidden="true"
+                    >
                       <ItemIcon className="size-4" />
                     </span>
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>{item.subtitle}</small>
+                    <div className="min-w-0 leading-snug">
+                      <strong className="block text-sm font-semibold text-white">{item.title}</strong>
+                      <small className="mt-0.5 block text-xs text-emerald-100/80">{item.subtitle}</small>
                     </div>
                   </div>
                 );
@@ -90,44 +101,51 @@ export async function AuthShell({
             </div>
           </div>
 
-          <div className="auth-brand-footer">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-emerald-100/80">
             <span>{pickLocalized(locale, siteContent.authShell.footerTagline)}</span>
-            <span className="auth-brand-security">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-100">
               <ShieldCheck className="size-4 text-emerald-300" />
               {isBn ? "এনক্রিপ্টেড সেশন" : "Encrypted session"}
             </span>
           </div>
         </section>
 
-        <section className="auth-form-panel">
-          <div className="auth-form-topbar">
+        <section className="flex flex-col justify-between gap-6 p-6 sm:p-10 lg:p-12">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
-              className="auth-back-link text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               href="/"
             >
               <Icon name="arrow-left" size={16} />
               <span>{uiText(locale, "auth.backPublic")}</span>
             </Link>
-            <div className="auth-preferences">
+            <div className="shrink-0">
               <PreferencesMenu locale={locale} placement="auth" themePreference={themePreference} />
             </div>
           </div>
 
-          <div className="auth-form-center">
-            <Card className="auth-card border-border bg-card shadow-sm">
-              <div className="auth-card-heading">
-                <span className="auth-card-kicker">{eyebrow}</span>
-                <h2 className="tracking-tight text-foreground">{title}</h2>
+          <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center">
+            <Card
+              className="space-y-5 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+              data-auth-card="true"
+            >
+              <div className="space-y-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">
+                  {eyebrow}
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground">{title}</h2>
                 <p className="sr-only">{description}</p>
               </div>
               {children}
               {footer ? (
-                <div className="auth-card-footer border-t border-border">{footer}</div>
+                <div className="border-t border-border pt-4 text-center text-xs leading-relaxed text-muted-foreground [&_a]:whitespace-nowrap [&_a]:font-semibold [&_a]:text-[#0e5849] hover:[&_a]:underline dark:[&_a]:text-emerald-400">
+                  {footer}
+                </div>
               ) : null}
             </Card>
           </div>
 
-          <p className="auth-legal-note">
+          <p className="text-center text-xs text-muted-foreground">
             {isBn
               ? `${siteName} · সুরক্ষিত HttpOnly সেশন অথেনটিকেশন`
               : `${siteName} · Protected HttpOnly session authentication`}
@@ -148,7 +166,7 @@ export function AuthAlert({
   const variant = type === "error" ? "destructive" : type === "success" ? "success" : "info";
   return (
     <Alert
-      className={cn(`auth-alert auth-alert-${type}`)}
+      className={cn("rounded-xl px-4 py-3")}
       role={type === "error" ? "alert" : "status"}
       variant={variant}
     >
@@ -160,7 +178,7 @@ export function AuthAlert({
 export async function PasswordRequirements() {
   const { locale } = await getUiPreferences();
   return (
-    <p className="auth-field-help text-xs text-muted-foreground">
+    <p className="text-xs leading-relaxed text-muted-foreground">
       {uiText(locale, "auth.passwordRequirements")}
     </p>
   );

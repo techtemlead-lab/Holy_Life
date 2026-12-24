@@ -233,7 +233,7 @@ export default async function OurExpertisePage({
                   <h1 className="m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]">
                     {pickLocalized(locale, siteContent.pageHeaders.doctorsTitle, uiText(locale, "doctors.title"))}
                   </h1>
-                  <span className="information-first-stat inline-flex items-center gap-1 rounded-full border border-[#E3DFD4] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E3DFD4] bg-[#FAF9F5] px-2.5 py-0.5 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
                     <strong className="text-[#111A18] dark:text-white">
                       {formatCount(doctors.length)}
                     </strong>{" "}

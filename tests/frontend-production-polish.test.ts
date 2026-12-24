@@ -37,26 +37,24 @@ test("Bangla navigation and shared panel chrome are Bangla-first", () => {
 
 test("language stays separate while appearance is a one-click light-dark icon toggle", () => {
   const preferences = read("src/components/ui/preferences-menu.tsx");
-  const css = read("src/app/globals.css");
 
-  assert.match(preferences, /className="locale-switcher"/);
+  assert.match(preferences, /role="group"/);
   assert.match(preferences, />\s*BN\s*<\/button>/);
   assert.match(preferences, />\s*EN\s*<\/button>/);
-  assert.match(preferences, /className="theme-toggle-button"/);
+  assert.match(preferences, /aria-label=\{themeToggleLabel\}/);
   assert.match(preferences, /const nextTheme: "light" \| "dark"/);
-  assert.match(preferences, /className="theme-toggle-icon theme-toggle-icon-light"/);
-  assert.match(preferences, /className="theme-toggle-icon theme-toggle-icon-dark"/);
+  assert.match(preferences, /inline-flex dark:hidden/);
+  assert.match(preferences, /hidden dark:inline-flex/);
   assert.doesNotMatch(preferences, /theme-selector-menu/);
   assert.doesNotMatch(preferences, /\["light", "dark", "system"\]/);
-  assert.match(css, /\.theme-toggle-button/);
 });
 
 test("dark theme parity and doctor-card repair use semantic surfaces", () => {
-  const css = read("src/app/globals.css");
+  const tailwind = read("src/app/tailwind.css");
+  const preferences = read("src/components/ui/preferences-menu.tsx");
 
-  assert.match(css, /html\[data-theme="dark"\] \.public-site :is\(\.appointment-hero, \.commerce-hero, \.learning-hero\)/);
-  assert.match(css, /html\[data-theme="dark"\] \.locale-switcher/);
-  assert.match(css, /\.public-site \.doctor-card \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(tailwind, /html\[data-theme="dark"\]/);
+  assert.match(preferences, /dark:hidden/);
 });
 
 test("home removes only its final CMS CTA", () => {

@@ -27,8 +27,8 @@ export default async function DynamicWebsitePage({ params }: { params: Promise<{
   const isBn = locale === "bn";
   const founderHighlight =
     slug === "about" ? (
-      <section className="public-section">
-        <div className="public-container">
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-6 overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-card to-teal-50/40 p-6 shadow-sm sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] dark:border-emerald-900 dark:from-emerald-950/35 dark:via-card dark:to-background">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-2xl font-bold text-white shadow-sm">
               KA

@@ -4,6 +4,14 @@ import { Download, FileText, ReceiptText, Send, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission, isDoctorUser } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -261,35 +269,35 @@ export default async function DoctorFinanceWalletPage({
         </div>
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Appointment</th>
-                <th>Patient</th>
-                <th>Payment</th>
-                <th>Gross Fee</th>
-                <th>Clinic Share</th>
-                <th>My Earning</th>
-                <th>Receipt</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Appointment</TableHead>
+                <TableHead>Patient</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead>Gross Fee</TableHead>
+                <TableHead>Clinic Share</TableHead>
+                <TableHead>My Earning</TableHead>
+                <TableHead>Receipt</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {visibleTransactions.map((t) => (
-                <tr key={t.id}>
-                  <td>
+                <TableRow key={t.id}>
+                  <TableCell>
                     <strong className="font-mono">{t.code}</strong>
                     <span>{t.appointmentDate.toISOString().slice(0, 10)} · {t.consultationMode}</span>
-                  </td>
-                  <td><strong>{t.patientName}</strong><span>{t.patientPhone}</span></td>
-                  <td>
+                  </TableCell>
+                  <TableCell><strong>{t.patientName}</strong><span>{t.patientPhone}</span></TableCell>
+                  <TableCell>
                     <Badge variant={t.accountStatus === "PAID" ? "success" : t.accountStatus === "PARTIAL" ? "warning" : "outline"}>
                       {t.accountStatus}
                     </Badge>
-                  </td>
-                  <td className="tabular-nums">{formatMoney(t.grossAmount)}</td>
-                  <td className="tabular-nums text-muted-foreground">{formatMoney(t.clinicCommission)}</td>
-                  <td className="tabular-nums font-bold text-emerald-700">{formatMoney(t.doctorEarning)}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(t.grossAmount)}</TableCell>
+                  <TableCell className="tabular-nums text-muted-foreground">{formatMoney(t.clinicCommission)}</TableCell>
+                  <TableCell className="tabular-nums font-bold text-emerald-700">{formatMoney(t.doctorEarning)}</TableCell>
+                  <TableCell>
                     {t.accountId ? (
                       <div className="flex items-center gap-1.5">
                         <Link className="inline-flex h-7 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary" href={`/admin/finance/invoices/${t.accountId}`}>
@@ -302,51 +310,51 @@ export default async function DoctorFinanceWalletPage({
                     ) : (
                       <span className="text-[11px] text-muted-foreground">Auto on confirm</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!visibleTransactions.length ? (
-                <tr><td className="py-6 text-center text-muted-foreground" colSpan={7}>No consultations match this filter.</td></tr>
+                <TableRow className="hover:bg-transparent"><TableCell className="py-6 text-center text-muted-foreground" colSpan={7}>No consultations match this filter.</TableCell></TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
       {/* Payout History */}
       <SectionCard title="Payout & withdrawal history" description="Bank / MFS settlements and pending withdrawal requests.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Method &amp; Account</th>
-                <th>Amount</th>
-                <th>Transfer Date</th>
-                <th>Transaction ID</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Code</TableHead>
+                <TableHead>Method &amp; Account</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Transfer Date</TableHead>
+                <TableHead>Transaction ID</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {wallet.payouts.map((p) => (
-                <tr key={p.id}>
-                  <td className="font-mono font-semibold">{p.code}</td>
-                  <td><strong>{p.method}</strong><span>{p.accountDetails}</span></td>
-                  <td className="tabular-nums font-semibold">{formatMoney(p.amount, p.currency)}</td>
-                  <td>{p.transferDate ? p.transferDate.toISOString().slice(0, 10) : "Pending"}</td>
-                  <td className="font-mono text-xs">{p.transactionRef ?? "—"}</td>
-                  <td>
+                <TableRow key={p.id}>
+                  <TableCell className="font-mono font-semibold">{p.code}</TableCell>
+                  <TableCell><strong>{p.method}</strong><span>{p.accountDetails}</span></TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(p.amount, p.currency)}</TableCell>
+                  <TableCell>{p.transferDate ? p.transferDate.toISOString().slice(0, 10) : "Pending"}</TableCell>
+                  <TableCell className="font-mono text-xs">{p.transactionRef ?? "—"}</TableCell>
+                  <TableCell>
                     <Badge variant={p.status === "PAID" ? "success" : p.status === "CANCELLED" ? "destructive" : "warning"}>
                       {p.status}
                     </Badge>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!wallet.payouts.length ? (
-                <tr><td className="py-6 text-center text-muted-foreground" colSpan={6}>No payouts settled yet.</td></tr>
+                <TableRow className="hover:bg-transparent"><TableCell className="py-6 text-center text-muted-foreground" colSpan={6}>No payouts settled yet.</TableCell></TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

@@ -72,7 +72,10 @@ export function WorkspaceSearch({ navigation, locale }: { navigation: Navigation
   }, []);
 
   return (
-    <div className="topbar-search workspace-search" ref={rootRef}>
+    <div
+      className="relative hidden w-full max-w-[320px] items-center gap-2 rounded-lg border border-input bg-secondary/45 px-3 py-1.5 text-sm text-muted-foreground transition focus-within:border-ring focus-within:bg-card focus-within:ring-2 focus-within:ring-ring/20 sm:flex"
+      ref={rootRef}
+    >
       <Icon name="search" size={18} />
       <input
         aria-autocomplete="list"
@@ -80,6 +83,7 @@ export function WorkspaceSearch({ navigation, locale }: { navigation: Navigation
         aria-expanded={open && Boolean(query.trim())}
         aria-label={locale === "bn" ? "এই ওয়ার্কস্পেসে খুঁজুন" : "Search this workspace"}
         autoComplete="off"
+        className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
         onChange={(event) => {
           setQuery(event.target.value);
           setOpen(true);
@@ -90,19 +94,25 @@ export function WorkspaceSearch({ navigation, locale }: { navigation: Navigation
         role="combobox"
         value={query}
       />
-      <kbd>Ctrl K</kbd>
+      <kbd className="hidden shrink-0 rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground md:inline-block">
+        Ctrl K
+      </kbd>
 
       {open && query.trim() ? (
-        <div className="workspace-search-popover" id="workspace-search-results" role="listbox">
-          <div className="workspace-search-heading">
+        <div
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[290px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
+          id="workspace-search-results"
+          role="listbox"
+        >
+          <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             <strong>{locale === "bn" ? "ওয়ার্কস্পেস ফলাফল" : "Workspace results"}</strong>
             <span>{results.length}</span>
           </div>
           {results.length ? (
-            <div className="workspace-search-results">
+            <div className="max-h-72 divide-y divide-border/60 overflow-y-auto p-1.5">
               {results.map((item) => (
                 <Link
-                  className="workspace-search-result"
+                  className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-secondary"
                   href={item.href}
                   key={item.href}
                   onClick={() => {
@@ -111,16 +121,18 @@ export function WorkspaceSearch({ navigation, locale }: { navigation: Navigation
                   }}
                   role="option"
                 >
-                  <span className="workspace-search-result-icon"><Icon name="search" size={15} /></span>
-                  <span>
-                    <strong>{item.label}</strong>
-                    <small>{item.trail}</small>
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+                    <Icon name="search" size={15} />
+                  </span>
+                  <span className="min-w-0">
+                    <strong className="block text-xs font-semibold text-foreground">{item.label}</strong>
+                    <small className="block truncate text-[11px] text-muted-foreground">{item.trail}</small>
                   </span>
                 </Link>
               ))}
             </div>
           ) : (
-            <p className="workspace-search-empty">
+            <p className="px-4 py-6 text-center text-xs text-muted-foreground">
               {locale === "bn" ? "কোনো পেজ বা সেকশন পাওয়া যায়নি।" : "No matching page or section."}
             </p>
           )}

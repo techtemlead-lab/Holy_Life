@@ -15,6 +15,13 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 export type VitalTrendPoint = {
@@ -660,22 +667,22 @@ export function ProgressHistoryFilter({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3">Date &amp; time</th>
-                  <th className="px-4 py-3">Source</th>
-                  <th className="px-4 py-3">Weight / BMI</th>
-                  <th className="px-4 py-3">Blood pressure</th>
-                  <th className="px-4 py-3">Blood glucose</th>
-                  <th className="px-4 py-3">Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/70 bg-card">
+          <div className="data-table-wrap hidden md:block">
+            <Table className="data-table">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Date &amp; time</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Weight / BMI</TableHead>
+                  <TableHead>Blood pressure</TableHead>
+                  <TableHead>Blood glucose</TableHead>
+                  <TableHead>Note</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {visible.map((item) => item.desktopRow)}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           <div className="grid gap-3 md:hidden">{visible.map((item) => item.mobileCard)}</div>

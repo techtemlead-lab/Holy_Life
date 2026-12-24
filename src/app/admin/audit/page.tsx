@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireGlobalPermission } from "@/lib/auth/authorization";
 import { hasGlobalPermission } from "@/lib/auth/session";
 import { auditSummary, listAuditEvents, listAuthenticationEvents, securityOverview } from "@/lib/audit/queries";
@@ -120,22 +128,22 @@ export default async function AuditPage({
         description="Latest server-reported off-site backup, isolated restore test, and repository-integrity evidence."
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr><th>Control</th><th>Status</th><th>Finished</th><th>Release / snapshot</th><th>Summary</th></tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent"><TableHead>Control</TableHead><TableHead>Status</TableHead><TableHead>Finished</TableHead><TableHead>Release / snapshot</TableHead><TableHead>Summary</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {security.backupRuns.map(({ kind, run }) => (
-                <tr key={kind}>
-                  <td><strong>{operationLabel(kind)}</strong></td>
-                  <td>{run ? <StatusBadge tone={operationTone(run.status)}>{run.status}</StatusBadge> : <StatusBadge tone="warning">NO EVIDENCE</StatusBadge>}</td>
-                  <td>{run?.finishedAt ? run.finishedAt.toLocaleString("en-BD") : "—"}</td>
-                  <td><strong>{run?.release?.slice(0, 12) ?? "—"}</strong><span>{run?.snapshotId?.slice(0, 16) ?? ""}</span></td>
-                  <td>{run?.summary ?? "No operational run has been reported yet."}</td>
-                </tr>
+                <TableRow key={kind}>
+                  <TableCell><strong>{operationLabel(kind)}</strong></TableCell>
+                  <TableCell>{run ? <StatusBadge tone={operationTone(run.status)}>{run.status}</StatusBadge> : <StatusBadge tone="warning">NO EVIDENCE</StatusBadge>}</TableCell>
+                  <TableCell>{run?.finishedAt ? run.finishedAt.toLocaleString("en-BD") : "—"}</TableCell>
+                  <TableCell><strong>{run?.release?.slice(0, 12) ?? "—"}</strong><span>{run?.snapshotId?.slice(0, 16) ?? ""}</span></TableCell>
+                  <TableCell>{run?.summary ?? "No operational run has been reported yet."}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -144,46 +152,46 @@ export default async function AuditPage({
         description="Recent successful sign-ins, failed sign-ins, logouts, and lockout events. Login identifiers are stored only as keyed hashes."
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr><th>Time</th><th>Event</th><th>Actor</th><th>Surface</th><th>Source</th></tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent"><TableHead>Time</TableHead><TableHead>Event</TableHead><TableHead>Actor</TableHead><TableHead>Surface</TableHead><TableHead>Source</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {authenticationEvents.map((event) => (
-                <tr key={event.id}>
-                  <td><strong>{event.createdAt.toLocaleDateString("en-BD")}</strong><span>{event.createdAt.toLocaleTimeString("en-BD")}</span></td>
-                  <td><StatusBadge tone={eventTone(event.action)}>{event.action}</StatusBadge></td>
-                  <td><strong>{event.actor?.name ?? "Anonymous / unresolved"}</strong><span>{event.actor?.email ?? ""}</span></td>
-                  <td>{metadataText(event.metadata, "surface") ?? "—"}</td>
-                  <td><strong>{event.ipAddress ?? "—"}</strong><span>{event.userAgent ? event.userAgent.slice(0, 72) : ""}</span></td>
-                </tr>
+                <TableRow key={event.id}>
+                  <TableCell><strong>{event.createdAt.toLocaleDateString("en-BD")}</strong><span>{event.createdAt.toLocaleTimeString("en-BD")}</span></TableCell>
+                  <TableCell><StatusBadge tone={eventTone(event.action)}>{event.action}</StatusBadge></TableCell>
+                  <TableCell><strong>{event.actor?.name ?? "Anonymous / unresolved"}</strong><span>{event.actor?.email ?? ""}</span></TableCell>
+                  <TableCell>{metadataText(event.metadata, "surface") ?? "—"}</TableCell>
+                  <TableCell><strong>{event.ipAddress ?? "—"}</strong><span>{event.userAgent ? event.userAgent.slice(0, 72) : ""}</span></TableCell>
+                </TableRow>
               ))}
-              {!authenticationEvents.length ? <tr><td colSpan={5}>No authentication events have been recorded yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!authenticationEvents.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No authentication events have been recorded yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
       <SectionCard title="Recent audit events" description={`Showing up to 200 events. ${summary.total} matched the selected filters.`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr><th>Time</th><th>Action</th><th>Actor</th><th>Department</th><th>Target</th><th>Source</th></tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent"><TableHead>Time</TableHead><TableHead>Action</TableHead><TableHead>Actor</TableHead><TableHead>Department</TableHead><TableHead>Target</TableHead><TableHead>Source</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {events.map((event) => (
-                <tr key={event.id}>
-                  <td><strong>{event.createdAt.toLocaleDateString("en-BD")}</strong><span>{event.createdAt.toLocaleTimeString("en-BD")}</span></td>
-                  <td><StatusBadge tone={eventTone(event.action)}>{event.action}</StatusBadge></td>
-                  <td><strong>{event.actor?.name ?? "System / anonymous"}</strong><span>{event.actor?.email ?? ""}</span></td>
-                  <td>{event.department ?? "SYSTEM"}</td>
-                  <td><strong>{event.targetType}</strong><span>{event.targetId ?? "—"}</span></td>
-                  <td><strong>{event.ipAddress ?? "—"}</strong><span>{event.userAgent ? event.userAgent.slice(0, 72) : ""}</span></td>
-                </tr>
+                <TableRow key={event.id}>
+                  <TableCell><strong>{event.createdAt.toLocaleDateString("en-BD")}</strong><span>{event.createdAt.toLocaleTimeString("en-BD")}</span></TableCell>
+                  <TableCell><StatusBadge tone={eventTone(event.action)}>{event.action}</StatusBadge></TableCell>
+                  <TableCell><strong>{event.actor?.name ?? "System / anonymous"}</strong><span>{event.actor?.email ?? ""}</span></TableCell>
+                  <TableCell>{event.department ?? "SYSTEM"}</TableCell>
+                  <TableCell><strong>{event.targetType}</strong><span>{event.targetId ?? "—"}</span></TableCell>
+                  <TableCell><strong>{event.ipAddress ?? "—"}</strong><span>{event.userAgent ? event.userAgent.slice(0, 72) : ""}</span></TableCell>
+                </TableRow>
               ))}
-              {!events.length ? <tr><td colSpan={6}>No audit events matched the selected filters.</td></tr> : null}
-            </tbody>
-          </table>
+              {!events.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={6}>No audit events matched the selected filters.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

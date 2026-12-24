@@ -92,7 +92,7 @@ export default async function PublicProgramDetailPage({
     <PublicShell>
       {/* Top Breadcrumb + Hero */}
       <section className="border-b border-border bg-gradient-to-br from-emerald-50 via-background to-teal-50/40 dark:from-emerald-950/30 dark:via-background dark:to-background">
-        <div className="public-container py-10 md:py-14">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
           <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
             <Link className="hover:text-foreground" href="/">
               {isBn ? "হোম" : "Home"}

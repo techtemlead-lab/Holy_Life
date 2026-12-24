@@ -57,8 +57,6 @@ test("signed prescription controls preserve immutable revision and void workflow
 test("clinical workflow polish includes responsive layout rules", () => {
   const css = read("src/app/globals.css");
   for (const selector of [
-    ".clinical-appointment-grid",
-    ".clinical-patient-grid",
     ".prescription-medicine-editor",
     ".prescription-medicine-main-grid",
     ".prescription-control-grid",

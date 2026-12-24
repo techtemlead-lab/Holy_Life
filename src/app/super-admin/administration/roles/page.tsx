@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ButtonLink, ManagementModeTabs, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
@@ -27,10 +28,20 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
         <div className="role-card-grid">
           {roles.map((role) => (
             <article className="role-card" key={role.id}>
-              <header><div><strong>{role.name}</strong><code>{role.code}</code></div><StatusBadge tone={role.status === "ACTIVE" ? "success" : "neutral"}>{role.status}</StatusBadge></header>
-              <p>{role.description ?? "No description"}</p>
-              <div className="role-card-meta"><span>{role._count.permissions} permissions</span><span>{role._count.users} users</span><span>{role.defaultDataScope} scope</span></div>
-              <div className="role-card-actions">
+              <header className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <strong className="block truncate text-sm font-semibold text-foreground">{role.name}</strong>
+                  <code className="mt-0.5 inline-block rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{role.code}</code>
+                </div>
+                <StatusBadge tone={role.status === "ACTIVE" ? "success" : "neutral"}>{role.status}</StatusBadge>
+              </header>
+              <p className="text-xs leading-relaxed text-muted-foreground">{role.description ?? "No description"}</p>
+              <div className="role-card-meta flex flex-wrap items-center gap-1.5">
+                <Badge variant="secondary">{role._count.permissions} permissions</Badge>
+                <Badge variant="secondary">{role._count.users} users</Badge>
+                <Badge variant="outline">{role.defaultDataScope} scope</Badge>
+              </div>
+              <div className="role-card-actions flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
                 <ButtonLink href={`/super-admin/administration/roles/${role.id}`} variant="secondary">Edit matrix</ButtonLink>
                 <form action={`/api/super-admin/roles/${role.id}/clone`} method="post"><button className="ui-button ui-button-secondary" type="submit">Clone</button></form>
               </div>

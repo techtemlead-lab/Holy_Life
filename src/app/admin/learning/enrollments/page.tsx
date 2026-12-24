@@ -2,6 +2,14 @@ import Link from "next/link";
 import { BookOpen, Info, Mail, ShieldCheck, UserCheck, UserPlus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   ManagementModeTabs,
   ManagementSearch,
   MetricCard,
@@ -174,28 +182,28 @@ export default async function Page({
               description="These courses will automatically appear when the student registers or signs in with the matching email."
               title="Pending email enrollments"
             >
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    <tr>
-                      <th className="px-4 py-3">Email</th>
-                      <th className="px-4 py-3">Student name</th>
-                      <th className="px-4 py-3">Course</th>
-                      <th className="px-4 py-3">Access rule</th>
-                      <th className="px-4 py-3">Added by</th>
-                      <th className="px-4 py-3">Date</th>
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/70 bg-card">
+              <div className="data-table-wrap">
+                <Table className="data-table">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Email</TableHead>
+                      <TableHead>Student name</TableHead>
+                      <TableHead>Course</TableHead>
+                      <TableHead>Access rule</TableHead>
+                      <TableHead>Added by</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {pendingEnrollments.map((item) => {
                       const isPaid = Number(item.course.price) > 0;
                       return (
-                        <tr className="transition-colors hover:bg-secondary/25" key={item.id}>
-                          <td className="px-4 py-3 text-xs font-semibold text-foreground">{item.email}</td>
-                          <td className="px-4 py-3 text-xs text-muted-foreground">{item.studentName ?? "—"}</td>
-                          <td className="px-4 py-3 text-xs font-medium text-foreground">{item.course.title}</td>
-                          <td className="px-4 py-3">
+                        <TableRow key={item.id}>
+                          <TableCell className="text-xs font-semibold text-foreground">{item.email}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{item.studentName ?? "—"}</TableCell>
+                          <TableCell className="text-xs font-medium text-foreground">{item.course.title}</TableCell>
+                          <TableCell>
                             {item.approveWithoutPayment ? (
                               <div className="space-y-0.5">
                                 <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
@@ -208,34 +216,34 @@ export default async function Page({
                             ) : (
                               <StatusBadge tone="neutral">Free</StatusBadge>
                             )}
-                          </td>
-                          <td className="px-4 py-3 text-xs text-muted-foreground">{item.createdBy?.name ?? "Admin"}</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{item.createdBy?.name ?? "Admin"}</TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                             {item.createdAt.toLocaleDateString("en-GB", {
                               timeZone: "Asia/Dhaka",
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
                             })}
-                          </td>
-                          <td className="px-4 py-3 text-right">
+                          </TableCell>
+                          <TableCell className="text-right">
                             <form
                               action={`/api/admin/learning/enrollments/pending/${item.id}/cancel`}
                               method="post"
                             >
                               <button
-                                className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100"
+                                className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:!text-rose-300"
                                 type="submit"
                               >
                                 Cancel
                               </button>
                             </form>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </SectionCard>
           ) : null}
@@ -282,38 +290,38 @@ export default async function Page({
               </select>
             </ManagementSearch>
 
-            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3">Course</th>
-                    <th className="px-4 py-3">Progress</th>
-                    <th className="px-4 py-3">Payment</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Certificate</th>
-                    <th className="px-4 py-3">Access</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/70 bg-card">
+            <div className="data-table-wrap mt-4">
+              <Table className="data-table">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Student</TableHead>
+                    <TableHead>Course</TableHead>
+                    <TableHead>Progress</TableHead>
+                    <TableHead>Payment</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Certificate</TableHead>
+                    <TableHead>Access</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {enrollments.map((item) => {
                     const payment = paymentAccess.get(item.id);
                     return (
-                      <tr className="transition-colors hover:bg-secondary/25" key={item.id}>
-                        <td className="px-4 py-3">
+                      <TableRow key={item.id}>
+                        <TableCell>
                           <strong className="block text-xs font-semibold text-foreground">{item.user.name}</strong>
                           <span className="text-[11px] text-muted-foreground">{item.user.email ?? item.user.phone}</span>
-                        </td>
-                        <td className="px-4 py-3 text-xs font-medium text-foreground">{item.course.title}</td>
-                        <td className="min-w-[130px] px-4 py-3">
+                        </TableCell>
+                        <TableCell className="text-xs font-medium text-foreground">{item.course.title}</TableCell>
+                        <TableCell className="min-w-[130px]">
                           <div className="flex items-center gap-2">
                             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
                               <div className="h-full rounded-full bg-teal-600" style={{ width: `${Math.min(100, item.progressPercent)}%` }} />
                             </div>
                             <span className="text-[11px] font-semibold tabular-nums text-foreground">{item.progressPercent}%</span>
                           </div>
-                        </td>
-                        <td className="px-4 py-3">
+                        </TableCell>
+                        <TableCell>
                           {payment?.approvedBySuperAdmin ? (
                             <div className="space-y-1">
                               <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
@@ -335,13 +343,13 @@ export default async function Page({
                           ) : (
                             <StatusBadge tone="neutral">FREE</StatusBadge>
                           )}
-                        </td>
-                        <td className="px-4 py-3">
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge tone={item.status === "COMPLETED" ? "success" : item.status === "ACTIVE" ? "info" : "neutral"}>
                             {item.status}
                           </StatusBadge>
-                        </td>
-                        <td className="px-4 py-3 text-xs">
+                        </TableCell>
+                        <TableCell className="text-xs">
                           {item.certificate ? (
                             <span className="font-mono font-semibold text-foreground">{item.certificate.code}</span>
                           ) : item.status === "COMPLETED" ? (
@@ -354,27 +362,27 @@ export default async function Page({
                           ) : (
                             <span className="text-muted-foreground">—</span>
                           )}
-                        </td>
-                        <td className="px-4 py-3">
+                        </TableCell>
+                        <TableCell>
                           <div className="flex flex-col gap-2">
                             {item.status === "COMPLETED" ? (
                               <span className="text-[11px] text-muted-foreground">History locked</span>
                             ) : (
                               <form action={`/api/admin/learning/enrollments/${item.id}`} className="flex items-center gap-1.5" method="post">
-                                <select className="h-8 rounded-lg border border-border bg-card px-2 text-xs" defaultValue={item.status} name="status">
+                                <select className="h-8 rounded-lg border border-input bg-card px-2 text-xs text-foreground" defaultValue={item.status} name="status">
                                   <option value="ACTIVE">Active</option>
                                   <option value="SUSPENDED">Suspended</option>
                                   <option value="CANCELLED">Cancelled</option>
                                 </select>
-                                <button className="h-8 rounded-lg border border-border bg-secondary px-2.5 !text-xs !font-medium hover:bg-secondary/80" type="submit">
+                                <button className="h-8 rounded-lg border border-border bg-secondary px-2.5 !text-xs !font-medium text-foreground hover:bg-secondary/80" type="submit">
                                   Update
                                 </button>
                               </form>
                             )}
 
                             {isSuperAdmin && payment?.requiresPayment && !payment.allowed ? (
-                              <details className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2">
-                                <summary className="cursor-pointer list-none text-xs font-semibold text-emerald-900">
+                              <details className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                                <summary className="cursor-pointer list-none text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                                   Approve (Super Admin)
                                 </summary>
                                 <form
@@ -385,7 +393,7 @@ export default async function Page({
                                   <input name="action" type="hidden" value="approve" />
                                   <input name="returnTo" type="hidden" value="/admin/learning/enrollments" />
                                   <input
-                                    className="h-8 w-full min-w-[200px] rounded-md border border-border bg-white px-2.5 text-xs"
+                                    className="h-8 w-full min-w-[200px] rounded-md border border-input bg-card px-2.5 text-xs text-foreground"
                                     maxLength={300}
                                     name="reason"
                                     placeholder="Reason (e.g. Scholarship, VIP, Offline adjustment)"
@@ -409,7 +417,7 @@ export default async function Page({
                                 <input name="action" type="hidden" value="revoke" />
                                 <input name="returnTo" type="hidden" value="/admin/learning/enrollments" />
                                 <button
-                                  className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100"
+                                  className="inline-flex h-7 items-center rounded-md border border-rose-200 bg-rose-50 px-2.5 !text-[11px] !font-semibold !text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:!text-rose-300"
                                   type="submit"
                                 >
                                   Revoke approval
@@ -417,19 +425,19 @@ export default async function Page({
                               </form>
                             ) : null}
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
                   {!enrollments.length ? (
-                    <tr>
-                      <td className="px-4 py-8 text-center text-xs text-muted-foreground" colSpan={7}>
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={7}>
                         No enrollment matches this search.
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ) : null}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </SectionCard>
         </>
@@ -577,7 +585,7 @@ export default async function Page({
                       </span>
                     </div>
 
-                    <div className="space-y-3.5 rounded-xl border border-emerald-200/90 bg-emerald-50/45 p-4">
+                    <div className="space-y-3.5 rounded-xl border border-emerald-200/90 bg-emerald-50/45 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/25">
                       <label className="flex cursor-pointer items-start gap-3">
                         <input
                           className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-emerald-400 accent-emerald-800"
@@ -585,22 +593,22 @@ export default async function Page({
                           type="checkbox"
                         />
                         <div className="min-w-0">
-                          <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-950">
-                            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" />
+                          <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-950 dark:text-emerald-200">
+                            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                             <span>Approve without payment (Super Admin)</span>
                           </span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-emerald-900/80">
+                          <span className="mt-0.5 block text-xs leading-relaxed text-emerald-900/80 dark:text-emerald-200/80">
                             Unlock all paid lessons, quizzes, and certificates immediately without marking fake cash revenue. Shown as <strong>Approved by Super Admin</strong> in all reports.
                           </span>
                         </div>
                       </label>
 
                       <label className="block space-y-1.5 pl-7 text-xs">
-                        <span className="font-semibold text-emerald-950">
-                          Approval reason <span className="font-normal text-emerald-800/80">(shown in reports)</span>
+                        <span className="font-semibold text-emerald-950 dark:text-emerald-200">
+                          Approval reason <span className="font-normal text-emerald-800/80 dark:text-emerald-300/80">(shown in reports)</span>
                         </span>
                         <input
-                          className="h-10 w-full rounded-lg border border-emerald-200 bg-white px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                          className="h-10 w-full rounded-lg border border-emerald-200 bg-card px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 dark:border-emerald-900/60"
                           list="super-admin-approval-reasons"
                           maxLength={300}
                           name="reason"

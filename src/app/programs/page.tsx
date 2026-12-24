@@ -54,7 +54,7 @@ export default async function PublicProgramsPage() {
     <PublicShell>
       {/* Hero */}
       <section className="border-b border-border bg-gradient-to-br from-emerald-50 via-background to-teal-50/40 dark:from-emerald-950/30 dark:via-background dark:to-background">
-        <div className="public-container py-12 md:py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-100/80 px-3 py-1 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
               <Icon name="heart" size={14} />
@@ -90,8 +90,8 @@ export default async function PublicProgramsPage() {
       </section>
 
       {/* Programs Grid */}
-      <section className="public-section">
-        <div className="public-container space-y-8">
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto w-full max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-foreground">

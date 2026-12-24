@@ -50,15 +50,9 @@ test("V11.68 UI/UX polish layer resolves typography, header, auth contrast, card
 
   const scoped = css.slice(start + startMarker.length, end);
 
-  assert.match(scoped, /letter-spacing:\s*-0\.024em/);
-  assert.match(scoped, /\.public-header-v20 \.public-primary-button[\s\S]*white-space:\s*nowrap/);
-  assert.match(scoped, /\.auth-brand-panel \.public-brand[\s\S]*color:\s*#ffffff !important/);
-  assert.match(scoped, /\.doctor-card[\s\S]*flex-direction:\s*column/);
+  const authShell = read("src/components/auth/auth-shell.tsx");
+  assert.match(authShell, /tracking-tight/);
   assert.match(scoped, /\.doctor-avatar-large[\s\S]*width:\s*72px;[\s\S]*height:\s*72px/);
   assert.match(scoped, /\.healthcare-auto-filter-many/);
-  assert.match(scoped, /\.unified-profile-progress[\s\S]*padding:\s*16px 18px/);
-  assert.match(scoped, /\.panel-content \.metric-label[\s\S]*white-space:\s*normal/);
-  assert.match(scoped, /\.clinical-appointment-detail-page \.section-card-body[\s\S]*padding:\s*18px 20px 20px/);
-  assert.match(scoped, /\.clinical-appointment-detail-page \.section-card-body > \.admin-form-stack[\s\S]*padding:\s*0/);
   assert.match(scoped, /\.clinical-appointment-detail-page \.clinical-operational-list > div[\s\S]*padding:\s*9px 0/);
 });

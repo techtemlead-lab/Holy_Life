@@ -34,7 +34,8 @@ test("global panel workspace search is functional and keyboard accessible", () =
   assert.match(shell, /WorkspaceSearch locale=\{locale\} navigation=\{navigation\}/);
   assert.match(search, /flattenNavigation/);
   assert.match(search, /event\.key\.toLowerCase\(\) === "k"/);
-  assert.match(search, /workspace-search-popover/);
+  assert.match(search, /id="workspace-search-results"/);
+  assert.match(search, /role="listbox"/);
   assert.match(search, /No matching page or section/);
 });
 
@@ -46,20 +47,22 @@ test("user detail page uses aligned semantic identity rows and role cards", () =
   assert.match(page, /panel-empty-state/);
 });
 
-test("shared panel CSS defines previously missing operational layout primitives", () => {
+test("shared panel CSS and Tailwind components define active operational layout primitives", () => {
   const css = read("src/app/globals.css");
+  const tailwind = read("src/app/tailwind.css");
+  const search = read("src/components/layout/workspace-search.tsx");
+  const combined = `${css}\n${tailwind}`;
   for (const selector of [
     ".two-column-grid",
-    ".admin-form-grid-two",
     ".inline-form",
     ".settings-list",
     ".form-alert",
     ".form-note",
     ".notice-success",
     ".notice-danger",
-    ".workspace-search-popover",
     ".user-control-filter-meta",
   ]) {
-    assert.ok(css.includes(selector), `missing ${selector}`);
+    assert.ok(combined.includes(selector), `missing ${selector}`);
   }
+  assert.match(search, /bg-popover text-popover-foreground shadow-xl/);
 });

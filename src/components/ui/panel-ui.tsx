@@ -22,12 +22,12 @@ export function PageHeader({
   breadcrumbs?: Array<{ label: string; href?: string }>;
 }) {
   return (
-    <header className="page-header mb-1">
+    <header className="page-header mb-5 flex flex-col gap-2">
       {breadcrumbs?.length ? (
         <nav className="breadcrumbs flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
           {breadcrumbs.map((item, index) => (
             <span className="breadcrumb-item inline-flex items-center gap-1.5" key={`${item.label}-${index}`}>
-              {index > 0 ? <span className="breadcrumb-separator text-muted-foreground/60">/</span> : null}
+              {index > 0 ? <span className="breadcrumb-separator text-muted-foreground/50">/</span> : null}
               {item.href ? (
                 <Link className="transition-colors hover:text-foreground" href={item.href}>
                   {item.label}
@@ -40,12 +40,12 @@ export function PageHeader({
         </nav>
       ) : null}
       <div className="page-header-row flex flex-wrap items-center justify-between gap-4">
-        <div className="page-header-copy">
+        <div className="page-header-copy min-w-0">
           {eyebrow ? <span className="sr-only">{eyebrow}</span> : null}
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">{title}</h1>
           {description ? <p className="sr-only">{description}</p> : null}
         </div>
-        {actions ? <div className="page-header-actions flex flex-wrap items-center gap-2.5">{actions}</div> : null}
+        {actions ? <div className="page-header-actions flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
     </header>
   );
@@ -64,19 +64,42 @@ export function ButtonLink({
 }) {
   const shadcnVariant =
     variant === "primary" ? "default" : variant === "secondary" ? "outline" : "ghost";
+  const variantClasses =
+    variant === "primary"
+      ? "border border-[#0C2E28] bg-[#0C2E28] text-white shadow-2xs hover:bg-[#09241F] hover:text-white dark:border-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+      : variant === "secondary"
+        ? "border border-border bg-card text-foreground shadow-2xs hover:bg-secondary"
+        : "border border-transparent bg-transparent text-muted-foreground shadow-none hover:bg-secondary hover:text-foreground";
+
   return (
     <Link
       className={cn(
         buttonVariants({ variant: shadcnVariant }),
         `ui-button ui-button-${variant}`,
+        "h-9 rounded-lg px-3.5 text-xs font-semibold leading-none transition",
+        variantClasses,
       )}
       href={href}
     >
-      {icon ? <Icon name={icon} size={17} /> : null}
+      {icon ? <Icon name={icon} size={16} /> : null}
       <span>{children}</span>
     </Link>
   );
 }
+
+const METRIC_ICON_TONE_CLASSES = {
+  neutral: "border-border bg-secondary/70 text-foreground",
+  health:
+    "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300",
+  learning:
+    "border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300",
+  commerce:
+    "border-orange-200/80 bg-orange-50 text-orange-700 dark:border-orange-900/60 dark:bg-orange-950/50 dark:text-orange-300",
+  success:
+    "border-teal-200/80 bg-teal-50 text-teal-700 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300",
+  warning:
+    "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300",
+} as const;
 
 export function MetricCard({
   label,
@@ -92,15 +115,29 @@ export function MetricCard({
   tone?: "neutral" | "health" | "learning" | "commerce" | "success" | "warning";
 }) {
   return (
-    <Card className={cn(`metric-card metric-tone-${tone}`, "transition-shadow hover:shadow-sm")}>
-      <div className="metric-card-top">
-        <span className="metric-icon">
-          <Icon name={icon} size={20} />
+    <Card
+      className={cn(
+        `metric-card metric-tone-${tone}`,
+        "flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-card p-4 shadow-2xs transition hover:border-border hover:shadow-xs",
+      )}
+    >
+      <div className="metric-card-top flex items-center justify-between gap-2">
+        <span
+          className={cn(
+            "metric-icon inline-flex size-10 shrink-0 items-center justify-center rounded-xl border",
+            METRIC_ICON_TONE_CLASSES[tone],
+          )}
+        >
+          <Icon name={icon} size={18} />
         </span>
-        <span className="metric-helper">{helper}</span>
+        <span className="metric-helper truncate text-[11px] font-medium text-muted-foreground">
+          {helper}
+        </span>
       </div>
-      <strong className="metric-value tabular-nums">{value}</strong>
-      <span className="metric-label">{label}</span>
+      <strong className="metric-value text-2xl font-bold leading-none tracking-tight text-foreground tabular-nums">
+        {value}
+      </strong>
+      <span className="metric-label text-xs font-medium text-muted-foreground">{label}</span>
     </Card>
   );
 }
@@ -142,15 +179,21 @@ export function SectionCard({
   className?: string;
 }) {
   const titleBlock = (
-    <div>
-      <h2>{title}</h2>
-      {description ? <p>{description}</p> : null}
+    <div className="min-w-0">
+      <h2 className="text-[15px] font-bold tracking-tight text-foreground">{title}</h2>
+      {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
     </div>
   );
 
   return (
-    <Card className={cn("section-card", className)} data-slot="section-card">
-      <CardHeader className="section-card-header flex-row flex-wrap items-start justify-between gap-3">
+    <Card
+      className={cn(
+        "section-card overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs",
+        className,
+      )}
+      data-slot="section-card"
+    >
+      <CardHeader className="section-card-header flex flex-row flex-wrap items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
         {icon ? (
           <div className="flex min-w-0 items-center gap-3">
             <span
@@ -167,9 +210,9 @@ export function SectionCard({
         ) : (
           titleBlock
         )}
-        {action ? <div className="section-card-action">{action}</div> : null}
+        {action ? <div className="section-card-action shrink-0">{action}</div> : null}
       </CardHeader>
-      <CardContent className="section-card-body">{children}</CardContent>
+      <CardContent className="section-card-body p-5">{children}</CardContent>
     </Card>
   );
 }
@@ -191,7 +234,14 @@ export function StatusBadge({
           : tone === "info"
             ? "info"
             : "secondary";
-  return <Badge className={cn(`status-badge status-${tone}`)} variant={badgeVariant}>{children}</Badge>;
+  return (
+    <Badge
+      className={cn(`status-badge status-${tone}`, "text-[11px] font-semibold")}
+      variant={badgeVariant}
+    >
+      {children}
+    </Badge>
+  );
 }
 
 export type TabItem = {
@@ -203,16 +253,28 @@ export type TabItem = {
 
 export function TabBar({ items, ariaLabel = "Page sections" }: { items: TabItem[]; ariaLabel?: string }) {
   return (
-    <nav className="tab-bar" aria-label={ariaLabel}>
+    <nav
+      className="tab-bar mb-5 inline-flex flex-wrap items-center gap-1 rounded-xl border border-border/75 bg-muted/65 p-1"
+      aria-label={ariaLabel}
+    >
       {items.map((item) => (
         <Link
           aria-current={item.active ? "page" : undefined}
-          className={cn("tab-link", item.active && "is-active")}
+          className={cn(
+            "tab-link inline-flex items-center rounded-lg px-3.5 py-1.5 text-xs transition",
+            item.active
+              ? "is-active bg-card font-semibold text-foreground shadow-2xs"
+              : "font-medium text-muted-foreground hover:bg-background/60 hover:text-foreground",
+          )}
           href={item.href}
           key={item.href}
         >
           <span>{item.label}</span>
-          {item.count ? <span className="tab-count">{item.count}</span> : null}
+          {item.count ? (
+            <span className="tab-count ml-1.5 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
+              {item.count}
+            </span>
+          ) : null}
         </Link>
       ))}
     </nav>
@@ -270,15 +332,19 @@ export function ManagementSearch({
     "management-search",
     normalizedFilterCount ? "management-search-with-filters" : "",
     normalizedFilterCount ? `management-search-filter-count-${normalizedFilterCount}` : "",
-  ].filter(Boolean).join(" ");
+    "mb-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-border/80 bg-card p-3 shadow-2xs",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <AutoFilterForm action={action} className={className}>
-      <label className="management-search-field">
+      <label className="management-search-field flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring">
         <span className="sr-only">Search</span>
-        <Icon name="search" size={17} />
+        <Icon name="search" size={16} />
         <input
           autoComplete="off"
+          className="h-full w-full border-0 bg-transparent p-0 text-sm text-foreground outline-none placeholder:text-muted-foreground"
           defaultValue={query}
           maxLength={120}
           name="q"
@@ -286,13 +352,23 @@ export function ManagementSearch({
           type="search"
         />
       </label>
-      {children ? <div className="management-search-filters">{children}</div> : null}
+      {children ? <div className="management-search-filters flex flex-wrap items-center gap-2">{children}</div> : null}
       {query || hasActiveFilters ? (
-        <Link className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "ui-button ui-button-quiet")} href={action}>
+        <Link
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "ui-button ui-button-quiet h-9 rounded-lg px-3 text-xs font-medium",
+          )}
+          href={action}
+        >
           Clear
         </Link>
       ) : null}
-      {resultLabel ? <span className="management-search-result">{resultLabel}</span> : null}
+      {resultLabel ? (
+        <span className="management-search-result ml-auto text-xs font-medium text-muted-foreground tabular-nums">
+          {resultLabel}
+        </span>
+      ) : null}
     </AutoFilterForm>
   );
 }
@@ -309,12 +385,12 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="empty-state rounded-xl border border-dashed border-border bg-secondary/30 p-8 text-center">
-      <span className="empty-state-icon mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
-        <Icon name={icon} size={23} />
+    <div className="empty-state rounded-2xl border border-dashed border-border bg-secondary/30 p-10 text-center">
+      <span className="empty-state-icon mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground shadow-2xs">
+        <Icon name={icon} size={22} />
       </span>
       <h3 className="text-base font-semibold text-foreground">{title}</h3>
-      <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+      <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -323,12 +399,12 @@ export function EmptyState({
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const normalizedValue = Math.min(100, Math.max(0, value));
   return (
-    <div className="progress-block">
-      <div className="progress-label-row">
-        <span>{label}</span>
-        <strong className="tabular-nums">{normalizedValue}%</strong>
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-xs font-medium">
+        <span className="text-muted-foreground">{label}</span>
+        <strong className="font-semibold text-foreground tabular-nums">{normalizedValue}%</strong>
       </div>
-      <Progress className="progress-track" value={normalizedValue} />
+      <Progress value={normalizedValue} />
     </div>
   );
 }

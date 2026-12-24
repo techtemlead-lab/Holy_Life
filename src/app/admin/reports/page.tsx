@@ -4,6 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { paymentMethodBucketLabel } from "@/lib/finance/clinic-rules";
@@ -134,20 +142,20 @@ export default async function ReportsPage({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <SectionCard title="Payment method breakdown" description="Cash, POS/Card, bKash, Nagad, Rocket, Bank & Online Gateway totals">
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Method</th><th>Tx</th><th>Collected</th><th>Refunded</th><th>Net</th></tr></thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Method</TableHead><TableHead>Tx</TableHead><TableHead>Collected</TableHead><TableHead>Refunded</TableHead><TableHead>Net</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {clinicReport.paymentMethods.map((pm) => (
-                  <tr key={pm.bucket}>
-                    <td><strong>{paymentMethodBucketLabel(pm.bucket)}</strong></td>
-                    <td className="tabular-nums">{pm.count}</td>
-                    <td className="tabular-nums">{formatMoney(pm.collected)}</td>
-                    <td className="tabular-nums text-rose-700">{formatMoney(pm.refunded)}</td>
-                    <td className="tabular-nums font-bold">{formatMoney(pm.net)}</td>
-                  </tr>
+                  <TableRow key={pm.bucket}>
+                    <TableCell><strong>{paymentMethodBucketLabel(pm.bucket)}</strong></TableCell>
+                    <TableCell className="tabular-nums">{pm.count}</TableCell>
+                    <TableCell className="tabular-nums">{formatMoney(pm.collected)}</TableCell>
+                    <TableCell className="tabular-nums text-rose-700">{formatMoney(pm.refunded)}</TableCell>
+                    <TableCell className="tabular-nums font-bold">{formatMoney(pm.net)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </SectionCard>
 
@@ -183,32 +191,32 @@ export default async function ReportsPage({
       {/* Doctor-wise Earning & Commission Report */}
       <SectionCard title="Doctor-wise report" description="Appointments, gross fees, clinic commission, doctor payable, withdrawn & pending balances.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Doctor</th>
-                <th>Visits</th>
-                <th>Gross Fee</th>
-                <th>Collected</th>
-                <th>Clinic Comm.</th>
-                <th>Doctor Payable</th>
-                <th>Pending Payout</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Doctor</TableHead>
+                <TableHead>Visits</TableHead>
+                <TableHead>Gross Fee</TableHead>
+                <TableHead>Collected</TableHead>
+                <TableHead>Clinic Comm.</TableHead>
+                <TableHead>Doctor Payable</TableHead>
+                <TableHead>Pending Payout</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {clinicReport.doctorRows.map((d) => (
-                <tr key={d.doctorName}>
-                  <td><strong>{d.doctorName}</strong><span>{d.department}</span></td>
-                  <td className="tabular-nums">{d.appointments}</td>
-                  <td className="tabular-nums">{formatMoney(d.grossFee)}</td>
-                  <td className="tabular-nums">{formatMoney(d.collected)}</td>
-                  <td className="tabular-nums text-teal-700">{formatMoney(d.clinicCommission)}</td>
-                  <td className="tabular-nums font-semibold">{formatMoney(d.doctorEarning)}</td>
-                  <td className="tabular-nums font-bold text-amber-700">{formatMoney(d.pendingPayout)}</td>
-                </tr>
+                <TableRow key={d.doctorName}>
+                  <TableCell><strong>{d.doctorName}</strong><span>{d.department}</span></TableCell>
+                  <TableCell className="tabular-nums">{d.appointments}</TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(d.grossFee)}</TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(d.collected)}</TableCell>
+                  <TableCell className="tabular-nums text-teal-700">{formatMoney(d.clinicCommission)}</TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(d.doctorEarning)}</TableCell>
+                  <TableCell className="tabular-nums font-bold text-amber-700">{formatMoney(d.pendingPayout)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -218,39 +226,39 @@ export default async function ReportsPage({
         description={`${approvedCourseRows.length} course enrollment${approvedCourseRows.length === 1 ? "" : "s"} approved without payment · Total waived: ${formatMoney(totalWaivedCourseFees)}`}
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Course</th>
-                <th>Waived Fee</th>
-                <th>Status</th>
-                <th>Approved By</th>
-                <th>Reason</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Student</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Waived Fee</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Approved By</TableHead>
+                <TableHead>Reason</TableHead>
+                <TableHead>Date</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {approvedCourseRows.map((item) => (
-                <tr key={item.enrollmentId}>
-                  <td><strong>{item.studentName}</strong><span>{item.studentContact}</span></td>
-                  <td>{item.courseTitle}</td>
-                  <td className="tabular-nums font-semibold">{formatMoney(item.waivedAmount, item.currency)}</td>
-                  <td><Badge variant="success">Approved by Super Admin</Badge></td>
-                  <td>{item.approvedByName}</td>
-                  <td>{item.reason}</td>
-                  <td>{item.approvedAt ? item.approvedAt.toLocaleDateString("en-BD") : "—"}</td>
-                </tr>
+                <TableRow key={item.enrollmentId}>
+                  <TableCell><strong>{item.studentName}</strong><span>{item.studentContact}</span></TableCell>
+                  <TableCell>{item.courseTitle}</TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(item.waivedAmount, item.currency)}</TableCell>
+                  <TableCell><Badge variant="success">Approved by Super Admin</Badge></TableCell>
+                  <TableCell>{item.approvedByName}</TableCell>
+                  <TableCell>{item.reason}</TableCell>
+                  <TableCell>{item.approvedAt ? item.approvedAt.toLocaleDateString("en-BD") : "—"}</TableCell>
+                </TableRow>
               ))}
               {!approvedCourseRows.length ? (
-                <tr>
-                  <td className="py-6 text-center text-muted-foreground" colSpan={7}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-6 text-center text-muted-foreground" colSpan={7}>
                     No Super Admin course approvals in this period.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
@@ -260,45 +268,45 @@ export default async function ReportsPage({
         description={`Patient/customer due: ${formatMoney(clinicReport.summary.totalDueOutstanding)} · Pending doctor payouts: ${formatMoney(clinicReport.summary.pendingDoctorPayouts)}`}
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Reference</th><th>Department</th><th>Customer</th><th>Total Bill</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Reference</TableHead><TableHead>Department</TableHead><TableHead>Customer</TableHead><TableHead>Total Bill</TableHead><TableHead>Paid</TableHead><TableHead>Due</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+            <TableBody>
               {clinicReport.dueAccounts.slice(0, 25).map((acc) => (
-                <tr key={acc.referenceCode}>
-                  <td className="font-mono font-semibold">{acc.referenceCode}</td>
-                  <td>{acc.domain}</td>
-                  <td>{acc.customerName}</td>
-                  <td className="tabular-nums">{formatMoney(acc.amountDue)}</td>
-                  <td className="tabular-nums text-emerald-700">{formatMoney(acc.netPaid)}</td>
-                  <td className="tabular-nums font-bold text-amber-700">{formatMoney(acc.outstanding)}</td>
-                  <td><Badge variant="warning">{acc.status}</Badge></td>
-                </tr>
+                <TableRow key={acc.referenceCode}>
+                  <TableCell className="font-mono font-semibold">{acc.referenceCode}</TableCell>
+                  <TableCell>{acc.domain}</TableCell>
+                  <TableCell>{acc.customerName}</TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(acc.amountDue)}</TableCell>
+                  <TableCell className="tabular-nums text-emerald-700">{formatMoney(acc.netPaid)}</TableCell>
+                  <TableCell className="tabular-nums font-bold text-amber-700">{formatMoney(acc.outstanding)}</TableCell>
+                  <TableCell><Badge variant="warning">{acc.status}</Badge></TableCell>
+                </TableRow>
               ))}
               {!clinicReport.dueAccounts.length ? (
-                <tr><td className="py-6 text-center text-muted-foreground" colSpan={7}>No outstanding unpaid balances.</td></tr>
+                <TableRow className="hover:bg-transparent"><TableCell className="py-6 text-center text-muted-foreground" colSpan={7}>No outstanding unpaid balances.</TableCell></TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 
       <SectionCard title="Recent finance activity" description={`${summary.pendingVerification} account${summary.pendingVerification === 1 ? "" : "s"} awaiting verification.`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Receipt</th><th>Department</th><th>Reference</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Receipt</TableHead><TableHead>Department</TableHead><TableHead>Reference</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Amount</TableHead></TableRow></TableHeader>
+            <TableBody>
               {transactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleDateString("en-BD")}</span></td>
-                  <td>{transaction.account.domain}</td>
-                  <td>{transaction.account.referenceCode}</td>
-                  <td>{transaction.type}</td>
-                  <td>{transaction.status}</td>
-                  <td className="tabular-nums">{formatMoney(transaction.amount, transaction.account.currency)}</td>
-                </tr>
+                <TableRow key={transaction.id}>
+                  <TableCell><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleDateString("en-BD")}</span></TableCell>
+                  <TableCell>{transaction.account.domain}</TableCell>
+                  <TableCell>{transaction.account.referenceCode}</TableCell>
+                  <TableCell>{transaction.type}</TableCell>
+                  <TableCell>{transaction.status}</TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(transaction.amount, transaction.account.currency)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

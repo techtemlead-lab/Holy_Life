@@ -9,19 +9,18 @@ function read(path: string): string {
 test("public navigation has a real mobile drawer", () => {
   const shell = read("src/components/layout/public-shell.tsx");
   const mobileMenu = read("src/components/layout/public-mobile-menu.tsx");
-  const css = read("src/app/globals.css");
 
   assert.match(shell, /<PublicMobileMenu/);
-  assert.match(mobileMenu, /public-mobile-drawer/);
+  assert.match(mobileMenu, /id="public-mobile-drawer"/);
   assert.match(mobileMenu, /aria-expanded=\{open\}/);
-  assert.match(css, /@media \(max-width: 1024px\)/);
-  assert.match(css, /\.public-mobile-menu-wrap \{ display: block; \}/);
+  assert.match(mobileMenu, /xl:hidden/);
 });
 
 test("responsive overhaul keeps panels, tables, forms and touch targets usable", () => {
   const css = read("src/app/globals.css");
+  const panelShell = read("src/components/layout/panel-shell.tsx");
   assert.match(css, /2026 responsive \+ typography system overhaul/);
-  assert.match(css, /\.sidebar-link \{ min-height: 46px;/);
+  assert.match(panelShell, /size-9/);
   assert.match(css, /\.simple-table,\s*\.data-table \{ min-width: 720px; \}/);
   assert.match(css, /\.filter-panel,[\s\S]*\.finance-review-row,[\s\S]*grid-template-columns: 1fr;/);
   assert.match(css, /@media \(hover: none\) and \(pointer: coarse\)/);
@@ -40,12 +39,11 @@ test("home page keeps concise quick access and removes the mismatched final CTA"
   assert.doesNotMatch(experience, /home\.confidenceTitle/);
   assert.match(experience, /getUiPreferences/);
 });
-test("public site keeps the premium multi-department color system scoped away from admin panels", () => {
+test("public site keeps the semantic theme tokens scoped cleanly away from admin panels", () => {
   const css = read("src/app/globals.css");
+  const shell = read("src/components/layout/public-shell.tsx");
   assert.match(css, /2026 public colorful premium refinement/);
-  assert.match(css, /\.public-site \{\s*--public-health:/);
-  assert.match(css, /\.public-site \.cms-hero-commerce/);
-  assert.match(css, /\.public-site \.home-tone-learning/);
-  assert.match(css, /\.public-site \.public-footer::before/);
+  assert.match(shell, /bg-background text-foreground/);
+  assert.match(shell, /border-t border-emerald-700\/20/);
   assert.doesNotMatch(css, /\.panel-app\s*\{[^}]*--public-health:/);
 });

@@ -21,26 +21,26 @@ export default async function ResetPasswordPage({
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
       {params.sent ? <AuthAlert type="success">{uiText(locale, "auth.resetInstructionsSent")}</AuthAlert> : null}
       {!params.token ? <AuthAlert type="info">{uiText(locale, "auth.resetCodeHelp")}</AuthAlert> : null}
-      <AuthRedirectForm action="/api/auth/reset-password" className="auth-form">
+      <AuthRedirectForm action="/api/auth/reset-password" className="space-y-4">
         <input name="surface" type="hidden" value="member" />
         {params.token ? (
           <input name="token" type="hidden" value={params.token} />
         ) : (
-          <div className="auth-field-grid">
-            <label className="auth-field">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
               <span>{uiText(locale, "auth.emailOrPhone")}</span>
-              <input autoComplete="username" defaultValue={params.identifier ?? ""} maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />
+              <input autoComplete="username" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" defaultValue={params.identifier ?? ""} maxLength={254} name="identifier" placeholder="name@example.com or 01XXXXXXXXX" required />
             </label>
-            <label className="auth-field">
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
               <span>{uiText(locale, "auth.resetCode")}</span>
-              <input autoComplete="one-time-code" inputMode="numeric" maxLength={6} minLength={6} name="code" pattern="[0-9]{6}" placeholder="000000" required />
+              <input autoComplete="one-time-code" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" inputMode="numeric" maxLength={6} minLength={6} name="code" pattern="[0-9]{6}" placeholder="000000" required />
             </label>
           </div>
         )}
         <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.newPassword")} name="password" />
         <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.confirmNewPassword")} name="confirmPassword" />
         <PasswordRequirements />
-        <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "auth.updatePassword")}</button>
+        <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">{uiText(locale, "auth.updatePassword")}</button>
       </AuthRedirectForm>
     </AuthShell>
   );

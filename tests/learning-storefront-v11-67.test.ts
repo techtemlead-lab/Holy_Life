@@ -8,15 +8,14 @@ test("V11.67 renders courses with the same product-grid purchase language as the
   const page = read("src/app/courses/page.tsx");
   const card = read("src/components/learning/course-card.tsx");
 
-  assert.match(page, /commerce-product-grid learning-store-grid/);
+  assert.match(page, /grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3/);
   assert.doesNotMatch(page, /learning-course-grid-single/);
   assert.doesNotMatch(page, /learning-coming-card/);
 
-  assert.match(card, /commerce-product-card learning-store-card/);
-  assert.match(card, /commerce-product-media learning-store-media/);
-  assert.match(card, /commerce-product-copy learning-store-copy/);
+  assert.match(card, /rounded-\[22px\] border border-\[#E5E1D6\] bg-white p-5/);
+  assert.match(card, /aspect-\[16\/10\] w-full overflow-hidden/);
   assert.match(card, /learning\.buyCourse/);
-  assert.match(card, /learning-store-price/);
+  assert.match(card, /formatMoney/);
 });
 
 test("V11.67 keeps paid purchase wording connected to the existing V11.66 payment flow", () => {
@@ -33,14 +32,15 @@ test("V11.67 keeps paid purchase wording connected to the existing V11.66 paymen
 
 test("V11.67 keeps bilingual purchase labels and responsive shop-style cards", () => {
   const dictionary = read("src/lib/i18n/dictionary.ts");
-  const css = read("src/app/globals.css");
+  const card = read("src/components/learning/course-card.tsx");
+  const page = read("src/app/courses/page.tsx");
 
   assert.match(dictionary, /"learning\.buyCourse": "Buy course"/);
   assert.match(dictionary, /"learning\.buyCourse": "কোর্স কিনুন"/);
   assert.match(dictionary, /"learning\.signInBuy": "Sign in to buy"/);
   assert.match(dictionary, /"learning\.signInBuy": "কিনতে সাইন ইন করুন"/);
 
-  assert.match(css, /\.learning-store-grid/);
-  assert.match(css, /\.learning-store-card/);
-  assert.match(css, /\.learning-store-buy/);
+  assert.match(page, /grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3/);
+  assert.match(card, /flex h-full flex-col justify-between/);
+  assert.match(card, /bg-\[#0E5849\]/);
 });

@@ -42,7 +42,7 @@ export default async function WebsiteDraftPreview({ params }: { params: Promise<
   };
   return (
     <PublicShell>
-      <aside className="cms-preview-banner">
+      <aside className="border-b border-amber-300/70 bg-amber-50 px-4 py-2.5 text-center text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100">
         Secure preview · {page.status} · version {page.version} · this URL requires CMS permission and is not indexed
       </aside>
       <PublicPageRenderer page={preview} />

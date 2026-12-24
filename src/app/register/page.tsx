@@ -41,25 +41,26 @@ export default async function RegisterPage({
       footer={<p>{uiText(locale, "auth.alreadyRegistered")} <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.signIn")}</Link></p>}
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
-      <AuthRedirectForm action="/api/auth/register" className="auth-form">
+      <AuthRedirectForm action="/api/auth/register" className="space-y-4">
         <input name="returnTo" type="hidden" value={returnTo} />
         <div aria-hidden="true" className="sr-only">
           <label htmlFor="reg-website">Website</label>
           <input autoComplete="off" id="reg-website" name="website" tabIndex={-1} type="text" />
         </div>
-        <label className="auth-field">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
           <span>{uiText(locale, "auth.fullName")}</span>
-          <input autoComplete="name" maxLength={100} minLength={2} name="name" placeholder={uiText(locale, "auth.yourFullName")} required />
+          <input autoComplete="name" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" maxLength={100} minLength={2} name="name" placeholder={uiText(locale, "auth.yourFullName")} required />
         </label>
-        <div className="auth-field-grid">
-          <label className="auth-field">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
             <span>{uiText(locale, "auth.mobileNumber")}</span>
-            <input autoComplete="tel" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" required />
+            <input autoComplete="tel" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" required />
           </label>
-          <label className="auth-field">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
             <span>{uiText(locale, "auth.emailAddressOptional")}</span>
             <input
               autoComplete="email"
+              className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20"
               maxLength={254}
               name="email"
               placeholder={locale === "bn" ? "name@example.com (ঐচ্ছিক)" : "name@example.com (Optional)"}
@@ -67,13 +68,13 @@ export default async function RegisterPage({
             />
           </label>
         </div>
-        <p className="auth-field-help">{uiText(locale, "auth.contactHelp")}</p>
-        <div className="auth-field-grid">
+        <p className="text-xs leading-relaxed text-muted-foreground">{uiText(locale, "auth.contactHelp")}</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.password")} name="password" />
           <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.confirmPassword")} name="confirmPassword" />
         </div>
         <PasswordRequirements />
-        <button className="public-primary-button auth-submit" type="submit">{uiText(locale, "public.createAccount")}</button>
+        <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">{uiText(locale, "public.createAccount")}</button>
       </AuthRedirectForm>
     </AuthShell>
   );

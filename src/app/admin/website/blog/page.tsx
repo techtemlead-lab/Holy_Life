@@ -4,6 +4,14 @@ import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { BlogPostStatusBadge } from "@/components/blog/blog-status";
 import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { ManagementSearch, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { blogPostAccessWhere } from "@/lib/blog/admin-access";
@@ -190,48 +198,54 @@ export default async function BlogManagementPage({
         </ManagementSearch>
 
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Article</th>
-                <th>Status</th>
-                <th>Category</th>
-                <th>Author</th>
-                <th>Publish</th>
-                <th>Updated</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Article</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Author</TableHead>
+                <TableHead>Publish</TableHead>
+                <TableHead>Updated</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {posts.map((post) => (
-                <tr key={post.id}>
-                  <td>
-                    <strong>{post.title}</strong>
-                    <span>/{post.slug} · {post._count.tags} tags{post.isFeatured ? " · featured" : ""}</span>
-                  </td>
-                  <td><BlogPostStatusBadge status={post.status} /></td>
-                  <td>{post.category?.name ?? "Uncategorized"}</td>
-                  <td>{post.authorName}</td>
-                  <td>
+                <TableRow key={post.id}>
+                  <TableCell>
+                    <strong className="block font-semibold text-foreground">{post.title}</strong>
+                    <span className="mt-0.5 block font-mono text-[11px] text-muted-foreground">
+                      /{post.slug} · {post._count.tags} tags{post.isFeatured ? " · featured" : ""}
+                    </span>
+                  </TableCell>
+                  <TableCell><BlogPostStatusBadge status={post.status} /></TableCell>
+                  <TableCell className="text-xs font-medium text-foreground">{post.category?.name ?? "Uncategorized"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{post.authorName}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
                     <strong>{post.publishedAt ? post.publishedAt.toLocaleDateString("en-GB") : "—"}</strong>
                     <span>{post.status === "SCHEDULED" && post.publishedAt ? post.publishedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
-                  </td>
-                  <td>{post.updatedAt.toLocaleDateString("en-GB")}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                    {post.updatedAt.toLocaleDateString("en-GB")}
+                  </TableCell>
+                  <TableCell className="text-right">
                     <Link className="ui-button ui-button-secondary" href={`/admin/blog/${post.id}`}>
                       Open
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
 
               {!posts.length ? (
-                <tr>
-                  <td colSpan={7}>No blog post matches the current search and filters.</td>
-                </tr>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={7}>
+                    No blog post matches the current search and filters.
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
         {pageCount > 1 ? (

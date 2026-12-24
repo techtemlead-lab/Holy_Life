@@ -21,10 +21,10 @@ test("V11.21 uses the supplied high-resolution picture logo and PNG favicon", ()
 test("V11.21 removes the System appearance choice and uses one icon-only light-dark toggle", () => {
   const preferences = read("src/components/ui/preferences-menu.tsx");
 
-  assert.match(preferences, /className="theme-toggle-button"/);
+  assert.match(preferences, /aria-label=\{themeToggleLabel\}/);
   assert.match(preferences, /toggleTheme/);
-  assert.match(preferences, /theme-toggle-icon-light/);
-  assert.match(preferences, /theme-toggle-icon-dark/);
+  assert.match(preferences, /inline-flex dark:hidden/);
+  assert.match(preferences, /hidden dark:inline-flex/);
   assert.match(preferences, /themePreference === "system"/);
   assert.doesNotMatch(preferences, /aria-haspopup="menu"/);
   assert.doesNotMatch(preferences, /theme-selector-menu/);

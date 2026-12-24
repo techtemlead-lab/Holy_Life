@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { ConfigurableNavigationSurface } from "@/lib/navigation/runtime";
 
 export type VisibilityRow = { label: string; href: string; depth?: number };
@@ -136,40 +144,40 @@ export function NavigationVisibilityTable({
       </AutoFilterForm>
 
       <div className="data-table-wrap navigation-control-table">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Path</th>
-              <th>Visibility</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="data-table">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Item</TableHead>
+              <TableHead>Path</TableHead>
+              <TableHead>Visibility</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {filteredRows.map((row) => {
               const visible = !hidden.has(row.href);
               const protectedEntry =
                 row.href === "/" || row.href === "/dashboard" || row.href === "/admin";
 
               return (
-                <tr key={`${surface}:${row.href}`}>
-                  <td>
+                <TableRow key={`${surface}:${row.href}`}>
+                  <TableCell>
                     <strong
                       className="navigation-item-label"
                       style={{ paddingInlineStart: `${Math.min(row.depth ?? 0, 3) * 14}px` }}
                     >
                       {row.label}
                     </strong>
-                  </td>
-                  <td className="navigation-path-cell">
+                  </TableCell>
+                  <TableCell className="navigation-path-cell">
                     <code>{row.href}</code>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge tone={visible ? "success" : "neutral"}>
                       {visible ? "VISIBLE" : "HIDDEN"}
                     </StatusBadge>
-                  </td>
-                  <td className="navigation-action-cell">
+                  </TableCell>
+                  <TableCell className="navigation-action-cell">
                     {protectedEntry ? (
                       <span className="muted-copy navigation-required-label">Required</span>
                     ) : (
@@ -188,28 +196,28 @@ export function NavigationVisibilityTable({
                         </button>
                       </form>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
 
             {normalizedRows.length === 0 ? (
-              <tr>
-                <td className="navigation-empty-result" colSpan={4}>
+              <TableRow className="hover:bg-transparent">
+                <TableCell className="navigation-empty-result" colSpan={4}>
                   No configurable navigation items found.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
 
             {normalizedRows.length > 0 && filteredRows.length === 0 ? (
-              <tr>
-                <td className="navigation-empty-result" colSpan={4}>
+              <TableRow className="hover:bg-transparent">
+                <TableCell className="navigation-empty-result" colSpan={4}>
                   No navigation items match the current search or visibility filter.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

@@ -3,6 +3,14 @@ import { redirect } from "next/navigation";
 import type { PaymentAccountStatus, PaymentDomain } from "@/generated/prisma/client";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
@@ -341,28 +349,38 @@ export async function DepartmentOnlinePaymentsWorkspace({
       {domain === "LEARNING" ? <SectionCard title="Course filter"><AutoFilterForm className="finance-filter-form department-payment-filter-form"><select defaultValue={courseFilter.selectedCourseId} name="courseId"><option value="">All courses</option>{courseFilter.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></AutoFilterForm></SectionCard> : null}
       <SectionCard title="Online gateway attempts" description={`${attempts.length} recent ${paymentDomainLabel(domain).toLowerCase()} record${attempts.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Attempt</th><th>Account</th><th>User</th><th>Status</th><th>Amount</th><th>Provider evidence</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Attempt</TableHead>
+                <TableHead>Account</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Provider evidence</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {attempts.map((attempt) => (
-                <tr key={attempt.id}>
-                  <td><strong>{attempt.code}</strong><span>{attempt.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
-                  <td><strong>{attempt.account.referenceCode}</strong><span>{attempt.account.description}</span></td>
-                  <td>{attempt.user.name}<span>{attempt.user.phone ?? attempt.user.email ?? ""}</span></td>
-                  <td><StatusBadge tone={tone(attempt.status)}>{attempt.status.replaceAll("_", " ")}</StatusBadge><span>{attempt.reviewReason ?? attempt.failureReason ?? ""}</span></td>
-                  <td>{formatMoney(attempt.amount, attempt.currency)}</td>
-                  <td><strong>{attempt.provider === "BKASH" ? "bKash" : "SSLCOMMERZ"} · {attempt.providerPaymentId ?? attempt.providerTransactionId}</strong><span>{attempt.bankTransactionId ?? attempt.validationId ?? "No validated provider reference yet"}</span></td>
-                  <td>
+                <TableRow key={attempt.id}>
+                  <TableCell><strong>{attempt.code}</strong><span>{attempt.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></TableCell>
+                  <TableCell><strong>{attempt.account.referenceCode}</strong><span>{attempt.account.description}</span></TableCell>
+                  <TableCell>{attempt.user.name}<span>{attempt.user.phone ?? attempt.user.email ?? ""}</span></TableCell>
+                  <TableCell><StatusBadge tone={tone(attempt.status)}>{attempt.status.replaceAll("_", " ")}</StatusBadge><span>{attempt.reviewReason ?? attempt.failureReason ?? ""}</span></TableCell>
+                  <TableCell className="whitespace-nowrap font-semibold tabular-nums">{formatMoney(attempt.amount, attempt.currency)}</TableCell>
+                  <TableCell><strong>{attempt.provider === "BKASH" ? "bKash" : "SSLCOMMERZ"} · {attempt.providerPaymentId ?? attempt.providerTransactionId}</strong><span>{attempt.bankTransactionId ?? attempt.validationId ?? "No validated provider reference yet"}</span></TableCell>
+                  <TableCell>
                     {attempt.status !== "SUCCEEDED" && canManage ? (
                       <form action={`/api/admin/finance/gateways/${attempt.id}/revalidate`} method="post">
                         <button className="ui-button ui-button-secondary" type="submit">Revalidate</button>
                       </form>
                     ) : <span>{attempt.transaction?.code ?? (attempt.status === "SUCCEEDED" ? "Verified" : "Read only")}</span>}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {!attempts.length ? <p className="muted-copy">No online payment attempt exists for this department yet.</p> : null}
       </SectionCard>
@@ -406,22 +424,32 @@ export async function DepartmentTransactionsWorkspace({
       </SectionCard>
       <SectionCard title={`${paymentDomainLabel(domain)} transactions`} description={`${transactions.length} record${transactions.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Receipt</th><th>Reference</th><th>User</th><th>Type</th><th>Status</th><th>Amount</th><th>Verified by</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Receipt</TableHead>
+                <TableHead>Reference</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Verified by</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {transactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td><Link className="invoice-receipt-link" href={`/admin/finance/receipts/${transaction.id}`}>{transaction.code}</Link><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
-                  <td><strong>{transaction.account.referenceCode}</strong><span>{transaction.account.description}</span></td>
-                  <td>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></td>
-                  <td>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></td>
-                  <td><StatusBadge tone={tone(transaction.status)}>{paymentStatusLabel(transaction.status)}</StatusBadge></td>
-                  <td>{formatMoney(transaction.amount, transaction.account.currency)}</td>
-                  <td>{transaction.verifiedBy?.name ?? "Pending"}</td>
-                </tr>
+                <TableRow key={transaction.id}>
+                  <TableCell><Link className="invoice-receipt-link font-mono text-xs font-semibold" href={`/admin/finance/receipts/${transaction.id}`}>{transaction.code}</Link><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></TableCell>
+                  <TableCell><strong>{transaction.account.referenceCode}</strong><span>{transaction.account.description}</span></TableCell>
+                  <TableCell>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></TableCell>
+                  <TableCell>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></TableCell>
+                  <TableCell><StatusBadge tone={tone(transaction.status)}>{paymentStatusLabel(transaction.status)}</StatusBadge></TableCell>
+                  <TableCell className="whitespace-nowrap font-semibold tabular-nums">{formatMoney(transaction.amount, transaction.account.currency)}</TableCell>
+                  <TableCell>{transaction.verifiedBy?.name ?? "Pending"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {!transactions.length ? <p className="muted-copy">No transaction matches this department and date range.</p> : null}
       </SectionCard>

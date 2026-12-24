@@ -5,6 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -95,28 +103,28 @@ export default async function FinanceBillingPage({
         title="Doctor-wise & visit-type fee structure"
         description="Configure New Visit, Follow-up, Report Showing, Online/Video Consultation, and Emergency fees per doctor."
       >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground">
-                <th className="py-2.5 pr-3">Doctor</th>
+        <div className="data-table-wrap">
+          <Table className="data-table min-w-[920px] text-xs">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="py-2.5 pr-3">Doctor</TableHead>
                 {FINANCE_FEE_TYPES.map((ft) => (
-                  <th className="px-2 py-2.5" key={ft.key}>{ft.label}</th>
+                  <TableHead className="px-2 py-2.5" key={ft.key}>{ft.label}</TableHead>
                 ))}
-                <th className="py-2.5 pl-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70">
+                <TableHead className="py-2.5 pl-3 text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {feeMatrix.map((doc) => (
-                <tr key={doc.id}>
-                  <td className="py-3 pr-3 align-middle">
+                <TableRow key={doc.id}>
+                  <TableCell className="py-3 pr-3 align-middle">
                     <strong className="block text-sm font-semibold text-foreground">{doc.name}</strong>
                     <span className="text-[11px] text-muted-foreground">
                       {doc.code} · {doc.department.name}
                     </span>
-                  </td>
+                  </TableCell>
                   {canManageFees ? (
-                    <td className="py-2" colSpan={FINANCE_FEE_TYPES.length + 1}>
+                    <TableCell className="py-2" colSpan={FINANCE_FEE_TYPES.length + 1}>
                       <form
                         action="/api/admin/finance/fees"
                         className="grid grid-cols-6 items-center gap-2"
@@ -142,21 +150,21 @@ export default async function FinanceBillingPage({
                           </button>
                         </div>
                       </form>
-                    </td>
+                    </TableCell>
                   ) : (
                     <>
                       {FINANCE_FEE_TYPES.map((ft) => (
-                        <td className="px-2 py-3 font-medium tabular-nums" key={ft.key}>
+                        <TableCell className="px-2 py-3 font-medium tabular-nums" key={ft.key}>
                           {formatMoney(doc.fees[ft.key])}
-                        </td>
+                        </TableCell>
                       ))}
-                      <td className="py-3 pl-3 text-right text-[11px] text-muted-foreground">Read-only</td>
+                      <TableCell className="py-3 pl-3 text-right text-[11px] text-muted-foreground">Read-only</TableCell>
                     </>
                   )}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 

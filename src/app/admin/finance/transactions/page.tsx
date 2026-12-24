@@ -1,5 +1,13 @@
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { listFinanceTransactions } from "@/lib/finance/queries";
@@ -31,22 +39,22 @@ export default async function FinanceTransactionsPage({
       </SectionCard>
       <SectionCard title="Transactions" description={`${transactions.length} record${transactions.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Receipt</th><th>Reference</th><th>User</th><th>Type</th><th>Status</th><th>Amount</th><th>Verified by</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Receipt</TableHead><TableHead>Reference</TableHead><TableHead>User</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Amount</TableHead><TableHead>Verified by</TableHead></TableRow></TableHeader>
+            <TableBody>
               {transactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
-                  <td><strong>{transaction.account.referenceCode}</strong><span>{paymentStatusLabel(transaction.account.domain)}</span></td>
-                  <td>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></td>
-                  <td>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></td>
-                  <td><StatusBadge tone={transaction.status === "VERIFIED" ? "success" : transaction.status === "REJECTED" ? "danger" : "warning"}>{paymentStatusLabel(transaction.status)}</StatusBadge></td>
-                  <td>{formatMoney(transaction.amount, transaction.account.currency)}</td>
-                  <td>{transaction.verifiedBy?.name ?? "Pending"}</td>
-                </tr>
+                <TableRow key={transaction.id}>
+                  <TableCell><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></TableCell>
+                  <TableCell><strong>{transaction.account.referenceCode}</strong><span>{paymentStatusLabel(transaction.account.domain)}</span></TableCell>
+                  <TableCell>{transaction.account.user?.name ?? "—"}<span>{transaction.account.user?.phone ?? transaction.account.user?.email ?? ""}</span></TableCell>
+                  <TableCell>{paymentStatusLabel(transaction.type)}<span>{transaction.method ? paymentStatusLabel(transaction.method) : transaction.gatewayAttemptId ? "Online gateway" : "—"}</span></TableCell>
+                  <TableCell><StatusBadge tone={transaction.status === "VERIFIED" ? "success" : transaction.status === "REJECTED" ? "danger" : "warning"}>{paymentStatusLabel(transaction.status)}</StatusBadge></TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(transaction.amount, transaction.account.currency)}</TableCell>
+                  <TableCell>{transaction.verifiedBy?.name ?? "Pending"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

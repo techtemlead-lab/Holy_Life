@@ -2,46 +2,26 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const panelShell = readFileSync("src/components/layout/panel-shell.tsx", "utf8");
+const preferences = readFileSync("src/components/ui/preferences-menu.tsx", "utf8");
 
 test("phone panel main is bounded to the viewport instead of widening with topbar controls", () => {
-  assert.match(
-    css,
-    /@media \(max-width:\s*520px\)[\s\S]*?\.panel-main\s*\{[\s\S]*?max-width:\s*100vw;[\s\S]*?overflow-x:\s*clip;/,
-  );
-  assert.match(
-    css,
-    /\.panel-content\s*\{[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*100%;/,
-  );
+  assert.match(panelShell, /<div className="flex min-w-0 flex-1 flex-col">/);
+  assert.match(panelShell, /<main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">/);
 });
 
-test("phone admin topbar uses compact controls that fit a 320px viewport", () => {
-  assert.match(
-    css,
-    /\.panel-topbar\s*\{[\s\S]*?gap:\s*4px;[\s\S]*?padding-inline:\s*6px;/,
-  );
-  assert.match(
-    css,
-    /\.panel-topbar \.icon-button,[\s\S]*?\.panel-topbar \.topbar-user-avatar\s*\{[\s\S]*?width:\s*34px;[\s\S]*?flex:\s*0 0 34px;/,
-  );
-  assert.match(
-    css,
-    /\.panel-topbar \.locale-switcher button\s*\{[\s\S]*?width:\s*29px;[\s\S]*?padding:\s*0;/,
-  );
+test("phone admin topbar uses compact sticky Tailwind controls that fit small viewports", () => {
+  assert.match(panelShell, /<header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card\/95 px-4/);
+  assert.match(panelShell, /<div className="flex shrink-0 items-center gap-2">/);
+  assert.match(panelShell, /hidden h-9 items-center gap-1\.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex/);
 });
 
-test("phone theme control collapses to an icon instead of forcing intrinsic header width", () => {
-  assert.match(
-    css,
-    /\.panel-topbar \.theme-selector-trigger\s*\{[\s\S]*?width:\s*34px;[\s\S]*?justify-content:\s*center;/,
-  );
-  assert.match(
-    css,
-    /\.panel-topbar \.theme-selector-trigger > span,[\s\S]*?\.panel-topbar \.theme-selector-trigger > svg:last-child\s*\{[\s\S]*?display:\s*none;/,
-  );
+test("phone theme control collapses to a compact icon-only button", () => {
+  assert.match(preferences, /className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-secondary"/);
+  assert.match(preferences, /<Moon className="size-4" \/>/);
+  assert.match(preferences, /<Sun className="size-4" \/>/);
 });
 
 test("collapsed phone theme trigger keeps an accessible label", () => {
-  const preferences = readFileSync("src/components/ui/preferences-menu.tsx", "utf8");
   assert.match(preferences, /aria-label=\{themeToggleLabel\}/);
 });

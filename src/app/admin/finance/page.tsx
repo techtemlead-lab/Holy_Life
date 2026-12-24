@@ -12,6 +12,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
@@ -241,25 +249,25 @@ export default async function FinanceOverviewPage() {
         description="Cross-department ledger summary. This page is read-only."
       >
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Receipt</th><th>Department</th><th>Reference</th><th>Type</th><th>Status</th><th>Amount</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Receipt</TableHead><TableHead>Department</TableHead><TableHead>Reference</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Amount</TableHead></TableRow></TableHeader>
+            <TableBody>
               {transactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></td>
-                  <td>{transaction.account.domain}</td>
-                  <td><strong>{transaction.account.referenceCode}</strong><span>{transaction.account.description}</span></td>
-                  <td>{transaction.type}</td>
-                  <td>
+                <TableRow key={transaction.id}>
+                  <TableCell><strong>{transaction.code}</strong><span>{transaction.createdAt.toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</span></TableCell>
+                  <TableCell>{transaction.account.domain}</TableCell>
+                  <TableCell><strong>{transaction.account.referenceCode}</strong><span>{transaction.account.description}</span></TableCell>
+                  <TableCell>{transaction.type}</TableCell>
+                  <TableCell>
                     <Badge variant={transaction.status === "VERIFIED" ? "success" : transaction.status === "VOIDED" ? "secondary" : transaction.status === "REJECTED" ? "destructive" : "warning"}>
                       {transaction.status}
                     </Badge>
-                  </td>
-                  <td className="tabular-nums font-semibold">{formatMoney(transaction.amount, transaction.account.currency)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="tabular-nums font-semibold">{formatMoney(transaction.amount, transaction.account.currency)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

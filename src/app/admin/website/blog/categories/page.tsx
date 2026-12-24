@@ -1,5 +1,13 @@
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -47,20 +55,20 @@ export default async function BlogCategoriesPage({
 
       <SectionCard title="Categories" description={`${categories.length} category records`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Category</th><th>Posts</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Category</TableHead><TableHead>Posts</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>
               {categories.map((category) => (
-                <tr key={category.id}>
-                  <td><strong>{category.name}</strong><span>/{category.slug}{category.description ? ` · ${category.description}` : ""}</span></td>
-                  <td>{category._count.posts}</td>
-                  <td><StatusBadge tone={category.isActive ? "success" : "neutral"}>{category.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></td>
-                  <td><ButtonLink href={`/admin/blog/categories/${category.id}`} variant="secondary">Edit</ButtonLink></td>
-                </tr>
+                <TableRow key={category.id}>
+                  <TableCell><strong>{category.name}</strong><span>/{category.slug}{category.description ? ` · ${category.description}` : ""}</span></TableCell>
+                  <TableCell>{category._count.posts}</TableCell>
+                  <TableCell><StatusBadge tone={category.isActive ? "success" : "neutral"}>{category.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></TableCell>
+                  <TableCell><ButtonLink href={`/admin/blog/categories/${category.id}`} variant="secondary">Edit</ButtonLink></TableCell>
+                </TableRow>
               ))}
-              {!categories.length ? <tr><td colSpan={4}>No blog categories yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!categories.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={4}>No blog categories yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

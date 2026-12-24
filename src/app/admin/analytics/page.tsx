@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { AutoFilterForm } from "@/components/ui/auto-filter-form";
 import { MetricCard, PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireGlobalPermission } from "@/lib/auth/authorization";
 import { hasGlobalPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -81,39 +89,39 @@ export default async function AnalyticsPage({
       <div className="two-column-grid">
         <SectionCard title="Doctor-wise performance" description="Appointments, completion, no-show, and cancellation outcomes.">
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Doctor</th><th>Appointments</th><th>Completed</th><th>No-show</th><th>Completion</th></tr></thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Doctor</TableHead><TableHead>Appointments</TableHead><TableHead>Completed</TableHead><TableHead>No-show</TableHead><TableHead>Completion</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {data.doctorPerformance.length ? data.doctorPerformance.map((doctor) => (
-                  <tr key={doctor.id}>
-                    <td><strong>{doctor.name}</strong><span>{doctor.specialization}</span></td>
-                    <td>{doctor.appointments}</td>
-                    <td>{doctor.completed}</td>
-                    <td>{doctor.noShows}</td>
-                    <td>{doctor.completionRate.toFixed(1)}%</td>
-                  </tr>
-                )) : <tr><td colSpan={5}>No doctor activity in this range.</td></tr>}
-              </tbody>
-            </table>
+                  <TableRow key={doctor.id}>
+                    <TableCell><strong>{doctor.name}</strong><span>{doctor.specialization}</span></TableCell>
+                    <TableCell className="tabular-nums">{doctor.appointments}</TableCell>
+                    <TableCell className="tabular-nums">{doctor.completed}</TableCell>
+                    <TableCell className="tabular-nums">{doctor.noShows}</TableCell>
+                    <TableCell className="tabular-nums">{doctor.completionRate.toFixed(1)}%</TableCell>
+                  </TableRow>
+                )) : <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No doctor activity in this range.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
           </div>
         </SectionCard>
 
         <SectionCard title="Program-wise performance" description="Wellness enrollment, progress, completion, and verified net payment activity.">
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Program</th><th>Enrollments</th><th>Avg progress</th><th>Completed</th><th>Revenue</th></tr></thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Program</TableHead><TableHead>Enrollments</TableHead><TableHead>Avg progress</TableHead><TableHead>Completed</TableHead><TableHead>Revenue</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {data.programPerformance.length ? data.programPerformance.map((program) => (
-                  <tr key={program.id}>
-                    <td><strong>{program.name}</strong><span>{program.active} active · {program.cancelled} cancelled</span></td>
-                    <td>{program.enrollments}</td>
-                    <td>{program.averageProgress}%</td>
-                    <td>{program.completed}</td>
-                    <td>{formatMoney(program.revenue)}</td>
-                  </tr>
-                )) : <tr><td colSpan={5}>No program activity in this range.</td></tr>}
-              </tbody>
-            </table>
+                  <TableRow key={program.id}>
+                    <TableCell><strong>{program.name}</strong><span>{program.active} active · {program.cancelled} cancelled</span></TableCell>
+                    <TableCell className="tabular-nums">{program.enrollments}</TableCell>
+                    <TableCell className="tabular-nums">{program.averageProgress}%</TableCell>
+                    <TableCell className="tabular-nums">{program.completed}</TableCell>
+                    <TableCell className="tabular-nums">{formatMoney(program.revenue)}</TableCell>
+                  </TableRow>
+                )) : <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No program activity in this range.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
           </div>
         </SectionCard>
       </div>
@@ -121,55 +129,55 @@ export default async function AnalyticsPage({
       <div className="two-column-grid">
         <SectionCard title="Product sales" description="Non-cancelled/non-refunded order-line volume and captured order value.">
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Product</th><th>Units</th><th>Order value</th></tr></thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Product</TableHead><TableHead>Units</TableHead><TableHead>Order value</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {data.productSales.length ? data.productSales.map((product) => (
-                  <tr key={product.id}><td><strong>{product.name}</strong></td><td>{product.quantity}</td><td>{formatMoney(product.orderValue)}</td></tr>
-                )) : <tr><td colSpan={3}>No product sales activity in this range.</td></tr>}
-              </tbody>
-            </table>
+                  <TableRow key={product.id}><TableCell><strong>{product.name}</strong></TableCell><TableCell className="tabular-nums">{product.quantity}</TableCell><TableCell className="tabular-nums">{formatMoney(product.orderValue)}</TableCell></TableRow>
+                )) : <TableRow className="hover:bg-transparent"><TableCell colSpan={3}>No product sales activity in this range.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
           </div>
         </SectionCard>
 
         <SectionCard title="Course sales" description="Enrollment lifecycle plus verified net payment revenue by course.">
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Course</th><th>Enrollments</th><th>Completed</th><th>Completion</th><th>Revenue</th></tr></thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Course</TableHead><TableHead>Enrollments</TableHead><TableHead>Completed</TableHead><TableHead>Completion</TableHead><TableHead>Revenue</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {data.courseSales.length ? data.courseSales.map((course) => (
-                  <tr key={course.id}>
-                    <td><strong>{course.title}</strong><span>{course.active} active · {course.cancelled} cancelled{course.superAdminApproved > 0 ? ` · ${course.superAdminApproved} Approved by Super Admin` : ""}</span></td>
-                    <td>{course.enrollments}</td>
-                    <td>{course.completed}</td>
-                    <td>{course.completionRate.toFixed(1)}%</td>
-                    <td>{formatMoney(course.revenue)}</td>
-                  </tr>
-                )) : <tr><td colSpan={5}>No course activity in this range.</td></tr>}
-              </tbody>
-            </table>
+                  <TableRow key={course.id}>
+                    <TableCell><strong>{course.title}</strong><span>{course.active} active · {course.cancelled} cancelled{course.superAdminApproved > 0 ? ` · ${course.superAdminApproved} Approved by Super Admin` : ""}</span></TableCell>
+                    <TableCell className="tabular-nums">{course.enrollments}</TableCell>
+                    <TableCell className="tabular-nums">{course.completed}</TableCell>
+                    <TableCell className="tabular-nums">{course.completionRate.toFixed(1)}%</TableCell>
+                    <TableCell className="tabular-nums">{formatMoney(course.revenue)}</TableCell>
+                  </TableRow>
+                )) : <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No course activity in this range.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
           </div>
         </SectionCard>
       </div>
 
       <SectionCard title="Monthly performance dashboard" description="Up to the latest 13 calendar months inside the selected period; otherwise the latest 12 months.">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Month</th><th>Verified revenue</th><th>Appointments</th><th>New patients</th><th>Orders</th><th>Course enrollments</th><th>Program enrollments</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Month</TableHead><TableHead>Verified revenue</TableHead><TableHead>Appointments</TableHead><TableHead>New patients</TableHead><TableHead>Orders</TableHead><TableHead>Course enrollments</TableHead><TableHead>Program enrollments</TableHead></TableRow></TableHeader>
+            <TableBody>
               {data.monthlyPerformance.map((month) => (
-                <tr key={month.key}>
-                  <td><strong>{month.label}</strong></td>
-                  <td>{formatMoney(month.revenue)}</td>
-                  <td>{month.appointments}</td>
-                  <td>{month.newPatients}</td>
-                  <td>{month.orders}</td>
-                  <td>{month.courseEnrollments}</td>
-                  <td>{month.programEnrollments}</td>
-                </tr>
+                <TableRow key={month.key}>
+                  <TableCell><strong>{month.label}</strong></TableCell>
+                  <TableCell className="tabular-nums">{formatMoney(month.revenue)}</TableCell>
+                  <TableCell className="tabular-nums">{month.appointments}</TableCell>
+                  <TableCell className="tabular-nums">{month.newPatients}</TableCell>
+                  <TableCell className="tabular-nums">{month.orders}</TableCell>
+                  <TableCell className="tabular-nums">{month.courseEnrollments}</TableCell>
+                  <TableCell className="tabular-nums">{month.programEnrollments}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

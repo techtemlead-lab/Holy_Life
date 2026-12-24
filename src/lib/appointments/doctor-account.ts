@@ -1,0 +1,242 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { hashPassword } from "@/lib/auth/crypto";
+import { isValidEmail, normalizeEmail, validatePassword } from "@/lib/auth/normalize";
+import { formText } from "@/lib/appointments/validation";
+import { db } from "@/lib/db";
+
+export type DoctorAccountPlan =
+  | { mode: "NONE" }
+  | { mode: "KEEP" }
+  | { mode: "RESET_PASSWORD"; userId: string; password: string }
+  | { mode: "CREATE"; email: string; password: string; roleId: string }
+  | { mode: "LINK"; userId: string; email: string; roleId: string };
+
+export type DoctorAccountApplyResult = {
+  userId: string | null;
+  loginEmail: string | null;
+  action: "NONE" | "CREATED" | "LINKED" | "PASSWORD_RESET";
+};
+
+export async function resolveDoctorAccountPlan(
+  form: FormData,
+  fallbackEmail: string | null,
+  options: { isEdit: boolean; existingUserId: string | null },
+): Promise<{ plan: DoctorAccountPlan; error: null } | { plan: null; error: string }> {
+  const rawMode = formText(form, "accountMode", 20).toUpperCase();
+
+  if (options.existingUserId && (rawMode === "KEEP" || !rawMode)) {
+    const resetPassword = String(form.get("resetPassword") ?? "");
+    if (resetPassword.length > 0) {
+      const passwordError = validatePassword(resetPassword);
+      if (passwordError) return { plan: null, error: passwordError };
+      return {
+        plan: {
+          mode: "RESET_PASSWORD",
+          userId: options.existingUserId,
+          password: resetPassword,
+        },
+        error: null,
+      };
+    }
+    return { plan: { mode: "KEEP" }, error: null };
+  }
+
+  if (rawMode === "NONE" || (!rawMode && options.isEdit)) {
+    return { plan: { mode: "NONE" }, error: null };
+  }
+
+  if (rawMode === "CREATE") {
+    const loginEmailRaw = formText(form, "loginEmail", 254) || fallbackEmail || "";
+    const loginEmail = loginEmailRaw ? normalizeEmail(loginEmailRaw) : "";
+    if (!loginEmail || !isValidEmail(loginEmail)) {
+      return {
+        plan: null,
+        error: "Enter a valid login email (or fill Contact Email above) to create the doctor's account.",
+      };
+    }
+    const loginPassword = String(form.get("loginPassword") ?? "");
+    const passwordError = validatePassword(loginPassword);
+    if (passwordError) {
+      return { plan: null, error: passwordError };
+    }
+    const existingUser = await db.user.findUnique({
+      where: { email: loginEmail },
+      select: { id: true },
+    });
+    if (existingUser) {
+      return {
+        plan: null,
+        error: "An account with this login email already exists. Select 'Link existing user' instead.",
+      };
+    }
+    const doctorRole = await db.role.findFirst({
+      where: { code: "DOCTOR", status: "ACTIVE" },
+      select: { id: true },
+    });
+    if (!doctorRole) {
+      return {
+        plan: null,
+        error: "Active DOCTOR role is missing. Run database seed first.",
+      };
+    }
+    return {
+      plan: {
+        mode: "CREATE",
+        email: loginEmail,
+        password: loginPassword,
+        roleId: doctorRole.id,
+      },
+      error: null,
+    };
+  }
+
+  if (rawMode === "LINK") {
+    const linkUserId = formText(form, "linkUserId", 120);
+    if (!linkUserId) {
+      return { plan: null, error: "Select an existing user account to link." };
+    }
+    const target = await db.user.findUnique({
+      where: { id: linkUserId },
+      select: {
+        id: true,
+        email: true,
+        status: true,
+        isSuperAdmin: true,
+        doctorProfile: { select: { id: true } },
+      },
+    });
+    if (!target || target.isSuperAdmin || target.status === "ARCHIVED") {
+      return { plan: null, error: "The selected user account cannot be linked as a doctor." };
+    }
+    if (!target.email || !isValidEmail(target.email)) {
+      return { plan: null, error: "The selected user needs a valid email address before linking." };
+    }
+    if (target.doctorProfile) {
+      return { plan: null, error: "This user is already linked to another doctor profile." };
+    }
+    const doctorRole = await db.role.findFirst({
+      where: { code: "DOCTOR", status: "ACTIVE" },
+      select: { id: true },
+    });
+    if (!doctorRole) {
+      return { plan: null, error: "Active DOCTOR role is missing. Run database seed first." };
+    }
+    return {
+      plan: {
+        mode: "LINK",
+        userId: target.id,
+        email: target.email,
+        roleId: doctorRole.id,
+      },
+      error: null,
+    };
+  }
+
+  return { plan: { mode: "NONE" }, error: null };
+}
+
+export async function applyDoctorAccountInTransaction(
+  tx: Prisma.TransactionClient,
+  plan: DoctorAccountPlan,
+  context: {
+    actorId: string;
+    doctorName: string;
+    doctorPhone: string | null;
+  },
+): Promise<DoctorAccountApplyResult> {
+  const now = new Date();
+
+  if (plan.mode === "CREATE") {
+    let safePhone: string | null = null;
+    if (context.doctorPhone) {
+      const phoneOwner = await tx.user.findUnique({
+        where: { phone: context.doctorPhone },
+        select: { id: true },
+      });
+      if (!phoneOwner) safePhone = context.doctorPhone;
+    }
+
+    const created = await tx.user.create({
+      data: {
+        name: context.doctorName,
+        email: plan.email,
+        phone: safePhone,
+        passwordHash: await hashPassword(plan.password),
+        passwordChangedAt: now,
+        emailVerifiedAt: now,
+        status: "ACTIVE",
+        roles: {
+          create: [
+            {
+              roleId: plan.roleId,
+              dataScope: "ASSIGNED",
+              assignedById: context.actorId,
+            },
+          ],
+        },
+      },
+      select: { id: true, email: true },
+    });
+
+    return {
+      userId: created.id,
+      loginEmail: created.email,
+      action: "CREATED",
+    };
+  }
+
+  if (plan.mode === "LINK") {
+    await tx.user.update({
+      where: { id: plan.userId },
+      data: { sessionVersion: { increment: 1 } },
+    });
+    await tx.userRole.upsert({
+      where: { userId_roleId: { userId: plan.userId, roleId: plan.roleId } },
+      update: { dataScope: "ASSIGNED", assignedById: context.actorId },
+      create: {
+        userId: plan.userId,
+        roleId: plan.roleId,
+        dataScope: "ASSIGNED",
+        assignedById: context.actorId,
+      },
+    });
+    await tx.session.updateMany({
+      where: { userId: plan.userId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+
+    return {
+      userId: plan.userId,
+      loginEmail: plan.email,
+      action: "LINKED",
+    };
+  }
+
+  if (plan.mode === "RESET_PASSWORD") {
+    const updated = await tx.user.update({
+      where: { id: plan.userId },
+      data: {
+        passwordHash: await hashPassword(plan.password),
+        passwordChangedAt: now,
+        sessionVersion: { increment: 1 },
+      },
+      select: { id: true, email: true },
+    });
+    await tx.session.updateMany({
+      where: { userId: plan.userId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+
+    return {
+      userId: updated.id,
+      loginEmail: updated.email,
+      action: "PASSWORD_RESET",
+    };
+  }
+
+  return {
+    userId: null,
+    loginEmail: null,
+    action: "NONE",
+  };
+}

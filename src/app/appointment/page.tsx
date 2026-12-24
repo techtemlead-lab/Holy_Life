@@ -113,7 +113,7 @@ export default async function AppointmentPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <span className="information-first-stat inline-flex items-center gap-1.5 rounded-full border border-[#E3DFD4] bg-white px-3 py-1 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3DFD4] bg-white px-3 py-1 font-mono text-xs font-medium text-[#5B6A65] dark:border-slate-700 dark:bg-card dark:text-slate-300">
                 <Icon name="doctor" size={15} />
                 <strong className="text-[#111A18] dark:text-white">
                   {new Intl.NumberFormat(numberLocale).format(doctors.length)}

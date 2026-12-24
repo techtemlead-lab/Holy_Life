@@ -73,7 +73,7 @@ export function CourseCard({
   const num = index !== undefined ? String(index + 1).padStart(2, "0") : null;
 
   return (
-    <article className="commerce-product-card learning-store-card group">
+    <article className="group flex h-full flex-col justify-between rounded-[22px] border border-[#E5E1D6] bg-white p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D9488]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div>
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <div className="flex min-w-0 items-center gap-2">
@@ -109,7 +109,7 @@ export function CourseCard({
 
         <Link
           aria-label={title}
-          className="commerce-product-media learning-store-media mt-4"
+          className="mt-4 block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#ECE8DE] bg-[#F6F4EF] dark:border-slate-800 dark:bg-slate-800/60"
           href={`/courses/${course.slug}`}
         >
           {course.thumbnailUrl ? (
@@ -128,14 +128,14 @@ export function CourseCard({
           )}
         </Link>
 
-        <div className="commerce-product-copy learning-store-copy mt-4">
+        <div className="mt-4">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="truncate font-medium text-[#5B6A65] dark:text-slate-400">
               {categoryName}
             </span>
             <span
               aria-label={average ? `${average.toFixed(1)} out of 5` : uiText(locale, "learning.new")}
-              className="commerce-rating shrink-0 font-medium text-[#7A8782] dark:text-slate-400"
+              className="shrink-0 font-medium text-[#7A8782] dark:text-slate-400"
             >
               {average
                 ? `★ ${average.toFixed(1)} (${formatCount(course.reviews.length)})`
@@ -155,7 +155,7 @@ export function CourseCard({
 
           <div
             aria-label="Course details"
-            className="learning-store-facts learning-course-stats mt-2.5"
+            className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-[#5B6A65] dark:text-slate-400"
           >
             <span>{courseLevelLabel(locale, course.level)}</span>
             <span aria-hidden="true" className="text-[#C7C2B6]">·</span>
@@ -171,7 +171,7 @@ export function CourseCard({
             {course._count.enrollments >= 10 ? (
               <>
                 <span aria-hidden="true" className="text-[#C7C2B6]">·</span>
-                <span className="learning-store-learners">
+                <span>
                   {formatCount(course._count.enrollments)}{" "}
                   {isBn
                     ? uiText(locale, "learning.learners")
@@ -186,7 +186,7 @@ export function CourseCard({
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2.5 border-t border-[#ECE8DE] pt-3 dark:border-slate-800">
-        <div className="commerce-price-row learning-store-price learning-course-footer flex flex-wrap items-baseline gap-2">
+        <div className="flex flex-wrap items-baseline gap-2">
           <strong className="text-[15px] font-bold tabular-nums text-[#111A18] dark:text-white">
             {price === 0
               ? uiText(locale, "learning.free")
@@ -200,7 +200,7 @@ export function CourseCard({
         </div>
 
         <Link
-          className="learning-store-buy shrink-0 whitespace-nowrap"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E5849] px-3.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-[#0B463A]"
           href={`/courses/${course.slug}`}
         >
           <span>

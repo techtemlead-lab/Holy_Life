@@ -1,5 +1,13 @@
 import { BlogAdminTabs } from "@/components/blog/blog-admin-tabs";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -44,20 +52,20 @@ export default async function BlogTagsPage({
 
       <SectionCard title="Tags" description={`${tags.length} tag records`}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Tag</th><th>Posts</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Tag</TableHead><TableHead>Posts</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>
               {tags.map((tag) => (
-                <tr key={tag.id}>
-                  <td><strong>{tag.name}</strong><span>/{tag.slug}</span></td>
-                  <td>{tag._count.posts}</td>
-                  <td><StatusBadge tone={tag.isActive ? "success" : "neutral"}>{tag.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></td>
-                  <td><ButtonLink href={`/admin/blog/tags/${tag.id}`} variant="secondary">Edit</ButtonLink></td>
-                </tr>
+                <TableRow key={tag.id}>
+                  <TableCell><strong>{tag.name}</strong><span>/{tag.slug}</span></TableCell>
+                  <TableCell>{tag._count.posts}</TableCell>
+                  <TableCell><StatusBadge tone={tag.isActive ? "success" : "neutral"}>{tag.isActive ? "ACTIVE" : "INACTIVE"}</StatusBadge></TableCell>
+                  <TableCell><ButtonLink href={`/admin/blog/tags/${tag.id}`} variant="secondary">Edit</ButtonLink></TableCell>
+                </TableRow>
               ))}
-              {!tags.length ? <tr><td colSpan={4}>No blog tags yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!tags.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={4}>No blog tags yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

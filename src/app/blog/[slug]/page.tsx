@@ -82,19 +82,39 @@ export default async function BlogArticlePage({
       <BlogArticle post={post} />
 
       {related.length ? (
-        <section className="public-section public-section-muted blog-related-section">
-          <div className="public-container">
-            <div className="blog-index-heading">
-              <div><span className="content-kicker">Continue reading</span><h2>Related articles</h2></div>
-              <Link className="public-secondary-button" href="/blog">All articles</Link>
+        <section className="border-t border-border/70 bg-secondary/35 py-12 sm:py-16">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#0d9488]">
+                  Continue reading
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground">Related articles</h2>
+              </div>
+              <Link className="public-secondary-button h-9 rounded-xl px-4 text-xs" href="/blog">
+                All articles
+              </Link>
             </div>
 
-            <div className="blog-related-grid">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {related.map((item) => (
-                <article key={item.id}>
-                  <span>{item.category?.name ?? "Health article"}</span>
-                  <h3><Link href={`/blog/${item.slug}`}>{item.title}</Link></h3>
-                  {item.excerpt ? <p>{item.excerpt}</p> : null}
+                <article
+                  className="flex flex-col gap-2 rounded-2xl border border-border/80 bg-card p-5 shadow-2xs transition hover:border-teal-600/40 hover:shadow-sm"
+                  key={item.id}
+                >
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0d9488]">
+                    {item.category?.name ?? "Health article"}
+                  </span>
+                  <h3 className="text-base font-bold leading-snug text-foreground">
+                    <Link className="transition-colors hover:text-[#0d9488]" href={`/blog/${item.slug}`}>
+                      {item.title}
+                    </Link>
+                  </h3>
+                  {item.excerpt ? (
+                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                      {item.excerpt}
+                    </p>
+                  ) : null}
                 </article>
               ))}
             </div>

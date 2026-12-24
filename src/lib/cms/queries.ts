@@ -2,6 +2,11 @@ import { CACHE_TAGS, cachedQuery } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 import { DEFAULT_WEBSITE_BRANDING, defaultPublicPage } from "@/lib/cms/defaults";
 import type { PublicWebsitePage, WebsiteBranding } from "@/lib/cms/types";
+import {
+  suggestedBanglaLabelForHref,
+  type PublicNavbarMenuItem,
+} from "@/lib/navigation/public-navbar";
+import { getCustomPublicNavbar } from "@/lib/navigation/public-navbar-service";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -78,9 +83,17 @@ export async function getPublishedWebsitePage(slug: string): Promise<PublicWebsi
   );
 }
 
+export type PublicNavigationLink = {
+  id?: string;
+  href: string;
+  label: string;
+  labelBn?: string;
+  openInNewTab?: boolean;
+};
+
 const DEFAULT_PUBLIC_NAVIGATION: {
-  header: Array<{ href: string; label: string }>;
-  footer: Array<{ href: string; label: string }>;
+  header: PublicNavigationLink[];
+  footer: PublicNavigationLink[];
 } = {
   header: [
     { href: "/", label: "Home" },
@@ -107,38 +120,90 @@ const DEFAULT_PUBLIC_NAVIGATION: {
   ],
 };
 
+function toEditorHeaderItems(items: PublicNavigationLink[]): PublicNavbarMenuItem[] {
+  return items.map((item, index) => {
+    const slug = item.href === "/"
+      ? "home"
+      : item.href
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || `item-${index + 1}`;
+    const bn = item.labelBn ?? suggestedBanglaLabelForHref(item.href);
+    return {
+      id: item.id ?? slug,
+      label: item.label,
+      ...(bn ? { labelBn: bn } : {}),
+      href: item.href,
+      isVisible: true,
+      openInNewTab: Boolean(item.openInNewTab || item.href.startsWith("https://")),
+    };
+  });
+}
+
+async function loadCmsPublicNavigation(): Promise<{
+  header: PublicNavigationLink[];
+  footer: PublicNavigationLink[];
+}> {
+  try {
+    const pages = await db.websitePage.findMany({
+      where: { status: "PUBLISHED", OR: [{ showInHeader: true }, { showInFooter: true }] },
+      orderBy: [{ headerOrder: "asc" }, { footerOrder: "asc" }, { title: "asc" }],
+      select: { slug: true, title: true, navigationLabel: true, showInHeader: true, showInFooter: true, headerOrder: true, footerOrder: true },
+    });
+    if (pages.length === 0) throw new Error("No published CMS navigation records are available.");
+    const href = (slug: string) => (slug === "home" ? "/" : `/${slug}`);
+    const header = pages
+      .filter((page) => page.showInHeader)
+      .sort((a, b) => a.headerOrder - b.headerOrder)
+      .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
+    const footer = pages
+      .filter((page) => page.showInFooter)
+      .sort((a, b) => a.footerOrder - b.footerOrder)
+      .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
+    return {
+      header: header.length > 1 ? header : DEFAULT_PUBLIC_NAVIGATION.header,
+      footer: footer.length > 0 ? footer : DEFAULT_PUBLIC_NAVIGATION.footer,
+    };
+  } catch (error) {
+    console.error("Website navigation query failed", error);
+    return DEFAULT_PUBLIC_NAVIGATION;
+  }
+}
+
+export async function getDefaultPublicHeaderItems(): Promise<PublicNavbarMenuItem[]> {
+  const cmsNav = await loadCmsPublicNavigation();
+  return toEditorHeaderItems(cmsNav.header);
+}
+
 export async function getWebsiteNavigation(): Promise<{
-  header: Array<{ href: string; label: string }>;
-  footer: Array<{ href: string; label: string }>;
+  header: PublicNavigationLink[];
+  footer: PublicNavigationLink[];
 }> {
   return cachedQuery(
     "cms:navigation",
     { ttlMs: 120_000, tags: [CACHE_TAGS.cmsNavigation] },
     async () => {
-      try {
-        const pages = await db.websitePage.findMany({
-          where: { status: "PUBLISHED", OR: [{ showInHeader: true }, { showInFooter: true }] },
-          orderBy: [{ headerOrder: "asc" }, { footerOrder: "asc" }, { title: "asc" }],
-          select: { slug: true, title: true, navigationLabel: true, showInHeader: true, showInFooter: true, headerOrder: true, footerOrder: true },
-        });
-        if (pages.length === 0) throw new Error("No published CMS navigation records are available.");
-        const href = (slug: string) => (slug === "home" ? "/" : `/${slug}`);
-        const header = pages
-          .filter((page) => page.showInHeader)
-          .sort((a, b) => a.headerOrder - b.headerOrder)
-          .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
-        const footer = pages
-          .filter((page) => page.showInFooter)
-          .sort((a, b) => a.footerOrder - b.footerOrder)
-          .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
-        return {
-          header: header.length > 1 ? header : DEFAULT_PUBLIC_NAVIGATION.header,
-          footer: footer.length > 0 ? footer : DEFAULT_PUBLIC_NAVIGATION.footer,
-        };
-      } catch (error) {
-        console.error("Website navigation query failed", error);
-        return DEFAULT_PUBLIC_NAVIGATION;
-      }
+      const [cmsNav, customHeader] = await Promise.all([
+        loadCmsPublicNavigation(),
+        getCustomPublicNavbar(),
+      ]);
+
+      const visibleCustomHeader: PublicNavigationLink[] = customHeader
+        ? customHeader.items
+            .filter((item) => item.isVisible)
+            .map((item) => ({
+              id: item.id,
+              href: item.href,
+              label: item.label,
+              ...(item.labelBn ? { labelBn: item.labelBn } : {}),
+              ...(item.openInNewTab ? { openInNewTab: true } : {}),
+            }))
+        : [];
+
+      return {
+        header: visibleCustomHeader.length > 0 ? visibleCustomHeader : cmsNav.header,
+        footer: cmsNav.footer,
+      };
     },
   );
 }

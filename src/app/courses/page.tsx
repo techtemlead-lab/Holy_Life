@@ -299,7 +299,7 @@ export default async function CoursesPage({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DFD4] pb-4 dark:border-slate-800">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1
-                    className="information-first-hero m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
+                    className="m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                     style={{ padding: 0 }}
                   >
                     {pickLocalized(locale, siteContent.pageHeaders.coursesTitle, uiText(locale, "learning.courseCatalog"))}
@@ -400,7 +400,7 @@ export default async function CoursesPage({
 
               {/* Unified Hairline Course Matrix */}
               {courses.length ? (
-                <div className="commerce-product-grid learning-store-grid" id="course-catalog">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" id="course-catalog">
                   {courses.map((course, idx) => (
                     <CourseCard course={course} index={idx} key={course.id} locale={locale} />
                   ))}

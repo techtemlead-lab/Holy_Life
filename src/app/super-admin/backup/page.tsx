@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { operationsSnapshot } from "@/lib/operations/queries";
 
@@ -51,21 +59,21 @@ export default async function SuperAdminBackupPage() {
 
       <SectionCard title="Recent operational runs">
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Started</th><th>Kind</th><th>Status</th><th>Host / release</th><th>Summary</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Started</TableHead><TableHead>Kind</TableHead><TableHead>Status</TableHead><TableHead>Host / release</TableHead><TableHead>Summary</TableHead></TableRow></TableHeader>
+            <TableBody>
               {data.recentRuns.map((run) => (
-                <tr key={run.id}>
-                  <td><strong>{run.startedAt.toLocaleDateString("en-BD")}</strong><span>{run.startedAt.toLocaleTimeString("en-BD")}</span></td>
-                  <td>{run.kind}</td>
-                  <td><StatusBadge tone={runTone(run.status)}>{run.status}</StatusBadge></td>
-                  <td><strong>{run.host ?? "—"}</strong><span>{run.release?.slice(0, 12) ?? ""}</span></td>
-                  <td><strong>{run.summary ?? "—"}</strong><span>{run.snapshotId ? `Snapshot ${run.snapshotId.slice(0, 16)}` : ""}</span></td>
-                </tr>
+                <TableRow key={run.id}>
+                  <TableCell><strong>{run.startedAt.toLocaleDateString("en-BD")}</strong><span>{run.startedAt.toLocaleTimeString("en-BD")}</span></TableCell>
+                  <TableCell>{run.kind}</TableCell>
+                  <TableCell><StatusBadge tone={runTone(run.status)}>{run.status}</StatusBadge></TableCell>
+                  <TableCell><strong>{run.host ?? "—"}</strong><span>{run.release?.slice(0, 12) ?? ""}</span></TableCell>
+                  <TableCell><strong>{run.summary ?? "—"}</strong><span>{run.snapshotId ? `Snapshot ${run.snapshotId.slice(0, 16)}` : ""}</span></TableCell>
+                </TableRow>
               ))}
-              {!data.recentRuns.length ? <tr><td colSpan={5}>No backup telemetry has been reported yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!data.recentRuns.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No backup telemetry has been reported yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

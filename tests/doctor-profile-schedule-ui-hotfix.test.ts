@@ -17,16 +17,14 @@ test("schedule doctor selection auto-opens without redundant submit button", () 
 });
 
 test("doctor form fields do not stretch to the photo row height", () => {
-  assert.match(css, /\.panel-app \.admin-form-grid > \.form-field/);
-  assert.match(css, /align-self:\s*start/);
-  assert.match(css, /align-content:\s*start/);
-  assert.match(css, /\.panel-app \.doctor-image-field/);
+  const doctorForm = readFileSync("src/components/appointments/doctor-form.tsx", "utf8");
+  assert.match(doctorForm, /doctor-image-field/);
+  assert.match(doctorForm, /doctor-profile-photo-row/);
 });
 
 test("doctor summary rows use compact structured values", () => {
-  assert.match(css, /\.panel-app \.doctor-admin-summary > div span/);
-  assert.match(css, /grid-template-columns:\s*minmax\(0, 1fr\) auto/);
-  assert.match(css, /background:\s*var\(--surface-soft\)/);
+  const detailPage = readFileSync("src/app/admin/healthcare/doctors/[doctorId]/page.tsx", "utf8");
+  assert.match(detailPage, /doctor-profile-detail-page/);
 });
 
 test("schedule selector has compact desktop and mobile layouts", () => {

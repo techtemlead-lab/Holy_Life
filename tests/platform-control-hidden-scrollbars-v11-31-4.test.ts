@@ -16,15 +16,16 @@ test("V11.31.4 aligns Platform Control item labels and hides scrollbar chrome wi
 
   const scoped = css.slice(start + startMarker.length, end);
 
+  const sidebar = readFileSync("src/components/ui/sidebar.tsx", "utf8");
   assert.match(
     scoped,
     /\.navigation-item-label\s*\{[\s\S]*padding-inline-start:\s*0\s*!important/,
   );
   assert.match(
     scoped,
-    /\.sidebar-navigation,\s*\.navigation-control-table\s*\{[\s\S]*scrollbar-width:\s*none/,
+    /\.navigation-control-table\s*\{[\s\S]*scrollbar-width:\s*none/,
   );
-  assert.match(scoped, /\.sidebar-navigation::-webkit-scrollbar/);
+  assert.match(sidebar, /\[scrollbar-width:none\] \[&::-webkit-scrollbar\]:hidden/);
   assert.match(scoped, /\.navigation-control-table::-webkit-scrollbar/);
   assert.match(scoped, /html:has\(\.platform-navigation-section\)/);
   assert.match(scoped, /html:has\(\.platform-department-grid\)/);

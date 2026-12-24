@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { BlogPostStatusBadge } from "@/components/blog/blog-status";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
@@ -86,22 +94,22 @@ export default async function SuperAdminBlogDepartmentPage() {
 
       <SectionCard className="blog-control-recent-card" title="Recent articles" description={`${recentPosts.length} most recently updated`} action={<ButtonLink href="/admin/blog" variant="quiet">Manage articles</ButtonLink>}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Article</th><th>Author</th><th>Category</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Article</TableHead><TableHead>Author</TableHead><TableHead>Category</TableHead><TableHead>Status</TableHead><TableHead>Updated</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>
               {recentPosts.map((post) => (
-                <tr key={post.id}>
-                  <td><strong>{post.title}</strong><span>/{post.slug}</span></td>
-                  <td>{post.authorName}</td>
-                  <td>{post.category?.name ?? "Uncategorized"}</td>
-                  <td><BlogPostStatusBadge status={post.status} /></td>
-                  <td>{post.updatedAt.toLocaleDateString("en-GB")}</td>
-                  <td><ButtonLink href={`/admin/blog/${post.id}`} variant="secondary">Open</ButtonLink></td>
-                </tr>
+                <TableRow key={post.id}>
+                  <TableCell><strong>{post.title}</strong><span>/{post.slug}</span></TableCell>
+                  <TableCell>{post.authorName}</TableCell>
+                  <TableCell>{post.category?.name ?? "Uncategorized"}</TableCell>
+                  <TableCell><BlogPostStatusBadge status={post.status} /></TableCell>
+                  <TableCell>{post.updatedAt.toLocaleDateString("en-GB")}</TableCell>
+                  <TableCell><ButtonLink href={`/admin/blog/${post.id}`} variant="secondary">Open</ButtonLink></TableCell>
+                </TableRow>
               ))}
-              {!recentPosts.length ? <tr><td colSpan={6}>No Blog articles have been created yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!recentPosts.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={6}>No Blog articles have been created yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

@@ -21,6 +21,14 @@ import { AutoSmsPanel } from "@/components/messaging/auto-sms-panel";
 import { CampaignComposerPresets } from "@/components/messaging/campaign-composer-presets";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   ManagementModeTabs,
   ManagementSearch,
   PageHeader,
@@ -667,45 +675,45 @@ export default async function AdminMessagesPage({
               </CardHeader>
               <CardContent className="p-0">
                 {campaigns.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[740px] border-collapse text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-border/60 bg-muted/15 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          <th className="px-5 py-2.5">Campaign</th>
-                          <th className="px-4 py-2.5">Channel</th>
-                          <th className="px-4 py-2.5">Audience</th>
-                          <th className="px-4 py-2.5">Schedule</th>
-                          <th className="px-4 py-2.5">Progress</th>
-                          <th className="px-4 py-2.5">Status</th>
-                          <th className="px-5 py-2.5 text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/50">
+                  <div className="data-table-wrap">
+                    <Table className="data-table min-w-[740px]">
+                      <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="px-5 py-2.5">Campaign</TableHead>
+                          <TableHead className="px-4 py-2.5">Channel</TableHead>
+                          <TableHead className="px-4 py-2.5">Audience</TableHead>
+                          <TableHead className="px-4 py-2.5">Schedule</TableHead>
+                          <TableHead className="px-4 py-2.5">Progress</TableHead>
+                          <TableHead className="px-4 py-2.5">Status</TableHead>
+                          <TableHead className="px-5 py-2.5 text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {campaigns.map((campaign) => {
                           const total = Math.max(campaign.recipientCount, 1);
                           const deliveredPct = Math.min(100, Math.round((campaign.deliveredCount / total) * 100));
                           return (
-                            <tr className="hover:bg-muted/20" key={campaign.id}>
-                              <td className="px-5 py-3">
+                            <TableRow key={campaign.id}>
+                              <TableCell className="px-5 py-3">
                                 <p className="font-semibold text-foreground">{campaign.name}</p>
                                 <p className="text-xs text-muted-foreground">{campaign.code}</p>
-                              </td>
-                              <td className="px-4 py-3">
+                              </TableCell>
+                              <TableCell className="px-4 py-3">
                                 <span
                                   className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${channelBadgeClass(campaign.channel)}`}
                                 >
                                   {campaign.channel}
                                 </span>
                                 <p className="mt-0.5 text-[11px] text-muted-foreground">{campaign.purpose}</p>
-                              </td>
-                              <td className="px-4 py-3 text-xs">
+                              </TableCell>
+                              <TableCell className="px-4 py-3 text-xs">
                                 <p className="font-medium text-foreground">{campaign.audience}</p>
                                 <p className="text-muted-foreground">{campaign.recipientCount} eligible</p>
-                              </td>
-                              <td className="px-4 py-3 text-xs text-muted-foreground">
+                              </TableCell>
+                              <TableCell className="px-4 py-3 text-xs text-muted-foreground">
                                 {formatDhaka(campaign.scheduledAt)}
-                              </td>
-                              <td className="px-4 py-3">
+                              </TableCell>
+                              <TableCell className="px-4 py-3">
                                 <div className="w-36 space-y-1">
                                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                                     <div
@@ -717,11 +725,11 @@ export default async function AdminMessagesPage({
                                     {campaign.deliveredCount} delivered · {campaign.failedCount} failed
                                   </p>
                                 </div>
-                              </td>
-                              <td className="px-4 py-3">
+                              </TableCell>
+                              <TableCell className="px-4 py-3">
                                 <StatusBadge tone={tone(campaign.status)}>{campaign.status}</StatusBadge>
-                              </td>
-                              <td className="px-5 py-3 text-right">
+                              </TableCell>
+                              <TableCell className="px-5 py-3 text-right">
                                 {canCancel && (campaign.status === "QUEUED" || campaign.status === "PROCESSING") ? (
                                   <form action={`/api/admin/messages/campaigns/${campaign.id}/cancel`} method="post">
                                     <button
@@ -734,12 +742,12 @@ export default async function AdminMessagesPage({
                                 ) : (
                                   <span className="text-xs text-muted-foreground">—</span>
                                 )}
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
@@ -943,57 +951,57 @@ export default async function AdminMessagesPage({
               </CardHeader>
               <CardContent className="p-0">
                 {deliveries.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[740px] border-collapse text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-border/60 bg-muted/15 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          <th className="px-5 py-2.5">Recipient</th>
-                          <th className="px-4 py-2.5">Channel</th>
-                          <th className="px-4 py-2.5">Automation</th>
-                          <th className="px-4 py-2.5">Status</th>
-                          <th className="px-4 py-2.5">Attempts</th>
-                          <th className="px-4 py-2.5">Provider</th>
-                          <th className="px-5 py-2.5 text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/50">
+                  <div className="data-table-wrap">
+                    <Table className="data-table min-w-[740px]">
+                      <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="px-5 py-2.5">Recipient</TableHead>
+                          <TableHead className="px-4 py-2.5">Channel</TableHead>
+                          <TableHead className="px-4 py-2.5">Automation</TableHead>
+                          <TableHead className="px-4 py-2.5">Status</TableHead>
+                          <TableHead className="px-4 py-2.5">Attempts</TableHead>
+                          <TableHead className="px-4 py-2.5">Provider</TableHead>
+                          <TableHead className="px-5 py-2.5 text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {deliveries.map((delivery) => (
-                          <tr className="hover:bg-muted/20" key={delivery.id}>
-                            <td className="px-5 py-3">
+                          <TableRow key={delivery.id}>
+                            <TableCell className="px-5 py-3">
                               <p className="font-semibold text-foreground">{delivery.user?.name ?? "Recipient"}</p>
                               <p className="text-xs text-muted-foreground">{maskedTarget(delivery.target)}</p>
-                            </td>
-                            <td className="px-4 py-3">
+                            </TableCell>
+                            <TableCell className="px-4 py-3">
                               <span
                                 className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${channelBadgeClass(delivery.channel)}`}
                               >
                                 {delivery.channel}
                               </span>
                               <p className="mt-0.5 text-[11px] text-muted-foreground">{delivery.purpose}</p>
-                            </td>
-                            <td className="px-4 py-3 text-xs">
+                            </TableCell>
+                            <TableCell className="px-4 py-3 text-xs">
                               <p className="font-medium text-foreground">
                                 {automationLabel(delivery.automationKind)}
                               </p>
                               {delivery.referenceType ? (
                                 <p className="text-muted-foreground">{delivery.referenceType}</p>
                               ) : null}
-                            </td>
-                            <td className="px-4 py-3">
+                            </TableCell>
+                            <TableCell className="px-4 py-3">
                               <StatusBadge tone={tone(delivery.status)}>{delivery.status}</StatusBadge>
                               {delivery.lastError ? (
                                 <p className="mt-1 max-w-[220px] truncate text-[11px] text-rose-700">
                                   {delivery.lastError}
                                 </p>
                               ) : null}
-                            </td>
-                            <td className="px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                            </TableCell>
+                            <TableCell className="px-4 py-3 text-xs tabular-nums text-muted-foreground">
                               {delivery.attemptCount}/{delivery.maxAttempts}
-                            </td>
-                            <td className="px-4 py-3 text-xs text-muted-foreground">
+                            </TableCell>
+                            <TableCell className="px-4 py-3 text-xs text-muted-foreground">
                               {delivery.providerStatus ?? "—"}
-                            </td>
-                            <td className="px-5 py-3 text-right">
+                            </TableCell>
+                            <TableCell className="px-5 py-3 text-right">
                               {delivery.status === "FAILED" && canRetry ? (
                                 <form action={`/api/admin/messages/deliveries/${delivery.id}/retry`} method="post">
                                   <button
@@ -1006,11 +1014,11 @@ export default async function AdminMessagesPage({
                               ) : (
                                 <span className="text-xs text-muted-foreground">—</span>
                               )}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : (
                   <div className="px-6 py-8 text-center text-xs text-muted-foreground">
@@ -1042,59 +1050,59 @@ export default async function AdminMessagesPage({
               <div className="border-t border-border/60 p-5">
                 {snapshot.analytics.channels.length > 0 ? (
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <div className="overflow-x-auto rounded-lg border border-border/70">
-                      <table className="w-full border-collapse text-left text-xs">
-                        <thead>
-                          <tr className="border-b border-border/60 bg-muted/25 font-semibold text-muted-foreground">
-                            <th className="px-3.5 py-2">Channel</th>
-                            <th className="px-3 py-2 text-right">Total</th>
-                            <th className="px-3 py-2 text-right">Delivered</th>
-                            <th className="px-3 py-2 text-right">Failed</th>
-                            <th className="px-3.5 py-2 text-right">Rate</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/50">
+                    <div className="data-table-wrap">
+                      <Table className="data-table text-xs">
+                        <TableHeader>
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3.5 py-2">Channel</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Total</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Delivered</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Failed</TableHead>
+                            <TableHead className="px-3.5 py-2 text-right">Rate</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
                           {snapshot.analytics.channels.map((item) => (
-                            <tr key={item.channel}>
-                              <td className="px-3.5 py-2 font-semibold">{item.channel}</td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.total}</td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.delivered}</td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.failed}</td>
-                              <td className="px-3.5 py-2 text-right font-semibold tabular-nums">
+                            <TableRow key={item.channel}>
+                              <TableCell className="px-3.5 py-2 font-semibold">{item.channel}</TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.total}</TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.delivered}</TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.failed}</TableCell>
+                              <TableCell className="px-3.5 py-2 text-right font-semibold tabular-nums">
                                 {item.deliveryRate}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           ))}
-                        </tbody>
-                      </table>
+                        </TableBody>
+                      </Table>
                     </div>
-                    <div className="overflow-x-auto rounded-lg border border-border/70">
-                      <table className="w-full border-collapse text-left text-xs">
-                        <thead>
-                          <tr className="border-b border-border/60 bg-muted/25 font-semibold text-muted-foreground">
-                            <th className="px-3.5 py-2">Automation</th>
-                            <th className="px-3 py-2 text-right">Total</th>
-                            <th className="px-3 py-2 text-right">Delivered</th>
-                            <th className="px-3 py-2 text-right">Failed</th>
-                            <th className="px-3.5 py-2 text-right">Rate</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/50">
+                    <div className="data-table-wrap">
+                      <Table className="data-table text-xs">
+                        <TableHeader>
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3.5 py-2">Automation</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Total</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Delivered</TableHead>
+                            <TableHead className="px-3 py-2 text-right">Failed</TableHead>
+                            <TableHead className="px-3.5 py-2 text-right">Rate</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
                           {snapshot.analytics.automations.map((item) => (
-                            <tr key={item.automationKind}>
-                              <td className="px-3.5 py-2 font-semibold">
+                            <TableRow key={item.automationKind}>
+                              <TableCell className="px-3.5 py-2 font-semibold">
                                 {automationLabel(item.automationKind)}
-                              </td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.total}</td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.delivered}</td>
-                              <td className="px-3 py-2 text-right tabular-nums">{item.failed}</td>
-                              <td className="px-3.5 py-2 text-right font-semibold tabular-nums">
+                              </TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.total}</TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.delivered}</TableCell>
+                              <TableCell className="px-3 py-2 text-right tabular-nums">{item.failed}</TableCell>
+                              <TableCell className="px-3.5 py-2 text-right font-semibold tabular-nums">
                                 {item.deliveryRate}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           ))}
-                        </tbody>
-                      </table>
+                        </TableBody>
+                      </Table>
                     </div>
                   </div>
                 ) : (
@@ -1122,46 +1130,46 @@ export default async function AdminMessagesPage({
                   </div>
                   <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
                 </summary>
-                <div className="overflow-x-auto border-t border-border/60">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-border/60 bg-muted/20 font-semibold text-muted-foreground">
-                        <th className="px-4 py-2">Automation</th>
-                        <th className="px-3 py-2">Code</th>
-                        <th className="px-3 py-2">Status</th>
-                        <th className="px-4 py-2 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/50">
+                <div className="data-table-wrap border-0 border-t border-border/60 rounded-none shadow-none">
+                  <Table className="data-table text-xs">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-4 py-2">Automation</TableHead>
+                        <TableHead className="px-3 py-2">Code</TableHead>
+                        <TableHead className="px-3 py-2">Status</TableHead>
+                        <TableHead className="px-4 py-2 text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {SMS_AUTOMATION_TEMPLATE_GUIDE.map((item) => {
                         const existingStatus = templateStatusByCode.get(item.code);
                         return (
-                          <tr key={item.code}>
-                            <td className="px-4 py-2.5">
+                          <TableRow key={item.code}>
+                            <TableCell className="px-4 py-2.5">
                               <p className="font-semibold text-foreground">{item.context}</p>
                               <p className="mt-0.5 text-[10px] text-muted-foreground">{item.variables}</p>
-                            </td>
-                            <td className="px-3 py-2.5">
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5">
                               <code className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{item.code}</code>
-                            </td>
-                            <td className="px-3 py-2.5">
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5">
                               <StatusBadge tone={existingStatus === "ACTIVE" ? "success" : "neutral"}>
                                 {existingStatus === "ACTIVE" ? "Active" : "Default"}
                               </StatusBadge>
-                            </td>
-                            <td className="px-4 py-2.5 text-right">
+                            </TableCell>
+                            <TableCell className="px-4 py-2.5 text-right">
                               <Link
                                 className="font-semibold text-emerald-800 hover:underline"
                                 href={`/admin/messages?view=add&presetCode=${encodeURIComponent(item.code)}&presetChannel=SMS&presetName=${encodeURIComponent(item.context)}#template-creator`}
                               >
                                 {existingStatus ? "Edit" : "Customize →"}
                               </Link>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </details>
 
@@ -1178,46 +1186,46 @@ export default async function AdminMessagesPage({
                   </div>
                   <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
                 </summary>
-                <div className="overflow-x-auto border-t border-border/60">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-border/60 bg-muted/20 font-semibold text-muted-foreground">
-                        <th className="px-4 py-2">Context</th>
-                        <th className="px-3 py-2">Code</th>
-                        <th className="px-3 py-2">Status</th>
-                        <th className="px-4 py-2 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/50">
+                <div className="data-table-wrap border-0 border-t border-border/60 rounded-none shadow-none">
+                  <Table className="data-table text-xs">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-4 py-2">Context</TableHead>
+                        <TableHead className="px-3 py-2">Code</TableHead>
+                        <TableHead className="px-3 py-2">Status</TableHead>
+                        <TableHead className="px-4 py-2 text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {QUICK_WHATSAPP_TEMPLATE_GUIDE.map((item) => {
                         const existingStatus = templateStatusByCode.get(item.code);
                         return (
-                          <tr key={item.code}>
-                            <td className="px-4 py-2.5">
+                          <TableRow key={item.code}>
+                            <TableCell className="px-4 py-2.5">
                               <p className="font-semibold text-foreground">{item.context}</p>
                               <p className="mt-0.5 text-[10px] text-muted-foreground">{item.variables}</p>
-                            </td>
-                            <td className="px-3 py-2.5">
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5">
                               <code className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{item.code}</code>
-                            </td>
-                            <td className="px-3 py-2.5">
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5">
                               <StatusBadge tone={existingStatus === "ACTIVE" ? "success" : "neutral"}>
                                 {existingStatus === "ACTIVE" ? "Active" : "Built-in"}
                               </StatusBadge>
-                            </td>
-                            <td className="px-4 py-2.5 text-right">
+                            </TableCell>
+                            <TableCell className="px-4 py-2.5 text-right">
                               <Link
                                 className="font-semibold text-emerald-800 hover:underline"
                                 href={`/admin/messages?view=add&presetCode=${encodeURIComponent(item.code)}&presetChannel=WHATSAPP&presetName=${encodeURIComponent(`WhatsApp ${item.context}`)}#template-creator`}
                               >
                                 {existingStatus ? "Edit" : "Customize →"}
                               </Link>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </details>
             </div>

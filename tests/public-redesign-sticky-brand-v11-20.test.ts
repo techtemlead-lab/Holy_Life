@@ -52,9 +52,8 @@ test("V11.20/V11.37 hero copy stays concise in Bangla and uses database-backed s
 
 test("V11.20 active desktop route uses a filled high-contrast state", () => {
   const nav = read("src/components/layout/public-desktop-nav.tsx");
-  const css = read("src/app/globals.css");
 
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active \{[\s\S]*color: #fff !important;[\s\S]*background: var\(--holy-life-brand\) !important;/);
-  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active::after \{ display: none !important; \}/);
+  assert.match(nav, /bg-emerald-50 px-2\.5 py-1\.5 text-\[13px\] font-semibold text-\[#0e5849\]/);
+  assert.match(nav, /dark:bg-emerald-950\/60 dark:text-emerald-300/);
 });

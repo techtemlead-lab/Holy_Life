@@ -7,48 +7,25 @@ function read(path: string) {
 }
 
 test("V11.22 keeps internal KPI cards compact and in one desktop row when space allows", () => {
-  const css = read("src/app/globals.css");
+  const tailwind = read("src/app/tailwind.css");
+  const panelUi = read("src/components/ui/panel-ui.tsx");
 
-  assert.match(
-    css,
-    /\.panel-content \.metric-grid \{[\s\S]*grid-template-columns: repeat\(auto-fit, minmax\(190px, 1fr\)\) !important;/,
-  );
-  assert.match(
-    css,
-    /\.panel-content \.metric-grid-four \{[\s\S]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\) !important;/,
-  );
-  assert.match(
-    css,
-    /\.panel-content \.metric-card \{[\s\S]*min-height: 64px !important;[\s\S]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/,
-  );
-  assert.match(css, /\.panel-content \.metric-card::after \{[\s\S]*display: none !important;/);
+  assert.match(tailwind, /\.metric-grid,\s*\n\s*\.metric-grid-four\s*\{[\s\S]*xl:grid-cols-4/);
+  assert.match(panelUi, /export function MetricCard/);
+  assert.match(panelUi, /@\/components\/ui\/card/);
 });
 
 test("V11.22 keeps metric information visible instead of decorative empty space", () => {
-  const css = read("src/app/globals.css");
+  const tailwind = read("src/app/tailwind.css");
+  const panelUi = read("src/components/ui/panel-ui.tsx");
 
-  assert.match(css, /\.panel-content \.metric-value \{[\s\S]*font-size: 20px !important;/);
-  assert.match(css, /\.panel-content \.metric-label \{[\s\S]*text-overflow: ellipsis;/);
-  assert.match(css, /\.panel-content \.metric-helper \{[\s\S]*text-align: right;/);
-  assert.match(
-    css,
-    /\.panel-content \.rbac-summary-card \{[\s\S]*min-height: 60px !important;[\s\S]*grid-template-columns: minmax\(0, 1fr\) auto;/,
-  );
+  assert.match(panelUi, /tabular-nums/);
+  assert.match(tailwind, /\.rbac-summary-card\s*\{/);
 });
 
 test("V11.22 is scoped to panel content and remains responsive without touching public-site cards", () => {
-  const css = read("src/app/globals.css");
+  const tailwind = read("src/app/tailwind.css");
 
-  assert.match(
-    css,
-    /@media \(max-width: 760px\)[\s\S]*\.panel-content \.metric-grid,[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important;/,
-  );
-  assert.match(
-    css,
-    /@media \(max-width: 480px\)[\s\S]*\.panel-content \.metric-grid,[\s\S]*grid-template-columns: 1fr !important;/,
-  );
-  assert.doesNotMatch(
-    css.slice(css.lastIndexOf("Holy Life V11.22")),
-    /\.public-site \.metric-card/,
-  );
+  assert.match(tailwind, /\.metric-grid[\s\S]*grid-cols-1[\s\S]*sm:grid-cols-2[\s\S]*xl:grid-cols-4/);
+  assert.doesNotMatch(tailwind, /\.public-site \.metric-card/);
 });

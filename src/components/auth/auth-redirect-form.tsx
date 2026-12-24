@@ -12,7 +12,7 @@ export function AuthRedirectForm({
   return (
     <form
       action={action}
-      className={`${className ?? ""} auth-redirect-form`.trim()}
+      className={className ? className.trim() : undefined}
       method="post"
     >
       {children}

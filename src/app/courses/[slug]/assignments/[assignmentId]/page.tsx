@@ -53,32 +53,43 @@ export default async function Page({
 
   return (
     <PublicShell>
-      <main className="public-container learning-detail">
-        <section className="learning-detail-hero">
-          <div>
-            <span className="commerce-eyebrow">Assignment · {assignment.course.title}</span>
-            <h1>{assignment.title}</h1>
-            <p>{assignment.module ? assignment.module.title : "Course-wide assignment"}{assignment.lesson ? ` · ${assignment.lesson.title}` : ""}</p>
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+        <section className="grid grid-cols-1 gap-6 rounded-2xl border border-border bg-card p-6 shadow-2xs lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="space-y-2.5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d9488]">
+              Assignment · {assignment.course.title}
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {assignment.title}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {assignment.module ? assignment.module.title : "Course-wide assignment"}
+              {assignment.lesson ? ` · ${assignment.lesson.title}` : ""}
+            </p>
           </div>
-          <aside className="learning-enroll-panel">
-            <strong>{assignment.maxScore} points</strong>
-            <p>Passing score: {assignment.passingScore}</p>
-            <p>{assignment.dueAt ? `Due ${assignment.dueAt.toLocaleString()}` : "No fixed due date"}</p>
-            <p>Attempts: {latest?.attemptNumber ?? 0}/{assignment.maxAttempts}</p>
-            <Link className="public-secondary-button" href={`/courses/${assignment.course.slug}`}>Course overview</Link>
-            {assignment.lesson ? <Link className="public-secondary-button" href={`/courses/${assignment.course.slug}/learn/${assignment.lesson.id}`}>Back to lesson</Link> : null}
+          <aside className="flex flex-col gap-2.5 rounded-xl border border-border bg-secondary/40 p-4 text-sm">
+            <strong className="text-xl font-bold text-foreground">{assignment.maxScore} points</strong>
+            <p className="text-xs text-muted-foreground">Passing score: {assignment.passingScore}</p>
+            <p className="text-xs text-muted-foreground">{assignment.dueAt ? `Due ${assignment.dueAt.toLocaleString()}` : "No fixed due date"}</p>
+            <p className="text-xs text-muted-foreground">Attempts: {latest?.attemptNumber ?? 0}/{assignment.maxAttempts}</p>
+            <Link className="public-secondary-button h-9 rounded-lg px-3 text-xs" href={`/courses/${assignment.course.slug}`}>Course overview</Link>
+            {assignment.lesson ? <Link className="public-secondary-button h-9 rounded-lg px-3 text-xs" href={`/courses/${assignment.course.slug}/learn/${assignment.lesson.id}`}>Back to lesson</Link> : null}
           </aside>
         </section>
 
         {query.error ? <div className="form-alert error">{query.error}</div> : null}
         {query.success ? <div className="form-alert success">{query.success}</div> : null}
 
-        <section className="learning-detail-grid">
-          <article>
-            <h2>Instructions</h2>
-            <div className="learning-lesson-content">{assignment.description.split("\n").map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 40)}`}>{paragraph}</p>)}</div>
-            <h2>Submission methods</h2>
-            <ul>
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
+          <article className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-2xs">
+            <h2 className="text-lg font-bold text-foreground">Instructions</h2>
+            <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+              {assignment.description.split("\n").map((paragraph, index) => (
+                <p key={`${index}-${paragraph.slice(0, 40)}`}>{paragraph}</p>
+              ))}
+            </div>
+            <h2 className="text-lg font-bold text-foreground">Submission methods</h2>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               {assignment.allowText ? <li>Text response</li> : null}
               {assignment.allowFile ? <li>TXT, Markdown, PDF, ZIP or DOCX file · maximum 10 MB</li> : null}
               <li>{assignment.isRequired ? "Required assignment" : "Optional assignment"}</li>
@@ -89,26 +100,26 @@ export default async function Page({
                 <input name="returnTo" type="hidden" value={`/courses/${slug}/assignments/${assignment.id}`} />
                 {assignment.allowText ? <label>Your response<textarea maxLength={12000} name="textContent" placeholder="Explain your work, commands, findings, or links." rows={10} /></label> : null}
                 {assignment.allowFile ? <label>Attach evidence<input accept=".txt,.md,.pdf,.zip,.docx,text/plain,text/markdown,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document" name="submissionFile" type="file" /><small>Maximum 10 MB. Do not upload passwords, private keys, tokens, or production secrets.</small></label> : null}
-                <button className="public-primary-button" type="submit">Submit assignment</button>
+                <button className="public-primary-button h-10 rounded-xl px-5 text-sm" type="submit">Submit assignment</button>
               </form>
             ) : passed ? <div className="form-alert success">Assignment reviewed and passed.</div> : awaitingReview ? <div className="form-alert success">Your latest attempt is waiting for instructor review.</div> : <div className="form-alert error">No additional submission attempts are available.</div>}
           </article>
 
-          <aside>
-            <h2>Submission history</h2>
-            <div className="compact-list">
+          <aside className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-2xs">
+            <h2 className="text-lg font-bold text-foreground">Submission history</h2>
+            <div className="space-y-3">
               {submissions.map((submission) => (
-                <div key={submission.id}>
-                  <strong>Attempt #{submission.attemptNumber}</strong>
-                  <span>{submission.submittedAt.toLocaleString()} · {submission.isLate ? "Late" : "On time"}</span>
+                <div className="space-y-1.5 rounded-xl border border-border bg-secondary/30 p-3.5 text-xs" key={submission.id}>
+                  <strong className="block text-sm font-semibold text-foreground">Attempt #{submission.attemptNumber}</strong>
+                  <span className="block text-muted-foreground">{submission.submittedAt.toLocaleString()} · {submission.isLate ? "Late" : "On time"}</span>
                   <StatusBadge tone={statusTone(submission.status)}>{submission.status}</StatusBadge>
-                  {submission.score !== null ? <span>Score: {submission.score}/{assignment.maxScore}</span> : null}
-                  {submission.feedback ? <p>{submission.feedback}</p> : null}
-                  {submission.file ? <Link href={`/api/learning/assignments/submissions/${submission.id}/file`}>{submission.file.fileName} · {Math.max(1, Math.round(submission.file.fileSize / 1024))} KB</Link> : null}
-                  {submission.textContent ? <details><summary>Submitted text</summary><p>{submission.textContent}</p></details> : null}
+                  {submission.score !== null ? <span className="block font-medium text-foreground">Score: {submission.score}/{assignment.maxScore}</span> : null}
+                  {submission.feedback ? <p className="text-muted-foreground">{submission.feedback}</p> : null}
+                  {submission.file ? <Link className="block font-medium text-teal-700 underline dark:text-teal-400" href={`/api/learning/assignments/submissions/${submission.id}/file`}>{submission.file.fileName} · {Math.max(1, Math.round(submission.file.fileSize / 1024))} KB</Link> : null}
+                  {submission.textContent ? <details><summary className="cursor-pointer font-medium text-foreground">Submitted text</summary><p className="mt-1 whitespace-pre-line text-muted-foreground">{submission.textContent}</p></details> : null}
                 </div>
               ))}
-              {!submissions.length ? <p>No submission yet.</p> : null}
+              {!submissions.length ? <p className="text-sm text-muted-foreground">No submission yet.</p> : null}
             </div>
           </aside>
         </section>

@@ -22,15 +22,20 @@ test("V11.28 lets healthcare filter controls use the full filter panel width", (
 test("V11.28 makes Medical Departments Data/Add cards full width", () => {
   assert.match(
     css,
-    /\.medical-department-layout\.medical-department-layout-v11-24\s*>\s*\.section-card\s*\{[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/,
+    /\.medical-department-layout\.medical-department-layout-v11-24\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\);/,
   );
   assert.match(
     css,
-    /\.medical-department-layout\.medical-department-layout-v11-24\s+\.medical-department-table-wrap,[\s\S]*?\.medical-department-layout\.medical-department-layout-v11-24\s+\.medical-department-table\s*\{[\s\S]*?width:\s*100%;/,
+    /\.medical-department-layout\.medical-department-layout-v11-24\s*\{[\s\S]*?width:\s*100%;/,
+  );
+  assert.match(
+    css,
+    /\.medical-department-table\s*\{[\s\S]*?width:\s*100%/,
   );
 });
 
-test("V11.28 keeps the historical responsive rules but overrides their narrow card cap for the Data/Add layout", () => {
-  assert.match(css, /@media \(max-width: 1600px\)[\s\S]*?\.medical-department-layout > \.section-card:last-child/);
-  assert.match(css, /\.medical-department-layout\.medical-department-layout-v11-24 > \.section-card/);
+test("V11.28 keeps the Data/Add layout free of narrow side-by-side column caps", () => {
+  assert.match(css, /\.medical-department-layout\.medical-department-layout-v11-24\s*\{[\s\S]*?width:\s*100%/);
+  const panelUi = readFileSync("src/components/ui/panel-ui.tsx", "utf8");
+  assert.match(panelUi, /section-card overflow-hidden rounded-2xl/);
 });

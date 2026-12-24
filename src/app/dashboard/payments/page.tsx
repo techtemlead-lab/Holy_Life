@@ -5,6 +5,14 @@ import { DocumentModalTrigger } from "@/components/finance/document-modal-trigge
 import { MemberStatStrip } from "@/components/dashboard/member-ui";
 import { Card } from "@/components/ui/card";
 import { EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatPaymentReferenceCode } from "@/lib/clinical/vitals-classification";
 import { formatMoney } from "@/lib/commerce/money";
@@ -297,33 +305,33 @@ export default async function UnifiedPaymentsPage({
           }
         >
           <div className="data-table-wrap hidden md:block">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Bill &amp; reference</th>
-                  <th>Due / Paid</th>
-                  <th>Payment status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Bill &amp; reference</TableHead>
+                  <TableHead>Due / Paid</TableHead>
+                  <TableHead>Payment status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredAccounts.map((account) => {
                   const latestTx = account.transactions[0] ?? null;
                   const meta = getAccountPaymentMeta(account);
                   return (
-                    <tr key={account.id}>
-                      <td>
+                    <TableRow key={account.id}>
+                      <TableCell>
                         <strong>{meta.displayDomain} · {meta.displayRef}</strong>
                         <span>{account.description}</span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <strong>{formatMoney(account.balance.amountDue, account.currency)}</strong>
                         <span>
                           Paid {formatMoney(account.balance.netPaid, account.currency)}
                           {!meta.isCancelled && account.balance.outstanding > 0 ? ` · Due ${formatMoney(account.balance.outstanding, account.currency)}` : ""}
                         </span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {meta.isCancelled ? (
                           <StatusBadge tone="danger">Cancelled</StatusBadge>
                         ) : meta.isSuperAdminApproved ? (
@@ -340,8 +348,8 @@ export default async function UnifiedPaymentsPage({
                               (latestTx.method ? paymentStatusLabel(latestTx.method) : "Recorded")}
                           </span>
                         ) : null}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <div className="flex flex-wrap items-center gap-2">
                           {meta.canPayRow ? (
                             <GatewayPayModal
@@ -382,12 +390,12 @@ export default async function UnifiedPaymentsPage({
                             />
                           ) : null}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           <div className="grid gap-3 md:hidden">

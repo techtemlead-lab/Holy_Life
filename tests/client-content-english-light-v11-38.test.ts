@@ -60,7 +60,6 @@ test("V11.38 keeps new client-approved CMS copy bilingual and adds structured pa
   const navigation = read("src/lib/i18n/navigation.ts");
   const queries = read("src/lib/cms/queries.ts");
   const renderer = read("src/components/cms/public-page-renderer.tsx");
-  const css = read("src/app/globals.css");
 
   assert.match(localizedDefaults, /"Prevent\. Progress\. Prosper\.": "প্রতিরোধ করুন। অগ্রগতি করুন। সমৃদ্ধ হোন।"/);
   assert.match(localizedDefaults, /"Our services": "আমাদের সেবাসমূহ"/);
@@ -70,10 +69,8 @@ test("V11.38 keeps new client-approved CMS copy bilingual and adds structured pa
   assert.match(navigation, /Packages: "প্যাকেজসমূহ"/);
   assert.match(queries, /href: "\/services", label: "Services"/);
   assert.match(queries, /href: "\/packages", label: "Packages"/);
-  assert.match(renderer, /className="cms-content-card-meta"/);
-  assert.match(renderer, /className="cms-content-card-details"/);
-  assert.match(css, /\.public-site \.cms-content-card-meta/);
-  assert.match(css, /\.public-site \.cms-content-card-details/);
+  assert.match(renderer, /\{meta \? <strong className="text-xs font-semibold uppercase tracking-wider text-teal-700/);
+  assert.match(renderer, /\{details\.length \? \(/);
 });
 
 test("V11.38 migration updates only system CMS content additively and protects user-created routes", () => {

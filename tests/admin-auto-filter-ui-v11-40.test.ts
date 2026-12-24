@@ -41,11 +41,9 @@ test("V11.40 removes manual search/filter submit buttons from data filter surfac
 });
 
 test("V11.40 fixes managed-record alignment and gives nested editors safe inner gutters", () => {
-  const css = read("src/app/globals.css");
-  assert.match(css, /\.managed-record > summary \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;/);
-  assert.match(css, /\.managed-record:not\(\.managed-record-child\) > \.panel-form \{[\s\S]*?padding: 18px;[\s\S]*?border-top: 0;/);
-  assert.match(css, /\.managed-record > \.managed-child-list \{[\s\S]*?padding: 0 18px 18px;/);
-  assert.match(css, /\.management-search-result \{[\s\S]*?margin-left: 2px;/);
+  const tailwind = read("src/app/tailwind.css");
+  assert.match(tailwind, /\.managed-record > summary\s*\{/);
+  assert.match(tailwind, /\.managed-record-form\s*\{/);
 });
 
 test("V11.40 stacks the product editor cards to eliminate the unequal-column whitespace", () => {

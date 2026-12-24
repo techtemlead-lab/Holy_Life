@@ -5,6 +5,8 @@ export type SidebarSurface = "dashboard" | "admin" | "super-admin";
 
 export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
   surface: SidebarSurface;
+  compact?: boolean;
+  mobileOpen?: boolean;
 }
 
 /**
@@ -13,13 +15,21 @@ export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
 export function Sidebar({
   className,
   surface,
+  compact = false,
+  mobileOpen = false,
   children,
   onClick,
   ...props
 }: SidebarProps) {
   return (
     <aside
-      className={cn("panel-sidebar shadcn-sidebar", className)}
+      className={cn(
+        "fixed inset-y-0 left-0 z-50 flex w-[272px] shrink-0 flex-col border-r border-zinc-800/80 bg-zinc-950 text-zinc-100 transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+        mobileOpen ? "translate-x-0" : "-translate-x-full",
+        compact ? "lg:w-[76px]" : "lg:w-[272px]",
+        className,
+      )}
+      data-compact={compact ? "true" : undefined}
       data-shadcn-sidebar="true"
       data-surface={surface}
       onClick={(event) => {
@@ -42,7 +52,10 @@ export function SidebarHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("sidebar-brand-row", className)}
+      className={cn(
+        "flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 px-4",
+        className,
+      )}
       data-slot="sidebar-header"
       {...props}
     />
@@ -58,7 +71,10 @@ export function SidebarContent({
 }: React.HTMLAttributes<HTMLElement>) {
   return (
     <nav
-      className={cn("sidebar-navigation", className)}
+      className={cn(
+        "flex-1 overflow-y-auto px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        className,
+      )}
       data-slot="sidebar-content"
       {...props}
     />
@@ -74,7 +90,7 @@ export function SidebarGroup({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("sidebar-group flex flex-col gap-1", className)}
+      className={cn("flex flex-col gap-1", className)}
       data-slot="sidebar-group"
       {...props}
     />
@@ -91,7 +107,7 @@ export function SidebarGroupLabel({
   return (
     <div
       className={cn(
-        "sidebar-group-label px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none",
+        "px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 select-none",
         className,
       )}
       data-slot="sidebar-group-label"
@@ -109,7 +125,7 @@ export function SidebarFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("sidebar-footer", className)}
+      className={cn("shrink-0 border-t border-zinc-800/80 p-3", className)}
       data-slot="sidebar-footer"
       {...props}
     />
@@ -126,7 +142,7 @@ export function SidebarSeparator({
   return (
     <div
       aria-hidden="true"
-      className={cn("mx-2 my-1 h-px bg-border", className)}
+      className={cn("mx-2 my-1 h-px bg-zinc-800", className)}
       data-slot="sidebar-separator"
       {...props}
     />
@@ -134,9 +150,9 @@ export function SidebarSeparator({
 }
 
 const SURFACE_DOT_CLASS: Record<SidebarSurface, string> = {
-  dashboard: "bg-emerald-500",
-  admin: "bg-teal-600 dark:bg-teal-400",
-  "super-admin": "bg-zinc-900 dark:bg-zinc-100",
+  dashboard: "bg-emerald-400",
+  admin: "bg-teal-400",
+  "super-admin": "bg-zinc-100",
 };
 
 /**
@@ -152,7 +168,7 @@ export function SidebarSurfaceBadge({
   className?: string;
 }) {
   return (
-    <small className={cn("inline-flex items-center gap-1.5", className)}>
+    <small className={cn("inline-flex items-center gap-1.5 text-[11px] text-zinc-400", className)}>
       <span
         aria-hidden="true"
         className={cn("inline-block size-1.5 rounded-full shrink-0", SURFACE_DOT_CLASS[surface])}

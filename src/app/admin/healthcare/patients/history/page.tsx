@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { ClinicalStatStrip } from "@/components/clinical/doctor-ui";
 import { PageHeader, SectionCard } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { clinicalAppointmentAccessWhere } from "@/lib/clinical/access";
 import { clinicalVisitWhere } from "@/lib/clinical/visits";
@@ -70,38 +78,38 @@ export default async function PatientHistoryPage() {
       />
       <SectionCard title="Recent clinical visits">
         <div className="data-table-wrap doctor-desktop-table">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Diagnosis</th>
-                <th>Records</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Date</TableHead>
+                <TableHead>Patient</TableHead>
+                <TableHead>Doctor</TableHead>
+                <TableHead>Diagnosis</TableHead>
+                <TableHead>Records</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {visits.map((visit) => (
-                <tr key={visit.id}>
-                  <td>
+                <TableRow key={visit.id}>
+                  <TableCell>
                     <Link href={`/admin/healthcare/appointments/${visit.id}`}>
                       <strong>{formatDisplayDate(visit.appointmentDate)}</strong>
                       <span>{visit.code}</span>
                     </Link>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Link href={`/admin/healthcare/patients/${visit.patientId}`}>
                       <strong>{visit.patient.name}</strong>
                       <span>{visit.patient.patientCode}</span>
                     </Link>
-                  </td>
-                  <td>{visit.doctor.name}</td>
-                  <td>{visit.clinicalEncounter?.diagnosis ?? "—"}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{visit.doctor.name}</TableCell>
+                  <TableCell>{visit.clinicalEncounter?.diagnosis ?? "—"}</TableCell>
+                  <TableCell>
                     {visit._count.vitals} vitals · {visit._count.prescriptions} Rx
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Link
                       aria-label={`Open visit ${visit.code}`}
                       className="ui-button ui-button-secondary"
@@ -109,11 +117,11 @@ export default async function PatientHistoryPage() {
                     >
                       Open
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {visits.length === 0 ? <div className="table-empty">No attended clinical visits yet.</div> : null}
         </div>
 

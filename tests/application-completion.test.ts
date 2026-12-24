@@ -101,10 +101,11 @@ test("Super Admin can control visibility without weakening owner-only routing", 
 });
 
 test("shared Admin and Super Admin form system includes responsive operational layouts", () => {
+  const tailwind = read("src/app/tailwind.css");
   const css = read("src/app/globals.css");
-  assert.match(css, /\.panel-app :is\(\.admin-form-stack, \.rbac-form, \.panel-form\)/);
+  assert.match(tailwind, /\.admin-form-stack/);
+  assert.match(tailwind, /\.panel-form/);
   assert.match(css, /\.platform-control-grid/);
-  assert.match(css, /\.support-layout/);
   assert.match(css, /\.navigation-control-table/);
   assert.match(css, /@media \(max-width: 680px\)/);
 });

@@ -375,7 +375,7 @@ export function NotificationBell({
           aria-haspopup="dialog"
           aria-label={uiText(locale, "common.notifications")}
           className={cn(
-            "icon-button notification-button relative transition-transform",
+            "relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
             ringing && "scale-105 ring-2 ring-teal-500/40",
           )}
           data-live-unread={unreadCount}

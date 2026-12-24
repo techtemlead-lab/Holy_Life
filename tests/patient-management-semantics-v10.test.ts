@@ -65,9 +65,9 @@ test("patient management lists expose explicit Open actions for discoverable row
   assert.match(patientWorkspace, /<TableHead className="text-right">Action<\/TableHead>/);
   assert.match(patientWorkspace, /href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
 
-  assert.match(visitHistory, /<th>Action<\/th>/);
+  assert.match(visitHistory, /<(?:th|TableHead)>Action<\/(?:th|TableHead)>/);
   assert.match(visitHistory, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/appointments\/\$\{visit\.id\}`\}[\s\S]*Open/);
 
-  assert.match(clinicalRecords, /<th>Action<\/th>/);
+  assert.match(clinicalRecords, /<(?:th|TableHead)>Action<\/(?:th|TableHead)>/);
   assert.match(clinicalRecords, /className="ui-button ui-button-secondary"[\s\S]*href=\{`\/admin\/healthcare\/patients\/\$\{patient\.id\}`\}[\s\S]*Open/);
 });

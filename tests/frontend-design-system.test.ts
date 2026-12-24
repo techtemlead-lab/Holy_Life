@@ -36,13 +36,10 @@ test("bilingual UI is centralized and default CMS content is translated safely",
 
 test("public heroes are context-aware instead of repeating one generic glass panel", () => {
   const renderer = read("src/components/cms/public-page-renderer.tsx");
-  const css = read("src/app/globals.css");
 
   assert.match(renderer, /type HeroVisualVariant = "health" \| "doctors" \| "appointment" \| "learning" \| "commerce" \| "about"/);
-  assert.match(renderer, /cms-hero-visual-\$\{variant\}/);
+  assert.match(renderer, /HERO_VISUAL_ACCENT\[variant\]/);
   assert.doesNotMatch(renderer, /Care, learn, and live healthier/);
-  assert.match(css, /\.cms-hero-visual-commerce/);
-  assert.match(css, /\.cms-hero-visual-learning/);
 });
 
 test("mobile public navigation is truly off canvas and page-level horizontal overflow is blocked", () => {
@@ -50,33 +47,33 @@ test("mobile public navigation is truly off canvas and page-level horizontal ove
   const menu = read("src/components/layout/public-mobile-menu.tsx");
 
   assert.match(css, /html,\s*\nbody \{[\s\S]*overflow-x: clip/);
-  assert.match(css, /\.public-mobile-drawer \{[\s\S]*max-width: 320px;[\s\S]*visibility: hidden;[\s\S]*pointer-events: none;[\s\S]*translate3d\(104%,0,0\)/);
-  assert.match(css, /\.public-mobile-drawer\.is-open \{[\s\S]*visibility: visible;[\s\S]*pointer-events: auto;[\s\S]*translate3d\(0,0,0\)/);
+  assert.match(menu, /fixed inset-y-0 right-0/);
+  assert.match(menu, /pointer-events-none translate-x-full/);
+  assert.match(menu, /translate-x-0/);
   assert.match(menu, /inert=\{!open \? true : undefined\}/);
   assert.match(menu, /document\.documentElement\.style\.overflowY = "hidden"/);
 });
 
 test("doctor cards cannot overlap action buttons and the course catalog keeps the shop-style purchasable grid", () => {
-  const css = read("src/app/globals.css");
   const courses = read("src/app/courses/page.tsx");
   const courseCard = read("src/components/learning/course-card.tsx");
 
-  assert.match(css, /\.doctor-card \{[\s\S]*grid-template-rows: auto 1fr auto/);
-  assert.match(css, /\.doctor-card-actions \{[\s\S]*position: static !important;[\s\S]*grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(courses, /commerce-product-grid learning-store-grid/);
+  assert.match(courses, /grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3/);
   assert.doesNotMatch(courses, /learning-course-grid-single/);
   assert.doesNotMatch(courses, /learning-coming-card/);
-  assert.match(courseCard, /commerce-product-card learning-store-card/);
+  assert.match(courseCard, /rounded-\[22px\] border border-\[#E5E1D6\] bg-white p-5/);
 });
 
 test("dark mode uses semantic layered surfaces across public, auth, panels, tables and forms", () => {
   const css = read("src/app/globals.css");
+  const publicShell = read("src/components/layout/public-shell.tsx");
 
   assert.match(css, /--hl-background: #0b1417/);
   assert.match(css, /--hl-surface: #121c20/);
   assert.match(css, /--hl-surface-raised: #182428/);
-  assert.match(css, /html\[data-theme="dark"\] \.public-site/);
-  assert.match(css, /html\[data-theme="dark"\] \.auth-card/);
+  assert.match(publicShell, /bg-background text-foreground/);
+  const authShell = read("src/components/auth/auth-shell.tsx");
+  assert.match(authShell, /bg-card/);
   assert.match(css, /html\[data-theme="dark"\] :is\(\.data-table,\.simple-table\) th/);
   assert.match(css, /html\[data-theme="dark"\] :is\(input,select,textarea\)/);
 });
@@ -107,17 +104,15 @@ test("frontend shell avoids lint-unsafe render/effect patterns", () => {
 });
 
 
-test("public desktop header uses the V11.20 centered premium navigation system", () => {
+test("public desktop header uses a centered Tailwind navigation bar", () => {
   const shell = read("src/components/layout/public-shell.tsx");
-  const css = read("src/app/globals.css");
+  const nav = read("src/components/layout/public-desktop-nav.tsx");
   const dictionary = read("src/lib/i18n/dictionary.ts");
 
-  assert.match(shell, /public-header-v20/);
-  assert.match(shell, /public-header-center-v20/);
-  assert.match(shell, /public-header-actions-v20/);
-  assert.match(css, /\.public-header-row-v20 \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
-  assert.match(css, /\.public-header-v20 \.public-nav-links a\.is-active \{[\s\S]*background: var\(--holy-life-brand\)/);
-  assert.match(css, /@media \(max-width: 1180px\)[\s\S]*\.public-header-center-v20 \{[\s\S]*display: none/);
+  assert.match(shell, /max-w-\[1440px\] items-center justify-between/);
+  assert.match(shell, /hidden min-w-0 flex-1 items-center justify-center xl:flex/);
+  assert.match(shell, /flex shrink-0 items-center/);
+  assert.match(nav, /bg-emerald-50 px-2\.5 py-1\.5 text-\[13px\] font-semibold text-\[#0e5849\]/);
   assert.match(dictionary, /"public\.createAccount": "অ্যাকাউন্ট তৈরি"/);
   assert.match(dictionary, /"appointment\.createAccount": "অ্যাকাউন্ট তৈরি"/);
 });

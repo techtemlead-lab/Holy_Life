@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { Award, ExternalLink } from "lucide-react";
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -31,41 +39,41 @@ export default async function Page() {
       </div>
 
       <SectionCard title="Issued certificates" description={`${certificates.length} certificate record${certificates.length === 1 ? "" : "s"}`}>
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Certificate code</th>
-                <th className="px-4 py-3">Student</th>
-                <th className="px-4 py-3">Course</th>
-                <th className="px-4 py-3">Issued date</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Verify</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70 bg-card">
+        <div className="data-table-wrap">
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Certificate code</TableHead>
+                <TableHead>Student</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Issued date</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Verify</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {certificates.map((item) => (
-                <tr className="transition-colors hover:bg-secondary/25" key={item.id}>
-                  <td className="px-4 py-3">
+                <TableRow key={item.id}>
+                  <TableCell>
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground">
                       <Award className="size-3.5 text-teal-600" />
                       {item.code}
                     </span>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <strong className="block text-xs font-semibold text-foreground">{item.user.name}</strong>
                     <span className="text-[11px] text-muted-foreground">{item.user.email}</span>
-                  </td>
-                  <td className="px-4 py-3 text-xs font-medium text-foreground">{item.course.title}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="text-xs font-medium text-foreground">{item.course.title}</TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {item.issuedAt.toLocaleDateString("en-BD")}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge tone={item.status === "ISSUED" ? "success" : "danger"}>
                       {item.status}
                     </StatusBadge>
-                  </td>
-                  <td className="px-4 py-3 text-right">
+                  </TableCell>
+                  <TableCell className="text-right">
                     <Link
                       className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-secondary/50 px-2.5 text-[11px] font-semibold text-foreground hover:bg-secondary"
                       href={`/verify-certificate/${encodeURIComponent(item.code)}`}
@@ -74,18 +82,18 @@ export default async function Page() {
                       <span>Verify</span>
                       <ExternalLink className="size-3" />
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!certificates.length ? (
-                <tr>
-                  <td className="px-4 py-8 text-center text-xs text-muted-foreground" colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={6}>
                     No certificates have been issued yet.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

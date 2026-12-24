@@ -26,13 +26,12 @@ test("doctor photo row is bounded and mobile-safe", () => {
 });
 
 test("doctor profile summary cannot force horizontal overflow on narrow screens", () => {
-  assert.match(css, /@media \(max-width:\s*1024px\)[\s\S]*\.panel-app \.doctor-admin-summary[\s\S]*max-width:\s*100%/);
-  assert.match(css, /@media \(max-width:\s*760px\)[\s\S]*\.panel-app \.doctor-admin-summary > div span[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  const detailPage = fs.readFileSync("src/app/admin/healthcare/doctors/[doctorId]/page.tsx", "utf8");
+  assert.match(detailPage, /doctor-profile-detail-page/);
+  assert.match(css, /\.doctor-profile-detail-page\s*\{[\s\S]*?overflow-x:\s*clip;/);
 });
 
 test("selected doctor schedule banner keeps status beside the doctor name", () => {
   assert.match(schedulePage, /className="schedule-doctor-meta"/);
   assert.match(schedulePage, /className="schedule-doctor-title-row"[\s\S]*<strong>\{selectedDoctor\.name\}<\/strong>[\s\S]*<StatusBadge/);
-  assert.match(css, /\.panel-app \.schedule-doctor-heading\s*\{[\s\S]*grid-template-columns:\s*auto minmax\(0, 1fr\)/);
-  assert.match(css, /\.schedule-doctor-title-row[\s\S]*justify-content:\s*flex-start/);
 });

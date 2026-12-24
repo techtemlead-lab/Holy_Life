@@ -19,11 +19,12 @@ export default async function DoctorDetailPage({
 }) {
   const session = await requirePermission("healthcare.doctors.doctor.view", "/admin/healthcare/doctors");
   const [{ doctorId }, query] = await Promise.all([params, searchParams]);
-  const [doctor, departments] = await Promise.all([
+  const [doctor, departments, linkableUsers] = await Promise.all([
     db.doctorProfile.findFirst({
       where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user)] },
       include: {
         department: true,
+        user: { select: { id: true, name: true, email: true, status: true } },
         schedules: { orderBy: [{ weekday: "asc" }, { startTime: "asc" }] },
         appointments: {
           orderBy: [{ appointmentDate: "desc" }, { startTime: "desc" }],
@@ -34,6 +35,17 @@ export default async function DoctorDetailPage({
     db.medicalDepartment.findMany({
       where: { isActive: true },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    }),
+    db.user.findMany({
+      where: {
+        isSuperAdmin: false,
+        status: "ACTIVE",
+        email: { not: null },
+        doctorProfile: null,
+      },
+      orderBy: [{ name: "asc" }, { email: "asc" }],
+      take: 200,
+      select: { id: true, name: true, email: true, status: true },
     }),
   ]);
 
@@ -108,6 +120,8 @@ export default async function DoctorDetailPage({
               action={`/api/admin/healthcare/doctors/${doctor.id}`}
               departments={departments}
               doctor={doctor}
+              linkableUsers={doctor.userId ? [] : linkableUsers}
+              linkedUser={doctor.user}
               submitLabel="Save doctor profile"
             />
           </SectionCard>
@@ -120,6 +134,10 @@ export default async function DoctorDetailPage({
               <div><span>Department</span><strong>{doctor.department.name}</strong></div>
               <div><span>Visibility</span><strong>{doctor.status === "ACTIVE" ? "Public" : "Not public"}</strong></div>
               <div><span>Featured</span><strong>{doctor.isFeatured ? "Yes" : "No"}</strong></div>
+              <div>
+                <span>Login account</span>
+                <strong>{doctor.user ? doctor.user.email || "Linked" : "Not linked"}</strong>
+              </div>
             </div>
           </SectionCard>
 

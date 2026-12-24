@@ -1,4 +1,12 @@
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireSuperAdminSession } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/commerce/money";
@@ -59,21 +67,21 @@ export default async function SuperAdminLearningDepartmentPage() {
 
       <SectionCard className="department-data-card" title="Recently updated courses" description={`${recentCourses.length} recently updated courses`} action={<ButtonLink href="/admin/learning/courses" variant="quiet">Manage courses</ButtonLink>}>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Course</th><th>Level</th><th>Content</th><th>Enrollments</th><th>Status</th></tr></thead>
-            <tbody>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Course</TableHead><TableHead>Level</TableHead><TableHead>Content</TableHead><TableHead>Enrollments</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+            <TableBody>
               {recentCourses.map((course) => (
-                <tr key={course.id}>
-                  <td><strong>{course.title}</strong>{course.titleBn ? <span>{course.titleBn}</span> : null}</td>
-                  <td>{course.level}</td>
-                  <td>{course._count.modules} modules · {course._count.quizzes} quizzes · {course._count.assignments} assignments</td>
-                  <td>{course._count.enrollments}</td>
-                  <td><StatusBadge tone={course.status === "PUBLISHED" ? "success" : course.status === "ARCHIVED" ? "neutral" : "warning"}>{course.status}</StatusBadge></td>
-                </tr>
+                <TableRow key={course.id}>
+                  <TableCell><strong>{course.title}</strong>{course.titleBn ? <span>{course.titleBn}</span> : null}</TableCell>
+                  <TableCell>{course.level}</TableCell>
+                  <TableCell>{course._count.modules} modules · {course._count.quizzes} quizzes · {course._count.assignments} assignments</TableCell>
+                  <TableCell className="tabular-nums">{course._count.enrollments}</TableCell>
+                  <TableCell><StatusBadge tone={course.status === "PUBLISHED" ? "success" : course.status === "ARCHIVED" ? "neutral" : "warning"}>{course.status}</StatusBadge></TableCell>
+                </TableRow>
               ))}
-              {!recentCourses.length ? <tr><td colSpan={5}>No courses have been created yet.</td></tr> : null}
-            </tbody>
-          </table>
+              {!recentCourses.length ? <TableRow className="hover:bg-transparent"><TableCell colSpan={5}>No courses have been created yet.</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

@@ -17,6 +17,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -321,19 +329,19 @@ export default async function LearningControlCenter() {
           </Link>
         }
       >
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">{isBn ? "কোর্স" : "Course"}</th>
-                <th className="px-4 py-3">{isBn ? "মূল্য" : "Price"}</th>
-                <th className="px-4 py-3">{isBn ? "কারিকুলাম" : "Curriculum"}</th>
-                <th className="px-4 py-3">{isBn ? "শিক্ষার্থী" : "Students"}</th>
-                <th className="px-4 py-3">{isBn ? "স্ট্যাটাস" : "Status"}</th>
-                <th className="px-4 py-3 text-right">{isBn ? "পদক্ষেপ" : "Actions"}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70 bg-card">
+        <div className="data-table-wrap">
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>{isBn ? "কোর্স" : "Course"}</TableHead>
+                <TableHead>{isBn ? "মূল্য" : "Price"}</TableHead>
+                <TableHead>{isBn ? "কারিকুলাম" : "Curriculum"}</TableHead>
+                <TableHead>{isBn ? "শিক্ষার্থী" : "Students"}</TableHead>
+                <TableHead>{isBn ? "স্ট্যাটাস" : "Status"}</TableHead>
+                <TableHead className="text-right">{isBn ? "পদক্ষেপ" : "Actions"}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {recentCourses.map((course) => {
                 const title = localizedText(locale, course.title, course.titleBn);
                 const categoryName = localizedText(locale, course.category.name, course.category.nameBn);
@@ -341,8 +349,8 @@ export default async function LearningControlCenter() {
                   ? localizedText(locale, course.instructor.name, course.instructor.nameBn)
                   : "";
                 return (
-                  <tr className="transition-colors hover:bg-secondary/25" key={course.id}>
-                    <td className="px-4 py-3">
+                  <TableRow key={course.id}>
+                    <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-secondary">
                           {course.thumbnailUrl ? (
@@ -366,23 +374,23 @@ export default async function LearningControlCenter() {
                           </span>
                         </div>
                       </div>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                       {Number(course.price) > 0
                         ? formatMoney(course.price, course.currency)
                         : isBn
                           ? "ফ্রি"
                           : "Free"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                       {isBn
                         ? `${course._count.modules} মডিউল · ${course._count.quizzes} কুইজ · ${course._count.assignments} অ্যাসাইনমেন্ট`
                         : `${course._count.modules} modules · ${course._count.quizzes} quizzes · ${course._count.assignments} assignments`}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold tabular-nums text-foreground">
                       {course._count.enrollments}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell>
                       <StatusBadge
                         tone={
                           course.status === "PUBLISHED"
@@ -394,8 +402,8 @@ export default async function LearningControlCenter() {
                       >
                         {courseStatusLabel(course.status, isBn)}
                       </StatusBadge>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
                       <div className="inline-flex items-center gap-2">
                         <Link
                           className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
@@ -410,19 +418,19 @@ export default async function LearningControlCenter() {
                           {isBn ? "কন্ট্রোল" : "Control"}
                         </Link>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
               {!recentCourses.length ? (
-                <tr>
-                  <td className="px-4 py-8 text-center text-xs text-muted-foreground" colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={6}>
                     {isBn ? "কোনো কোর্স রেকর্ড নেই।" : "No current course records."}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
 

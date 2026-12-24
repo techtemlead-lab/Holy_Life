@@ -38,17 +38,16 @@ test("order confirmation is a public-shell page with real order summary data", (
   assert.match(success, /order\.grandTotal/);
   assert.match(success, /order\.shippingTotal/);
   assert.match(success, /order\?\.items\.reduce/);
-  assert.match(success, /commerce-order-next-steps/);
+  assert.match(success, /orderSuccess\.stepReviewTitle/);
   assert.match(success, /href="\/dashboard\/shopping\/orders"/);
 });
 
-test("V11.15 CSS is scoped, responsive, and dark-mode aware", () => {
-  const css = read("src/app/globals.css");
-  assert.match(css, /Holy Life V11\.15 - checkout and order confirmation visual polish only/);
-  assert.match(css, /\.commerce-checkout-layout-polished/);
-  assert.match(css, /\.commerce-manual-payment-fields/);
-  assert.match(css, /\.commerce-order-success-grid/);
-  assert.match(css, /\.commerce-order-next-steps/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.commerce-order-success-page/);
-  assert.match(css, /html\[data-theme="dark"\] \.commerce-checkout-card/);
+test("V11.15 checkout and order confirmation use responsive Tailwind layouts with dark-mode tokens", () => {
+  const checkout = read("src/app/checkout/page.tsx");
+  const payment = read("src/components/commerce/checkout-payment-fields.tsx");
+  const success = read("src/app/order-success/page.tsx");
+  assert.match(checkout, /grid-cols-1 items-start gap-6 lg:grid-cols-\[minmax\(0,1fr\)_380px\]/);
+  assert.match(payment, /dark:bg-teal-950\/25/);
+  assert.match(success, /grid-cols-1 items-start gap-6 lg:grid-cols-\[minmax\(0,1\.35fr\)_minmax\(0,0\.85fr\)\]/);
+  assert.match(success, /dark:from-emerald-950\/35/);
 });

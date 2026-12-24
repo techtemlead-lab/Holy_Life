@@ -10,38 +10,36 @@ test("public header exposes a persistent server-backed cart shortcut", () => {
   const shell = read("src/components/layout/public-shell.tsx");
   const queries = read("src/lib/commerce/queries.ts");
   assert.match(shell, /getCartQuantity/);
-  assert.match(shell, /className="public-cart-shortcut"/);
   assert.match(shell, /href="\/cart"/);
-  assert.match(shell, /public-cart-count/);
+  assert.match(shell, /<Badge/);
+  assert.match(shell, /absolute -right-1\.5 -top-1\.5/);
   assert.match(queries, /export async function getCartQuantity\(userId: string\): Promise<number>/);
   assert.match(queries, /items\.reduce\(\(total, item\) => total \+ item\.quantity, 0\)/);
 });
 
 test("product add success exposes a direct View cart action", () => {
   const product = read("src/app/shop/[slug]/page.tsx");
-  assert.match(product, /commerce-product-feedback/);
+  assert.match(product, /role="status"/);
   assert.match(product, /href="\/cart"/);
   assert.match(product, /uiText\(locale, "commerce\.viewCart"\)/);
 });
 
 test("cart has explicit update, remove, unit price, line total and responsive summary surfaces", () => {
   const cart = read("src/components/commerce/cart-view.tsx");
-  const css = read("src/app/globals.css");
   assert.match(cart, /totalUnits = items\.reduce/);
-  assert.match(cart, /commerce-cart-item-polished/);
-  assert.match(cart, /commerce-cart-line-total/);
-  assert.match(cart, /commerce-cart-remove-form/);
+  assert.match(cart, /uiText\(locale, "cart\.unitPrice"\)/);
+  assert.match(cart, /uiText\(locale, "cart\.lineTotal"\)/);
+  assert.match(cart, /uiText\(locale, "cart\.remove"\)/);
   assert.match(cart, /name="quantity" type="hidden" value="0"/);
-  assert.match(cart, /commerce-cart-summary/);
-  assert.match(css, /\.commerce-cart-item-polished/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.public-cart-shortcut/);
+  assert.match(cart, /lg:sticky lg:top-24/);
+  assert.match(cart, /grid-cols-1 items-start gap-6 lg:grid-cols-\[minmax\(0,1fr\)_360px\]/);
 });
 
 test("checkout stays inside the public shell for consistent shop navigation", () => {
   const checkout = read("src/app/checkout/page.tsx");
   assert.match(checkout, /import \{ PublicShell \} from "@\/components\/layout\/public-shell"/);
   assert.match(checkout, /<PublicShell>/);
-  assert.match(checkout, /commerce-public-account-page/);
+  assert.match(checkout, /max-w-7xl px-4 py-8/);
 });
 
 test("low-stock threshold is explicitly preserved on default and additional variant writes", () => {

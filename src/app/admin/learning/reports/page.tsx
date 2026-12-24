@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { Download, ShieldCheck } from "lucide-react";
 import { ButtonLink, MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
@@ -192,41 +200,41 @@ export default async function LearningReportsPage() {
         title="Approved by Super Admin"
       >
         {superAdminApprovedRows.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3">Student</th>
-                  <th className="px-4 py-3">Course</th>
-                  <th className="px-4 py-3">Waived fee</th>
-                  <th className="px-4 py-3">Approval status</th>
-                  <th className="px-4 py-3">Approved by</th>
-                  <th className="px-4 py-3">Reason</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Progress</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/70 bg-card">
+          <div className="data-table-wrap">
+            <Table className="data-table">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Student</TableHead>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Waived fee</TableHead>
+                  <TableHead>Approval status</TableHead>
+                  <TableHead>Approved by</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Progress</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {superAdminApprovedRows.map((row) => (
-                  <tr className="transition-colors hover:bg-secondary/25" key={row.id}>
-                    <td className="px-4 py-3">
+                  <TableRow key={row.id}>
+                    <TableCell>
                       <strong className="block text-xs font-semibold text-foreground">{row.user.name}</strong>
                       <span className="text-[11px] text-muted-foreground">{row.user.phone ?? row.user.email}</span>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-medium text-foreground">{row.course.title}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs font-medium text-foreground">{row.course.title}</TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                       {formatMoney(row.course.price, row.course.currency)}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell>
                       <StatusBadge tone="success">Approved by Super Admin</StatusBadge>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs text-foreground">
                       {row.superAdminApprovedBy?.name ?? "Super Admin"}
-                    </td>
-                    <td className="max-w-[240px] px-4 py-3 text-xs text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="max-w-[240px] text-xs text-muted-foreground">
                       {row.superAdminApprovalReason ?? "Approved by Super Admin"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                       {row.superAdminApprovedAt
                         ? row.superAdminApprovedAt.toLocaleDateString("en-GB", {
                             timeZone: "Asia/Dhaka",
@@ -235,14 +243,14 @@ export default async function LearningReportsPage() {
                             year: "numeric",
                           })
                         : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold tabular-nums text-foreground">
                       {row.progressPercent}%
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-xs text-muted-foreground">
@@ -253,20 +261,20 @@ export default async function LearningReportsPage() {
       </SectionCard>
 
       <SectionCard title="Course performance" description="Operational course-by-course breakdown.">
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-secondary/45 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Course</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Students</th>
-                <th className="px-4 py-3">Completion</th>
-                <th className="px-4 py-3">Rating</th>
-                <th className="px-4 py-3">Finance</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70 bg-card">
+        <div className="data-table-wrap">
+          <Table className="data-table">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Course</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Students</TableHead>
+                <TableHead>Completion</TableHead>
+                <TableHead>Rating</TableHead>
+                <TableHead>Finance</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {courses.map((course) => {
                 const total = course.enrollments.length;
                 const done = course.enrollments.filter((item) => item.status === "COMPLETED").length;
@@ -280,26 +288,26 @@ export default async function LearningReportsPage() {
                   : "—";
                 const finance = moneyByCourse.get(course.id);
                 return (
-                  <tr className="transition-colors hover:bg-secondary/25" key={course.id}>
-                    <td className="px-4 py-3">
+                  <TableRow key={course.id}>
+                    <TableCell>
                       <strong className="block text-xs font-semibold text-foreground">{course.title}</strong>
                       <span className="text-[11px] text-muted-foreground">
                         {course._count.modules} modules · {course._count.quizzes} quizzes ·{" "}
                         {course._count.assignments} assignments
                       </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                       {Number(course.price) > 0 ? formatMoney(course.price, course.currency) : "Free"}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold tabular-nums text-foreground">
                       <span>{total}</span>
                       {approvedCount > 0 ? (
                         <span className="block text-[11px] font-medium text-emerald-700">
                           {approvedCount} Approved by Super Admin
                         </span>
                       ) : null}
-                    </td>
-                    <td className="min-w-[120px] px-4 py-3">
+                    </TableCell>
+                    <TableCell className="min-w-[120px]">
                       {total ? (
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -310,11 +318,11 @@ export default async function LearningReportsPage() {
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold tabular-nums text-foreground">
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold tabular-nums text-foreground">
                       {rating === "—" ? rating : `${rating}/5`}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {canViewFinance && finance ? (
                         <div>
                           <strong className="block text-xs font-semibold tabular-nums text-foreground">
@@ -327,8 +335,8 @@ export default async function LearningReportsPage() {
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell>
                       <StatusBadge
                         tone={
                           course.status === "PUBLISHED"
@@ -340,19 +348,19 @@ export default async function LearningReportsPage() {
                       >
                         {course.status}
                       </StatusBadge>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
               {!courses.length ? (
-                <tr>
-                  <td className="px-4 py-8 text-center text-xs text-muted-foreground" colSpan={7}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="py-8 text-center text-xs text-muted-foreground" colSpan={7}>
                     No current course data.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SectionCard>
     </div>

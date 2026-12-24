@@ -131,7 +131,7 @@ export function ProductCard({
             </span>
             <span
               aria-label={`${average.toFixed(1)} out of 5`}
-              className="commerce-rating shrink-0 font-medium text-[#7A8782] dark:text-slate-400"
+              className="shrink-0 font-medium text-[#7A8782] dark:text-slate-400"
             >
               {average
                 ? `★ ${average.toFixed(1)} (${formatCount(product.reviews.length)})`
@@ -148,7 +148,7 @@ export function ProductCard({
       </div>
 
       <div className="mt-4 space-y-3 pt-1">
-        <div className="commerce-price-row flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-2">
             <strong className="text-[15px] font-bold tabular-nums text-[#111A18] dark:text-white">
               {formatMoney(variant.price.toString(), "BDT", numberLocale)}

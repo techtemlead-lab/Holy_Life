@@ -351,7 +351,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DFD4] pb-4 dark:border-slate-800">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1
-                    className="information-first-hero m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
+                    className="m-0 font-[family-name:var(--font-editorial),Georgia,serif] text-2xl font-medium tracking-[-0.02em] text-[#111A18] sm:text-3xl dark:text-[#F5F3EE]"
                     style={{ padding: 0 }}
                   >
                     {pickLocalized(locale, siteContent.pageHeaders.shopTitle, uiText(locale, "commerce.shopEyebrow"))}

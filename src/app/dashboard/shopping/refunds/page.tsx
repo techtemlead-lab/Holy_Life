@@ -18,7 +18,7 @@ export default async function Page() {
   const openCount = refunds.filter((item) => item.status !== "COMPLETED" && item.status !== "REJECTED").length;
 
   return (
-    <div className="dashboard-page member-page-stack">
+    <div className="space-y-6">
       <PageHeader
         actions={<Link className="ui-button ui-button-secondary" href="/dashboard/shopping/orders">Orders</Link>}
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Shopping" }, { label: "Refunds" }]}
@@ -36,21 +36,21 @@ export default async function Page() {
       />
       <SectionCard title="Requests" description={`${refunds.length} refund request${refunds.length === 1 ? "" : "s"}.`}>
         {refunds.length ? (
-          <div className="commerce-order-list">
+          <div className="divide-y divide-border/70">
             {refunds.map((refund) => (
               <Link
-                className="commerce-order-row"
+                className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0 transition-colors hover:bg-secondary/35 sm:rounded-xl sm:px-2"
                 href={`/dashboard/shopping/orders/detail?code=${encodeURIComponent(refund.order.code)}`}
                 key={refund.id}
               >
-                <div>
-                  <strong>{refund.order.code}</strong>
-                  <span>{refund.reason}</span>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <strong className="block font-mono text-sm font-bold text-foreground">{refund.order.code}</strong>
+                  <span className="block truncate text-xs text-muted-foreground">{refund.reason}</span>
                 </div>
                 <StatusBadge tone={refund.status === "COMPLETED" ? "success" : refund.status === "REJECTED" ? "danger" : "warning"}>
                   {refund.status}
                 </StatusBadge>
-                <strong>{formatMoney(refund.amount.toString())}</strong>
+                <strong className="shrink-0 text-sm font-bold tabular-nums text-foreground">{formatMoney(refund.amount.toString())}</strong>
               </Link>
             ))}
           </div>

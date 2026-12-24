@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { MetricCard, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requirePermission } from "@/lib/auth/authorization";
 import { formatDisplayDate } from "@/lib/appointments/time";
@@ -41,10 +49,10 @@ function PrescriptionColumn({ prescription }: { prescription: NonNullable<Compar
           <div><span>Follow-up</span><p>{prescription.followUpDate ? formatDisplayDate(prescription.followUpDate) : "Not scheduled"}</p></div>
         </div>
         <div className="data-table-wrap">
-          <table className="data-table">
-            <thead><tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Duration</th></tr></thead>
-            <tbody>{prescription.items.map((item) => <tr key={item.id}><td><strong>{item.medicineName}</strong><span>{[item.genericName, item.strength].filter(Boolean).join(" · ")}</span></td><td>{item.dose}{item.route ? <span>{item.route}</span> : null}</td><td>{item.frequency}</td><td>{item.duration}{item.quantity ? <span>Qty {item.quantity}</span> : null}</td></tr>)}</tbody>
-          </table>
+          <Table className="data-table">
+            <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Medicine</TableHead><TableHead>Dose</TableHead><TableHead>Frequency</TableHead><TableHead>Duration</TableHead></TableRow></TableHeader>
+            <TableBody>{prescription.items.map((item) => <TableRow key={item.id}><TableCell><strong>{item.medicineName}</strong><span>{[item.genericName, item.strength].filter(Boolean).join(" · ")}</span></TableCell><TableCell>{item.dose}{item.route ? <span>{item.route}</span> : null}</TableCell><TableCell>{item.frequency}</TableCell><TableCell>{item.duration}{item.quantity ? <span>Qty {item.quantity}</span> : null}</TableCell></TableRow>)}</TableBody>
+          </Table>
         </div>
         <Link className="ui-button ui-button-secondary" href={`/admin/healthcare/prescriptions/${prescription.id}`}>Open prescription</Link>
       </div>
@@ -124,10 +132,10 @@ export default async function PrescriptionComparePage({
       {right ? (
         <>
           <section className="metric-grid metric-grid-four">
-            <article className="metric-card"><strong className="metric-value">{left.items.length}</strong><span className="metric-label">Left medicines</span></article>
-            <article className="metric-card"><strong className="metric-value">{right.items.length}</strong><span className="metric-label">Right medicines</span></article>
-            <article className="metric-card"><strong className="metric-value">{addedMedicines}</strong><span className="metric-label">Regimens added/changed</span></article>
-            <article className="metric-card"><strong className="metric-value">{removedMedicines}</strong><span className="metric-label">Regimens removed/changed</span></article>
+            <MetricCard helper={left.code} icon="file" label="Left medicines" tone="neutral" value={String(left.items.length)} />
+            <MetricCard helper={right.code} icon="file" label="Right medicines" tone="neutral" value={String(right.items.length)} />
+            <MetricCard helper="In right version" icon="activity" label="Regimens added/changed" tone="success" value={String(addedMedicines)} />
+            <MetricCard helper="Not in right version" icon="clipboard" label="Regimens removed/changed" tone="warning" value={String(removedMedicines)} />
           </section>
           <div className="content-grid content-grid-main"><PrescriptionColumn prescription={left} /><PrescriptionColumn prescription={right} /></div>
         </>

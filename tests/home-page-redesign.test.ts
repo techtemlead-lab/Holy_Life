@@ -13,7 +13,7 @@ test("Home page delivers polished Shukhee-inspired carousel, photo service tiles
   const howItWorks = read("src/components/home/home-how-it-works.tsx");
   const floating = read("src/components/home/home-floating-consult.tsx");
   const experience = read("src/components/home/home-experience.tsx");
-  const css = read("src/app/globals.css");
+  const tailwindCss = read("src/app/tailwind.css");
 
   assert.match(page, /excludeSectionKeys=\{\["about", "solution", "why", "audience"\]\}/);
   assert.match(page, /hideFinalCta/);
@@ -56,7 +56,7 @@ test("Home page delivers polished Shukhee-inspired carousel, photo service tiles
   assert.match(experience, /doctorId=\$\{encodeURIComponent\(doctor\.id\)\}/);
   assert.match(experience, /style=\{\{ color: "#ffffff", backgroundColor: "#0D9488" \}\}/);
 
-  assert.match(css, /\.public-header-v20 \.public-primary-button[\s\S]*background:\s*#0d9488/);
+  assert.match(tailwindCss, /\.public-primary-button\s*\{/);
 
   assert.doesNotMatch(experience, /item\.description/);
   assert.doesNotMatch(experience, /item\.eyebrow/);

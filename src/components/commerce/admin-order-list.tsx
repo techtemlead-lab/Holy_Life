@@ -2,6 +2,14 @@ import Link from "next/link";
 import { Truck } from "lucide-react";
 import { CopyTrxButton } from "@/components/finance/copy-trx-button";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   EmptyState,
   ManagementSearch,
   MetricCard,
@@ -241,8 +249,8 @@ export async function AdminOrderList({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition",
                   active
-                    ? "border-teal-700 bg-teal-700 text-white!"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
+                    ? "border-emerald-800 bg-emerald-800 text-white! dark:border-emerald-600 dark:bg-emerald-600"
+                    : "border-border bg-card text-foreground hover:bg-secondary",
                 )}
                 href={filterHref(item.key)}
                 key={item.key || "all"}
@@ -252,7 +260,7 @@ export async function AdminOrderList({
                 <span
                   className={cn(
                     "rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums",
-                    active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600",
+                    active ? "bg-white/20 text-white" : "bg-secondary text-muted-foreground",
                   )}
                 >
                   {count}
@@ -309,56 +317,64 @@ export async function AdminOrderList({
           />
         ) : (
           <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Status</th>
-                  <th>Tracking</th>
-                  <th>Payment</th>
-                  <th>Total</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="data-table">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Order</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Tracking</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {orders.map((order) => {
                   const transitions = availableOrderTransitions(
                     order.status as CommerceOrderState,
                   ).filter((next) => next !== "REFUNDED");
 
                   return (
-                    <tr key={order.id}>
-                      <td>
-                        <strong>{order.code}</strong>
-                        <span>{order.createdAt.toLocaleString("en-BD")}</span>
-                      </td>
-                      <td>
-                        {order.customerName}
-                        <span>{order.customerPhone}</span>
-                      </td>
-                      <td>
+                    <TableRow key={order.id}>
+                      <TableCell>
+                        <strong className="block font-mono text-xs font-semibold text-foreground">
+                          {order.code}
+                        </strong>
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                          {order.createdAt.toLocaleString("en-BD")}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <strong className="block text-[13px] font-semibold text-foreground">
+                          {order.customerName}
+                        </strong>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {order.customerPhone}
+                        </span>
+                      </TableCell>
+                      <TableCell>
                         <StatusBadge tone={tone(order.status)}>
                           {orderStatusLabel(order.status)}
                         </StatusBadge>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {order.courierName || order.trackingNumber ? (
                           <div className="space-y-0.5 text-xs">
                             {order.courierName ? (
-                              <strong className="block text-slate-800">{order.courierName}</strong>
+                              <strong className="block text-foreground">{order.courierName}</strong>
                             ) : null}
                             {order.trackingNumber ? (
-                              <span className="font-mono text-[11px] text-slate-600">
+                              <span className="font-mono text-[11px] text-muted-foreground">
                                 {order.trackingNumber}
                               </span>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">Not assigned</span>
+                          <span className="text-xs text-muted-foreground">Not assigned</span>
                         )}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {(() => {
                           const acc = paymentAccountByOrderId.get(order.id);
                           const pendingTx = acc?.transactions.find((t) => t.status === "PENDING") ?? null;
@@ -377,8 +393,8 @@ export async function AdminOrderList({
                                   className={cn(
                                     "max-w-[225px] space-y-1.5 rounded-lg border p-2 text-[10px]",
                                     pendingTx
-                                      ? "border-amber-200 bg-amber-50/70"
-                                      : "border-slate-200 bg-slate-50/90",
+                                      ? "border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/30"
+                                      : "border-border bg-secondary/40",
                                   )}
                                 >
                                   <div className="flex items-center justify-between gap-1.5">
@@ -392,27 +408,27 @@ export async function AdminOrderList({
                                         {paymentStatusLabel(refTx.method)}
                                       </span>
                                     ) : (
-                                      <span className="text-[9px] font-bold uppercase text-slate-500">Manual</span>
+                                      <span className="text-[9px] font-bold uppercase text-muted-foreground">Manual</span>
                                     )}
                                     <span
                                       className={cn(
                                         "text-[9px] font-bold uppercase",
-                                        pendingTx ? "text-amber-800" : "text-slate-500",
+                                        pendingTx ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground",
                                       )}
                                     >
                                       {pendingTx ? "Review" : refTx?.status ?? ""}
                                     </span>
                                   </div>
                                   {trxDisplay ? (
-                                    <div className="flex items-center justify-between gap-1 rounded border border-slate-200/90 bg-white px-1.5 py-1">
-                                      <code className="min-w-0 break-all font-mono font-bold text-slate-900">
+                                    <div className="flex items-center justify-between gap-1 rounded border border-border bg-card px-1.5 py-1">
+                                      <code className="min-w-0 break-all font-mono font-bold text-foreground">
                                         {trxDisplay}
                                       </code>
                                       <CopyTrxButton className="px-1 text-[9px]" value={trxDisplay} />
                                     </div>
                                   ) : null}
                                   {refTx?.note ? (
-                                    <p className="line-clamp-2 text-slate-600">{refTx.note}</p>
+                                    <p className="line-clamp-2 text-muted-foreground">{refTx.note}</p>
                                   ) : null}
                                   {pendingTx && canVerifyFinance ? (
                                     <form
@@ -431,7 +447,7 @@ export async function AdminOrderList({
                                         Verify
                                       </button>
                                       <button
-                                        className="inline-flex h-6 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-white px-2 text-[10px] font-semibold text-rose-700 hover:bg-rose-50"
+                                        className="inline-flex h-6 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-card px-2 text-[10px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40"
                                         name="status"
                                         type="submit"
                                         value="REJECTED"
@@ -445,10 +461,12 @@ export async function AdminOrderList({
                             </div>
                           );
                         })()}
-                      </td>
-                      <td className="tabular-nums">{formatMoney(order.grandTotal.toString())}</td>
-                      <td>
-                        <div className="flex flex-wrap items-center gap-2">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap font-semibold tabular-nums text-foreground">
+                        {formatMoney(order.grandTotal.toString())}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                           {canUpdateStatus && transitions.length > 0 ? (
                             <form
                               action={`/api/admin/commerce/orders/${order.id}/status`}
@@ -458,7 +476,7 @@ export async function AdminOrderList({
                               <input name="returnTo" type="hidden" value={currentListPath} />
                               <select
                                 aria-label={`Change status for ${order.code}`}
-                                className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800"
+                                className="h-8 rounded-md border border-input bg-card px-2 text-xs text-foreground"
                                 defaultValue=""
                                 name="status"
                                 required
@@ -473,7 +491,7 @@ export async function AdminOrderList({
                                 ))}
                               </select>
                               <button
-                                className="h-8 rounded-md bg-teal-700 px-2.5 text-xs font-semibold text-white! transition hover:bg-teal-800"
+                                className="h-8 rounded-md bg-emerald-800 px-2.5 text-xs font-semibold text-white! transition hover:bg-emerald-900"
                                 style={{ color: "#ffffff" }}
                                 type="submit"
                               >
@@ -482,18 +500,18 @@ export async function AdminOrderList({
                             </form>
                           ) : null}
                           <Link
-                            className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            className="inline-flex h-8 items-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition hover:bg-secondary"
                             href={`/admin/commerce/orders/${order.id}`}
                           >
                             Open
                           </Link>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </SectionCard>

@@ -29,15 +29,14 @@ test("redesigned checkout page integrates saved addresses, live shipping/coupon 
   assert.match(page, /CheckoutLiveTotals/);
   assert.match(page, /CheckoutSubmitButton/);
   assert.match(page, /CheckoutPaymentFields/);
-  assert.match(page, /checkout-v2/);
+  assert.match(page, /grid-cols-1 items-start gap-6 lg:grid-cols-\[minmax\(0,1fr\)_380px\]/);
 
   assert.match(interactive, /\/api\/commerce\/coupon\/preview/);
   assert.match(interactive, /name="shippingMethodId"/);
   assert.match(interactive, /name="couponCode"/);
 
-  assert.match(paymentFields, /checkout-select-card/);
+  assert.match(paymentFields, /border-teal-600 bg-teal-50\/50/);
   assert.match(paymentFields, /activeGateways/);
 
-  assert.match(themeCss, /\.checkout-v2 \.checkout-v2-grid/);
   assert.match(themeCss, /\.checkout-v2 \.checkout-primary-submit-btn/);
 });
