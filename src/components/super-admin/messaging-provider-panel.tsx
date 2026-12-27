@@ -11,9 +11,17 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
+import { SmsAutomationAndTemplatesSection } from "@/components/super-admin/sms-gateway-studio";
 import { Badge } from "@/components/ui/badge";
-import type { SmsProviderType } from "@/lib/messaging/config";
+import type { AutoSmsSettings } from "@/lib/messaging/auto-sms-catalog";
+import type {
+  CustomSmsAuthType,
+  CustomSmsHttpMethod,
+  CustomSmsPhoneFormat,
+  SmsProviderType,
+} from "@/lib/messaging/config";
 import type { PublicMessagingProviderSettings } from "@/lib/messaging/provider-vault";
+import type { SuperAdminSmsTemplateItem } from "@/lib/messaging/sms-templates";
 import { cn } from "@/lib/utils";
 
 function InlineToggle({
@@ -57,8 +65,14 @@ function InlineToggle({
 
 export function MessagingProviderPanel({
   initial,
+  initialAutoSms,
+  initialTemplates,
+  focus = "all",
 }: {
   initial: PublicMessagingProviderSettings;
+  initialAutoSms?: AutoSmsSettings;
+  initialTemplates?: SuperAdminSmsTemplateItem[];
+  focus?: "all" | "sms";
 }) {
   const [settings, setSettings] = useState<PublicMessagingProviderSettings>(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -92,6 +106,28 @@ export function MessagingProviderPanel({
   const [twilioFromNumber, setTwilioFromNumber] = useState(initial.sms.twilioFromNumber);
   const [twilioApiUrl, setTwilioApiUrl] = useState(initial.sms.twilioApiUrl);
   const [twilioAuthToken, setTwilioAuthToken] = useState("");
+  const [customSmsApiUrl, setCustomSmsApiUrl] = useState(initial.sms.customSmsApiUrl);
+  const [customSmsMethod, setCustomSmsMethod] = useState<CustomSmsHttpMethod>(
+    initial.sms.customSmsMethod,
+  );
+  const [customSmsApiKey, setCustomSmsApiKey] = useState("");
+  const [customSmsAuthType, setCustomSmsAuthType] = useState<CustomSmsAuthType>(
+    initial.sms.customSmsAuthType,
+  );
+  const [customSmsAuthKeyName, setCustomSmsAuthKeyName] = useState(
+    initial.sms.customSmsAuthKeyName,
+  );
+  const [customSmsSenderId, setCustomSmsSenderId] = useState(initial.sms.customSmsSenderId);
+  const [customSmsSenderParam, setCustomSmsSenderParam] = useState(
+    initial.sms.customSmsSenderParam,
+  );
+  const [customSmsToParam, setCustomSmsToParam] = useState(initial.sms.customSmsToParam);
+  const [customSmsMessageParam, setCustomSmsMessageParam] = useState(
+    initial.sms.customSmsMessageParam,
+  );
+  const [customSmsPhoneFormat, setCustomSmsPhoneFormat] = useState<CustomSmsPhoneFormat>(
+    initial.sms.customSmsPhoneFormat,
+  );
   const [testPhone, setTestPhone] = useState("");
 
   async function callApi(action: string, payload: Record<string, unknown> = {}) {
@@ -131,6 +167,7 @@ export function MessagingProviderPanel({
           setSslWirelessApiToken("");
           setBulkSmsBdApiKey("");
           setTwilioAuthToken("");
+          setCustomSmsApiKey("");
         }
         if (action === "clear_sms") {
           setSmsEnabled(false);
@@ -145,6 +182,16 @@ export function MessagingProviderPanel({
           setTwilioFromNumber("");
           setTwilioApiUrl("");
           setTwilioAuthToken("");
+          setCustomSmsApiUrl("");
+          setCustomSmsMethod("POST_JSON");
+          setCustomSmsApiKey("");
+          setCustomSmsAuthType("PARAM");
+          setCustomSmsAuthKeyName("api_key");
+          setCustomSmsSenderId("");
+          setCustomSmsSenderParam("senderid");
+          setCustomSmsToParam("to");
+          setCustomSmsMessageParam("message");
+          setCustomSmsPhoneFormat("e164_no_plus");
         }
       }
     } catch {
@@ -207,6 +254,7 @@ export function MessagingProviderPanel({
       ) : null}
 
       {/* SMTP Email Provider Card */}
+      {focus === "all" ? (
       <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
@@ -330,6 +378,126 @@ export function MessagingProviderPanel({
           </label>
         </div>
 
+        {smsProvider === "custom" ? (
+          <div className="space-y-3 rounded-xl border border-dashed border-border bg-muted/15 p-4">
+            <p className="text-xs text-muted-foreground">
+              Connect any local Bangladesh or global SMS gateway (e.g., GreenWeb, Alpha SMS, MiMSMS, Elitbuzz) using a public HTTPS endpoint. API key is encrypted with AES-256-GCM.
+            </p>
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="space-y-1 text-xs font-semibold text-foreground sm:col-span-2">
+                <span>HTTPS API Endpoint URL *</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsApiUrl(e.target.value)}
+                  placeholder="https://api.your-sms-provider.com/v1/send"
+                  value={customSmsApiUrl}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>HTTP Method & Body</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsMethod(e.target.value as CustomSmsHttpMethod)}
+                  value={customSmsMethod}
+                >
+                  <option value="POST_JSON">POST (JSON)</option>
+                  <option value="POST_FORM">POST (Form URL-Encoded)</option>
+                  <option value="GET_QUERY">GET (Query Parameters)</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Auth Mode</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsAuthType(e.target.value as CustomSmsAuthType)}
+                  value={customSmsAuthType}
+                >
+                  <option value="PARAM">Query / Body Param</option>
+                  <option value="BEARER">Authorization: Bearer</option>
+                  <option value="HEADER">Custom Header</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>
+                  API Key / Token *{" "}
+                  {settings.sms.hasCustomSmsApiKey ? (
+                    <span className="font-normal text-emerald-700">
+                      (saved {settings.sms.customSmsApiKeyHint})
+                    </span>
+                  ) : null}
+                </span>
+                <input
+                  autoComplete="new-password"
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal"
+                  onChange={(e) => setCustomSmsApiKey(e.target.value)}
+                  placeholder={settings.sms.hasCustomSmsApiKey ? "Leave blank to keep saved" : "API key or token"}
+                  type="password"
+                  value={customSmsApiKey}
+                />
+              </label>
+              {customSmsAuthType !== "BEARER" ? (
+                <label className="space-y-1 text-xs font-semibold text-foreground">
+                  <span>{customSmsAuthType === "HEADER" ? "Header Name" : "API Key Param Name"}</span>
+                  <input
+                    className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                    onChange={(e) => setCustomSmsAuthKeyName(e.target.value)}
+                    placeholder={customSmsAuthType === "HEADER" ? "X-API-Key" : "api_key"}
+                    value={customSmsAuthKeyName}
+                  />
+                </label>
+              ) : null}
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Sender ID (optional)</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal"
+                  onChange={(e) => setCustomSmsSenderId(e.target.value)}
+                  placeholder="HOLYLIFE"
+                  value={customSmsSenderId}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Sender ID Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsSenderParam(e.target.value)}
+                  placeholder="senderid"
+                  value={customSmsSenderParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Recipient Phone Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsToParam(e.target.value)}
+                  placeholder="to"
+                  value={customSmsToParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Message Body Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsMessageParam(e.target.value)}
+                  placeholder="message"
+                  value={customSmsMessageParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Phone Number Format</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsPhoneFormat(e.target.value as CustomSmsPhoneFormat)}
+                  value={customSmsPhoneFormat}
+                >
+                  <option value="e164_no_plus">88017XXXXXXXX (no +)</option>
+                  <option value="e164_plus">+88017XXXXXXXX (E.164)</option>
+                  <option value="local_bd">017XXXXXXXX (BD local)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -392,8 +560,9 @@ export function MessagingProviderPanel({
           </p>
         ) : null}
       </div>
+      ) : null}
 
-      {/* SMS OTP Provider Card */}
+      {/* SMS Gateway & OTP Provider Card */}
       <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
@@ -401,9 +570,9 @@ export function MessagingProviderPanel({
               <MessageSquare className="size-4" />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-foreground">SMS OTP Provider</h3>
+              <h3 className="text-sm font-bold text-foreground">SMS Gateway & OTP Provider</h3>
               <p className="text-xs text-muted-foreground">
-                Send mobile OTP verification via SSLWireless, BulkSMSBD, or Twilio.
+                Configure SSLWireless, BulkSMSBD, Twilio, or any custom HTTPS REST SMS API.
               </p>
             </div>
           </div>
@@ -417,21 +586,28 @@ export function MessagingProviderPanel({
         <div className="grid gap-3 md:grid-cols-2">
           <InlineToggle
             checked={smsEnabled}
-            description="Send 6-digit SMS OTP codes when a phone number is registered."
-            label="Enable SMS OTP provider"
+            description="Enable SMS gateway for OTP verification and automated notifications."
+            label="Enable SMS Gateway"
             onChange={setSmsEnabled}
           />
           <label className="flex flex-col justify-center space-y-1 rounded-xl border border-border bg-muted/20 px-4 py-2.5 text-xs font-semibold text-foreground">
-            <span>Provider</span>
+            <span>Gateway Provider</span>
             <select
               className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
-              onChange={(e) => setSmsProvider(e.target.value as SmsProviderType)}
+              onChange={(e) => {
+                const next = e.target.value as SmsProviderType;
+                setSmsProvider(next);
+                if (next !== "disabled" && !smsEnabled) {
+                  setSmsEnabled(true);
+                }
+              }}
               value={smsProvider}
             >
               <option value="disabled">Disabled</option>
               <option value="sslwireless">SSLWireless (Bangladesh)</option>
               <option value="bulksmsbd">BulkSMSBD (Bangladesh)</option>
               <option value="twilio">Twilio (Global)</option>
+              <option value="custom">Custom HTTPS API (Any Provider)</option>
             </select>
           </label>
         </div>
@@ -565,6 +741,126 @@ export function MessagingProviderPanel({
           </div>
         ) : null}
 
+        {smsProvider === "custom" ? (
+          <div className="space-y-3 rounded-xl border border-dashed border-border bg-muted/15 p-4">
+            <p className="text-xs text-muted-foreground">
+              Connect any local Bangladesh or global SMS gateway (e.g., GreenWeb, Alpha SMS, MiMSMS, Elitbuzz) using a public HTTPS endpoint. API key is encrypted with AES-256-GCM.
+            </p>
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="space-y-1 text-xs font-semibold text-foreground sm:col-span-2">
+                <span>HTTPS API Endpoint URL *</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsApiUrl(e.target.value)}
+                  placeholder="https://api.your-sms-provider.com/v1/send"
+                  value={customSmsApiUrl}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>HTTP Method & Body</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsMethod(e.target.value as CustomSmsHttpMethod)}
+                  value={customSmsMethod}
+                >
+                  <option value="POST_JSON">POST (JSON)</option>
+                  <option value="POST_FORM">POST (Form URL-Encoded)</option>
+                  <option value="GET_QUERY">GET (Query Parameters)</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Auth Mode</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsAuthType(e.target.value as CustomSmsAuthType)}
+                  value={customSmsAuthType}
+                >
+                  <option value="PARAM">Query / Body Param</option>
+                  <option value="BEARER">Authorization: Bearer</option>
+                  <option value="HEADER">Custom Header</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>
+                  API Key / Token *{" "}
+                  {settings.sms.hasCustomSmsApiKey ? (
+                    <span className="font-normal text-emerald-700">
+                      (saved {settings.sms.customSmsApiKeyHint})
+                    </span>
+                  ) : null}
+                </span>
+                <input
+                  autoComplete="new-password"
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal"
+                  onChange={(e) => setCustomSmsApiKey(e.target.value)}
+                  placeholder={settings.sms.hasCustomSmsApiKey ? "Leave blank to keep saved" : "API key or token"}
+                  type="password"
+                  value={customSmsApiKey}
+                />
+              </label>
+              {customSmsAuthType !== "BEARER" ? (
+                <label className="space-y-1 text-xs font-semibold text-foreground">
+                  <span>{customSmsAuthType === "HEADER" ? "Header Name" : "API Key Param Name"}</span>
+                  <input
+                    className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                    onChange={(e) => setCustomSmsAuthKeyName(e.target.value)}
+                    placeholder={customSmsAuthType === "HEADER" ? "X-API-Key" : "api_key"}
+                    value={customSmsAuthKeyName}
+                  />
+                </label>
+              ) : null}
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Sender ID (optional)</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal"
+                  onChange={(e) => setCustomSmsSenderId(e.target.value)}
+                  placeholder="HOLYLIFE"
+                  value={customSmsSenderId}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Sender ID Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsSenderParam(e.target.value)}
+                  placeholder="senderid"
+                  value={customSmsSenderParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Recipient Phone Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsToParam(e.target.value)}
+                  placeholder="to"
+                  value={customSmsToParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Message Body Param Name</span>
+                <input
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs font-normal"
+                  onChange={(e) => setCustomSmsMessageParam(e.target.value)}
+                  placeholder="message"
+                  value={customSmsMessageParam}
+                />
+              </label>
+              <label className="space-y-1 text-xs font-semibold text-foreground">
+                <span>Phone Number Format</span>
+                <select
+                  className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-sm font-normal"
+                  onChange={(e) => setCustomSmsPhoneFormat(e.target.value as CustomSmsPhoneFormat)}
+                  value={customSmsPhoneFormat}
+                >
+                  <option value="e164_no_plus">88017XXXXXXXX (no +)</option>
+                  <option value="e164_plus">+88017XXXXXXXX (E.164)</option>
+                  <option value="local_bd">017XXXXXXXX (BD local)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -613,6 +909,16 @@ export function MessagingProviderPanel({
                   twilioFromNumber,
                   twilioApiUrl,
                   twilioAuthToken: twilioAuthToken || undefined,
+                  customSmsApiUrl,
+                  customSmsMethod,
+                  customSmsApiKey: customSmsApiKey || undefined,
+                  customSmsAuthType,
+                  customSmsAuthKeyName,
+                  customSmsSenderId,
+                  customSmsSenderParam,
+                  customSmsToParam,
+                  customSmsMessageParam,
+                  customSmsPhoneFormat,
                 })
               }
               type="button"
@@ -629,6 +935,15 @@ export function MessagingProviderPanel({
           </p>
         ) : null}
       </div>
+
+      {initialAutoSms && initialTemplates ? (
+        <SmsAutomationAndTemplatesSection
+          initialAutoSms={initialAutoSms}
+          initialTemplates={initialTemplates}
+          onProviderSettingsUpdate={setSettings}
+          smsConnected={settings.sms.isConfigured}
+        />
+      ) : null}
     </div>
   );
 }

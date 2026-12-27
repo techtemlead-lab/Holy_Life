@@ -7,6 +7,9 @@ export const dynamic = "force-dynamic";
 const routes = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1 },
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.7 },
+  { path: "/services", changeFrequency: "monthly" as const, priority: 0.8 },
+  { path: "/about-dr-kawsar-ahmed", changeFrequency: "monthly" as const, priority: 0.7 },
+  { path: "/meet-our-founder", changeFrequency: "monthly" as const, priority: 0.7 },
   { path: "/our-expertise", changeFrequency: "daily" as const, priority: 0.9 },
   { path: "/appointment", changeFrequency: "weekly" as const, priority: 0.9 },
   { path: "/programs", changeFrequency: "monthly" as const, priority: 0.7 },

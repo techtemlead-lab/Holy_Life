@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { appOrigin, authConfig } from "@/lib/auth/config";
 import { hashSensitiveValue, verifyPassword } from "@/lib/auth/crypto";
+import { isAdminSubdomainRequest, resolveRequestOrigin } from "@/lib/auth/hosts";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeAdminReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -12,8 +13,8 @@ import { db } from "@/lib/db";
 
 const DUMMY_PASSWORD_HASH = "scrypt$32768$8$1$QNj8VGIqGMiHL_lR0fcfLw$gA-AoPtgVGRvQIHwygwwoVxicey2dQDzAy60QDBOF0d4pqUMmWtNzqT_QSrkSoEMd9IkZ68hWm0mJ6JTfjckcQ";
 
-function adminLoginUrl(error: string, returnTo: string): URL {
-  const url = new URL("/admin-login", appOrigin());
+function adminLoginUrl(error: string, returnTo: string, origin: string, loginPath: string): URL {
+  const url = new URL(loginPath, origin);
   url.searchParams.set("error", error);
   url.searchParams.set("returnTo", returnTo);
   return url;
@@ -22,6 +23,9 @@ function adminLoginUrl(error: string, returnTo: string): URL {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let identifier = "";
   let returnTo = "/admin";
+  const isAdminHost = isAdminSubdomainRequest(request);
+  const origin = resolveRequestOrigin(request);
+  const loginPath = isAdminHost ? "/login" : "/admin-login";
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
@@ -30,14 +34,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     returnTo = safeAdminReturnTo(form.get("returnTo"));
 
     if (!identifier || !password) {
-      return NextResponse.redirect(adminLoginUrl("Enter your admin email or phone and password.", returnTo), 303);
+      return NextResponse.redirect(adminLoginUrl("Enter your admin email or phone and password.", returnTo, origin, loginPath), 303);
     }
 
     const ip = clientIp(request);
     const activeBlock = await getActiveIpBlock(ip);
     if (activeBlock.blocked) {
       return NextResponse.redirect(
-        adminLoginUrl(`Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`, returnTo),
+        adminLoginUrl(`Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`, returnTo, origin, loginPath),
         303,
       );
     }
@@ -52,7 +56,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       : ipThrottle;
     if (effectiveThrottle.locked) {
       return NextResponse.redirect(
-        adminLoginUrl(`Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`, returnTo),
+        adminLoginUrl(`Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`, returnTo, origin, loginPath),
         303,
       );
     }
@@ -108,13 +112,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
 
       return NextResponse.redirect(
-        adminLoginUrl("Admin credentials are incorrect or this account does not have admin access.", returnTo),
+        adminLoginUrl("Admin credentials are incorrect or this account does not have admin access.", returnTo, origin, loginPath),
         303,
       );
     }
 
     if (user.status !== "ACTIVE") {
-      return NextResponse.redirect(adminLoginUrl("This admin account is not active. Contact the Super Admin.", returnTo), 303);
+      return NextResponse.redirect(adminLoginUrl("This admin account is not active. Contact the Super Admin.", returnTo, origin, loginPath), 303);
     }
 
     await clearLoginThrottle(throttleKey);
@@ -145,11 +149,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const destination = authConfig.requireVerifiedContact && otpActive && !verified
       ? `/verify?returnTo=${encodeURIComponent(returnTo)}`
       : returnTo;
-    const response = NextResponse.redirect(new URL(destination, appOrigin()), 303);
+    const response = NextResponse.redirect(new URL(destination, origin), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);
     return response;
   } catch (error) {
     console.error("Admin login failed", error);
-    return NextResponse.redirect(adminLoginUrl("Admin sign in could not be completed. Please try again.", returnTo), 303);
+    return NextResponse.redirect(adminLoginUrl("Admin sign in could not be completed. Please try again.", returnTo, origin, loginPath), 303);
   }
 }

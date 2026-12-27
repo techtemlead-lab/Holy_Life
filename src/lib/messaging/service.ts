@@ -9,14 +9,20 @@ import type {
 import { appOrigin } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import {
+  AUTO_SMS_TRIGGERS,
   classifyAutoSmsEvent,
   getAutoSmsSettings,
   isAutoSmsTriggerEnabled,
 } from "@/lib/messaging/auto-sms";
 import { messagingConfig } from "@/lib/messaging/config";
 import { getRuntimeSmsProviderConfig } from "@/lib/messaging/provider-vault";
-import { normalizeSmsPhone, smsAutomationTemplateCode, smsPhoneLookupCandidates } from "@/lib/messaging/sms";
-import { renderMessageTemplate } from "@/lib/messaging/template";
+import {
+  normalizeSmsPhone,
+  SMS_AUTOMATION_TEMPLATE_CODES,
+  smsPhoneLookupCandidates,
+  smsTemplateCodeForTrigger,
+} from "@/lib/messaging/sms";
+import { renderMessageTemplate, renderSmsTemplateSafe } from "@/lib/messaging/template";
 
 const PUBLIC_USER_WHERE = {
   status: "ACTIVE" as const,
@@ -270,13 +276,27 @@ export async function queueAutomaticMessaging(input: {
   if (input.message) bodyParts.push(input.message);
   if (link) bodyParts.push(link);
   const body = bodyParts.join("\n\n");
-  const smsTemplateCode = smsAutomationTemplateCode(input.automationKind) ?? smsAutomationTemplateCode(classified.automationKind);
-  const smsTemplate = smsTemplateCode && effectiveChannels.has("SMS")
-    ? await db.messagingTemplate.findFirst({
-        where: { code: smsTemplateCode, channel: "SMS", status: "ACTIVE" },
-        select: { id: true, body: true },
+  const primaryTemplateCode = smsTemplateCodeForTrigger(classified.triggerKey, resolvedAutomationKind);
+  const candidateCodes = primaryTemplateCode
+    ? resolvedAutomationKind === "PROGRAM_ENROLLMENT_CONFIRMATION"
+      ? [
+          primaryTemplateCode,
+          SMS_AUTOMATION_TEMPLATE_CODES.COURSE_ENROLLMENT_CONFIRMATION,
+        ]
+      : [primaryTemplateCode]
+    : [];
+  const matchingTemplates = candidateCodes.length && effectiveChannels.has("SMS")
+    ? await db.messagingTemplate.findMany({
+        where: { code: { in: candidateCodes }, channel: "SMS", status: "ACTIVE" },
+        select: { id: true, code: true, body: true },
       })
-    : null;
+    : [];
+  const smsTemplate = candidateCodes
+    .map((code) => matchingTemplates.find((item) => item.code === code))
+    .find((item) => Boolean(item)) ?? null;
+  const triggerDefaultBody = classified.triggerKey
+    ? AUTO_SMS_TRIGGERS.find((item) => item.key === classified.triggerKey)?.defaultBody
+    : undefined;
   const smsVariables = {
     name: user.name,
     title: input.title,
@@ -315,7 +335,10 @@ export async function queueAutomaticMessaging(input: {
         purpose: "SERVICE",
         target,
         subject: channel === "EMAIL" ? input.title : null,
-        body: channel === "SMS" ? renderMessageTemplate(smsTemplate?.body ?? body, smsVariables) : body,
+        body:
+          channel === "SMS"
+            ? renderSmsTemplateSafe(smsTemplate?.body ?? triggerDefaultBody ?? body, smsVariables, body)
+            : body,
         dedupeKey,
         maxAttempts: messagingConfig.maxAttempts,
         nextAttemptAt,

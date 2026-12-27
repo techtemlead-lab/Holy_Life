@@ -1,6 +1,10 @@
 import nodemailer from "nodemailer";
 import { authConfig } from "@/lib/auth/config";
-import { messagingConfig, type MessagingProviderConfig } from "@/lib/messaging/config";
+import {
+  messagingConfig,
+  type CustomSmsPhoneFormat,
+  type MessagingProviderConfig,
+} from "@/lib/messaging/config";
 import { normalizeSmsPhone } from "@/lib/messaging/sms";
 import { normalizeWhatsAppPhone } from "@/lib/messaging/whatsapp";
 
@@ -45,6 +49,50 @@ export function validateProviderHttpsUrl(
     throw new Error(`${label} must use an official ${label} host.`);
   }
   return parsed;
+}
+
+export function validateCustomSmsGatewayHttpsUrl(rawUrl: string): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    throw new Error("Custom SMS gateway URL must be a valid HTTPS URL.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Custom SMS gateway URL must use HTTPS.");
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error("Custom SMS gateway URL must not embed credentials.");
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    !host.includes(".") ||
+    host === "localhost" ||
+    host.includes(":") ||
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
+    [".local", ".internal", ".localhost", ".lan", ".home.arpa"].some((suffix) => host.endsWith(suffix))
+  ) {
+    throw new Error("Custom SMS gateway URL must use a public HTTPS hostname, not an IP or internal host.");
+  }
+  return parsed;
+}
+
+export function formatSmsPhoneForCustomGateway(
+  e164Phone: string,
+  format: CustomSmsPhoneFormat = "e164_no_plus",
+): string {
+  const digits = e164Phone.startsWith("+") ? e164Phone.slice(1) : e164Phone.replace(/\D/g, "");
+  if (format === "e164_plus") {
+    return `+${digits}`;
+  }
+  if (format === "local_bd") {
+    if (digits.startsWith("8801") && digits.length === 13) {
+      return `0${digits.slice(3)}`;
+    }
+    return digits;
+  }
+  return digits;
 }
 
 function resolveSslWirelessUrl(config: MessagingProviderConfig): string {
@@ -104,6 +152,11 @@ export function isSmsProviderConfigured(config: MessagingProviderConfig = messag
     if (config.smsProvider === "twilio") {
       if (!config.twilioAccountSid || !config.twilioAuthToken || !config.twilioFromNumber) return false;
       resolveTwilioUrl(config, config.twilioAccountSid);
+      return true;
+    }
+    if (config.smsProvider === "custom") {
+      if (!config.customSmsApiUrl || !config.customSmsApiKey) return false;
+      validateCustomSmsGatewayHttpsUrl(config.customSmsApiUrl);
       return true;
     }
     return false;
@@ -271,6 +324,134 @@ export async function deliverSmsViaProvider(
       status: "SENT",
       providerMessageId: data.sid.slice(0, 500),
       providerStatus: typeof data.status === "string" ? data.status.slice(0, 100) : "queued",
+    };
+  }
+
+  if (config.smsProvider === "custom") {
+    if (!config.customSmsApiUrl || !config.customSmsApiKey) {
+      throw new Error("Custom SMS gateway URL and API key are required.");
+    }
+    const endpoint = validateCustomSmsGatewayHttpsUrl(config.customSmsApiUrl);
+    const method = config.customSmsMethod ?? "POST_JSON";
+    const authType = config.customSmsAuthType ?? "PARAM";
+    const authKeyName =
+      config.customSmsAuthKeyName?.trim() || (authType === "HEADER" ? "X-API-Key" : "api_key");
+    const toParam = config.customSmsToParam?.trim() || "to";
+    const messageParam = config.customSmsMessageParam?.trim() || "message";
+    const senderParam = config.customSmsSenderParam?.trim() || "senderid";
+    const formattedPhone = formatSmsPhoneForCustomGateway(
+      normalizedPhone,
+      config.customSmsPhoneFormat ?? "e164_no_plus",
+    );
+
+    const payload: Record<string, string> = {
+      [toParam]: formattedPhone,
+      [messageParam]: messageBody,
+    };
+    if (config.customSmsSenderId?.trim()) {
+      payload[senderParam] = config.customSmsSenderId.trim();
+    }
+
+    const headers: Record<string, string> = { accept: "application/json, text/plain;q=0.9, */*;q=0.8" };
+    if (authType === "BEARER") {
+      headers.authorization = `Bearer ${config.customSmsApiKey}`;
+    } else if (authType === "HEADER") {
+      headers[authKeyName] = config.customSmsApiKey;
+    } else {
+      payload[authKeyName] = config.customSmsApiKey;
+    }
+
+    let requestUrl = endpoint.toString();
+    let fetchInit: RequestInit;
+    if (method === "GET_QUERY") {
+      const urlWithParams = new URL(endpoint.toString());
+      for (const [key, value] of Object.entries(payload)) {
+        urlWithParams.searchParams.set(key, value);
+      }
+      requestUrl = urlWithParams.toString();
+      fetchInit = {
+        method: "GET",
+        headers,
+        signal: AbortSignal.timeout(config.providerTimeoutMs),
+      };
+    } else if (method === "POST_FORM") {
+      headers["content-type"] = "application/x-www-form-urlencoded";
+      fetchInit = {
+        method: "POST",
+        headers,
+        body: new URLSearchParams(payload).toString(),
+        signal: AbortSignal.timeout(config.providerTimeoutMs),
+      };
+    } else {
+      headers["content-type"] = "application/json";
+      fetchInit = {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(config.providerTimeoutMs),
+      };
+    }
+
+    const response = await fetchImpl(requestUrl, fetchInit);
+    const raw = await response.text();
+    let data: Record<string, unknown> | null = null;
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          data = parsed as Record<string, unknown>;
+        }
+      } catch {
+        data = null;
+      }
+    }
+
+    if (!response.ok) {
+      throw new Error(`Custom SMS gateway delivery failed (HTTP ${response.status}).`);
+    }
+
+    if (data) {
+      const statusText = typeof data.status === "string" ? data.status.toUpperCase() : "";
+      if (
+        data.success === false ||
+        data.error === true ||
+        statusText === "FAILED" ||
+        statusText === "ERROR" ||
+        statusText === "FAIL"
+      ) {
+        throw new Error(`Custom SMS gateway reported failure (${statusText || "error"}).`);
+      }
+    }
+
+    const nestedData =
+      data?.data && typeof data.data === "object" && !Array.isArray(data.data)
+        ? (data.data as Record<string, unknown>)
+        : null;
+    const rawId =
+      data?.message_id ??
+      data?.messageId ??
+      data?.id ??
+      data?.reference_id ??
+      data?.sid ??
+      data?.request_id ??
+      data?.trxid ??
+      nestedData?.id ??
+      null;
+    const providerMessageId =
+      typeof rawId === "string" || typeof rawId === "number"
+        ? String(rawId).slice(0, 500)
+        : null;
+    const providerStatus =
+      typeof data?.status === "string"
+        ? data.status.slice(0, 100)
+        : typeof data?.response_code === "number" || typeof data?.response_code === "string"
+          ? String(data.response_code).slice(0, 100)
+          : "SENT";
+
+    return {
+      status: "SENT",
+      providerMessageId,
+      providerStatus,
     };
   }
 

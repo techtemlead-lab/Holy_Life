@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { authDeliveryAvailable } from "@/lib/auth/delivery";
+import { resolveRequestOrigin } from "@/lib/auth/hosts";
 import { enforceIpRateLimit, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
@@ -16,8 +17,8 @@ function recoverySurface(value: FormDataEntryValue | null): "member" | "admin" {
   return value === "admin" ? "admin" : "member";
 }
 
-function recoveryDestination(surface: "member" | "admin", identifier: string): URL {
-  const url = appUrl(surface === "admin" ? "/admin-reset-password" : "/reset-password");
+function recoveryDestination(surface: "member" | "admin", identifier: string, baseOrigin: string): URL {
+  const url = appUrl(surface === "admin" ? "/admin-reset-password" : "/reset-password", baseOrigin);
   if (identifier) url.searchParams.set("identifier", identifier);
   url.searchParams.set("sent", "1");
   return url;
@@ -62,6 +63,7 @@ async function deliverPasswordReset(input: {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let identifier = "";
   let surface: "member" | "admin" = "member";
+  const origin = resolveRequestOrigin(request);
 
   try {
     assertSameOrigin(request);
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: agent,
     });
     if (!rateLimit.allowed) {
-      const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password");
+      const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password", origin);
       url.searchParams.set(
         "error",
         `Too many requests. Blocked for ${Math.max(1, Math.ceil(rateLimit.retryAfterSeconds / 60))} minute(s).`,
@@ -91,7 +93,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       : false;
 
     if (identifier && !channelReady) {
-      const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password");
+      const url = appUrl(surface === "admin" ? "/admin-forgot-password" : "/forgot-password", origin);
       url.searchParams.set(
         "error",
         requestedChannel === "PHONE"
@@ -109,5 +111,5 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     console.error("Password reset request failed", error);
   }
 
-  return NextResponse.redirect(recoveryDestination(surface, identifier), 303);
+  return NextResponse.redirect(recoveryDestination(surface, identifier, origin), 303);
 }

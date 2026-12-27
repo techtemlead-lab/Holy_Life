@@ -1,4 +1,5 @@
 import { WebsiteCustomizerWorkspace } from "@/components/cms/website-customizer-workspace";
+import type { CustomizerTabId } from "@/components/cms/website-customizer-preview";
 import { ButtonLink, PageHeader } from "@/components/ui/panel-ui";
 import { requireWebsitePermission } from "@/lib/cms/admin";
 import { getWebsiteBranding } from "@/lib/cms/queries";
@@ -8,8 +9,33 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function WebsiteCustomizePage() {
+const ALLOWED_TABS = new Set<CustomizerTabId>([
+  "heroSlides",
+  "quickSection",
+  "concernsSection",
+  "sectionHeadings",
+  "trustSection",
+  "howItWorksSection",
+  "faqSection",
+  "closingAndFloating",
+  "footerAndAuth",
+  "pageHeaders",
+  "aboutHolyLife",
+  "meetOurFounder",
+  "ourServices",
+]);
+
+export default async function WebsiteCustomizePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const params = await searchParams;
   await requireWebsitePermission("website.cms.content.edit", "/admin/website/customize");
+  const initialTab =
+    params.tab && ALLOWED_TABS.has(params.tab as CustomizerTabId)
+      ? (params.tab as CustomizerTabId)
+      : undefined;
 
   const [content, branding, mediaAssets] = await Promise.all([
     getWebsiteContent(),
@@ -57,6 +83,7 @@ export default async function WebsiteCustomizePage() {
         branding={branding}
         defaults={DEFAULT_SITE_CONTENT}
         initialContent={content}
+        initialTab={initialTab}
         mediaLibrary={mediaAssets}
       />
     </div>

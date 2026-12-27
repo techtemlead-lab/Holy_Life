@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import "./doctor-workspace.css";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { adminNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
+import { appOrigin } from "@/lib/auth/config";
+import { ADMIN_SURFACE_HEADER, isAdminSubdomainHost } from "@/lib/auth/hosts";
 import { hasPermission, hidesMemberWorkspace, isDoctorUser } from "@/lib/auth/session";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
 import { getWebsiteBranding } from "@/lib/cms/queries";
@@ -48,11 +51,16 @@ function withDoctorFinanceLink(
 }
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const [session, preferences, branding] = await Promise.all([
+  const [session, preferences, branding, headerStore] = await Promise.all([
     requireAdminSession("/admin"),
     getUiPreferences(),
     getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
+    headers(),
   ]);
+  const isAdminHost =
+    headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
+    isAdminSubdomainHost(headerStore.get("host"));
+  const publicSiteHref = isAdminHost ? appOrigin() : "/";
   const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;
   const isDoctor = isDoctorUser(session.user);
@@ -87,6 +95,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       locale={preferences.locale}
       navigation={finalNavigation}
       profileHref={isOwner ? "/super-admin" : isDoctor ? "/admin" : "/dashboard/profile"}
+      publicSiteHref={publicSiteHref}
       subtitle={
         isOwner
           ? preferences.locale === "bn"

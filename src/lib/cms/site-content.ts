@@ -103,6 +103,174 @@ export type AuthHighlightItem = {
   subtitle: LocalizedCopy;
 };
 
+export type AboutIconKey =
+  | "shield"
+  | "heart"
+  | "activity"
+  | "doctor"
+  | "users"
+  | "award"
+  | "sparkles"
+  | "stethoscope"
+  | "clipboard"
+  | "globe";
+
+export type AboutStatItem = {
+  value: string;
+  label: LocalizedCopy;
+};
+
+export type AboutStoryBlockItem = {
+  id: string;
+  eyebrow: LocalizedCopy;
+  title: LocalizedCopy;
+  body: LocalizedCopy;
+};
+
+export type AboutValueCardItem = {
+  icon: AboutIconKey;
+  title: LocalizedCopy;
+  description: LocalizedCopy;
+};
+
+export type FounderPillarItem = {
+  icon: AboutIconKey;
+  title: LocalizedCopy;
+  description: LocalizedCopy;
+};
+
+export type AboutHolyLifeConfig = {
+  menuLabel: LocalizedCopy;
+  menuSubtitle: LocalizedCopy;
+  heroEyebrow: LocalizedCopy;
+  heroTitle: LocalizedCopy;
+  heroDescription: LocalizedCopy;
+  heroImage: string;
+  heroImageAlt: LocalizedCopy;
+  heroTrustNote: LocalizedCopy;
+  storyImage: string;
+  storyImageCaption: LocalizedCopy;
+  primaryCtaLabel: LocalizedCopy;
+  primaryCtaHref: string;
+  secondaryCtaLabel: LocalizedCopy;
+  secondaryCtaHref: string;
+  highlights: AboutStatItem[];
+  storyBlocks: AboutStoryBlockItem[];
+  valuesEyebrow: LocalizedCopy;
+  valuesTitle: LocalizedCopy;
+  valuesDescription: LocalizedCopy;
+  values: AboutValueCardItem[];
+  showFounderSpotlight: boolean;
+  founderSpotlightBadge: LocalizedCopy;
+  founderSpotlightName: LocalizedCopy;
+  founderSpotlightBio: LocalizedCopy;
+  founderSpotlightImage: string;
+  founderSpotlightPrimaryLabel: LocalizedCopy;
+  founderSpotlightPrimaryHref: string;
+  founderSpotlightSecondaryLabel: LocalizedCopy;
+  founderSpotlightSecondaryHref: string;
+  ctaEyebrow: LocalizedCopy;
+  ctaTitle: LocalizedCopy;
+  ctaDescription: LocalizedCopy;
+  ctaPrimaryLabel: LocalizedCopy;
+  ctaPrimaryHref: string;
+  ctaSecondaryLabel: LocalizedCopy;
+  ctaSecondaryHref: string;
+};
+
+export type MeetOurFounderConfig = {
+  menuLabel: LocalizedCopy;
+  menuSubtitle: LocalizedCopy;
+  badge: LocalizedCopy;
+  name: LocalizedCopy;
+  role: LocalizedCopy;
+  qualifications: LocalizedCopy;
+  specialization: LocalizedCopy;
+  bio: LocalizedCopy;
+  portraitImage: string;
+  portraitInitials: string;
+  experienceLabel: LocalizedCopy;
+  experienceValue: LocalizedCopy;
+  feeLabel: LocalizedCopy;
+  feeValueOverride: LocalizedCopy;
+  chamberLabel: LocalizedCopy;
+  chamberValue: LocalizedCopy;
+  primaryCtaLabel: LocalizedCopy;
+  primaryCtaHref: string;
+  whatsappCtaLabel: LocalizedCopy;
+  profileCtaLabel: LocalizedCopy;
+  showFounderMessage: boolean;
+  messageEyebrow: LocalizedCopy;
+  messageTitle: LocalizedCopy;
+  messageBody: LocalizedCopy;
+  philosophyEyebrow: LocalizedCopy;
+  philosophyTitle: LocalizedCopy;
+  philosophyDescription: LocalizedCopy;
+  pillars: FounderPillarItem[];
+  showScheduleSection: boolean;
+  scheduleTitle: LocalizedCopy;
+  scheduleSubtitle: LocalizedCopy;
+  scheduleLinkLabel: LocalizedCopy;
+  closingBadge: LocalizedCopy;
+  closingTitle: LocalizedCopy;
+  closingDescription: LocalizedCopy;
+  closingPrimaryLabel: LocalizedCopy;
+  closingPrimaryHref: string;
+  closingSecondaryLabel: LocalizedCopy;
+  closingSecondaryHref: string;
+  closingTertiaryLabel: LocalizedCopy;
+  closingTertiaryHref: string;
+};
+
+export type ServiceCardItem = {
+  id: string;
+  icon: AboutIconKey;
+  category: LocalizedCopy;
+  title: LocalizedCopy;
+  description: LocalizedCopy;
+  highlights: LocalizedCopy[];
+  ctaLabel: LocalizedCopy;
+  ctaHref: string;
+};
+
+export type ServiceSimpleItem = {
+  title: LocalizedCopy;
+  description: LocalizedCopy;
+};
+
+export type OurServicesConfig = {
+  menuLabel: LocalizedCopy;
+  heroEyebrow: LocalizedCopy;
+  heroTitle: LocalizedCopy;
+  heroDescription: LocalizedCopy;
+  heroImage: string;
+  heroImageAlt: LocalizedCopy;
+  heroTrustNote: LocalizedCopy;
+  primaryCtaLabel: LocalizedCopy;
+  primaryCtaHref: string;
+  secondaryCtaLabel: LocalizedCopy;
+  secondaryCtaHref: string;
+  stats: AboutStatItem[];
+  servicesEyebrow: LocalizedCopy;
+  servicesTitle: LocalizedCopy;
+  servicesDescription: LocalizedCopy;
+  services: ServiceCardItem[];
+  careJourneyEyebrow: LocalizedCopy;
+  careJourneyTitle: LocalizedCopy;
+  careJourneyDescription: LocalizedCopy;
+  careJourneySteps: ServiceSimpleItem[];
+  whoWeServeEyebrow: LocalizedCopy;
+  whoWeServeTitle: LocalizedCopy;
+  whoWeServeItems: ServiceSimpleItem[];
+  ctaEyebrow: LocalizedCopy;
+  ctaTitle: LocalizedCopy;
+  ctaDescription: LocalizedCopy;
+  ctaPrimaryLabel: LocalizedCopy;
+  ctaPrimaryHref: string;
+  ctaSecondaryLabel: LocalizedCopy;
+  ctaSecondaryHref: string;
+};
+
 export type SiteContentConfig = {
   heroSlides: HeroSlideItem[];
   quickSection: {
@@ -198,6 +366,9 @@ export type SiteContentConfig = {
     founderBio: LocalizedCopy;
     founderImage: string;
   };
+  aboutHolyLife: AboutHolyLifeConfig;
+  meetOurFounder: MeetOurFounderConfig;
+  ourServices: OurServicesConfig;
 };
 
 export const SITE_CONTENT_SECTION_KEYS = [
@@ -216,6 +387,9 @@ export const SITE_CONTENT_SECTION_KEYS = [
   "footer",
   "authShell",
   "pageHeaders",
+  "aboutHolyLife",
+  "meetOurFounder",
+  "ourServices",
 ] as const;
 
 export type SiteContentSectionKey = (typeof SITE_CONTENT_SECTION_KEYS)[number];
@@ -248,6 +422,19 @@ const AUTH_ICONS = new Set<AuthHighlightItem["icon"]>([
   "file-text",
   "sparkles",
   "shield",
+]);
+
+const ABOUT_ICONS = new Set<AboutIconKey>([
+  "shield",
+  "heart",
+  "activity",
+  "doctor",
+  "users",
+  "award",
+  "sparkles",
+  "stethoscope",
+  "clipboard",
+  "globe",
 ]);
 
 export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
@@ -822,6 +1009,575 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
     founderBio: { en: "", bn: "" },
     founderImage: "",
   },
+  aboutHolyLife: {
+    menuLabel: { en: "About Holy Life", bn: "হলি লাইফ সম্পর্কে" },
+    menuSubtitle: {
+      en: "Our mission, vision & integrated care model",
+      bn: "আমাদের লক্ষ্য, ভিশন ও সমন্বিত স্বাস্থ্যসেবা",
+    },
+    heroEyebrow: { en: "About Holy Life", bn: "হলি লাইফ সম্পর্কে" },
+    heroTitle: {
+      en: "Doctor-led integrated care built around prevention and sustainable lifestyle change.",
+      bn: "প্রতিরোধ ও টেকসই জীবনধারা পরিবর্তনের ওপর ভিত্তি করে ডাক্তার-নেতৃত্বাধীন সমন্বিত স্বাস্থ্যসেবা।",
+    },
+    heroDescription: {
+      en: "Holy Life combines preventive healthcare, lifestyle medicine, fitness, nutrition, wellness coaching, and conventional medical care in one connected platform.",
+      bn: "হলি লাইফ একটি সমন্বিত প্ল্যাটফর্মে প্রতিরোধমূলক স্বাস্থ্যসেবা, লাইফস্টাইল মেডিসিন, ফিটনেস, পুষ্টি, ওয়েলনেস কোচিং এবং প্রথাগত চিকিৎসাসেবাকে একত্রিত করেছে।",
+    },
+    heroImage: "/home/trust-care.jpg",
+    heroImageAlt: {
+      en: "Holy Life doctor consulting with patients",
+      bn: "রোগীদের সাথে পরামর্শরত হলি লাইফের চিকিৎসক",
+    },
+    heroTrustNote: {
+      en: "Prevent. Progress. Prosper. · Evidence-Based Care",
+      bn: "প্রতিরোধ · অগ্রগতি · সমৃদ্ধি · প্রমাণভিত্তিক স্বাস্থ্যসেবা",
+    },
+    storyImage: "/home-hero-clinic.jpg",
+    storyImageCaption: {
+      en: "Rangpur Chamber & Nationwide Online Consultations",
+      bn: "রংপুর চেম্বার ও সারাদেশে অনলাইন কনসালটেশন",
+    },
+    primaryCtaLabel: { en: "Explore our services", bn: "সেবাসমূহ দেখুন" },
+    primaryCtaHref: "/services",
+    secondaryCtaLabel: { en: "Meet our experts", bn: "আমাদের বিশেষজ্ঞরা" },
+    secondaryCtaHref: "/our-expertise",
+    highlights: [
+      {
+        value: "100%",
+        label: { en: "Doctor-led care", bn: "ডাক্তার-নির্দেশিত যত্ন" },
+      },
+      {
+        value: "360°",
+        label: { en: "Holistic lifestyle model", bn: "সমন্বিত জীবনধারা মডেল" },
+      },
+      {
+        value: "24/7",
+        label: { en: "Digital health records", bn: "ডিজিটাল স্বাস্থ্য রেকর্ড" },
+      },
+      {
+        value: "BD",
+        label: { en: "Nationwide telemedicine", bn: "সারাদেশে টেলিমেডিসিন" },
+      },
+    ],
+    storyBlocks: [
+      {
+        id: "problem",
+        eyebrow: { en: "Problem statement", bn: "সমস্যার প্রেক্ষাপট" },
+        title: {
+          en: "The growing burden of lifestyle-related chronic disease needs earlier action.",
+          bn: "জীবনধারা-সংক্রান্ত দীর্ঘমেয়াদী রোগের ক্রমবর্ধমান ঝুঁকি মোকাবিলায় প্রাথমিক পদক্ষেপ জরুরি।",
+        },
+        body: {
+          en: "Bangladesh is experiencing a rapid rise in non-communicable diseases (NCDs), including diabetes, hypertension, obesity, cardiovascular diseases, and other lifestyle-related conditions. While most people seek medical care only after developing illness, access to comprehensive preventive healthcare and integrated lifestyle management services remains limited.",
+          bn: "বাংলাদেশে ডায়াবেটিস, উচ্চ রক্তচাপ, স্থূলতা, হৃদরোগসহ জীবনধারা-সংক্রান্ত অসংক্রামক রোগ (NCD) দ্রুত বাড়ছে। বেশিরভাগ মানুষ অসুস্থ হওয়ার পরই চিকিৎসা নেন, ফলে প্রতিরোধমূলক স্বাস্থ্যসেবা ও সমন্বিত জীবনধারা ব্যবস্থাপনার সুযোগ সীমিত থেকে যায়।",
+        },
+      },
+      {
+        id: "mission",
+        eyebrow: { en: "Our mission", bn: "আমাদের লক্ষ্য" },
+        title: {
+          en: "Empower people and organizations to build sustainable healthy lifestyles.",
+          bn: "ব্যক্তি ও প্রতিষ্ঠানকে টেকসই সুস্থ জীবনধারা গড়ে তুলতে সক্ষম করা।",
+        },
+        body: {
+          en: "Our mission is to reduce the burden of non-communicable diseases (NCDs) by empowering individuals and organizations to adopt sustainable healthy lifestyle practices. We also provide evidence-based, holistic and integrated healthcare along with conventional medical care.",
+          bn: "আমাদের লক্ষ্য হলো টেকসই ও স্বাস্থ্যকর জীবনধারা অনুশীলনে ব্যক্তি ও প্রতিষ্ঠানকে সহায়তা করে অসংক্রামক রোগের ঝুঁকি কমানো। প্রথাগত চিকিৎসার পাশাপাশি আমরা প্রমাণভিত্তিক ও সমন্বিত স্বাস্থ্যসেবা প্রদান করি।",
+        },
+      },
+      {
+        id: "vision",
+        eyebrow: { en: "Our vision", bn: "আমাদের ভিশন" },
+        title: {
+          en: "Transform lives through prevention, lifestyle modification, and integrated healthcare.",
+          bn: "প্রতিরোধ, জীবনধারা পরিবর্তন এবং সমন্বিত স্বাস্থ্যসেবার মাধ্যমে জীবনের ইতিবাচক রূপান্তর।",
+        },
+        body: {
+          en: "To become Bangladesh's leading doctor-led integrated health, fitness and wellness platform, transforming lives through prevention, lifestyle modification and evidence-based holistic and integrated healthcare.",
+          bn: "প্রতিরোধ, জীবনধারা পরিবর্তন এবং প্রমাণভিত্তিক সমন্বিত স্বাস্থ্যসেবার মাধ্যমে বাংলাদেশের শীর্ষস্থানীয় ডাক্তার-নেতৃত্বাধীন হেলথ, ফিটনেস ও ওয়েলনেস প্ল্যাটফর্ম হিসেবে প্রতিষ্ঠিত হওয়া।",
+        },
+      },
+      {
+        id: "belief",
+        eyebrow: { en: "Our belief", bn: "আমাদের বিশ্বাস" },
+        title: {
+          en: "Health is built through care, lifestyle, movement, nutrition, well-being, and continuous monitoring.",
+          bn: "সঠিক জীবনধারা, ব্যায়াম, পুষ্টি, মানসিক প্রশান্তি ও নিয়মিত ফলো-আপেই গড়ে ওঠে সুস্থ জীবন।",
+        },
+        body: {
+          en: "Holy Life believes that a healthy life can be achieved not only through medical treatment but also through the right lifestyle, regular physical activity, a balanced diet, mental well-being and continuous health monitoring. Our goal is to make individuals, families, and society healthy and happy.\n\nLive healthy, stay fit.",
+          bn: "হলি লাইফ বিশ্বাস করে যে শুধু ওষুধের মাধ্যমে নয়, বরং সঠিক জীবনধারা, নিয়মিত শারীরিক ব্যায়াম, সুষম খাদ্য, মানসিক সুস্থতা এবং ধারাবাহিক স্বাস্থ্য পর্যবেক্ষণের মাধ্যমেই প্রকৃত সুস্থতা অর্জন সম্ভব।\n\nসুস্থ থাকুন, ফিট থাকুন।",
+        },
+      },
+    ],
+    valuesEyebrow: { en: "Why Holy Life", bn: "কেন হলি লাইফ" },
+    valuesTitle: {
+      en: "A practical, preventive model designed for lasting health",
+      bn: "দীর্ঘমেয়াদী সুস্থতার জন্য একটি বাস্তবসম্মত ও প্রতিরোধমূলক মডেল",
+    },
+    valuesDescription: {
+      en: "Every service connects medical expertise with everyday habits so members can achieve measurable progress.",
+      bn: "প্রতিটি সেবা চিকিৎসা-বিশেষজ্ঞতার সাথে দৈনন্দিন অভ্যাসকে যুক্ত করে যেন আপনি বাস্তবসম্মত ও স্থায়ী অগ্রগতি পান।",
+    },
+    values: [
+      {
+        icon: "shield",
+        title: { en: "Prevention First", bn: "প্রতিরোধে অগ্রাধিকার" },
+        description: {
+          en: "Proactive risk assessment and early guidance before chronic conditions escalate.",
+          bn: "দীর্ঘমেয়াদী রোগ জটিল হওয়ার আগেই ঝুঁকি নির্ণয় ও প্রাথমিক প্রতিরোধমূলক নির্দেশনা।",
+        },
+      },
+      {
+        icon: "doctor",
+        title: { en: "Doctor-Led Standards", bn: "চিকিৎসক-নেতৃত্বাধীন মান" },
+        description: {
+          en: "Evidence-based protocols overseen by qualified physicians and nutritionists.",
+          bn: "অভিজ্ঞ চিকিৎসক ও পুষ্টিবিদদের তত্ত্বাবধানে প্রমাণভিত্তিক স্বাস্থ্যসেবা ও গাইডলাইন।",
+        },
+      },
+      {
+        icon: "heart",
+        title: { en: "Holistic Integration", bn: "সমন্বিত সুস্থতা" },
+        description: {
+          en: "Addressing physical, nutritional, mental, and sleep health together.",
+          bn: "শারীরিক, পুষ্টিগত, মানসিক এবং ঘুমের স্বাস্থ্যকে একসাথে গুরুত্ব দেওয়া।",
+        },
+      },
+      {
+        icon: "activity",
+        title: { en: "Continuous Follow-Up", bn: "নিরবচ্ছিন্ন ফলো-আপ" },
+        description: {
+          en: "Digital prescriptions, vitals tracking, courses, and coaching in one portal.",
+          bn: "ডিজিটাল প্রেসক্রিপশন, ভাইটাল ট্র্যাকিং, কোর্স ও কোচিং—সবকিছু এক পোর্টালে।",
+        },
+      },
+    ],
+    showFounderSpotlight: true,
+    founderSpotlightBadge: { en: "Founder & CEO", bn: "প্রতিষ্ঠাতা ও প্রধান নির্বাহী" },
+    founderSpotlightName: { en: "", bn: "" },
+    founderSpotlightBio: { en: "", bn: "" },
+    founderSpotlightImage: "",
+    founderSpotlightPrimaryLabel: { en: "Meet Our Founder", bn: "প্রতিষ্ঠাতার সাথে পরিচিত হোন" },
+    founderSpotlightPrimaryHref: "/about-dr-kawsar-ahmed",
+    founderSpotlightSecondaryLabel: { en: "Book visit", bn: "অ্যাপয়েন্টমেন্ট" },
+    founderSpotlightSecondaryHref: "/appointment?doctor=dr-kawsar-ahmed",
+    ctaEyebrow: { en: "Live healthy, stay fit", bn: "সুস্থ থাকুন, ফিট থাকুন" },
+    ctaTitle: {
+      en: "Start your preventive health journey with Holy Life.",
+      bn: "হলি লাইফের সাথে আপনার প্রতিরোধমূলক স্বাস্থ্যযাত্রা শুরু করুন।",
+    },
+    ctaDescription: {
+      en: "Book a consultation with our doctors, explore guided wellness programs, or browse practical health courses.",
+      bn: "আমাদের চিকিৎসকদের সাথে পরামর্শ করুন, ওয়েলনেস প্রোগ্রামে যুক্ত হোন অথবা স্বাস্থ্যশিক্ষা কোর্সগুলো দেখুন।",
+    },
+    ctaPrimaryLabel: { en: "Book a consultation", bn: "অ্যাপয়েন্টমেন্ট নিন" },
+    ctaPrimaryHref: "/appointment",
+    ctaSecondaryLabel: { en: "Explore programs", bn: "প্রোগ্রামসমূহ দেখুন" },
+    ctaSecondaryHref: "/programs",
+  },
+  meetOurFounder: {
+    menuLabel: { en: "Meet Our Founder", bn: "প্রতিষ্ঠাতার সাথে পরিচিত হোন" },
+    menuSubtitle: {
+      en: "Leadership, clinical philosophy & schedule",
+      bn: "নেতৃত্ব, চিকিৎসা দর্শন ও সময়সূচি",
+    },
+    badge: {
+      en: "Founder & CEO · Holy Life",
+      bn: "প্রতিষ্ঠাতা ও প্রধান নির্বাহী · Holy Life",
+    },
+    name: { en: "Dr. Kawsar Ahmed", bn: "ডা. কাওসার আহমেদ" },
+    role: { en: "Founder & CEO", bn: "প্রতিষ্ঠাতা ও সিইও" },
+    qualifications: {
+      en: "MBBS, Preventive Healthcare & Lifestyle Medicine",
+      bn: "এমবিবিএস, লাইফস্টাইল মেডিসিন ও প্রিভেন্টিভ কেয়ার বিশেষজ্ঞ",
+    },
+    specialization: {
+      en: "Preventive Healthcare, Lifestyle Medicine & Integrated Wellness",
+      bn: "প্রিভেন্টিভ হেলথকেয়ার, মেটাবলিক ও ওয়েলনেস মেডিসিন",
+    },
+    bio: {
+      en: "Dr. Kawsar Ahmed is the Founder & CEO of Holy Life, dedicated to reducing lifestyle-related chronic diseases through early prevention, evidence-based holistic care, personalized nutrition, movement coaching, and continuous medical follow-up.",
+      bn: "ডা. কাওসার আহমেদ Holy Life-এর প্রতিষ্ঠাতা ও প্রধান নির্বাহী কর্মকর্তা। প্রতিরোধমূলক স্বাস্থ্যসেবা, জীবনধারা পরিবর্তন, পুষ্টি, নিয়মিত ব্যায়াম এবং আধুনিক চিকিৎসাবিজ্ঞানের সমন্বয়ে দীর্ঘমেয়াদী সুস্থতা গড়ে তোলাই তাঁর লক্ষ্য।",
+    },
+    portraitImage: "",
+    portraitInitials: "KA",
+    experienceLabel: { en: "Experience", bn: "অভিজ্ঞতা" },
+    experienceValue: { en: "", bn: "" },
+    feeLabel: { en: "Consultation Fee", bn: "কনসালটেশন ফি" },
+    feeValueOverride: { en: "", bn: "" },
+    chamberLabel: { en: "Chamber", bn: "চেম্বার" },
+    chamberValue: { en: "", bn: "" },
+    primaryCtaLabel: { en: "Book Consultation", bn: "অ্যাপয়েন্টমেন্ট বুক করুন" },
+    primaryCtaHref: "/appointment?doctor=dr-kawsar-ahmed",
+    whatsappCtaLabel: { en: "WhatsApp Inquiry", bn: "WhatsApp যোগাযোগ" },
+    profileCtaLabel: { en: "View Clinical Profile", bn: "ডাক্তার প্রোফাইল" },
+    showFounderMessage: true,
+    messageEyebrow: { en: "Message from our founder", bn: "প্রতিষ্ঠাতার বার্তা" },
+    messageTitle: {
+      en: "Building a healthier Bangladesh one sustainable habit at a time",
+      bn: "প্রতিটি পরিবারের জন্য সহজলভ্য ও প্রতিরোধমূলক স্বাস্থ্যসেবা নিশ্চিত করা",
+    },
+    messageBody: {
+      en: "Too many families face preventable chronic illnesses simply because guidance arrives too late. At Holy Life, we bring doctors, practical nutrition, safe fitness, and continuous follow-up under one roof so lasting health feels achievable—not overwhelming.",
+      bn: "সঠিক সময়ে প্রতিরোধমূলক দিকনির্দেশনা না পাওয়ায় অসংখ্য পরিবার দীর্ঘমেয়াদী রোগে ভুগছেন। Holy Life-এ আমরা চিকিৎসক, বাস্তবসম্মত পুষ্টি, নিরাপদ ব্যায়াম এবং নিয়মিত ফলো-আপকে এক ছাতার নিচে নিয়ে এসেছি যেন দীর্ঘমেয়াদী সুস্থতা সবার জন্য সহজ হয়।",
+    },
+    philosophyEyebrow: { en: "Clinical philosophy", bn: "চিকিৎসা দর্শন" },
+    philosophyTitle: {
+      en: "Evidence-based medicine paired with sustainable daily habits",
+      bn: "সুস্থতা শুধু ওষুধ নয়—সঠিক জীবনধারার ধারাবাহিক অভ্যাস",
+    },
+    philosophyDescription: {
+      en: "Every consultation pairs conventional medical judgment with personalized nutrition, safe movement, habit coaching, and structured follow-up.",
+      bn: "প্রতিটি রোগীর শরীরের অবস্থা, খাদ্যাভ্যাস ও দৈনন্দিন রুটিন বুঝে প্রথাগত চিকিৎসার পাশাপাশি জীবনধারা পরিবর্তনের বাস্তবসম্মত পরিকল্পনা তৈরি করা হয়।",
+    },
+    pillars: [
+      {
+        icon: "shield",
+        title: { en: "Preventive Healthcare", bn: "প্রতিরোধমূলক স্বাস্থ্যসেবা" },
+        description: {
+          en: "Early risk detection for diabetes, hypertension, obesity, and lifestyle-related NCDs before complications begin.",
+          bn: "ডায়াবেটিস, উচ্চ রক্তচাপ, স্থূলতা ও জীবনধারা-সংক্রান্ত রোগ জটিল হওয়ার আগেই প্রাথমিক ঝুঁকি শনাক্তকরণ।",
+        },
+      },
+      {
+        icon: "heart",
+        title: { en: "Lifestyle Medicine", bn: "লাইফস্টাইল মেডিসিন" },
+        description: {
+          en: "Evidence-based care combining sleep, stress management, habit building, and structured follow-up.",
+          bn: "ঘুম, মানসিক চাপ নিয়ন্ত্রণ, স্বাস্থ্যকর অভ্যাস গঠন ও নিয়মিত ফলো-আপের সমন্বয়ে প্রমাণভিত্তিক চিকিৎসা।",
+        },
+      },
+      {
+        icon: "activity",
+        title: { en: "Nutrition & Movement", bn: "পুষ্টি ও ব্যায়াম নির্দেশনা" },
+        description: {
+          en: "Practical Bangladeshi meal guidance and safe home-friendly fitness plans matched to real routines.",
+          bn: "বাস্তবসম্মত দেশীয় খাদ্যতালিকা এবং নিরাপদ ও কার্যকর ব্যায়াম পরিকল্পনা।",
+        },
+      },
+      {
+        icon: "doctor",
+        title: { en: "Integrated Continuous Care", bn: "সমন্বিত নিরবচ্ছিন্ন যত্ন" },
+        description: {
+          en: "Digital prescriptions, vitals tracking, wellness coaching, and doctor follow-ups connected in one portal.",
+          bn: "ডিজিটাল প্রেসক্রিপশন, ভাইটাল ট্র্যাকিং, ওয়েলনেস কোচিং এবং ফলো-আপ—সবকিছু এক প্ল্যাটফর্মে।",
+        },
+      },
+    ],
+    showScheduleSection: true,
+    scheduleTitle: {
+      en: "Weekly consultation schedule",
+      bn: "চেম্বার ও কনসালটেশন সময়সূচি",
+    },
+    scheduleSubtitle: {
+      en: "Active chamber and online consultation hours",
+      bn: "সরাসরি ও অনলাইন সিরিয়ালের সক্রিয় সময়",
+    },
+    scheduleLinkLabel: { en: "Reserve slot →", bn: "সিরিয়াল নিন →" },
+    closingBadge: { en: "Continue exploring", bn: "আপনার পরবর্তী ধাপ" },
+    closingTitle: {
+      en: "Start a guided wellness program designed for lasting change",
+      bn: "ডাক্তার-নির্দেশিত ওয়েলনেস প্রোগ্রামে যুক্ত হয়ে শুরু করুন আপনার সুস্থতার যাত্রা",
+    },
+    closingDescription: {
+      en: "Explore structured programs for Holistic Health, Weight Management, Diabetes, Hypertension, and Fitness.",
+      bn: "ওজন নিয়ন্ত্রণ, ডায়াবেটিস ও উচ্চ রক্তচাপ ব্যবস্থাপনা এবং সার্বিক ফিটনেস প্রোগ্রাম দেখুন।",
+    },
+    closingPrimaryLabel: { en: "Explore Programs", bn: "প্রোগ্রামসমূহ দেখুন" },
+    closingPrimaryHref: "/programs",
+    closingSecondaryLabel: { en: "About Holy Life", bn: "Holy Life সম্পর্কে" },
+    closingSecondaryHref: "/about",
+    closingTertiaryLabel: { en: "All Doctors", bn: "সব চিকিৎসক" },
+    closingTertiaryHref: "/doctors",
+  },
+  ourServices: {
+    menuLabel: { en: "Our Services", bn: "আমাদের সেবাসমূহ" },
+    heroEyebrow: { en: "Our Services", bn: "আমাদের সেবাসমূহ" },
+    heroTitle: {
+      en: "Integrated healthcare, lifestyle medicine & wellness—built around real life.",
+      bn: "বাস্তব জীবনের সাথে মানানসই সমন্বিত স্বাস্থ্যসেবা, লাইফস্টাইল মেডিসিন ও ওয়েলনেস।",
+    },
+    heroDescription: {
+      en: "Get online appointment booking, HD telemedicine consultations, e-commerce HealthStore essentials, verified online courses, and doctor-led lifestyle wellness—all inside one unified platform.",
+      bn: "অনলাইন অ্যাপয়েন্টমেন্ট বুকিং, টেলিমেডিসিন ভিডিও কনসালটেশন, ই-কমার্স হেলথস্টোর, সার্টিফিকেটসহ অনলাইন কোর্স এবং ডাক্তার-নির্দেশিত ওয়েলনেস সেবা—সবকিছু এখন এক প্ল্যাটফর্মে।",
+    },
+    heroImage: "/home-hero-clinic.jpg",
+    heroImageAlt: {
+      en: "Doctor consulting a patient at Holy Life clinic",
+      bn: "হলি লাইফ ক্লিনিকে চিকিৎসক ও রোগীর পরামর্শ",
+    },
+    heroTrustNote: {
+      en: "Online Appointment · Telemedicine · E-Commerce · Verified Courses",
+      bn: "অনলাইন অ্যাপয়েন্টমেন্ট · টেলিমেডিসিন · ই-কমার্স · ভেরিফায়েড কোর্স",
+    },
+    primaryCtaLabel: { en: "Book a consultation", bn: "অ্যাপয়েন্টমেন্ট নিন" },
+    primaryCtaHref: "/appointment",
+    secondaryCtaLabel: { en: "View packages", bn: "প্যাকেজসমূহ দেখুন" },
+    secondaryCtaHref: "/packages",
+    stats: [
+      { value: "8", label: { en: "Integrated service areas", bn: "সমন্বিত সেবার ক্ষেত্র" } },
+      { value: "100%", label: { en: "Doctor-led protocols", bn: "ডাক্তার-নির্দেশিত পদ্ধতি" } },
+      { value: "2 Modes", label: { en: "Online & chamber visits", bn: "অনলাইন ও চেম্বার সেবা" } },
+      { value: "1 Portal", label: { en: "Rx, vitals, courses & orders", bn: "প্রেসক্রিপশন, কোর্স ও অর্ডার" } },
+    ],
+    servicesEyebrow: { en: "What We Offer", bn: "আমরা কী সেবা দিই" },
+    servicesTitle: {
+      en: "Online Appointment, Telemedicine, E-Commerce, Courses & Wellness Care",
+      bn: "অনলাইন অ্যাপয়েন্টমেন্ট, টেলিমেডিসিন, ই-কমার্স, কোর্স ও সমন্বিত স্বাস্থ্যসেবা",
+    },
+    servicesDescription: {
+      en: "Every core service is managed directly from your Holy Life account—and every card below can be edited live from the Admin Dashboard.",
+      bn: "প্রতিটি মূল সেবা আপনার একটি হলি লাইফ অ্যাকাউন্ট থেকেই পরিচালনা করুন—আর নিচের প্রতিটি সেবা অ্যাডমিন ড্যাশবোর্ড থেকে সহজেই এডিট করা যাবে।",
+    },
+    services: [
+      {
+        id: "online-appointment",
+        icon: "clipboard",
+        category: { en: "Appointments", bn: "অ্যাপয়েন্টমেন্ট" },
+        title: { en: "Online Appointment Support", bn: "অনলাইন অ্যাপয়েন্টমেন্ট সাপোর্ট" },
+        description: {
+          en: "Book verified specialists instantly with live schedule visibility for both online video slots and in-clinic chamber serials.",
+          bn: "লাইভ সময়সূচি দেখে অনলাইন ভিডিও স্লট অথবা সরাসরি চেম্বার সিরিয়াল তাৎক্ষণিকভাবে বুক করুন।",
+        },
+        highlights: [
+          { en: "Real-time doctor availability & slot booking", bn: "রিয়েল-টাইম ডাক্তারের সময়সূচি ও স্লট বুকিং" },
+          { en: "Online & in-clinic chamber serial reservation", bn: "অনলাইন ও চেম্বার সিরিয়াল সংরক্ষণ" },
+          { en: "SMS, email & WhatsApp booking confirmations", bn: "SMS, ইমেইল ও WhatsApp কনফার্মেশন ও রিমাইন্ডার" },
+          { en: "Manage & track visits in Member Dashboard", bn: "মেম্বার ড্যাশবোর্ড থেকে সহজেই ভিজিট ট্র্যাকিং" },
+        ],
+        ctaLabel: { en: "Book appointment", bn: "অ্যাপয়েন্টমেন্ট নিন" },
+        ctaHref: "/appointment",
+      },
+      {
+        id: "telemedicine-support",
+        icon: "stethoscope",
+        category: { en: "Telemedicine", bn: "টেলিমেডিসিন" },
+        title: { en: "Telemedicine & Video Consultation Support", bn: "টেলিমেডিসিন ও ভিডিও কনসালটেশন সাপোর্ট" },
+        description: {
+          en: "Consult experienced doctors from anywhere in Bangladesh through secure video rooms with instant signed digital prescriptions.",
+          bn: "নিরাপদ ভিডিও কলের মাধ্যমে বাংলাদেশের যেকোনো প্রান্ত থেকে অভিজ্ঞ চিকিৎসকের পরামর্শ এবং তাৎক্ষণিক ডিজিটাল প্রেসক্রিপশন পান।",
+        },
+        highlights: [
+          { en: "HD online video consultations nationwide", bn: "সারাদেশে HD অনলাইন ভিডিও কনসালটেশন" },
+          { en: "Secure consultation rooms & doctor chat", bn: "নিরাপদ কনসালটেশন রুম ও সরাসরি চ্যাট" },
+          { en: "Signed 2-column A4 digital Rx (PDF & print)", bn: "সাইন করা A4 ডিজিটাল প্রেসক্রিপশন (PDF ও প্রিন্ট)" },
+          { en: "Longitudinal vitals & follow-up care", bn: "ভাইটালস রেকর্ড ও নিয়মিত ফলো-আপ সেবা" },
+        ],
+        ctaLabel: { en: "Start telemedicine", bn: "ভিডিও পরামর্শ নিন" },
+        ctaHref: "/appointment",
+      },
+      {
+        id: "ecommerce-support",
+        icon: "globe",
+        category: { en: "E-Commerce", bn: "ই-কমার্স ও শপ" },
+        title: { en: "E-Commerce & HealthStore Support", bn: "ই-কমার্স ও হেলথস্টোর সাপোর্ট" },
+        description: {
+          en: "Shop stock-verified supplements and everyday wellness essentials with fast online checkout, order tracking, and official invoices.",
+          bn: "নিরাপদ অনলাইন চেকআউট, লাইভ অর্ডার ট্র্যাকিং ও অফিসিয়াল ইনভয়েসসহ স্টক-ভেরিফায়েড সাপ্লিমেন্ট ও স্বাস্থ্যপণ্য কিনুন।",
+        },
+        highlights: [
+          { en: "Stock-verified supplements & wellness items", bn: "স্টক-ভেরিফায়েড সাপ্লিমেন্ট ও হেলদি পণ্য" },
+          { en: "bKash, SSLCommerz cards & Cash on Delivery", bn: "বিকাশ, SSLCommerz কার্ড ও ক্যাশ অন ডেলিভারি" },
+          { en: "Public order tracking & photo-backed history", bn: "পাবলিক অর্ডার ট্র্যাকিং ও ছবিসহ ইতিহাস" },
+          { en: "1-page A4 invoices plus return & refund care", bn: "১-পৃষ্ঠার A4 ইনভয়েস ও রিটার্ন/রিফান্ড সহায়তা" },
+        ],
+        ctaLabel: { en: "Visit HealthStore", bn: "হেলথস্টোর দেখুন" },
+        ctaHref: "/shop",
+      },
+      {
+        id: "course-support",
+        icon: "award",
+        category: { en: "Courses & LMS", bn: "কোর্স ও একাডেমি" },
+        title: { en: "Course & Learning Academy Support", bn: "কোর্স ও লার্নিং একাডেমি সাপোর্ট" },
+        description: {
+          en: "Learn practical health, nutrition, and fitness skills with doctor-designed video courses, quizzes, assignments, and verified certificates.",
+          bn: "ডাক্তারদের তৈরি ভিডিও কোর্স, ফ্রি প্রিভিউ, কুইজ, অ্যাসাইনমেন্ট এবং যাচাইযোগ্য সার্টিফিকেটসহ স্বাস্থ্য ও ফিটনেস শিখুন।",
+        },
+        highlights: [
+          { en: "Doctor-led health, nutrition & fitness courses", bn: "ডাক্তার-নির্দেশিত স্বাস্থ্য, পুষ্টি ও ফিটনেস কোর্স" },
+          { en: "Free preview lessons before enrolling", bn: "ভর্তির আগেই ফ্রি প্রিভিউ লেসন দেখার সুযোগ" },
+          { en: "Module-end MCQ quizzes & assignments", bn: "মডিউলভিত্তিক MCQ কুইজ ও অ্যাসাইনমেন্ট" },
+          { en: "Publicly verifiable A4 HLC certificates", bn: "অনলাইনে যাচাইযোগ্য A4 HLC সার্টিফিকেট" },
+        ],
+        ctaLabel: { en: "Browse courses", bn: "কোর্সসমূহ দেখুন" },
+        ctaHref: "/courses",
+      },
+      {
+        id: "holistic-assessment",
+        icon: "activity",
+        category: { en: "Prevention", bn: "প্রতিরোধমূলক" },
+        title: { en: "Holistic Health Assessment", bn: "সার্বিক স্বাস্থ্য মূল্যায়ন" },
+        description: {
+          en: "Comprehensive baseline screening to catch metabolic and lifestyle risks early before chronic illness develops.",
+          bn: "দীর্ঘমেয়াদী রোগ জটিল হওয়ার আগেই মেটাবলিক ও জীবনধারা-সংক্রান্ত ঝুঁকি শনাক্ত করতে পূর্ণাঙ্গ প্রাথমিক মূল্যায়ন।",
+        },
+        highlights: [
+          { en: "Blood pressure & blood glucose review", bn: "রক্তচাপ ও ব্লাড গ্লুকোজ পর্যালোচনা" },
+          { en: "BMI, body composition & waist ratio", bn: "বিএমআই, বডি কম্পোজিশন ও কোমরের মাপ" },
+          { en: "Sleep quality & stress risk assessment", bn: "ঘুমের মান ও মানসিক চাপের ঝুঁকি নির্ণয়" },
+          { en: "Personalized lifestyle risk report", bn: "ব্যক্তিগত জীবনধারা ঝুঁকি প্রতিবেদন" },
+        ],
+        ctaLabel: { en: "Book assessment", bn: "মূল্যায়ন বুক করুন" },
+        ctaHref: "/appointment",
+      },
+      {
+        id: "nutrition-weight",
+        icon: "heart",
+        category: { en: "Nutrition", bn: "পুষ্টি ও ওজন" },
+        title: { en: "Nutrition & Weight Management", bn: "পুষ্টি ও ওজন ব্যবস্থাপনা" },
+        description: {
+          en: "Practical, sustainable meal planning built around everyday Bangladeshi foods—never crash diets.",
+          bn: "সহজলভ্য দেশীয় খাবারের মাধ্যমে বাস্তবসম্মত ও দীর্ঘমেয়াদী ওজন নিয়ন্ত্রণ ও পুষ্টি পরিকল্পনা।",
+        },
+        highlights: [
+          { en: "Personalized Bangladeshi meal plans", bn: "ব্যক্তিগত দেশীয় খাদ্যতালিকা" },
+          { en: "Safe weight reduction & maintenance", bn: "নিরাপদ ওজন কমানো ও ধরে রাখা" },
+          { en: "Metabolic, lipid & sugar-friendly diet", bn: "সুগার ও কোলেস্টেরল-বান্ধব ডায়েট" },
+          { en: "Weekly progress & check-in tracking", bn: "সাপ্তাহিক অগ্রগতি ও চেক-ইন" },
+        ],
+        ctaLabel: { en: "Explore programs", bn: "প্রোগ্রাম দেখুন" },
+        ctaHref: "/programs",
+      },
+      {
+        id: "fitness-mental-wellbeing",
+        icon: "sparkles",
+        category: { en: "Lifestyle Care", bn: "ফিটনেস ও মানসিক যত্ন" },
+        title: { en: "Physical Fitness, Sleep & Mental Well-being", bn: "ফিটনেস, ঘুম ও মানসিক সুস্থতা" },
+        description: {
+          en: "Safe movement coaching paired with calm sleep hygiene, stress management, and habit-building support.",
+          bn: "নিরাপদ ব্যায়াম নির্দেশনার পাশাপাশি ভালো ঘুম, মানসিক চাপ নিয়ন্ত্রণ ও স্বাস্থ্যকর অভ্যাস গঠনের সমন্বিত যত্ন।",
+        },
+        highlights: [
+          { en: "Joint-friendly home workout plans", bn: "ঘরে বসে করার মতো নিরাপদ ব্যায়াম" },
+          { en: "Functional mobility & posture support", bn: "মবিলিটি ও শরীরের ভঙ্গি উন্নয়ন" },
+          { en: "Sleep hygiene & stress relief guidance", bn: "ভালো ঘুম ও মানসিক চাপ কমানোর নির্দেশনা" },
+          { en: "Guided transformation milestones", bn: "লক্ষ্যভিত্তিক মাইলফলক ট্র্যাকিং" },
+        ],
+        ctaLabel: { en: "Start lifestyle plan", bn: "প্রোগ্রাম দেখুন" },
+        ctaHref: "/programs",
+      },
+      {
+        id: "corporate-packages",
+        icon: "users",
+        category: { en: "Packages", bn: "প্যাকেজ ও কর্পোরেট" },
+        title: { en: "Wellness & Corporate Packages", bn: "ওয়েলনেস ও কর্পোরেট প্যাকেজ" },
+        description: {
+          en: "Flexible monthly, yearly, and workplace wellness plans built for individuals, families, and teams.",
+          bn: "ব্যক্তি, পরিবার ও প্রতিষ্ঠানের জন্য সাশ্রয়ী মাসিক, বাৎসরিক এবং কর্পোরেট ওয়েলনেস প্ল্যান।",
+        },
+        highlights: [
+          { en: "Basic, Standard & Premium member tiers", bn: "বেসিক, স্ট্যান্ডার্ড ও প্রিমিয়াম প্ল্যান" },
+          { en: "Employee health screenings & seminars", bn: "কর্মীদের স্বাস্থ্য পরীক্ষা ও সেমিনার" },
+          { en: "Dedicated WhatsApp & follow-up care", bn: "WhatsApp সহায়তা ও নিয়মিত ফলো-আপ" },
+          { en: "Custom workplace fitness sessions", bn: "কাস্টম ওয়ার্কপ্লেস ফিটনেস সেশন" },
+        ],
+        ctaLabel: { en: "Compare packages", bn: "প্যাকেজ তুলনা করুন" },
+        ctaHref: "/packages",
+      },
+    ],
+    careJourneyEyebrow: { en: "How Care Works", bn: "সেবা যেভাবে পাবেন" },
+    careJourneyTitle: {
+      en: "A calm four-step path to lasting health",
+      bn: "দীর্ঘমেয়াদী সুস্থতার সহজ ৪টি ধাপ",
+    },
+    careJourneyDescription: {
+      en: "Every service works together so you never have to piece together advice from disconnected places.",
+      bn: "প্রতিটি সেবা একে অপরের সাথে যুক্ত, যেন আপনার স্বাস্থ্যযাত্রা হয় সহজ ও গোছানো।",
+    },
+    careJourneySteps: [
+      {
+        title: { en: "Assess Your Baseline", bn: "প্রাথমিক স্বাস্থ্য মূল্যায়ন" },
+        description: {
+          en: "Review key vitals, lifestyle habits, sleep, and risk factors clearly.",
+          bn: "ভাইটালস, খাদ্যাভ্যাস, ঘুম ও স্বাস্থ্যঝুঁকি পরিষ্কারভাবে পর্যালোচনা করুন।",
+        },
+      },
+      {
+        title: { en: "Consult a Specialist", bn: "বিশেষজ্ঞের পরামর্শ নিন" },
+        description: {
+          en: "Meet online or in-clinic and receive a signed digital A4 prescription.",
+          bn: "অনলাইন বা চেম্বারে পরামর্শ নিয়ে পান সাইন করা ডিজিটাল A4 প্রেসক্রিপশন।",
+        },
+      },
+      {
+        title: { en: "Follow Your Plan", bn: "ব্যক্তিগত পরিকল্পনা অনুসরণ" },
+        description: {
+          en: "Adopt realistic nutrition, movement, course lessons, and daily essentials.",
+          bn: "বাস্তবসম্মত ডায়েট, ব্যায়াম, কোর্স ও প্রয়োজনীয় পণ্য নিয়ে এগিয়ে যান।",
+        },
+      },
+      {
+        title: { en: "Track & Stay Supported", bn: "নিয়মিত ট্র্যাকিং ও ফলো-আপ" },
+        description: {
+          en: "Monitor vitals, progress milestones, and follow-ups from one portal.",
+          bn: "এক পোর্টাল থেকেই অগ্রগতি, ভাইটালস ও পরবর্তী ফলো-আপ পরিচালনা করুন।",
+        },
+      },
+    ],
+    whoWeServeEyebrow: { en: "Who Can Join", bn: "যাদের জন্য আমাদের সেবা" },
+    whoWeServeTitle: {
+      en: "Designed for adults, families & organizations at every stage",
+      bn: "প্রতিটি বয়স ও প্রয়োজনের জন্য সাজানো স্বাস্থ্যসেবা",
+    },
+    whoWeServeItems: [
+      {
+        title: { en: "Adults Seeking Prevention", bn: "প্রতিরোধমূলক যত্নে আগ্রহী" },
+        description: {
+          en: "Build proactive habits for energy, immunity, and long-term wellness.",
+          bn: "দীর্ঘমেয়াদী সুস্থতা, এনার্জি ও রোগ প্রতিরোধের অভ্যাস গড়ে তুলুন।",
+        },
+      },
+      {
+        title: { en: "Diabetes & Blood Pressure", bn: "ডায়াবেটিস ও রক্তচাপ" },
+        description: {
+          en: "Structured lifestyle care alongside evidence-based medical treatment.",
+          bn: "প্রথাগত চিকিৎসার পাশাপাশি জীবনধারা পরিবর্তনের সমন্বিত সহায়তা।",
+        },
+      },
+      {
+        title: { en: "Weight & Metabolic Goals", bn: "ওজন ও মেটাবলিক লক্ষ্য" },
+        description: {
+          en: "Doctor-guided Bangladeshi diet plans and steady progress tracking.",
+          bn: "ডাক্তার-নির্দেশিত দেশীয় ডায়েট ও নিয়মিত অগ্রগতি পর্যবেক্ষণ।",
+        },
+      },
+      {
+        title: { en: "Corporate Teams", bn: "কর্পোরেট ও কর্মজীবী" },
+        description: {
+          en: "Workplace screenings, stress workshops, and group wellness sessions.",
+          bn: "কর্মক্ষেত্রে স্বাস্থ্য পরীক্ষা, স্ট্রেস কর্মশালা ও ফিটনেস সেশন।",
+        },
+      },
+      {
+        title: { en: "Students, Youth & Families", bn: "শিক্ষার্থী, তরুণ ও পরিবার" },
+        description: {
+          en: "Practical routines for balanced meals, sleep, and safe daily movement.",
+          bn: "সুষম খাবার, ঘুম ও নিরাপদ ব্যায়ামের বাস্তবসম্মত রুটিন।",
+        },
+      },
+      {
+        title: { en: "Senior Citizens", bn: "প্রবীণ নাগরিক" },
+        description: {
+          en: "Gentle, continuous monitoring and coordinated care for co-morbidities.",
+          bn: "একাধিক স্বাস্থ্যসমস্যায় যত্নশীল ও ধারাবাহিক পর্যবেক্ষণ।",
+        },
+      },
+    ],
+    ctaEyebrow: { en: "Ready to Begin?", bn: "শুরু করতে প্রস্তুত?" },
+    ctaTitle: {
+      en: "Take your first step toward sustainable, doctor-led wellness.",
+      bn: "ডাক্তার-নেতৃত্বাধীন টেকসই সুস্থতার পথে আপনার প্রথম পদক্ষেপ নিন।",
+    },
+    ctaDescription: {
+      en: "Book a consultation today or compare our monthly, yearly, and corporate wellness packages.",
+      bn: "আজই একজন বিশেষজ্ঞের সাথে পরামর্শ বুক করুন অথবা আমাদের প্যাকেজগুলো দেখুন।",
+    },
+    ctaPrimaryLabel: { en: "Book a consultation", bn: "অ্যাপয়েন্টমেন্ট নিন" },
+    ctaPrimaryHref: "/appointment",
+    ctaSecondaryLabel: { en: "Compare packages", bn: "প্যাকেজ দেখুন" },
+    ctaSecondaryHref: "/packages",
+  },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1051,6 +1807,175 @@ export function mergeSiteContent(raw: unknown): SiteContentConfig {
   const pSrc = isRecord(src.pageHeaders) ? src.pageHeaders : {};
   const pFb = DEFAULT_SITE_CONTENT.pageHeaders;
 
+  // aboutHolyLife
+  const ahSrc = isRecord(src.aboutHolyLife) ? src.aboutHolyLife : {};
+  const ahFb = DEFAULT_SITE_CONTENT.aboutHolyLife;
+  const ahHighlights = Array.isArray(ahSrc.highlights)
+    ? ahSrc.highlights.slice(0, 6).map((item, idx) => {
+        const fb = ahFb.highlights[idx] ?? { value: "", label: { en: "Highlight", bn: "বৈশিষ্ট্য" } };
+        const r = isRecord(item) ? item : {};
+        return {
+          value: cleanTextAllowEmpty(r.value, fb.value, 32),
+          label: mergeLocalized(r.label, fb.label, 100),
+        };
+      })
+    : ahFb.highlights.map((item) => ({ value: item.value, label: { ...item.label } }));
+
+  const ahStoryBlocks = Array.isArray(ahSrc.storyBlocks) && ahSrc.storyBlocks.length > 0
+    ? ahSrc.storyBlocks.slice(0, 8).map((item, idx) => {
+        const fb = ahFb.storyBlocks[idx] ?? {
+          id: `story-${idx + 1}`,
+          eyebrow: { en: "Section", bn: "অংশ" },
+          title: { en: "Title", bn: "শিরোনাম" },
+          body: { en: "", bn: "" },
+        };
+        const r = isRecord(item) ? item : {};
+        return {
+          id: cleanText(r.id, fb.id || `story-${idx + 1}`, 48) || `story-${idx + 1}`,
+          eyebrow: mergeLocalized(r.eyebrow, fb.eyebrow, 100, true),
+          title: mergeLocalized(r.title, fb.title, 240),
+          body: mergeLocalized(r.body, fb.body, 3000, true),
+        };
+      })
+    : ahFb.storyBlocks.map((item) => ({
+        id: item.id,
+        eyebrow: { ...item.eyebrow },
+        title: { ...item.title },
+        body: { ...item.body },
+      }));
+
+  const ahValues = Array.isArray(ahSrc.values)
+    ? ahSrc.values.slice(0, 8).map((item, idx) => {
+        const fb = ahFb.values[idx] ?? {
+          icon: "shield" as AboutIconKey,
+          title: { en: "Core Value", bn: "মূল্যবোধ" },
+          description: { en: "", bn: "" },
+        };
+        const r = isRecord(item) ? item : {};
+        const iconRaw = typeof r.icon === "string" ? (r.icon as AboutIconKey) : fb.icon;
+        return {
+          icon: ABOUT_ICONS.has(iconRaw) ? iconRaw : fb.icon,
+          title: mergeLocalized(r.title, fb.title, 120),
+          description: mergeLocalized(r.description, fb.description, 400, true),
+        };
+      })
+    : ahFb.values.map((item) => ({
+        icon: item.icon,
+        title: { ...item.title },
+        description: { ...item.description },
+      }));
+
+  // meetOurFounder
+  const mfSrc = isRecord(src.meetOurFounder) ? src.meetOurFounder : {};
+  const mfFb = DEFAULT_SITE_CONTENT.meetOurFounder;
+  const mfPillars = Array.isArray(mfSrc.pillars)
+    ? mfSrc.pillars.slice(0, 8).map((item, idx) => {
+        const fb = mfFb.pillars[idx] ?? {
+          icon: "shield" as AboutIconKey,
+          title: { en: "Care Pillar", bn: "সেবার স্তম্ভ" },
+          description: { en: "", bn: "" },
+        };
+        const r = isRecord(item) ? item : {};
+        const iconRaw = typeof r.icon === "string" ? (r.icon as AboutIconKey) : fb.icon;
+        return {
+          icon: ABOUT_ICONS.has(iconRaw) ? iconRaw : fb.icon,
+          title: mergeLocalized(r.title, fb.title, 120),
+          description: mergeLocalized(r.description, fb.description, 400, true),
+        };
+      })
+    : mfFb.pillars.map((item) => ({
+        icon: item.icon,
+        title: { ...item.title },
+        description: { ...item.description },
+      }));
+
+  // ourServices
+  const osSrc = isRecord(src.ourServices) ? src.ourServices : {};
+  const osFb = DEFAULT_SITE_CONTENT.ourServices;
+  const osStats = Array.isArray(osSrc.stats)
+    ? osSrc.stats.slice(0, 6).map((item, idx) => {
+        const fb = osFb.stats[idx] ?? { value: "", label: { en: "Metric", bn: "তথ্য" } };
+        const r = isRecord(item) ? item : {};
+        return {
+          value: cleanTextAllowEmpty(r.value, fb.value, 32),
+          label: mergeLocalized(r.label, fb.label, 100),
+        };
+      })
+    : osFb.stats.map((item) => ({ value: item.value, label: { ...item.label } }));
+
+  const osServices = Array.isArray(osSrc.services) && osSrc.services.length > 0
+    ? osSrc.services.slice(0, 12).map((item, idx) => {
+        const fb = osFb.services[idx] ?? {
+          id: `service-${idx + 1}`,
+          icon: "stethoscope" as AboutIconKey,
+          category: { en: "Service", bn: "সেবা" },
+          title: { en: "New Service", bn: "নতুন সেবা" },
+          description: { en: "", bn: "" },
+          highlights: [],
+          ctaLabel: { en: "Learn more", bn: "বিস্তারিত" },
+          ctaHref: "/appointment",
+        };
+        const r = isRecord(item) ? item : {};
+        const iconRaw = typeof r.icon === "string" ? (r.icon as AboutIconKey) : fb.icon;
+        const highlights = Array.isArray(r.highlights)
+          ? r.highlights.slice(0, 8).map((h, hIdx) =>
+              mergeLocalized(h, fb.highlights[hIdx] ?? { en: "", bn: "" }, 180, true),
+            )
+          : fb.highlights.map((h) => ({ ...h }));
+        return {
+          id: cleanText(r.id, fb.id || `service-${idx + 1}`, 48) || `service-${idx + 1}`,
+          icon: ABOUT_ICONS.has(iconRaw) ? iconRaw : fb.icon,
+          category: mergeLocalized(r.category, fb.category, 60, true),
+          title: mergeLocalized(r.title, fb.title, 140),
+          description: mergeLocalized(r.description, fb.description, 500, true),
+          highlights: highlights.filter((h) => h.en.trim() || h.bn.trim()),
+          ctaLabel: mergeLocalized(r.ctaLabel, fb.ctaLabel, 60, true),
+          ctaHref: sanitizeSiteHref(r.ctaHref, fb.ctaHref),
+        };
+      })
+    : osFb.services.map((item) => ({
+        ...item,
+        category: { ...item.category },
+        title: { ...item.title },
+        description: { ...item.description },
+        highlights: item.highlights.map((h) => ({ ...h })),
+        ctaLabel: { ...item.ctaLabel },
+      }));
+
+  const osCareSteps = Array.isArray(osSrc.careJourneySteps)
+    ? osSrc.careJourneySteps.slice(0, 6).map((item, idx) => {
+        const fb = osFb.careJourneySteps[idx] ?? {
+          title: { en: "Step", bn: "ধাপ" },
+          description: { en: "", bn: "" },
+        };
+        const r = isRecord(item) ? item : {};
+        return {
+          title: mergeLocalized(r.title, fb.title, 100),
+          description: mergeLocalized(r.description, fb.description, 260, true),
+        };
+      })
+    : osFb.careJourneySteps.map((item) => ({
+        title: { ...item.title },
+        description: { ...item.description },
+      }));
+
+  const osWhoItems = Array.isArray(osSrc.whoWeServeItems)
+    ? osSrc.whoWeServeItems.slice(0, 9).map((item, idx) => {
+        const fb = osFb.whoWeServeItems[idx] ?? {
+          title: { en: "Group", bn: "দল" },
+          description: { en: "", bn: "" },
+        };
+        const r = isRecord(item) ? item : {};
+        return {
+          title: mergeLocalized(r.title, fb.title, 100),
+          description: mergeLocalized(r.description, fb.description, 260, true),
+        };
+      })
+    : osFb.whoWeServeItems.map((item) => ({
+        title: { ...item.title },
+        description: { ...item.description },
+      }));
+
   return {
     heroSlides,
     quickSection: {
@@ -1145,6 +2070,119 @@ export function mergeSiteContent(raw: unknown): SiteContentConfig {
       founderRole: mergeLocalized(pSrc.founderRole, pFb.founderRole, 100),
       founderBio: mergeLocalized(pSrc.founderBio, pFb.founderBio, 1500, true),
       founderImage: pSrc.founderImage === "" ? "" : sanitizeSiteImageUrl(pSrc.founderImage, pFb.founderImage),
+    },
+    aboutHolyLife: {
+      menuLabel: mergeLocalized(ahSrc.menuLabel, ahFb.menuLabel, 80),
+      menuSubtitle: mergeLocalized(ahSrc.menuSubtitle, ahFb.menuSubtitle, 140, true),
+      heroEyebrow: mergeLocalized(ahSrc.heroEyebrow, ahFb.heroEyebrow, 120, true),
+      heroTitle: mergeLocalized(ahSrc.heroTitle, ahFb.heroTitle, 260),
+      heroDescription: mergeLocalized(ahSrc.heroDescription, ahFb.heroDescription, 600, true),
+      heroImage: ahSrc.heroImage === "" ? "" : sanitizeSiteImageUrl(ahSrc.heroImage, ahFb.heroImage),
+      heroImageAlt: mergeLocalized(ahSrc.heroImageAlt, ahFb.heroImageAlt, 200, true),
+      heroTrustNote: mergeLocalized(ahSrc.heroTrustNote, ahFb.heroTrustNote, 180, true),
+      storyImage: ahSrc.storyImage === "" ? "" : sanitizeSiteImageUrl(ahSrc.storyImage, ahFb.storyImage),
+      storyImageCaption: mergeLocalized(ahSrc.storyImageCaption, ahFb.storyImageCaption, 180, true),
+      primaryCtaLabel: mergeLocalized(ahSrc.primaryCtaLabel, ahFb.primaryCtaLabel, 80, true),
+      primaryCtaHref: sanitizeSiteHref(ahSrc.primaryCtaHref, ahFb.primaryCtaHref),
+      secondaryCtaLabel: mergeLocalized(ahSrc.secondaryCtaLabel, ahFb.secondaryCtaLabel, 80, true),
+      secondaryCtaHref: sanitizeSiteHref(ahSrc.secondaryCtaHref, ahFb.secondaryCtaHref),
+      highlights: ahHighlights,
+      storyBlocks: ahStoryBlocks,
+      valuesEyebrow: mergeLocalized(ahSrc.valuesEyebrow, ahFb.valuesEyebrow, 120, true),
+      valuesTitle: mergeLocalized(ahSrc.valuesTitle, ahFb.valuesTitle, 220),
+      valuesDescription: mergeLocalized(ahSrc.valuesDescription, ahFb.valuesDescription, 500, true),
+      values: ahValues,
+      showFounderSpotlight: typeof ahSrc.showFounderSpotlight === "boolean" ? ahSrc.showFounderSpotlight : ahFb.showFounderSpotlight,
+      founderSpotlightBadge: mergeLocalized(ahSrc.founderSpotlightBadge, ahFb.founderSpotlightBadge, 100),
+      founderSpotlightName: mergeLocalized(ahSrc.founderSpotlightName, ahFb.founderSpotlightName, 140, true),
+      founderSpotlightBio: mergeLocalized(ahSrc.founderSpotlightBio, ahFb.founderSpotlightBio, 600, true),
+      founderSpotlightImage: ahSrc.founderSpotlightImage === "" ? "" : sanitizeSiteImageUrl(ahSrc.founderSpotlightImage, ahFb.founderSpotlightImage),
+      founderSpotlightPrimaryLabel: mergeLocalized(ahSrc.founderSpotlightPrimaryLabel, ahFb.founderSpotlightPrimaryLabel, 80),
+      founderSpotlightPrimaryHref: sanitizeSiteHref(ahSrc.founderSpotlightPrimaryHref, ahFb.founderSpotlightPrimaryHref),
+      founderSpotlightSecondaryLabel: mergeLocalized(ahSrc.founderSpotlightSecondaryLabel, ahFb.founderSpotlightSecondaryLabel, 80, true),
+      founderSpotlightSecondaryHref: sanitizeSiteHref(ahSrc.founderSpotlightSecondaryHref, ahFb.founderSpotlightSecondaryHref),
+      ctaEyebrow: mergeLocalized(ahSrc.ctaEyebrow, ahFb.ctaEyebrow, 120, true),
+      ctaTitle: mergeLocalized(ahSrc.ctaTitle, ahFb.ctaTitle, 220),
+      ctaDescription: mergeLocalized(ahSrc.ctaDescription, ahFb.ctaDescription, 500, true),
+      ctaPrimaryLabel: mergeLocalized(ahSrc.ctaPrimaryLabel, ahFb.ctaPrimaryLabel, 80, true),
+      ctaPrimaryHref: sanitizeSiteHref(ahSrc.ctaPrimaryHref, ahFb.ctaPrimaryHref),
+      ctaSecondaryLabel: mergeLocalized(ahSrc.ctaSecondaryLabel, ahFb.ctaSecondaryLabel, 80, true),
+      ctaSecondaryHref: sanitizeSiteHref(ahSrc.ctaSecondaryHref, ahFb.ctaSecondaryHref),
+    },
+    meetOurFounder: {
+      menuLabel: mergeLocalized(mfSrc.menuLabel, mfFb.menuLabel, 80),
+      menuSubtitle: mergeLocalized(mfSrc.menuSubtitle, mfFb.menuSubtitle, 140, true),
+      badge: mergeLocalized(mfSrc.badge, mfFb.badge, 120, true),
+      name: mergeLocalized(mfSrc.name, mfFb.name, 140),
+      role: mergeLocalized(mfSrc.role, mfFb.role, 100),
+      qualifications: mergeLocalized(mfSrc.qualifications, mfFb.qualifications, 240, true),
+      specialization: mergeLocalized(mfSrc.specialization, mfFb.specialization, 240, true),
+      bio: mergeLocalized(mfSrc.bio, mfFb.bio, 2000, true),
+      portraitImage: mfSrc.portraitImage === "" ? "" : sanitizeSiteImageUrl(mfSrc.portraitImage, mfFb.portraitImage),
+      portraitInitials: cleanText(mfSrc.portraitInitials, mfFb.portraitInitials, 4) || mfFb.portraitInitials,
+      experienceLabel: mergeLocalized(mfSrc.experienceLabel, mfFb.experienceLabel, 60),
+      experienceValue: mergeLocalized(mfSrc.experienceValue, mfFb.experienceValue, 80, true),
+      feeLabel: mergeLocalized(mfSrc.feeLabel, mfFb.feeLabel, 60),
+      feeValueOverride: mergeLocalized(mfSrc.feeValueOverride, mfFb.feeValueOverride, 80, true),
+      chamberLabel: mergeLocalized(mfSrc.chamberLabel, mfFb.chamberLabel, 60),
+      chamberValue: mergeLocalized(mfSrc.chamberValue, mfFb.chamberValue, 160, true),
+      primaryCtaLabel: mergeLocalized(mfSrc.primaryCtaLabel, mfFb.primaryCtaLabel, 80),
+      primaryCtaHref: sanitizeSiteHref(mfSrc.primaryCtaHref, mfFb.primaryCtaHref),
+      whatsappCtaLabel: mergeLocalized(mfSrc.whatsappCtaLabel, mfFb.whatsappCtaLabel, 80),
+      profileCtaLabel: mergeLocalized(mfSrc.profileCtaLabel, mfFb.profileCtaLabel, 80),
+      showFounderMessage: typeof mfSrc.showFounderMessage === "boolean" ? mfSrc.showFounderMessage : mfFb.showFounderMessage,
+      messageEyebrow: mergeLocalized(mfSrc.messageEyebrow, mfFb.messageEyebrow, 120, true),
+      messageTitle: mergeLocalized(mfSrc.messageTitle, mfFb.messageTitle, 220),
+      messageBody: mergeLocalized(mfSrc.messageBody, mfFb.messageBody, 2500, true),
+      philosophyEyebrow: mergeLocalized(mfSrc.philosophyEyebrow, mfFb.philosophyEyebrow, 120, true),
+      philosophyTitle: mergeLocalized(mfSrc.philosophyTitle, mfFb.philosophyTitle, 220),
+      philosophyDescription: mergeLocalized(mfSrc.philosophyDescription, mfFb.philosophyDescription, 600, true),
+      pillars: mfPillars,
+      showScheduleSection: typeof mfSrc.showScheduleSection === "boolean" ? mfSrc.showScheduleSection : mfFb.showScheduleSection,
+      scheduleTitle: mergeLocalized(mfSrc.scheduleTitle, mfFb.scheduleTitle, 160),
+      scheduleSubtitle: mergeLocalized(mfSrc.scheduleSubtitle, mfFb.scheduleSubtitle, 240, true),
+      scheduleLinkLabel: mergeLocalized(mfSrc.scheduleLinkLabel, mfFb.scheduleLinkLabel, 80),
+      closingBadge: mergeLocalized(mfSrc.closingBadge, mfFb.closingBadge, 100, true),
+      closingTitle: mergeLocalized(mfSrc.closingTitle, mfFb.closingTitle, 220),
+      closingDescription: mergeLocalized(mfSrc.closingDescription, mfFb.closingDescription, 500, true),
+      closingPrimaryLabel: mergeLocalized(mfSrc.closingPrimaryLabel, mfFb.closingPrimaryLabel, 80, true),
+      closingPrimaryHref: sanitizeSiteHref(mfSrc.closingPrimaryHref, mfFb.closingPrimaryHref),
+      closingSecondaryLabel: mergeLocalized(mfSrc.closingSecondaryLabel, mfFb.closingSecondaryLabel, 80, true),
+      closingSecondaryHref: sanitizeSiteHref(mfSrc.closingSecondaryHref, mfFb.closingSecondaryHref),
+      closingTertiaryLabel: mergeLocalized(mfSrc.closingTertiaryLabel, mfFb.closingTertiaryLabel, 80, true),
+      closingTertiaryHref: sanitizeSiteHref(mfSrc.closingTertiaryHref, mfFb.closingTertiaryHref),
+    },
+    ourServices: {
+      menuLabel: mergeLocalized(osSrc.menuLabel, osFb.menuLabel, 60),
+      heroEyebrow: mergeLocalized(osSrc.heroEyebrow, osFb.heroEyebrow, 100, true),
+      heroTitle: mergeLocalized(osSrc.heroTitle, osFb.heroTitle, 240),
+      heroDescription: mergeLocalized(osSrc.heroDescription, osFb.heroDescription, 600, true),
+      heroImage: osSrc.heroImage === "" ? "" : sanitizeSiteImageUrl(osSrc.heroImage, osFb.heroImage),
+      heroImageAlt: mergeLocalized(osSrc.heroImageAlt, osFb.heroImageAlt, 200, true),
+      heroTrustNote: mergeLocalized(osSrc.heroTrustNote, osFb.heroTrustNote, 180, true),
+      primaryCtaLabel: mergeLocalized(osSrc.primaryCtaLabel, osFb.primaryCtaLabel, 80, true),
+      primaryCtaHref: sanitizeSiteHref(osSrc.primaryCtaHref, osFb.primaryCtaHref),
+      secondaryCtaLabel: mergeLocalized(osSrc.secondaryCtaLabel, osFb.secondaryCtaLabel, 80, true),
+      secondaryCtaHref: sanitizeSiteHref(osSrc.secondaryCtaHref, osFb.secondaryCtaHref),
+      stats: osStats,
+      servicesEyebrow: mergeLocalized(osSrc.servicesEyebrow, osFb.servicesEyebrow, 100, true),
+      servicesTitle: mergeLocalized(osSrc.servicesTitle, osFb.servicesTitle, 220),
+      servicesDescription: mergeLocalized(osSrc.servicesDescription, osFb.servicesDescription, 450, true),
+      services: osServices,
+      careJourneyEyebrow: mergeLocalized(osSrc.careJourneyEyebrow, osFb.careJourneyEyebrow, 100, true),
+      careJourneyTitle: mergeLocalized(osSrc.careJourneyTitle, osFb.careJourneyTitle, 200),
+      careJourneyDescription: mergeLocalized(osSrc.careJourneyDescription, osFb.careJourneyDescription, 400, true),
+      careJourneySteps: osCareSteps,
+      whoWeServeEyebrow: mergeLocalized(osSrc.whoWeServeEyebrow, osFb.whoWeServeEyebrow, 100, true),
+      whoWeServeTitle: mergeLocalized(osSrc.whoWeServeTitle, osFb.whoWeServeTitle, 200),
+      whoWeServeItems: osWhoItems,
+      ctaEyebrow: mergeLocalized(osSrc.ctaEyebrow, osFb.ctaEyebrow, 100, true),
+      ctaTitle: mergeLocalized(osSrc.ctaTitle, osFb.ctaTitle, 220),
+      ctaDescription: mergeLocalized(osSrc.ctaDescription, osFb.ctaDescription, 450, true),
+      ctaPrimaryLabel: mergeLocalized(osSrc.ctaPrimaryLabel, osFb.ctaPrimaryLabel, 80, true),
+      ctaPrimaryHref: sanitizeSiteHref(osSrc.ctaPrimaryHref, osFb.ctaPrimaryHref),
+      ctaSecondaryLabel: mergeLocalized(osSrc.ctaSecondaryLabel, osFb.ctaSecondaryLabel, 80, true),
+      ctaSecondaryHref: sanitizeSiteHref(osSrc.ctaSecondaryHref, osFb.ctaSecondaryHref),
     },
   };
 }

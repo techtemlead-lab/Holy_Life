@@ -688,6 +688,12 @@ export const superAdminOwnerBottomNavigation: NavigationItem[] = [
     icon: "shield",
   },
   {
+    id: "super-admin-sms-gateway",
+    label: "SMS gateway",
+    href: "/super-admin/sms-gateway",
+    icon: "message",
+  },
+  {
     id: "super-admin-payment-gateways",
     label: "Payment gateways",
     href: "/super-admin/payment-gateways",

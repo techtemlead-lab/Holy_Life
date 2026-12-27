@@ -1,10 +1,19 @@
 import nodemailer from "nodemailer";
 import { authConfig } from "@/lib/auth/config";
 import { db } from "@/lib/db";
-import { messagingConfig, type MessagingProviderConfig, type SmsProviderType } from "@/lib/messaging/config";
+import { getAutoSmsSettings } from "@/lib/messaging/auto-sms";
+import {
+  messagingConfig,
+  type CustomSmsAuthType,
+  type CustomSmsHttpMethod,
+  type CustomSmsPhoneFormat,
+  type MessagingProviderConfig,
+  type SmsProviderType,
+} from "@/lib/messaging/config";
 import {
   deliverSmsViaProvider,
   isSmsProviderConfigured,
+  validateCustomSmsGatewayHttpsUrl,
   validateProviderHttpsUrl,
 } from "@/lib/messaging/providers";
 import { normalizeSmsPhone } from "@/lib/messaging/sms";
@@ -52,6 +61,16 @@ type StoredSmsProvider = {
   twilioFromNumber: string;
   twilioApiUrl: string;
   twilioAuthToken?: SecretEntry;
+  customSmsApiUrl?: string;
+  customSmsMethod?: CustomSmsHttpMethod;
+  customSmsApiKey?: SecretEntry;
+  customSmsAuthType?: CustomSmsAuthType;
+  customSmsAuthKeyName?: string;
+  customSmsSenderId?: string;
+  customSmsSenderParam?: string;
+  customSmsToParam?: string;
+  customSmsMessageParam?: string;
+  customSmsPhoneFormat?: CustomSmsPhoneFormat;
   lastTestedAt?: string | null;
   lastTestStatus?: "passed" | "failed";
   lastTestMessage?: string;
@@ -99,6 +118,17 @@ export type PublicMessagingProviderSettings = {
     twilioApiUrl: string;
     hasTwilioToken: boolean;
     twilioTokenHint: string;
+    customSmsApiUrl: string;
+    customSmsMethod: CustomSmsHttpMethod;
+    hasCustomSmsApiKey: boolean;
+    customSmsApiKeyHint: string;
+    customSmsAuthType: CustomSmsAuthType;
+    customSmsAuthKeyName: string;
+    customSmsSenderId: string;
+    customSmsSenderParam: string;
+    customSmsToParam: string;
+    customSmsMessageParam: string;
+    customSmsPhoneFormat: CustomSmsPhoneFormat;
     isConfigured: boolean;
     source: "vault" | "env" | "none";
     lastTestedAt: string | null;
@@ -209,6 +239,16 @@ function smsConfigFromStored(sms?: StoredSmsProvider): MessagingProviderConfig {
     twilioAuthToken: readSecret(sms?.twilioAuthToken) || undefined,
     twilioFromNumber: sms?.twilioFromNumber || undefined,
     twilioApiUrl: sms?.twilioApiUrl || undefined,
+    customSmsApiUrl: sms?.customSmsApiUrl || undefined,
+    customSmsMethod: sms?.customSmsMethod ?? "POST_JSON",
+    customSmsApiKey: readSecret(sms?.customSmsApiKey) || undefined,
+    customSmsAuthType: sms?.customSmsAuthType ?? "PARAM",
+    customSmsAuthKeyName: sms?.customSmsAuthKeyName || undefined,
+    customSmsSenderId: sms?.customSmsSenderId || undefined,
+    customSmsSenderParam: sms?.customSmsSenderParam || undefined,
+    customSmsToParam: sms?.customSmsToParam || undefined,
+    customSmsMessageParam: sms?.customSmsMessageParam || undefined,
+    customSmsPhoneFormat: sms?.customSmsPhoneFormat ?? "e164_no_plus",
     whatsappProvider: messagingConfig.whatsappProvider,
     whatsappPhoneNumberId: messagingConfig.whatsappPhoneNumberId,
     whatsappAccessToken: messagingConfig.whatsappAccessToken,
@@ -290,24 +330,28 @@ export async function isLiveOtpProviderConfigured(channel: "EMAIL" | "PHONE"): P
     if (emailCfg.configured) return true;
     return authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl);
   }
+  const autoSms = await getAutoSmsSettings();
+  if (autoSms.triggers.OTP_VERIFICATION === false) return false;
   const smsCfg = await getRuntimeSmsProviderConfig();
   if (smsCfg.configured) return true;
   return authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl);
 }
 
 export async function getPublicMessagingProviderSettings(): Promise<PublicMessagingProviderSettings> {
-  const [vault, emailRuntime, smsRuntime] = await Promise.all([
+  const [vault, emailRuntime, smsRuntime, autoSms] = await Promise.all([
     readVault(),
     getRuntimeEmailProviderConfig(),
     getRuntimeSmsProviderConfig(),
+    getAutoSmsSettings(),
   ]);
   const email = vault.email;
   const sms = vault.sms;
+  const phoneOtpEnabled = autoSms.triggers.OTP_VERIFICATION !== false;
   const hasAnyLiveOtp =
     emailRuntime.configured ||
-    smsRuntime.configured ||
+    (phoneOtpEnabled && smsRuntime.configured) ||
     (authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl)) ||
-    (authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl));
+    (phoneOtpEnabled && authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl));
 
   return {
     email: {
@@ -344,6 +388,17 @@ export async function getPublicMessagingProviderSettings(): Promise<PublicMessag
       twilioApiUrl: sms?.twilioApiUrl ?? "",
       hasTwilioToken: Boolean(sms?.twilioAuthToken?.value),
       twilioTokenHint: sms?.twilioAuthToken?.hint ?? "",
+      customSmsApiUrl: sms?.customSmsApiUrl ?? "",
+      customSmsMethod: sms?.customSmsMethod ?? "POST_JSON",
+      hasCustomSmsApiKey: Boolean(sms?.customSmsApiKey?.value),
+      customSmsApiKeyHint: sms?.customSmsApiKey?.hint ?? "",
+      customSmsAuthType: sms?.customSmsAuthType ?? "PARAM",
+      customSmsAuthKeyName: sms?.customSmsAuthKeyName ?? "api_key",
+      customSmsSenderId: sms?.customSmsSenderId ?? "",
+      customSmsSenderParam: sms?.customSmsSenderParam ?? "senderid",
+      customSmsToParam: sms?.customSmsToParam ?? "to",
+      customSmsMessageParam: sms?.customSmsMessageParam ?? "message",
+      customSmsPhoneFormat: sms?.customSmsPhoneFormat ?? "e164_no_plus",
       isConfigured: smsRuntime.configured,
       source: smsRuntime.source,
       lastTestedAt: sms?.lastTestedAt ?? null,
@@ -429,18 +484,43 @@ export async function saveSmsProviderSettings(input: {
   twilioFromNumber?: string;
   twilioApiUrl?: string;
   twilioAuthToken?: string;
+  customSmsApiUrl?: string;
+  customSmsMethod?: CustomSmsHttpMethod;
+  customSmsApiKey?: string;
+  customSmsAuthType?: CustomSmsAuthType;
+  customSmsAuthKeyName?: string;
+  customSmsSenderId?: string;
+  customSmsSenderParam?: string;
+  customSmsToParam?: string;
+  customSmsMessageParam?: string;
+  customSmsPhoneFormat?: CustomSmsPhoneFormat;
 }): Promise<PublicMessagingProviderSettings> {
-  if (!["disabled", "sslwireless", "bulksmsbd", "twilio"].includes(input.provider)) {
+  if (!["disabled", "sslwireless", "bulksmsbd", "twilio", "custom"].includes(input.provider)) {
     throw new Error("Unsupported SMS provider selected.");
   }
 
   const sslWirelessApiUrl = (input.sslWirelessApiUrl ?? "").trim();
   const bulkSmsBdApiUrl = (input.bulkSmsBdApiUrl ?? "").trim();
   const twilioApiUrl = (input.twilioApiUrl ?? "").trim();
+  const customSmsApiUrl = (input.customSmsApiUrl ?? "").trim();
 
   if (sslWirelessApiUrl) validateProviderHttpsUrl(sslWirelessApiUrl, ["sslwireless.com"], "SSLWireless");
   if (bulkSmsBdApiUrl) validateProviderHttpsUrl(bulkSmsBdApiUrl, ["bulksmsbd.net"], "BulkSMSBD");
   if (twilioApiUrl) validateProviderHttpsUrl(twilioApiUrl, ["api.twilio.com"], "Twilio");
+  if (customSmsApiUrl) validateCustomSmsGatewayHttpsUrl(customSmsApiUrl);
+
+  const customSmsMethod: CustomSmsHttpMethod =
+    input.customSmsMethod && ["POST_JSON", "POST_FORM", "GET_QUERY"].includes(input.customSmsMethod)
+      ? input.customSmsMethod
+      : "POST_JSON";
+  const customSmsAuthType: CustomSmsAuthType =
+    input.customSmsAuthType && ["PARAM", "BEARER", "HEADER"].includes(input.customSmsAuthType)
+      ? input.customSmsAuthType
+      : "PARAM";
+  const customSmsPhoneFormat: CustomSmsPhoneFormat =
+    input.customSmsPhoneFormat && ["e164_no_plus", "e164_plus", "local_bd"].includes(input.customSmsPhoneFormat)
+      ? input.customSmsPhoneFormat
+      : "e164_no_plus";
 
   const vault = await readVault();
   const prev = vault.sms;
@@ -458,6 +538,16 @@ export async function saveSmsProviderSettings(input: {
     twilioFromNumber: (input.twilioFromNumber ?? "").trim().slice(0, 40),
     twilioApiUrl,
     twilioAuthToken: buildSecretEntry(input.twilioAuthToken, prev?.twilioAuthToken),
+    customSmsApiUrl,
+    customSmsMethod,
+    customSmsApiKey: buildSecretEntry(input.customSmsApiKey, prev?.customSmsApiKey),
+    customSmsAuthType,
+    customSmsAuthKeyName: (input.customSmsAuthKeyName ?? "").trim().slice(0, 64),
+    customSmsSenderId: (input.customSmsSenderId ?? "").trim().slice(0, 80),
+    customSmsSenderParam: (input.customSmsSenderParam ?? "").trim().slice(0, 64),
+    customSmsToParam: (input.customSmsToParam ?? "").trim().slice(0, 64),
+    customSmsMessageParam: (input.customSmsMessageParam ?? "").trim().slice(0, 64),
+    customSmsPhoneFormat,
     lastTestedAt: prev?.lastTestedAt ?? null,
     lastTestStatus: prev?.lastTestStatus,
     lastTestMessage: prev?.lastTestMessage,
@@ -595,6 +685,7 @@ export async function testSmsProviderConfiguration(testPhone?: string): Promise<
             runtime.config.sslWirelessApiToken,
             runtime.config.bulkSmsBdApiKey,
             runtime.config.twilioAuthToken,
+            runtime.config.customSmsApiKey,
           ],
         );
       }

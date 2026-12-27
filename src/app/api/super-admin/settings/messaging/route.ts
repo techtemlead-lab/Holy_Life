@@ -2,15 +2,31 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
-import type { SmsProviderType } from "@/lib/messaging/config";
+import {
+  AUTO_SMS_TRIGGER_KEYS,
+  saveAutoSmsSettings,
+  type AutoSmsTriggerKey,
+} from "@/lib/messaging/auto-sms";
+import type {
+  CustomSmsAuthType,
+  CustomSmsHttpMethod,
+  CustomSmsPhoneFormat,
+  SmsProviderType,
+} from "@/lib/messaging/config";
+import { dispatchMessagingBatch } from "@/lib/messaging/dispatcher";
 import {
   clearEmailProviderSettings,
   clearSmsProviderSettings,
+  getPublicMessagingProviderSettings,
   saveEmailProviderSettings,
   saveSmsProviderSettings,
   testEmailProviderConnection,
   testSmsProviderConfiguration,
 } from "@/lib/messaging/provider-vault";
+import {
+  resetSuperAdminSmsTemplate,
+  saveSuperAdminSmsTemplate,
+} from "@/lib/messaging/sms-templates";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -109,6 +125,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         twilioFromNumber: typeof body.twilioFromNumber === "string" ? body.twilioFromNumber : undefined,
         twilioApiUrl: typeof body.twilioApiUrl === "string" ? body.twilioApiUrl : undefined,
         twilioAuthToken: typeof body.twilioAuthToken === "string" ? body.twilioAuthToken : undefined,
+        customSmsApiUrl: typeof body.customSmsApiUrl === "string" ? body.customSmsApiUrl : undefined,
+        customSmsMethod:
+          typeof body.customSmsMethod === "string"
+            ? (body.customSmsMethod as CustomSmsHttpMethod)
+            : undefined,
+        customSmsApiKey: typeof body.customSmsApiKey === "string" ? body.customSmsApiKey : undefined,
+        customSmsAuthType:
+          typeof body.customSmsAuthType === "string"
+            ? (body.customSmsAuthType as CustomSmsAuthType)
+            : undefined,
+        customSmsAuthKeyName:
+          typeof body.customSmsAuthKeyName === "string" ? body.customSmsAuthKeyName : undefined,
+        customSmsSenderId:
+          typeof body.customSmsSenderId === "string" ? body.customSmsSenderId : undefined,
+        customSmsSenderParam:
+          typeof body.customSmsSenderParam === "string" ? body.customSmsSenderParam : undefined,
+        customSmsToParam:
+          typeof body.customSmsToParam === "string" ? body.customSmsToParam : undefined,
+        customSmsMessageParam:
+          typeof body.customSmsMessageParam === "string" ? body.customSmsMessageParam : undefined,
+        customSmsPhoneFormat:
+          typeof body.customSmsPhoneFormat === "string"
+            ? (body.customSmsPhoneFormat as CustomSmsPhoneFormat)
+            : undefined,
       });
       await writeAuditLog({
         ...auditBase,
@@ -153,6 +193,149 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ok: true,
         message: "Saved SMS provider credentials cleared.",
         settings,
+      });
+    }
+
+    if (action === "save_sms_rules") {
+      const rawTriggers =
+        body.triggers && typeof body.triggers === "object" && !Array.isArray(body.triggers)
+          ? (body.triggers as Record<string, unknown>)
+          : {};
+      const triggers: Partial<Record<AutoSmsTriggerKey, boolean>> = {};
+      for (const key of AUTO_SMS_TRIGGER_KEYS) {
+        if (typeof rawTriggers[key] === "boolean") {
+          triggers[key] = rawTriggers[key] as boolean;
+        }
+      }
+
+      const autoSmsSettings = await saveAutoSmsSettings({
+        enabled: typeof body.enabled === "boolean" ? body.enabled : undefined,
+        allowUnverifiedServicePhone:
+          typeof body.allowUnverifiedServicePhone === "boolean"
+            ? body.allowUnverifiedServicePhone
+            : undefined,
+        appointmentReminderHours:
+          body.appointmentReminderHours !== undefined
+            ? Number.parseInt(String(body.appointmentReminderHours), 10)
+            : undefined,
+        followUpReminderDays:
+          body.followUpReminderDays !== undefined
+            ? Number.parseInt(String(body.followUpReminderDays), 10)
+            : undefined,
+        triggers: triggers as Record<AutoSmsTriggerKey, boolean>,
+      });
+
+      const settings = await getPublicMessagingProviderSettings();
+      await writeAuditLog({
+        ...auditBase,
+        targetType: "AutoSmsSettings",
+        action: "UPDATE",
+        targetId: "rules",
+        metadata: {
+          enabled: autoSmsSettings.enabled,
+          allowUnverifiedServicePhone: autoSmsSettings.allowUnverifiedServicePhone,
+          appointmentReminderHours: autoSmsSettings.appointmentReminderHours,
+          followUpReminderDays: autoSmsSettings.followUpReminderDays,
+          activeTriggers: AUTO_SMS_TRIGGER_KEYS.filter((k) => autoSmsSettings.triggers[k]).length,
+        },
+      });
+
+      return NextResponse.json({
+        ok: true,
+        message: autoSmsSettings.enabled
+          ? "SMS message controls saved and active."
+          : "SMS message controls saved (automated SMS paused).",
+        autoSmsSettings,
+        settings,
+      });
+    }
+
+    if (action === "save_sms_template") {
+      const code = typeof body.code === "string" ? body.code.trim() : "";
+      const templateBody = typeof body.body === "string" ? body.body : "";
+      const smsTemplates = await saveSuperAdminSmsTemplate({
+        code,
+        body: templateBody,
+        actorId: session.user.id,
+      });
+      await writeAuditLog({
+        ...auditBase,
+        targetType: "MessagingTemplate",
+        action: "UPDATE",
+        targetId: code.toUpperCase(),
+        metadata: {
+          code: code.toUpperCase(),
+          channel: "SMS",
+          length: templateBody.trim().length,
+        },
+      });
+      return NextResponse.json({
+        ok: true,
+        message: `SMS template ${code.toUpperCase()} saved.`,
+        smsTemplates,
+      });
+    }
+
+    if (action === "reset_sms_template") {
+      const code = typeof body.code === "string" ? body.code.trim() : "";
+      const smsTemplates = await resetSuperAdminSmsTemplate({
+        code,
+        actorId: session.user.id,
+      });
+      await writeAuditLog({
+        ...auditBase,
+        targetType: "MessagingTemplate",
+        action: "DELETE",
+        targetId: code.toUpperCase(),
+        metadata: {
+          code: code.toUpperCase(),
+          channel: "SMS",
+          resetToDefault: true,
+        },
+      });
+      return NextResponse.json({
+        ok: true,
+        message: `SMS template ${code.toUpperCase()} reset to built-in default.`,
+        smsTemplates,
+      });
+    }
+
+    if (action === "run_sms_dispatch") {
+      const result = await dispatchMessagingBatch();
+      await writeAuditLog({
+        ...auditBase,
+        targetType: "AutoSmsSettings",
+        action: "UPDATE",
+        targetId: "dispatch",
+        metadata: {
+          disabled: result.disabled,
+          processed: result.processed,
+          sent: result.sent,
+          delivered: result.delivered,
+          failed: result.failed,
+          retried: result.retried,
+        },
+      });
+
+      if (result.disabled) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "No SMS or Email provider is connected yet. Enable a gateway above first.",
+            result,
+          },
+          { status: 400 },
+        );
+      }
+
+      const reminders =
+        "automation" in result && result.automation
+          ? ` Reminders checked: ${result.automation.appointmentReminders} appt, ${result.automation.followUpReminders} follow-up.`
+          : "";
+      return NextResponse.json({
+        ok: true,
+        message: `Queue processed: ${result.sent} sent, ${result.delivered} delivered, ${result.retried} scheduled retry, ${result.failed} failed.${reminders}`,
+        result,
       });
     }
 

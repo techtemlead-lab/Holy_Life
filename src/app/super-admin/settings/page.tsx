@@ -11,8 +11,10 @@ import { getRuntimeCacheStats } from "@/lib/cache/runtime-cache";
 import { getWebsiteBranding } from "@/lib/cms/queries";
 import { formatAuditTimeDhaka } from "@/lib/dashboard/activity-audit-utils";
 import { db } from "@/lib/db";
+import { getAutoSmsSettings } from "@/lib/messaging/auto-sms";
 import { hiddenNavigationHrefs } from "@/lib/navigation/runtime";
 import { getPublicMessagingProviderSettings } from "@/lib/messaging/provider-vault";
+import { listSuperAdminSmsTemplates } from "@/lib/messaging/sms-templates";
 import { listGatewayRecords } from "@/lib/payments/gateway/vault";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
@@ -27,12 +29,31 @@ function resolveTab(raw: string | undefined): SettingsTabId {
 
 function summarizeAuditMetadata(targetType: string, metadata: unknown): string {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
-    return targetType === "WebsiteBranding" ? "Updated brand settings" : "Updated runtime settings";
+    if (targetType === "WebsiteBranding") return "Updated brand settings";
+    if (targetType === "MessagingProviderSettings") return "Updated messaging provider";
+    if (targetType === "AutoSmsSettings") return "Updated SMS delivery rules";
+    if (targetType === "MessagingTemplate") return "Updated SMS template";
+    return "Updated runtime settings";
   }
   const data = metadata as Record<string, unknown>;
   if (targetType === "WebsiteBranding") {
     const name = typeof data.name === "string" ? data.name : "Brand";
     return `${name} · WhatsApp ${data.hasWhatsApp ? "set" : "unset"} · Map ${data.hasCustomMap ? "custom" : "auto"}`;
+  }
+  if (targetType === "MessagingProviderSettings") {
+    const channel = typeof data.channel === "string" ? data.channel : "SMS";
+    const provider = typeof data.provider === "string" ? ` (${data.provider.toUpperCase()})` : "";
+    return `${channel}${provider} provider updated`;
+  }
+  if (targetType === "AutoSmsSettings") {
+    if (typeof data.activeTriggers === "number") {
+      return `Auto-SMS ${data.enabled ? "enabled" : "paused"} · ${data.activeTriggers} triggers active`;
+    }
+    return `Queue dispatch · ${String(data.sent ?? 0)} sent, ${String(data.failed ?? 0)} failed`;
+  }
+  if (targetType === "MessagingTemplate") {
+    const code = typeof data.code === "string" ? data.code : "SMS";
+    return data.resetToDefault ? `Reset ${code} to default` : `Saved ${code} template`;
   }
   const section = typeof data.section === "string" ? data.section : "features";
   if (section === "reset") return "Reset all runtime switches to safe defaults";
@@ -63,6 +84,8 @@ export default async function SuperAdminSettingsPage({
     rbacRoles,
     gateways,
     messagingProviders,
+    autoSmsSettings,
+    smsTemplates,
     rawAuditLogs,
   ] = await Promise.all([
     applicationRuntimeSettings(),
@@ -81,11 +104,23 @@ export default async function SuperAdminSettingsPage({
     db.role.count({ where: { isAdminRole: true, status: "ACTIVE" } }),
     listGatewayRecords({ scope: "platform" }).catch(() => []),
     getPublicMessagingProviderSettings(),
+    getAutoSmsSettings(),
+    listSuperAdminSmsTemplates(),
     db.auditLog.findMany({
-      where: { targetType: { in: ["ApplicationRuntimeSettings", "WebsiteBranding"] } },
+      where: {
+        targetType: {
+          in: [
+            "ApplicationRuntimeSettings",
+            "WebsiteBranding",
+            "MessagingProviderSettings",
+            "AutoSmsSettings",
+            "MessagingTemplate",
+          ],
+        },
+      },
       include: { actor: { select: { name: true, email: true } } },
       orderBy: { createdAt: "desc" },
-      take: 8,
+      take: 10,
     }),
   ]);
 
@@ -117,6 +152,9 @@ export default async function SuperAdminSettingsPage({
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLink href="/super-admin/control/navigation" icon="globe" variant="secondary">
               Navigation control
+            </ButtonLink>
+            <ButtonLink href="/super-admin/sms-gateway" icon="message" variant="secondary">
+              SMS gateway
             </ButtonLink>
             <ButtonLink href="/super-admin/payment-gateways" icon="settings" variant="secondary">
               Payment gateways
@@ -213,11 +251,13 @@ export default async function SuperAdminSettingsPage({
 
       <SuperAdminSettingsWorkspace
         auditLogs={auditLogs}
+        autoSmsSettings={autoSmsSettings}
         branding={branding}
         cacheStats={cacheStats}
         initialSettings={settings}
         initialTab={initialTab}
         messagingProviders={messagingProviders}
+        smsTemplates={smsTemplates}
         system={{
           activeUsers,
           activeAdmins,

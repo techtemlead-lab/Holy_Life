@@ -20,104 +20,139 @@ export type AutoSmsTriggerKey = (typeof AUTO_SMS_TRIGGER_KEYS)[number];
 export type AutoSmsTriggerDefinition = {
   key: AutoSmsTriggerKey;
   category: "Auth" | "Healthcare" | "Finance" | "Commerce" | "Learning";
+  department: "HEALTHCARE" | "COMMERCE" | "LEARNING" | "WEBSITE" | "SYSTEM";
   timing: "Instant" | "Scheduled";
   titleEn: string;
   reasonBn: string;
-  templateCode: string | null;
+  templateCode: string;
+  defaultBody: string;
+  variables: readonly string[];
   sampleSms: string;
   lockedByProvider?: boolean;
 };
+
+const SERVICE_SMS_VARIABLES = ["name", "title", "message", "link", "appUrl", "referenceId"] as const;
+const OTP_SMS_VARIABLES = ["brand", "purpose", "code", "ttl"] as const;
 
 export const AUTO_SMS_TRIGGERS: readonly AutoSmsTriggerDefinition[] = [
   {
     key: "OTP_VERIFICATION",
     category: "Auth",
+    department: "SYSTEM",
     timing: "Instant",
     titleEn: "OTP & password reset",
     reasonBn: "রেজিস্ট্রেশন, ফোন ভেরিফিকেশন ও পাসওয়ার্ড রিসেটের সময় ৬-ডিজিট OTP কোড যাবে।",
-    templateCode: null,
-    sampleSms: "Holy Life verification code: 482910. Valid for 10 minutes. Do not share this code.",
-    lockedByProvider: true,
+    templateCode: "SMS_OTP_VERIFICATION",
+    defaultBody: "Your {{brand}} {{purpose}} code is {{code}}. It expires in {{ttl}} minutes. Never share this code.",
+    variables: OTP_SMS_VARIABLES,
+    sampleSms: "Your Holy Life verification code is 482910. It expires in 10 minutes. Never share this code.",
   },
   {
     key: "APPOINTMENT_BOOKED",
     category: "Healthcare",
+    department: "HEALTHCARE",
     timing: "Instant",
     titleEn: "Appointment request submitted",
     reasonBn: "রোগী নতুন অ্যাপয়েন্টমেন্ট বুক করলেই বুকিং কোড ও ডাক্তারের নামসহ SMS যাবে।",
-    templateCode: null,
+    templateCode: "SMS_APPOINTMENT_BOOKED",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Appointment request submitted. Dr. Sadia Rahman · HL-20261223-1024 · Online Video.",
   },
   {
     key: "APPOINTMENT_CONFIRMED",
     category: "Healthcare",
+    department: "HEALTHCARE",
     timing: "Instant",
     titleEn: "Appointment confirmed, rescheduled, link or cancelled",
     reasonBn: "অ্যাপয়েন্টমেন্ট কনফার্ম, সময় পরিবর্তন, ভিডিও মিটিং লিংক অ্যাড বা ক্যান্সেল হলে সাথে সাথে SMS যাবে।",
     templateCode: "SMS_APPOINTMENT_CONFIRMATION",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Appointment confirmed. Dr. Sadia Rahman · 24 Dec at 10:30 AM · Link ready in dashboard.",
   },
   {
     key: "APPOINTMENT_REMINDER",
     category: "Healthcare",
+    department: "HEALTHCARE",
     timing: "Scheduled",
     titleEn: "Upcoming appointment reminder",
     reasonBn: "কনফার্ম করা অ্যাপয়েন্টমেন্টের নির্ধারিত ঘণ্টা আগে (ডিফল্ট ২৪ ঘণ্টা) অটো রিমাইন্ডার SMS যাবে।",
     templateCode: "SMS_APPOINTMENT_REMINDER",
+    defaultBody: "Reminder for {{name}}: {{title}} - {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Appointment reminder: Dr. Sadia Rahman · 24 Dec at 10:30 AM · HL-20261223-1024.",
   },
   {
     key: "PRESCRIPTION_READY",
     category: "Healthcare",
+    department: "HEALTHCARE",
     timing: "Instant",
     titleEn: "Signed prescription ready",
     reasonBn: "ডাক্তার প্রেসক্রিপশন সাইন ও পাবলিশ করলেই রোগীর ফোনে ডাউনলোড নোটিফিকেশন SMS যাবে।",
-    templateCode: null,
+    templateCode: "SMS_PRESCRIPTION_READY",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "New prescription available: HLP-RX-20261223-1042 from Dr. Sadia Rahman is ready in your dashboard.",
   },
   {
     key: "FOLLOW_UP_REMINDER",
     category: "Healthcare",
+    department: "HEALTHCARE",
     timing: "Scheduled",
     titleEn: "Doctor follow-up reminder",
     reasonBn: "প্রেসক্রিপশনে দেওয়া ফলো-আপ তারিখের আগে (ডিফল্ট ১ দিন আগে সকাল ৯টায়) অটো SMS যাবে।",
     templateCode: "SMS_FOLLOW_UP_REMINDER",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Follow-up reminder: Dr. Sadia Rahman recommended a follow-up visit on 30 Dec.",
   },
   {
     key: "PAYMENT_CONFIRMATION",
     category: "Finance",
+    department: "SYSTEM",
     timing: "Instant",
     titleEn: "Payment verified / confirmed",
     reasonBn: "অনলাইন গেটওয়ে (bKash/SSLCommerz) বা ম্যানুয়াল পেমেন্ট ভেরিফাই হলেই কনফার্মেশন SMS যাবে।",
     templateCode: "SMS_PAYMENT_CONFIRMATION",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Payment confirmed! Your transaction for HL-20261223-1024 has been verified.",
   },
   {
     key: "ORDER_PLACED",
     category: "Commerce",
+    department: "COMMERCE",
     timing: "Instant",
     titleEn: "New shop order placed",
     reasonBn: "কাস্টমার শপ থেকে অর্ডার করলেই অর্ডার কোড ও মোট টাকার পরিমাণসহ SMS যাবে।",
-    templateCode: null,
+    templateCode: "SMS_ORDER_PLACED",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Order submitted: HLO-20261223-3391 · BDT 1,490. Track live status from your dashboard.",
   },
   {
     key: "ORDER_STATUS",
     category: "Commerce",
+    department: "COMMERCE",
     timing: "Instant",
     titleEn: "Order status & courier tracking updated",
     reasonBn: "অর্ডার কনফার্ম, শিপড, কুরিয়ার ট্র্যাকিং অ্যাড, ডেলিভার্ড বা ক্যান্সেল হলে SMS যাবে।",
     templateCode: "SMS_ORDER_STATUS",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Order shipped: HLO-20261223-3391 · Pathao Courier · Tracking #PT-998822.",
   },
   {
     key: "COURSE_AND_PROGRAM_ENROLLMENT",
     category: "Learning",
+    department: "LEARNING",
     timing: "Instant",
     titleEn: "Course & wellness program enrollment",
     reasonBn: "কোর্স বা ওয়েলনেস প্রোগ্রামে এনরোলমেন্ট কনফার্ম হলেই স্বাগত SMS যাবে।",
     templateCode: "SMS_COURSE_ENROLLMENT_CONFIRMATION",
+    defaultBody: "Hello {{name}}, {{title}}. {{message}} {{link}}",
+    variables: SERVICE_SMS_VARIABLES,
     sampleSms: "Enrollment confirmed! Your Holy Life course or wellness program is now active.",
   },
 ];
@@ -253,7 +288,12 @@ export function classifyAutoSmsEvent(
   explicitAutomationKind?: MessagingAutomationKind | null,
 ): ClassifiedAutoSmsEvent {
   // Never spam internal staff/owner alert broadcasts as patient transactional SMS
-  if (/:(owner|doctor)-created$/.test(dedupeKey) || dedupeKey.startsWith("admin:") || dedupeKey.startsWith("chat:")) {
+  if (
+    /:(owner|doctor|admin)-created$/.test(dedupeKey) ||
+    /:doctor-verified$/.test(dedupeKey) ||
+    dedupeKey.startsWith("admin:") ||
+    dedupeKey.startsWith("chat:")
+  ) {
     return {
       triggerKey: null,
       automationKind: explicitAutomationKind ?? null,
@@ -349,13 +389,24 @@ export function classifyAutoSmsEvent(
     };
   }
 
-  const gateway = /^gateway:([^:]+):succeeded$/.exec(dedupeKey);
+  const gateway = /^gateway:([^:]+):(?:succeeded|review)$/.exec(dedupeKey);
   if (gateway) {
     return {
       triggerKey: "PAYMENT_CONFIRMATION",
       automationKind: "PAYMENT_CONFIRMATION",
       referenceType: "PaymentGatewayAttempt",
       referenceId: gateway[1],
+      skipAutoSms: false,
+    };
+  }
+
+  const gatewayExternal = /^gateway:ext:([^:]+):verified$/.exec(dedupeKey);
+  if (gatewayExternal) {
+    return {
+      triggerKey: "PAYMENT_CONFIRMATION",
+      automationKind: "PAYMENT_CONFIRMATION",
+      referenceType: "PaymentTransaction",
+      referenceId: gatewayExternal[1],
       skipAutoSms: false,
     };
   }
@@ -382,7 +433,7 @@ export function classifyAutoSmsEvent(
     };
   }
 
-  const orderStatus = /^order:([^:]+):(status:|tracking:)/.exec(dedupeKey);
+  const orderStatus = /^order:([^:]+):(status:|tracking:|auto-cancelled$)/.exec(dedupeKey);
   if (orderStatus) {
     return {
       triggerKey: "ORDER_STATUS",
@@ -393,7 +444,18 @@ export function classifyAutoSmsEvent(
     };
   }
 
-  const course = /^course:[^:]+:enrollment:([^:]+)$/.exec(dedupeKey);
+  const commerceRefund = /^commerce-refund:([^:]+):completed$/.exec(dedupeKey);
+  if (commerceRefund) {
+    return {
+      triggerKey: "ORDER_STATUS",
+      automationKind: "ORDER_STATUS",
+      referenceType: "CommerceRefund",
+      referenceId: commerceRefund[1],
+      skipAutoSms: false,
+    };
+  }
+
+  const course = /^course:[^:]+:enrollment:([^:]+)(?::.*)?$/.exec(dedupeKey);
   if (course) {
     return {
       triggerKey: "COURSE_AND_PROGRAM_ENROLLMENT",

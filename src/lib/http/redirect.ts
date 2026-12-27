@@ -1,15 +1,23 @@
 import { NextResponse } from "next/server";
 import { appOrigin } from "@/lib/auth/config";
 
-export function appUrl(path: string): URL {
+export function appUrl(path: string, baseOrigin?: string): URL {
   if (!path.startsWith("/") || path.startsWith("//")) {
     throw new Error("Application redirect path must be an absolute local path.");
   }
-  return new URL(path, appOrigin());
+  return new URL(path, baseOrigin ?? appOrigin());
+}
+
+function relativeLocation(url: URL): string {
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function appRedirect(path: string, status = 303): NextResponse {
-  return NextResponse.redirect(appUrl(path), status);
+  const url = appUrl(path);
+  return new NextResponse(null, {
+    status,
+    headers: { Location: relativeLocation(url) },
+  });
 }
 
 export function appRedirectWithMessage(
@@ -23,5 +31,8 @@ export function appRedirectWithMessage(
   for (const [name, value] of Object.entries(values ?? {})) {
     if (value != null && value !== "") url.searchParams.set(name, value);
   }
-  return NextResponse.redirect(url, 303);
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: relativeLocation(url) },
+  });
 }

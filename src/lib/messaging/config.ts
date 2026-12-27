@@ -1,6 +1,9 @@
 export type MessagingMode = "disabled" | "webhook" | "provider";
 export type ConfiguredMessagingChannel = "EMAIL" | "SMS" | "WHATSAPP";
-export type SmsProviderType = "disabled" | "sslwireless" | "bulksmsbd" | "twilio";
+export type SmsProviderType = "disabled" | "sslwireless" | "bulksmsbd" | "twilio" | "custom";
+export type CustomSmsHttpMethod = "POST_JSON" | "POST_FORM" | "GET_QUERY";
+export type CustomSmsAuthType = "PARAM" | "BEARER" | "HEADER";
+export type CustomSmsPhoneFormat = "e164_no_plus" | "e164_plus" | "local_bd";
 export type WhatsAppProviderType = "disabled" | "meta_cloud";
 
 function integerFromEnv(name: string, fallback: number, minimum: number, maximum: number): number {
@@ -15,8 +18,8 @@ function integerFromEnv(name: string, fallback: number, minimum: number, maximum
 
 export function parseSmsProvider(raw = process.env.SMS_PROVIDER ?? "disabled"): SmsProviderType {
   const value = raw.trim().toLowerCase();
-  if (!["disabled", "sslwireless", "bulksmsbd", "twilio"].includes(value)) {
-    throw new Error("SMS_PROVIDER must be 'disabled', 'sslwireless', 'bulksmsbd', or 'twilio'.");
+  if (!["disabled", "sslwireless", "bulksmsbd", "twilio", "custom"].includes(value)) {
+    throw new Error("SMS_PROVIDER must be 'disabled', 'sslwireless', 'bulksmsbd', 'twilio', or 'custom'.");
   }
   return value as SmsProviderType;
 }
@@ -97,6 +100,16 @@ export type MessagingProviderConfig = {
   twilioAuthToken?: string;
   twilioFromNumber?: string;
   twilioApiUrl?: string;
+  customSmsApiUrl?: string;
+  customSmsMethod?: CustomSmsHttpMethod;
+  customSmsApiKey?: string;
+  customSmsAuthType?: CustomSmsAuthType;
+  customSmsAuthKeyName?: string;
+  customSmsSenderId?: string;
+  customSmsSenderParam?: string;
+  customSmsToParam?: string;
+  customSmsMessageParam?: string;
+  customSmsPhoneFormat?: CustomSmsPhoneFormat;
   whatsappProvider: WhatsAppProviderType;
   whatsappPhoneNumberId?: string;
   whatsappAccessToken?: string;

@@ -6,6 +6,7 @@ import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authConfig } from "@/lib/auth/config";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
+import { adminAppOrigin } from "@/lib/auth/hosts";
 import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
 import { safeMemberReturnTo } from "@/lib/auth/request";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -21,6 +22,7 @@ export default async function LoginPage({
   const session = await getCurrentSession();
   const { locale } = preferences;
   const demoAccounts = getDemoLoginCredentials("member");
+  const adminLoginHref = `${adminAppOrigin()}/login`;
   const successMessage =
     params.success === "signed-out"
       ? locale === "bn"
@@ -40,7 +42,7 @@ export default async function LoginPage({
       footer={
         <p>
           {uiText(locale, "auth.newToHolyLife")} <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>{uiText(locale, "public.createAccount")}</Link>
-          {" · "}<Link href="/admin-login">{uiText(locale, "auth.adminSignIn")}</Link>
+          {" · "}<a href={adminLoginHref}>{uiText(locale, "auth.adminSignIn")}</a>
           {" · "}<Link href="/super-admin">{uiText(locale, "auth.superAdminSignIn")}</Link>
         </p>
       }

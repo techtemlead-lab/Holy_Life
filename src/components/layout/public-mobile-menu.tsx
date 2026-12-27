@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { ChevronRight, ExternalLink, Menu, PackageSearch, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Menu, PackageSearch, X } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { PreferencesMenu } from "@/components/ui/preferences-menu";
 import { Separator } from "@/components/ui/separator";
@@ -16,6 +16,13 @@ type PublicNavItem = {
   href: string;
   label: string;
   openInNewTab?: boolean;
+  children?: Array<{
+    id?: string;
+    href: string;
+    label: string;
+    description?: string;
+    openInNewTab?: boolean;
+  }>;
 };
 
 const emptySubscribe = () => () => {};
@@ -41,6 +48,7 @@ export function PublicMobileMenu({
 }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const openedAtRef = useRef(0);
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -120,6 +128,111 @@ export function PublicMobileMenu({
 
         <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Mobile public navigation">
           {navigation.map((item, index) => {
+            const key = item.id ?? `${item.href}-${index}`;
+            if (item.children && item.children.length > 0) {
+              const groupExpanded = !collapsedGroups[key];
+              const groupActive =
+                pathname === item.href ||
+                pathname.startsWith(`${item.href}/`) ||
+                (item.href === "/about" && pathname === "/meet-our-founder") ||
+                item.children.some(
+                  (child) =>
+                    !child.href.startsWith("https://") &&
+                    (pathname === child.href || pathname.startsWith(`${child.href}/`)),
+                );
+              return (
+                <div className="space-y-1" key={key}>
+                  <button
+                    aria-expanded={groupExpanded}
+                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      groupActive
+                        ? "bg-emerald-50/70 font-semibold text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+                        : "text-foreground hover:bg-secondary"
+                    }`}
+                    onClick={() =>
+                      setCollapsedGroups((prev) => ({ ...prev, [key]: groupExpanded }))
+                    }
+                    type="button"
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`size-4 opacity-70 transition-transform duration-150 ${
+                        groupExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {groupExpanded ? (
+                    <div className="ml-3 space-y-1 border-l border-emerald-200/80 pl-2.5 dark:border-emerald-900">
+                      {item.children.map((child, childIndex) => {
+                        const childExternal = Boolean(
+                          child.openInNewTab || child.href.startsWith("https://"),
+                        );
+                        const childActive =
+                          !childExternal &&
+                          (pathname === child.href ||
+                            pathname.startsWith(`${child.href}/`) ||
+                            (child.href === "/about-dr-kawsar-ahmed" &&
+                              pathname === "/meet-our-founder"));
+                        const childClassName = `flex items-center justify-between rounded-xl px-3 py-2 text-[13px] transition-colors ${
+                          childActive
+                            ? "bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        }`;
+                        const childKey = child.id ?? `${child.href}-${childIndex}`;
+                        const content = (
+                          <>
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center gap-1.5 font-medium text-foreground">
+                                <span className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                                  {String(childIndex + 1).padStart(2, "0")}
+                                </span>
+                                <span className="truncate">{child.label}</span>
+                                {childExternal ? (
+                                  <ExternalLink aria-hidden="true" className="size-3 opacity-60" />
+                                ) : null}
+                              </span>
+                              {child.description ? (
+                                <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                                  {child.description}
+                                </span>
+                              ) : null}
+                            </span>
+                            <ChevronRight className="size-3.5 shrink-0 opacity-60" />
+                          </>
+                        );
+                        if (childExternal) {
+                          return (
+                            <a
+                              className={childClassName}
+                              href={child.href}
+                              key={childKey}
+                              onClick={close}
+                              rel="noopener noreferrer"
+                              target="_blank"
+                            >
+                              {content}
+                            </a>
+                          );
+                        }
+                        return (
+                          <Link
+                            aria-current={childActive ? "page" : undefined}
+                            className={childClassName}
+                            href={child.href}
+                            key={childKey}
+                            onClick={close}
+                          >
+                            {content}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            }
+
             const isExternal = Boolean(item.openInNewTab || item.href.startsWith("https://"));
             const active =
               !isExternal &&
@@ -131,7 +244,6 @@ export function PublicMobileMenu({
                 ? "bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
                 : "text-foreground hover:bg-secondary"
             }`;
-            const key = item.id ?? `${item.href}-${index}`;
             if (isExternal) {
               return (
                 <a

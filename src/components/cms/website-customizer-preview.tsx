@@ -36,6 +36,7 @@ import {
   Wind,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { AboutFeatureIcon } from "@/components/public/about-section-switcher";
 import {
   pickLocalized,
   type ConcernIconKey,
@@ -55,7 +56,10 @@ export type CustomizerTabId =
   | "faqSection"
   | "closingAndFloating"
   | "footerAndAuth"
-  | "pageHeaders";
+  | "pageHeaders"
+  | "aboutHolyLife"
+  | "meetOurFounder"
+  | "ourServices";
 
 const CONCERN_ICON_MAP: Record<ConcernIconKey, typeof Activity> = {
   activity: Activity,
@@ -91,6 +95,9 @@ const PREVIEW_URL_MAP: Record<CustomizerTabId, string> = {
   closingAndFloating: "/#get-started",
   footerAndAuth: "/login · Footer",
   pageHeaders: "/shop · /courses · /about-dr-kawsar-ahmed",
+  aboutHolyLife: "/about",
+  meetOurFounder: "/about-dr-kawsar-ahmed",
+  ourServices: "/services",
 };
 
 function PreviewHeading({
@@ -939,6 +946,600 @@ export function WebsiteCustomizerPreview({
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          ) : null}
+
+          {/* 11. About Holy Life Preview */}
+          {activeTab === "aboutHolyLife" ? (
+            <div className="space-y-4 bg-[#FAF9F5] p-4 sm:p-5">
+              {/* Editorial Hero + Integrated Highlights */}
+              <div className="space-y-3 rounded-xl border border-[#E3DFD4] bg-[#F7F5EF] p-4">
+                <div className="text-[9.5px] font-medium text-[#5A6964]">
+                  {isBn ? "হোম" : "Home"} /{" "}
+                  <span className="font-semibold text-[#0C2E28]">
+                    {pickLocalized(previewLocale, content.aboutHolyLife.menuLabel)}
+                  </span>
+                </div>
+                <div
+                  className={cn(
+                    "grid items-center gap-4",
+                    isMobile ? "grid-cols-1" : "grid-cols-12",
+                  )}
+                >
+                  <div className={cn("space-y-2.5", isMobile ? "" : "col-span-7")}>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-block h-px w-5 bg-[#0C2E28]" />
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#0C2E28]/80">
+                        {pickLocalized(previewLocale, content.aboutHolyLife.heroEyebrow)}
+                      </span>
+                    </div>
+                    <h3
+                      className={cn(
+                        "leading-[1.1] text-[#111A18]",
+                        isBn
+                          ? "text-lg font-bold"
+                          : "font-[family-name:var(--font-editorial),Georgia,serif] text-xl font-medium tracking-[-0.02em]",
+                      )}
+                    >
+                      {pickLocalized(previewLocale, content.aboutHolyLife.heroTitle)}
+                    </h3>
+                    <p className="text-[11px] leading-relaxed text-[#45544F]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.heroDescription)}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.primaryCtaLabel) ? (
+                        <span className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#0C2E28] px-3 text-[10px] font-semibold text-white">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.primaryCtaLabel)}
+                          <ArrowRight className="size-3" />
+                        </span>
+                      ) : null}
+                      {pickLocalized(previewLocale, content.aboutHolyLife.secondaryCtaLabel) ? (
+                        <span className="inline-flex h-7 items-center rounded-lg border border-[#C9C2B3] bg-white px-3 text-[10px] font-semibold text-[#0C2E28]">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.secondaryCtaLabel)}
+                        </span>
+                      ) : null}
+                    </div>
+                    {pickLocalized(previewLocale, content.aboutHolyLife.heroTrustNote) ? (
+                      <div className="flex items-center gap-1.5 pt-1 text-[9.5px] font-medium text-[#52615C]">
+                        <ShieldCheck className="size-3 shrink-0 text-[#0D9488]" />
+                        <span>{pickLocalized(previewLocale, content.aboutHolyLife.heroTrustNote)}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className={cn(isMobile ? "" : "col-span-5")}>
+                    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 shadow-sm">
+                      <img
+                        alt={pickLocalized(previewLocale, content.aboutHolyLife.heroImageAlt)}
+                        className="aspect-[16/11] h-full w-full object-cover"
+                        src={content.aboutHolyLife.heroImage || "/home/trust-care.jpg"}
+                      />
+                    </div>
+                    {pickLocalized(previewLocale, content.aboutHolyLife.heroImageAlt) ? (
+                      <p className="mt-1.5 truncate text-right text-[8.5px] text-slate-500">
+                        {pickLocalized(previewLocale, content.aboutHolyLife.heroImageAlt)}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Integrated Highlights Strip */}
+                {content.aboutHolyLife.highlights.length > 0 ? (
+                  <div className="overflow-hidden rounded-xl border border-[#DFD9CB] bg-white/95">
+                    <div
+                      className={cn(
+                        "grid divide-y divide-[#E8E3D8] sm:divide-x sm:divide-y-0",
+                        isMobile ? "grid-cols-2" : "grid-cols-4",
+                      )}
+                    >
+                      {content.aboutHolyLife.highlights.map((h, idx) => (
+                        <div className="p-2.5" key={idx}>
+                          <span className="font-mono text-[8.5px] font-semibold text-[#0D9488]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <strong className="mt-0.5 block font-[family-name:var(--font-editorial),Georgia,serif] text-base font-medium text-[#0C2E28]">
+                            {h.value || "—"}
+                          </strong>
+                          <span className="block truncate text-[9px] text-[#52615C]">
+                            {pickLocalized(previewLocale, h.label)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Story Blocks: Lead + Mission/Vision Contrast Pair */}
+              {content.aboutHolyLife.storyBlocks.length > 0 ? (
+                <div className="space-y-2.5">
+                  {content.aboutHolyLife.storyBlocks[0] ? (
+                    <div
+                      className={cn(
+                        "grid items-center gap-3 rounded-xl border border-[#E3DFD4] bg-white p-3.5",
+                        !isMobile && content.aboutHolyLife.storyImage ? "grid-cols-12" : "grid-cols-1",
+                      )}
+                    >
+                      {content.aboutHolyLife.storyImage ? (
+                        <div className={cn(isMobile ? "" : "col-span-5")}>
+                          <div className="overflow-hidden rounded-lg border border-slate-200/80 bg-slate-100">
+                            <img
+                              alt={pickLocalized(previewLocale, content.aboutHolyLife.storyImageCaption)}
+                              className="aspect-[4/3] h-full w-full object-cover"
+                              src={content.aboutHolyLife.storyImage}
+                            />
+                          </div>
+                          {pickLocalized(previewLocale, content.aboutHolyLife.storyImageCaption) ? (
+                            <p className="mt-1 truncate text-[8.5px] text-slate-500">
+                              {pickLocalized(previewLocale, content.aboutHolyLife.storyImageCaption)}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      <div className={cn(!isMobile && content.aboutHolyLife.storyImage ? "col-span-7" : "")}>
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full border border-[#DFD9CB] bg-[#F7F5EF] px-2 py-0.5 font-mono text-[8.5px] font-bold text-[#0C2E28]">
+                            01
+                          </span>
+                          <span className="text-[9px] font-semibold uppercase tracking-wider text-[#0D9488]">
+                            {pickLocalized(
+                              previewLocale,
+                              content.aboutHolyLife.storyBlocks[0].eyebrow,
+                            )}
+                          </span>
+                        </div>
+                        <strong className="mt-1 block font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium text-[#111A18]">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.storyBlocks[0].title)}
+                        </strong>
+                        <p className="mt-1 line-clamp-3 border-l-2 border-[#0D9488]/40 pl-2.5 text-[10px] text-[#45544F]">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.storyBlocks[0].body)}
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {content.aboutHolyLife.storyBlocks.length >= 3 ? (
+                    <div className={cn("grid gap-2.5", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                      <div className="rounded-xl border border-[#E3DFD4] bg-[#FAF9F5] p-3.5">
+                        <div className="flex items-center justify-between">
+                          <span className="rounded-full bg-white px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-wider text-[#0C2E28]">
+                            {pickLocalized(
+                              previewLocale,
+                              content.aboutHolyLife.storyBlocks[1]!.eyebrow,
+                            )}
+                          </span>
+                          <span className="font-mono text-[9px] text-[#7A8782]">02</span>
+                        </div>
+                        <strong className="mt-1.5 block font-[family-name:var(--font-editorial),Georgia,serif] text-xs font-medium text-[#111A18]">
+                          {pickLocalized(
+                            previewLocale,
+                            content.aboutHolyLife.storyBlocks[1]!.title,
+                          )}
+                        </strong>
+                        <p className="mt-1 line-clamp-2 text-[9.5px] text-[#45544F]">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.storyBlocks[1]!.body)}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-[#0C2E28] p-3.5 text-white">
+                        <div className="flex items-center justify-between">
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-wider text-teal-200">
+                            {pickLocalized(
+                              previewLocale,
+                              content.aboutHolyLife.storyBlocks[2]!.eyebrow,
+                            )}
+                          </span>
+                          <span className="font-mono text-[9px] text-teal-200/70">03</span>
+                        </div>
+                        <strong className="mt-1.5 block font-[family-name:var(--font-editorial),Georgia,serif] text-xs font-medium text-white">
+                          {pickLocalized(
+                            previewLocale,
+                            content.aboutHolyLife.storyBlocks[2]!.title,
+                          )}
+                        </strong>
+                        <p className="mt-1 line-clamp-2 text-[9.5px] text-teal-50/85">
+                          {pickLocalized(previewLocale, content.aboutHolyLife.storyBlocks[2]!.body)}
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* Core Values */}
+              {content.aboutHolyLife.values.length > 0 ? (
+                <div className="space-y-2.5 rounded-xl border border-[#E3DFD4] bg-[#F7F5EF] p-3.5">
+                  <div>
+                    <span className="text-[9px] font-semibold uppercase tracking-wider text-[#0D9488]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.valuesEyebrow)}
+                    </span>
+                    <strong className="block font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium text-[#111A18]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.valuesTitle)}
+                    </strong>
+                  </div>
+                  <div className={cn("grid gap-2", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                    {content.aboutHolyLife.values.map((val, idx) => (
+                      <div
+                        className="rounded-lg border border-[#E3DFD4] bg-white p-2.5"
+                        key={idx}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="flex size-7 items-center justify-center rounded-md bg-emerald-50 text-[#0C2E28]">
+                            <AboutFeatureIcon className="size-3.5" name={val.icon} />
+                          </span>
+                          <span className="font-mono text-[9px] text-[#8A9691]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <strong className="mt-2 block text-[11px] font-semibold text-[#111A18]">
+                          {pickLocalized(previewLocale, val.title)}
+                        </strong>
+                        <span className="line-clamp-2 block text-[9.5px] text-[#4F5E59]">
+                          {pickLocalized(previewLocale, val.description)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Founder Spotlight */}
+              {content.aboutHolyLife.showFounderSpotlight ? (
+                <div className="flex items-center gap-3.5 rounded-xl border border-[#DFD9CB] bg-gradient-to-br from-[#FAF9F5] via-white to-emerald-50/45 p-3.5">
+                  <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-emerald-200 bg-gradient-to-br from-[#0C2E28] to-teal-800">
+                    {content.aboutHolyLife.founderSpotlightImage ||
+                    content.meetOurFounder.portraitImage ? (
+                      <img
+                        alt="Founder"
+                        className="h-full w-full object-cover object-top"
+                        src={
+                          content.aboutHolyLife.founderSpotlightImage ||
+                          content.meetOurFounder.portraitImage
+                        }
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs font-bold text-white">
+                        {content.meetOurFounder.portraitInitials || "KA"}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <span className="block text-[8.5px] font-semibold uppercase tracking-wider text-[#0C2E28]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.founderSpotlightBadge)}
+                    </span>
+                    <strong className="block truncate font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium text-[#111A18]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.founderSpotlightName) ||
+                        pickLocalized(previewLocale, content.meetOurFounder.name)}
+                    </strong>
+                    <span className="line-clamp-1 block text-[10px] text-[#45544F]">
+                      {pickLocalized(previewLocale, content.aboutHolyLife.founderSpotlightBio) ||
+                        pickLocalized(previewLocale, content.meetOurFounder.bio)}
+                    </span>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-[#0C2E28] px-2.5 py-1.5 text-[9.5px] font-semibold text-white">
+                    {pickLocalized(
+                      previewLocale,
+                      content.aboutHolyLife.founderSpotlightPrimaryLabel,
+                    )}
+                  </span>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-dashed border-[#D4CFC2] p-2.5 text-center text-[10.5px] text-[#5B6A65]">
+                  Founder spotlight is hidden on /about
+                </div>
+              )}
+
+              {/* Closing CTA */}
+              <div className="rounded-xl bg-[#0C2E28] p-4 text-white">
+                <span className="text-[8.5px] font-semibold uppercase tracking-wider text-teal-200">
+                  {pickLocalized(previewLocale, content.aboutHolyLife.ctaEyebrow)}
+                </span>
+                <strong className="mt-0.5 block font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium">
+                  {pickLocalized(previewLocale, content.aboutHolyLife.ctaTitle)}
+                </strong>
+                <p className="mt-1 text-[10px] text-teal-50/85">
+                  {pickLocalized(previewLocale, content.aboutHolyLife.ctaDescription)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          {/* 12. Meet Our Founder Preview */}
+          {activeTab === "meetOurFounder" ? (
+            <div className="space-y-4 bg-[#FAF9F5] p-4 sm:p-5">
+              {/* Editorial Hero Profile Card */}
+              <div
+                className={cn(
+                  "grid items-center gap-4 rounded-xl border border-[#E3DFD4] bg-[#F7F5EF] p-4",
+                  isMobile ? "grid-cols-1" : "grid-cols-[124px_minmax(0,1fr)]",
+                )}
+              >
+                <div className="mx-auto w-28 rounded-2xl border border-[#DDD7C9] bg-white p-1 shadow-sm sm:mx-0 sm:w-full">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-gradient-to-b from-[#0C2E28] to-teal-900">
+                    {content.meetOurFounder.portraitImage ? (
+                      <img
+                        alt="Founder portrait"
+                        className="h-full w-full object-cover object-top"
+                        src={content.meetOurFounder.portraitImage}
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center p-2 text-center text-white">
+                        <span className="flex size-10 items-center justify-center rounded-full border border-white/35 bg-white/10 font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium">
+                          {content.meetOurFounder.portraitInitials || "KA"}
+                        </span>
+                        <span className="mt-1.5 text-[8.5px] text-teal-100">
+                          {pickLocalized(previewLocale, content.meetOurFounder.role)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <span className="inline-flex rounded-full border border-[#0C2E28]/15 bg-white px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#0C2E28]">
+                    {pickLocalized(previewLocale, content.meetOurFounder.badge)}
+                  </span>
+                  <div>
+                    <h3 className="font-[family-name:var(--font-editorial),Georgia,serif] text-xl font-medium leading-tight text-[#111A18]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.name)}
+                    </h3>
+                    <p className="text-[11px] font-semibold text-[#0D9488]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.qualifications)}
+                    </p>
+                    <p className="text-[10px] text-[#52615C]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.specialization)}
+                    </p>
+                  </div>
+                  <p className="line-clamp-3 text-[10.5px] leading-relaxed text-[#45544F]">
+                    {pickLocalized(previewLocale, content.meetOurFounder.bio)}
+                  </p>
+                  <div className="grid grid-cols-3 divide-x divide-[#E8E3D8] overflow-hidden rounded-lg border border-[#DFD9CB] bg-white">
+                    <div className="px-2 py-1.5">
+                      <span className="block text-[8px] uppercase text-[#6B7A74]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.experienceLabel)}
+                      </span>
+                      <strong className="block truncate text-[10px] text-[#111A18]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.experienceValue) ||
+                          (isBn ? "অভিজ্ঞ চিকিৎসক" : "Lead Physician")}
+                      </strong>
+                    </div>
+                    <div className="px-2 py-1.5">
+                      <span className="block text-[8px] uppercase text-[#6B7A74]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.feeLabel)}
+                      </span>
+                      <strong className="block truncate text-[10px] text-[#111A18]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.feeValueOverride) ||
+                          "From DB"}
+                      </strong>
+                    </div>
+                    <div className="px-2 py-1.5">
+                      <span className="block text-[8px] uppercase text-[#6B7A74]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.chamberLabel)}
+                      </span>
+                      <strong className="block truncate text-[10px] text-[#111A18]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.chamberValue) ||
+                          branding.address}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <span className="rounded-lg bg-[#0C2E28] px-2.5 py-1 text-[10px] font-semibold text-white">
+                      {pickLocalized(previewLocale, content.meetOurFounder.primaryCtaLabel)}
+                    </span>
+                    <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-[#0C2E28]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.whatsappCtaLabel)}
+                    </span>
+                    <span className="rounded-lg border border-[#C9C2B3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#111A18]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.profileCtaLabel)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Founder Message */}
+              {content.meetOurFounder.showFounderMessage ? (
+                <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-3.5">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                    {pickLocalized(previewLocale, content.meetOurFounder.messageEyebrow)}
+                  </span>
+                  <strong className="mt-0.5 block text-xs font-bold text-[#111A18]">
+                    {pickLocalized(previewLocale, content.meetOurFounder.messageTitle)}
+                  </strong>
+                  <p className="mt-1 line-clamp-3 text-[10.5px] leading-relaxed text-[#4F5E59]">
+                    {pickLocalized(previewLocale, content.meetOurFounder.messageBody)}
+                  </p>
+                </div>
+              ) : null}
+
+              {/* Philosophy & Pillars */}
+              {content.meetOurFounder.pillars.length > 0 ? (
+                <div className="space-y-2 rounded-xl border border-[#E3DFD4] bg-white p-3.5">
+                  <div>
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                      {pickLocalized(previewLocale, content.meetOurFounder.philosophyEyebrow)}
+                    </span>
+                    <strong className="block text-sm font-bold text-[#111A18]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.philosophyTitle)}
+                    </strong>
+                  </div>
+                  <div className={cn("grid gap-2", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                    {content.meetOurFounder.pillars.map((pillar, idx) => (
+                      <div
+                        className="flex items-start gap-2 rounded-lg border border-[#E8E4DA] bg-[#FAF9F5] p-2.5"
+                        key={idx}
+                      >
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
+                          <AboutFeatureIcon className="size-3.5" name={pillar.icon} />
+                        </span>
+                        <div className="min-w-0">
+                          <strong className="block text-[11px] font-semibold text-[#111A18]">
+                            {pickLocalized(previewLocale, pillar.title)}
+                          </strong>
+                          <span className="line-clamp-2 block text-[10px] text-[#5B6A65]">
+                            {pickLocalized(previewLocale, pillar.description)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Schedule + Closing Card */}
+              <div className={cn("grid gap-2.5", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                {content.meetOurFounder.showScheduleSection ? (
+                  <div className="rounded-xl border border-[#E3DFD4] bg-white p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="text-[11px] font-bold text-[#111A18]">
+                        {pickLocalized(previewLocale, content.meetOurFounder.scheduleTitle)}
+                      </strong>
+                      <span className="text-[9.5px] font-semibold text-emerald-700">
+                        {pickLocalized(previewLocale, content.meetOurFounder.scheduleLinkLabel)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[9.5px] text-[#5B6A65]">
+                      {pickLocalized(previewLocale, content.meetOurFounder.scheduleSubtitle)}
+                    </p>
+                  </div>
+                ) : null}
+                <div className="rounded-xl bg-emerald-950 p-3 text-white">
+                  <span className="text-[8.5px] uppercase tracking-wider text-emerald-200">
+                    {pickLocalized(previewLocale, content.meetOurFounder.closingBadge)}
+                  </span>
+                  <strong className="mt-0.5 block text-[11px] font-bold leading-snug">
+                    {pickLocalized(previewLocale, content.meetOurFounder.closingTitle)}
+                  </strong>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {pickLocalized(previewLocale, content.meetOurFounder.closingPrimaryLabel) ? (
+                      <span className="rounded bg-white px-2 py-0.5 text-[9px] font-semibold text-emerald-950">
+                        {pickLocalized(previewLocale, content.meetOurFounder.closingPrimaryLabel)}
+                      </span>
+                    ) : null}
+                    {pickLocalized(previewLocale, content.meetOurFounder.closingSecondaryLabel) ? (
+                      <span className="rounded border border-white/25 px-2 py-0.5 text-[9px] text-white">
+                        {pickLocalized(previewLocale, content.meetOurFounder.closingSecondaryLabel)}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {/* 13. Our Services Preview */}
+          {activeTab === "ourServices" ? (
+            <div className="space-y-4 bg-[#FAF9F5] p-4 sm:p-5">
+              {/* Hero */}
+              <div className="space-y-3 rounded-xl border border-slate-200/80 bg-gradient-to-b from-[#F3F8F6] to-white p-4">
+                <div className="text-[9.5px] font-medium text-slate-500">
+                  {isBn ? "হোম" : "Home"} /{" "}
+                  <span className="font-semibold text-[#0C2E28]">
+                    {pickLocalized(previewLocale, content.ourServices.menuLabel)}
+                  </span>
+                </div>
+                <div className={cn("grid items-center gap-4", isMobile ? "grid-cols-1" : "grid-cols-12")}>
+                  <div className={cn("space-y-2", isMobile ? "" : "col-span-7")}>
+                    <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                      {pickLocalized(previewLocale, content.ourServices.heroEyebrow)}
+                    </span>
+                    <h3 className="font-[family-name:var(--font-editorial),Georgia,serif] text-lg font-medium leading-tight text-[#10201C]">
+                      {pickLocalized(previewLocale, content.ourServices.heroTitle)}
+                    </h3>
+                    <p className="text-[10.5px] leading-relaxed text-slate-600">
+                      {pickLocalized(previewLocale, content.ourServices.heroDescription)}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {pickLocalized(previewLocale, content.ourServices.primaryCtaLabel) ? (
+                        <span className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#0C2E28] px-3 text-[9.5px] font-semibold text-white">
+                          {pickLocalized(previewLocale, content.ourServices.primaryCtaLabel)}
+                          <ArrowRight className="size-3" />
+                        </span>
+                      ) : null}
+                      {pickLocalized(previewLocale, content.ourServices.secondaryCtaLabel) ? (
+                        <span className="inline-flex h-7 items-center rounded-lg border border-slate-300 bg-white px-3 text-[9.5px] font-semibold text-[#0C2E28]">
+                          {pickLocalized(previewLocale, content.ourServices.secondaryCtaLabel)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className={cn(isMobile ? "" : "col-span-5")}>
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                      <img
+                        alt={pickLocalized(previewLocale, content.ourServices.heroImageAlt)}
+                        className="aspect-[16/11] h-full w-full object-cover"
+                        src={content.ourServices.heroImage || "/home-hero-clinic.jpg"}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {content.ourServices.stats.length > 0 ? (
+                  <div className="grid grid-cols-2 divide-x divide-slate-200/80 border-t border-slate-200/80 pt-3 sm:grid-cols-4">
+                    {content.ourServices.stats.map((s, idx) => (
+                      <div className="px-2 first:pl-0" key={idx}>
+                        <strong className="block font-[family-name:var(--font-editorial),Georgia,serif] text-base font-medium text-[#0C2E28]">
+                          {s.value || "—"}
+                        </strong>
+                        <span className="block truncate text-[9px] text-slate-500">
+                          {pickLocalized(previewLocale, s.label)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Services Cards */}
+              <div className="space-y-2">
+                <div>
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#0D9488]">
+                    {pickLocalized(previewLocale, content.ourServices.servicesEyebrow)}
+                  </span>
+                  <strong className="block font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium text-[#10201C]">
+                    {pickLocalized(previewLocale, content.ourServices.servicesTitle)}
+                  </strong>
+                </div>
+                <div className={cn("grid gap-2.5", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                  {content.ourServices.services.map((svc, idx) => (
+                    <div
+                      className="rounded-xl border border-slate-200/80 bg-white p-3"
+                      key={svc.id || idx}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-50 text-[#0C2E28]">
+                          <AboutFeatureIcon className="size-3.5" name={svc.icon} />
+                        </span>
+                        <span className="rounded-full bg-[#FAFBF9] px-2 py-0.5 text-[8px] font-semibold uppercase text-slate-500">
+                          {pickLocalized(previewLocale, svc.category)}
+                        </span>
+                      </div>
+                      <strong className="mt-2 block text-[11.5px] font-bold text-[#10201C]">
+                        {pickLocalized(previewLocale, svc.title)}
+                      </strong>
+                      <p className="mt-1 line-clamp-2 text-[9.5px] text-slate-600">
+                        {pickLocalized(previewLocale, svc.description)}
+                      </p>
+                      {svc.highlights.length > 0 ? (
+                        <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+                          {svc.highlights.slice(0, 3).map((b, bi) => (
+                            <li className="flex items-center gap-1.5 text-[9px] text-slate-600" key={bi}>
+                              <Check className="size-2.5 shrink-0 text-[#0D9488]" />
+                              <span className="truncate">{pickLocalized(previewLocale, b)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Closing CTA */}
+              <div className="rounded-xl bg-gradient-to-br from-[#0C2E28] to-[#11483E] p-4 text-white">
+                <span className="text-[8.5px] font-semibold uppercase tracking-wider text-teal-200">
+                  {pickLocalized(previewLocale, content.ourServices.ctaEyebrow)}
+                </span>
+                <strong className="mt-0.5 block font-[family-name:var(--font-editorial),Georgia,serif] text-sm font-medium">
+                  {pickLocalized(previewLocale, content.ourServices.ctaTitle)}
+                </strong>
               </div>
             </div>
           ) : null}

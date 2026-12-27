@@ -5,6 +5,8 @@ import {
   isPlaceholderOrAgencyEmail,
   isPlaceholderOrAgencyPhone,
 } from "@/lib/launch/status";
+import { db } from "@/lib/db";
+import { getAutoSmsSettings } from "@/lib/messaging/auto-sms";
 import {
   deliverSmsViaProvider,
   isSmsProviderConfigured,
@@ -14,6 +16,8 @@ import {
   getRuntimeSmsProviderConfig,
   type RuntimeEmailProviderConfig,
 } from "@/lib/messaging/provider-vault";
+import { SMS_TRIGGER_TEMPLATE_CODES } from "@/lib/messaging/sms";
+import { renderSmsTemplateSafe } from "@/lib/messaging/template";
 
 export type AuthDelivery = {
   channel: "EMAIL" | "PHONE";
@@ -267,6 +271,46 @@ export function buildAuthSmsMessage(input: Pick<AuthDelivery, "purpose" | "code"
   return `Your Holy Life ${label} code is ${input.code}. It expires in ${ttl} minutes. Never share this code.`;
 }
 
+export async function resolveAuthSmsMessage(input: Pick<AuthDelivery, "purpose" | "code">): Promise<string> {
+  const fallback = buildAuthSmsMessage(input);
+  const ttl = input.purpose === "PASSWORD_RESET"
+    ? authConfig.passwordResetTtlMinutes
+    : authConfig.verificationTtlMinutes;
+  const label = input.purpose === "PASSWORD_RESET"
+    ? "password reset"
+    : "verification";
+
+  try {
+    const customTemplate = await db.messagingTemplate.findFirst({
+      where: {
+        code: SMS_TRIGGER_TEMPLATE_CODES.OTP_VERIFICATION,
+        channel: "SMS",
+        status: "ACTIVE",
+      },
+      select: { body: true },
+    });
+    if (!customTemplate?.body?.trim()) return fallback;
+
+    const rendered = renderSmsTemplateSafe(
+      customTemplate.body,
+      {
+        brand: "Holy Life",
+        purpose: label,
+        code: input.code,
+        ttl: String(ttl),
+      },
+      fallback,
+    );
+
+    if (!rendered.includes(input.code)) {
+      return `${rendered} Code: ${input.code}`;
+    }
+    return rendered;
+  } catch {
+    return fallback;
+  }
+}
+
 function isLocalhostOrigin(): boolean {
   const hostname = new URL(appOrigin()).hostname;
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
@@ -303,12 +347,17 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
       : `${appOrigin()}/verify?token=${encodeURIComponent(input.token)}`;
 
   if (input.channel === "PHONE") {
+    const autoSmsSettings = await getAutoSmsSettings();
+    if (autoSmsSettings.triggers.OTP_VERIFICATION === false) {
+      throw new Error("SMS OTP delivery is disabled in SMS Gateway settings.");
+    }
+    const smsBody = await resolveAuthSmsMessage(input);
     const runtimeSms = await getRuntimeSmsProviderConfig();
     if (runtimeSms.configured && runtimeSms.source === "vault") {
       await deliverSmsViaProvider(
         {
           target: input.target,
-          body: buildAuthSmsMessage(input),
+          body: smsBody,
           referenceId: input.purpose,
         },
         runtimeSms.config,
@@ -322,7 +371,7 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
     if (authConfig.phoneDeliveryMode === "provider") {
       await deliverSmsViaProvider({
         target: input.target,
-        body: buildAuthSmsMessage(input),
+        body: smsBody,
         referenceId: input.purpose,
       });
       return;
@@ -336,7 +385,7 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
         target: input.target,
         purpose: input.purpose,
         code: input.code,
-        message: buildAuthSmsMessage(input),
+        message: smsBody,
       });
       return;
     }

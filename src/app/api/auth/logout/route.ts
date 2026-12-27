@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { hashOpaqueToken } from "@/lib/auth/crypto";
 import { authConfig } from "@/lib/auth/config";
+import { resolveRequestOrigin } from "@/lib/auth/hosts";
 import { assertSameOrigin, clientIp, userAgent } from "@/lib/auth/request";
 import { clearSessionCookie, revokeSessionByToken } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -23,7 +24,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (sessionId) {
     await writeAuditLog({ actorId: userId, action: "LOGOUT", targetType: "Session", targetId: sessionId, ipAddress: clientIp(request), userAgent: userAgent(request) });
   }
-  const response = NextResponse.redirect(appUrl("/login?success=signed-out"), 303);
+  const response = NextResponse.redirect(
+    appUrl("/login?success=signed-out", resolveRequestOrigin(request)),
+    303,
+  );
   clearSessionCookie(response);
   return response;
 }

@@ -44,25 +44,61 @@ function accountDestination(session: Awaited<ReturnType<typeof getCurrentSession
 }
 
 async function PublicHeader({ locale, themePreference }: { locale: Locale; themePreference: ThemePreference }) {
-  const [navigation, branding, session, hidden, runtimeSettings] = await Promise.all([
+  const [navigation, branding, session, hidden, runtimeSettings, siteContent] = await Promise.all([
     getWebsiteNavigation(),
     getWebsiteBranding(),
     getCurrentSession(),
     hiddenNavigationHrefs("PUBLIC_SITE"),
     applicationRuntimeSettings().catch(() => DEFAULT_APPLICATION_SETTINGS),
+    getWebsiteContent(),
   ]);
   const accountHref = accountDestination(session);
   const cartQuantity = session ? await getCartQuantity(session.user.id) : 0;
+  const aboutDropdownChildren = [
+    {
+      id: "about-holy-life",
+      href: "/about",
+      label: pickLocalized(
+        locale,
+        siteContent.aboutHolyLife.menuLabel,
+        locale === "bn" ? "হলি লাইফ সম্পর্কে" : "About Holy Life",
+      ),
+      description: pickLocalized(locale, siteContent.aboutHolyLife.menuSubtitle),
+    },
+    {
+      id: "meet-our-founder",
+      href: "/about-dr-kawsar-ahmed",
+      label: pickLocalized(
+        locale,
+        siteContent.meetOurFounder.menuLabel,
+        locale === "bn" ? "প্রতিষ্ঠাতার সাথে পরিচিত হোন" : "Meet Our Founder",
+      ),
+      description: pickLocalized(locale, siteContent.meetOurFounder.menuSubtitle),
+    },
+  ].filter((child) => !hidden.has(child.href));
+
   const localizedNavigation = navigation.header
     .filter((item) => !hidden.has(item.href))
-    .map((item) => ({
-      ...item,
-      label:
-        locale === "bn" && item.labelBn?.trim()
-          ? item.labelBn.trim()
-          : localizePublicNavigationLabel(locale, item.label),
-      openInNewTab: item.openInNewTab,
-    }));
+    .map((item) => {
+      const resolvedLabel =
+        item.href === "/services"
+          ? pickLocalized(
+              locale,
+              siteContent.ourServices.menuLabel,
+              locale === "bn" ? "আমাদের সেবাসমূহ" : item.label,
+            )
+          : locale === "bn" && item.labelBn?.trim()
+            ? item.labelBn.trim()
+            : localizePublicNavigationLabel(locale, item.label);
+      return {
+        ...item,
+        label: resolvedLabel,
+        openInNewTab: item.openInNewTab,
+        ...(item.href === "/about" && aboutDropdownChildren.length > 0
+          ? { children: aboutDropdownChildren }
+          : {}),
+      };
+    });
   const showBanner =
     runtimeSettings.announcementBannerEnabled &&
     runtimeSettings.announcementBannerText.trim().length > 0;

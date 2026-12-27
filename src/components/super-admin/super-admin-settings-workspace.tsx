@@ -32,7 +32,9 @@ import {
 import { cn } from "@/lib/utils";
 import type { RuntimeCacheStats } from "@/lib/cache/runtime-cache";
 import type { WebsiteBranding } from "@/lib/cms/types";
+import type { AutoSmsSettings } from "@/lib/messaging/auto-sms-catalog";
 import type { PublicMessagingProviderSettings } from "@/lib/messaging/provider-vault";
+import type { SuperAdminSmsTemplateItem } from "@/lib/messaging/sms-templates";
 import type {
   AnnouncementBannerTone,
   ApplicationRuntimeSettings,
@@ -173,6 +175,8 @@ export function SuperAdminSettingsWorkspace({
   system,
   auditLogs,
   messagingProviders,
+  autoSmsSettings,
+  smsTemplates,
   cacheStats,
 }: {
   initialTab: SettingsTabId;
@@ -181,6 +185,8 @@ export function SuperAdminSettingsWorkspace({
   system: SettingsSystemSnapshot;
   auditLogs: SettingsAuditEntry[];
   messagingProviders: PublicMessagingProviderSettings;
+  autoSmsSettings: AutoSmsSettings;
+  smsTemplates: SuperAdminSmsTemplateItem[];
   cacheStats: RuntimeCacheStats;
 }) {
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
@@ -1125,7 +1131,11 @@ export function SuperAdminSettingsWorkspace({
       ) : null}
 
       {activeTab === "messaging" ? (
-        <MessagingProviderPanel initial={messagingProviders} />
+        <MessagingProviderPanel
+          initial={messagingProviders}
+          initialAutoSms={autoSmsSettings}
+          initialTemplates={smsTemplates}
+        />
       ) : null}
     </div>
   );

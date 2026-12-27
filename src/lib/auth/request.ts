@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { appOrigin, authConfig } from "@/lib/auth/config";
+import { allowedAppOrigins } from "@/lib/auth/hosts";
 
 export function assertSameOrigin(request: NextRequest): void {
   const fetchSite = request.headers.get("sec-fetch-site");
@@ -8,9 +9,9 @@ export function assertSameOrigin(request: NextRequest): void {
   }
 
   const requestOrigin = new URL(request.url).origin;
-  const configuredOrigin = appOrigin();
+  const permittedOrigins = new Set([requestOrigin, ...allowedAppOrigins()]);
   const origin = request.headers.get("origin");
-  if (origin && origin !== requestOrigin && origin !== configuredOrigin) {
+  if (origin && !permittedOrigins.has(origin)) {
     throw new Error("Cross-origin request rejected.");
   }
 
@@ -18,7 +19,7 @@ export function assertSameOrigin(request: NextRequest): void {
     const referer = request.headers.get("referer");
     if (referer) {
       const refererOrigin = new URL(referer).origin;
-      if (refererOrigin !== requestOrigin && refererOrigin !== configuredOrigin) {
+      if (!permittedOrigins.has(refererOrigin)) {
         throw new Error("Cross-origin request rejected.");
       }
     }

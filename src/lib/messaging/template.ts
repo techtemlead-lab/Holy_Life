@@ -11,3 +11,25 @@ export function renderMessageTemplate(text: string, variables: Record<string, st
     return value;
   });
 }
+
+export function renderSmsTemplateSafe(
+  templateBody: string,
+  variables: Record<string, string | null | undefined>,
+  fallbackBody?: string,
+): string {
+  const rendered = templateBody
+    .replace(TOKEN, (_match, key: string) => {
+      const value = variables[key];
+      if (value === undefined || value === null) return "";
+      return String(value).trim();
+    })
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  if (!rendered) {
+    return fallbackBody?.trim() || "";
+  }
+  return rendered;
+}

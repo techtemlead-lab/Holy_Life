@@ -169,7 +169,7 @@ export function AutoSmsPanel({
           {!smsConnected && isSuperAdmin ? (
             <Link
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 !text-xs !font-semibold !text-white transition hover:opacity-95"
-              href="/super-admin/settings?tab=messaging"
+              href="/super-admin/sms-gateway"
               style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -415,7 +415,7 @@ export function AutoSmsPanel({
 
                   <Switch
                     checked={isOn}
-                    disabled={!canManage || !enabled}
+                    disabled={!canManage || (trigger.key !== "OTP_VERIFICATION" && !enabled)}
                     label={trigger.titleEn}
                     onChange={(next) => toggleTrigger(trigger.key, next)}
                   />

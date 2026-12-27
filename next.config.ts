@@ -47,6 +47,9 @@ const noStoreHeaders = [
 
 const privateRoutes = [
   "/login",
+  "/admin-login",
+  "/admin-forgot-password",
+  "/admin-reset-password",
   "/register",
   "/verify",
   "/forgot-password",
@@ -82,6 +85,7 @@ const staticAssetRoutes = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  allowedDevOrigins: ["localhost", "admin.localhost", "*.localhost"],
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,

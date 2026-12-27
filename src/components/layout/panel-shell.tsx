@@ -35,6 +35,7 @@ type PanelShellProps = {
   userName: string;
   userRole: string;
   profileHref?: string;
+  publicSiteHref?: string;
   initialUnreadCount?: number;
   locale: Locale;
   themePreference: ThemePreference;
@@ -415,6 +416,7 @@ export function PanelShell({
   userName,
   userRole,
   profileHref = "/dashboard/profile",
+  publicSiteHref = "/",
   initialUnreadCount = 0,
   locale,
   themePreference,
@@ -510,24 +512,45 @@ export function PanelShell({
 
       <Sidebar compact={compact} mobileOpen={mobileOpen} surface={surface}>
         <SidebarHeader>
-          <Link
-            className="flex min-w-0 items-center gap-2.5 text-zinc-100 no-underline"
-            href="/"
-            onClick={closeMobileNavigation}
-          >
-            <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-800/60 bg-teal-950/60"
-              aria-hidden="true"
+          {publicSiteHref.startsWith("http") ? (
+            <a
+              className="flex min-w-0 items-center gap-2.5 text-zinc-100 no-underline"
+              href={publicSiteHref}
+              onClick={closeMobileNavigation}
             >
-              <HolyLifeMark size={34} className="size-6 object-contain" src={brandLogoUrl} />
-            </span>
-            <span className={`min-w-0 ${compact ? "lg:hidden" : ""}`}>
-              <strong className="block truncate text-sm font-bold tracking-tight text-white">
-                {brandName}
-              </strong>
-              <SidebarSurfaceBadge label={title} surface={surface} />
-            </span>
-          </Link>
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-800/60 bg-teal-950/60"
+                aria-hidden="true"
+              >
+                <HolyLifeMark size={34} className="size-6 object-contain" src={brandLogoUrl} />
+              </span>
+              <span className={`min-w-0 ${compact ? "lg:hidden" : ""}`}>
+                <strong className="block truncate text-sm font-bold tracking-tight text-white">
+                  {brandName}
+                </strong>
+                <SidebarSurfaceBadge label={title} surface={surface} />
+              </span>
+            </a>
+          ) : (
+            <Link
+              className="flex min-w-0 items-center gap-2.5 text-zinc-100 no-underline"
+              href={publicSiteHref}
+              onClick={closeMobileNavigation}
+            >
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-teal-800/60 bg-teal-950/60"
+                aria-hidden="true"
+              >
+                <HolyLifeMark size={34} className="size-6 object-contain" src={brandLogoUrl} />
+              </span>
+              <span className={`min-w-0 ${compact ? "lg:hidden" : ""}`}>
+                <strong className="block truncate text-sm font-bold tracking-tight text-white">
+                  {brandName}
+                </strong>
+                <SidebarSurfaceBadge label={title} surface={surface} />
+              </span>
+            </Link>
+          )}
           <button
             aria-label={`${uiText(locale, "common.close")} sidebar`}
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 lg:hidden"
@@ -624,13 +647,23 @@ export function PanelShell({
                 <span>{locale === "bn" ? "অর্ডার ট্র্যাক" : "Track order"}</span>
               </Link>
             ) : null}
-            <Link
-              className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex"
-              href="/"
-            >
-              <Icon name="globe" size={17} />
-              <span>{uiText(locale, "common.publicSite")}</span>
-            </Link>
+            {publicSiteHref.startsWith("http") ? (
+              <a
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex"
+                href={publicSiteHref}
+              >
+                <Icon name="globe" size={17} />
+                <span>{uiText(locale, "common.publicSite")}</span>
+              </a>
+            ) : (
+              <Link
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex"
+                href={publicSiteHref}
+              >
+                <Icon name="globe" size={17} />
+                <span>{uiText(locale, "common.publicSite")}</span>
+              </Link>
+            )}
             <NotificationBell
               initialUnreadCount={initialUnreadCount}
               locale={locale}

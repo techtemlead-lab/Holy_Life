@@ -259,10 +259,11 @@ export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [
   {
     slug: "services",
     title: "Our Services",
-    navigationLabel: "Services",
+    navigationLabel: "Our Services",
     excerpt: "Integrated preventive healthcare, consultation, nutrition, fitness, mental well-being, awareness, and digital health support.",
-    showInHeader: false,
+    showInHeader: true,
     showInFooter: true,
+    headerOrder: 25,
     footerOrder: 35,
     isSystem: true,
     seoTitle: "Our Services — Holy Life",

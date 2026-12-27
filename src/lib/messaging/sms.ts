@@ -8,6 +8,19 @@ export const SMS_AUTOMATION_TEMPLATE_CODES = {
   PROGRAM_ENROLLMENT_CONFIRMATION: "SMS_PROGRAM_ENROLLMENT_CONFIRMATION",
 } as const;
 
+export const SMS_TRIGGER_TEMPLATE_CODES = {
+  OTP_VERIFICATION: "SMS_OTP_VERIFICATION",
+  APPOINTMENT_BOOKED: "SMS_APPOINTMENT_BOOKED",
+  APPOINTMENT_CONFIRMED: "SMS_APPOINTMENT_CONFIRMATION",
+  APPOINTMENT_REMINDER: "SMS_APPOINTMENT_REMINDER",
+  PRESCRIPTION_READY: "SMS_PRESCRIPTION_READY",
+  FOLLOW_UP_REMINDER: "SMS_FOLLOW_UP_REMINDER",
+  PAYMENT_CONFIRMATION: "SMS_PAYMENT_CONFIRMATION",
+  ORDER_PLACED: "SMS_ORDER_PLACED",
+  ORDER_STATUS: "SMS_ORDER_STATUS",
+  COURSE_AND_PROGRAM_ENROLLMENT: "SMS_COURSE_ENROLLMENT_CONFIRMATION",
+} as const;
+
 export type SmsAutomationKind = keyof typeof SMS_AUTOMATION_TEMPLATE_CODES;
 
 export const SMS_AUTOMATION_TEMPLATE_GUIDE = [
@@ -77,4 +90,44 @@ export function smsPhoneLookupCandidates(value: string): string[] {
 export function smsAutomationTemplateCode(kind: string | null | undefined): string | null {
   if (!kind || !(kind in SMS_AUTOMATION_TEMPLATE_CODES)) return null;
   return SMS_AUTOMATION_TEMPLATE_CODES[kind as SmsAutomationKind];
+}
+
+export function smsTemplateCodeForTrigger(
+  triggerKey: string | null | undefined,
+  automationKind?: string | null,
+): string | null {
+  if (automationKind === "PROGRAM_ENROLLMENT_CONFIRMATION") {
+    return SMS_AUTOMATION_TEMPLATE_CODES.PROGRAM_ENROLLMENT_CONFIRMATION;
+  }
+  if (triggerKey && triggerKey in SMS_TRIGGER_TEMPLATE_CODES) {
+    return SMS_TRIGGER_TEMPLATE_CODES[triggerKey as keyof typeof SMS_TRIGGER_TEMPLATE_CODES];
+  }
+  return smsAutomationTemplateCode(automationKind);
+}
+
+const GSM7_BASIC_AND_EXT_REGEX = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\[~\]|€]*$/;
+
+export function estimateSmsSegments(text: string): {
+  length: number;
+  encoding: "GSM-7" | "UNICODE";
+  perSegment: number;
+  segments: number;
+} {
+  const length = text.length;
+  const isGsm = GSM7_BASIC_AND_EXT_REGEX.test(text);
+  const encoding: "GSM-7" | "UNICODE" = isGsm ? "GSM-7" : "UNICODE";
+  const singleLimit = isGsm ? 160 : 70;
+  const multiLimit = isGsm ? 153 : 67;
+  if (length === 0) {
+    return { length: 0, encoding, perSegment: singleLimit, segments: 0 };
+  }
+  if (length <= singleLimit) {
+    return { length, encoding, perSegment: singleLimit, segments: 1 };
+  }
+  return {
+    length,
+    encoding,
+    perSegment: multiLimit,
+    segments: Math.ceil(length / multiLimit),
+  };
 }

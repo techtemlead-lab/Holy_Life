@@ -136,10 +136,13 @@ const bnNavigation: Record<string, string> = {
 const publicBn: Record<string, string> = {
   Home: "হোম",
   About: "আমাদের সম্পর্কে",
+  "About Holy Life": "হলি লাইফ সম্পর্কে",
+  "Meet Our Founder": "প্রতিষ্ঠাতার সাথে পরিচিত হোন",
   Doctors: "ডাক্তার",
   "Our Expertise": "আমাদের বিশেষজ্ঞরা",
   Appointment: "অ্যাপয়েন্টমেন্ট",
   Services: "সেবাসমূহ",
+  "Our Services": "আমাদের সেবাসমূহ",
   Packages: "প্যাকেজসমূহ",
   Courses: "কোর্স",
   Shop: "শপ",

@@ -1,11 +1,13 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
-import { authConfig } from "@/lib/auth/config";
+import { appOrigin, authConfig } from "@/lib/auth/config";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
+import { ADMIN_SURFACE_HEADER, isAdminSubdomainHost } from "@/lib/auth/hosts";
 import { safeAdminReturnTo } from "@/lib/auth/request";
 import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
 import { uiText } from "@/lib/i18n/dictionary";
@@ -16,15 +18,37 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<{ error?: string; success?: string; returnTo?: string }>;
 }) {
-  const [params, preferences] = await Promise.all([searchParams, getUiPreferences()]);
+  const [params, preferences, headerStore] = await Promise.all([
+    searchParams,
+    getUiPreferences(),
+    headers(),
+  ]);
   const returnTo = safeAdminReturnTo(params.returnTo ?? null);
   const session = await getCurrentSession();
   const { locale } = preferences;
   const demoAccounts = getDemoLoginCredentials("admin");
+  const isAdminHost =
+    headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
+    isAdminSubdomainHost(headerStore.get("host"));
+  const primaryOrigin = appOrigin();
+  const memberLoginHref = isAdminHost ? `${primaryOrigin}/login` : "/login";
+  const superAdminHref = isAdminHost ? `${primaryOrigin}/super-admin` : "/super-admin";
+  const successMessage =
+    params.success === "signed-out"
+      ? locale === "bn"
+        ? "আপনি সফলভাবে সাইন আউট করেছেন।"
+        : "You have been signed out."
+      : params.success;
 
   if (session) {
-    if (session.user.isSuperAdmin) redirect("/super-admin");
-    if (!isAdminUser(session.user)) redirect("/dashboard?error=admin-access-required");
+    if (session.user.isSuperAdmin) redirect(superAdminHref);
+    if (!isAdminUser(session.user)) {
+      redirect(
+        isAdminHost
+          ? `${primaryOrigin}/dashboard?error=admin-access-required`
+          : "/dashboard?error=admin-access-required",
+      );
+    }
     if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
       redirect(`/verify?returnTo=${encodeURIComponent(returnTo)}`);
     }
@@ -38,13 +62,23 @@ export default async function AdminLoginPage({
       description={uiText(locale, "auth.adminSignInDescription")}
       footer={
         <p>
-          {uiText(locale, "auth.memberAccount")} <Link href="/login">{uiText(locale, "auth.memberSignIn")}</Link>
-          {" · "}<Link href="/super-admin">{uiText(locale, "auth.superAdminSignIn")}</Link>
+          {uiText(locale, "auth.memberAccount")}{" "}
+          {isAdminHost ? (
+            <a href={memberLoginHref}>{uiText(locale, "auth.memberSignIn")}</a>
+          ) : (
+            <Link href="/login">{uiText(locale, "auth.memberSignIn")}</Link>
+          )}
+          {" · "}
+          {isAdminHost ? (
+            <a href={superAdminHref}>{uiText(locale, "auth.superAdminSignIn")}</a>
+          ) : (
+            <Link href="/super-admin">{uiText(locale, "auth.superAdminSignIn")}</Link>
+          )}
         </p>
       }
     >
       {params.error ? <AuthAlert type="error">{params.error}</AuthAlert> : null}
-      {params.success ? <AuthAlert type="success">{params.success}</AuthAlert> : null}
+      {successMessage ? <AuthAlert type="success">{successMessage}</AuthAlert> : null}
       <AuthRedirectForm action="/api/admin/login" className="space-y-4">
         <input name="returnTo" type="hidden" value={returnTo} />
         <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">

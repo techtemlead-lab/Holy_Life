@@ -98,6 +98,7 @@ const DEFAULT_PUBLIC_NAVIGATION: {
   header: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
+    { href: "/services", label: "Our Services" },
     { href: "/our-expertise", label: "Our Expertise" },
     { href: "/appointment", label: "Appointment" },
     { href: "/courses", label: "Courses" },
@@ -156,6 +157,11 @@ async function loadCmsPublicNavigation(): Promise<{
       .filter((page) => page.showInHeader)
       .sort((a, b) => a.headerOrder - b.headerOrder)
       .map((page) => ({ href: href(page.slug), label: page.navigationLabel ?? page.title }));
+    if (header.length > 1 && !header.some((item) => item.href === "/services")) {
+      const aboutIndex = header.findIndex((item) => item.href === "/about");
+      const insertAt = aboutIndex >= 0 ? aboutIndex + 1 : Math.min(1, header.length);
+      header.splice(insertAt, 0, { href: "/services", label: "Our Services" });
+    }
     const footer = pages
       .filter((page) => page.showInFooter)
       .sort((a, b) => a.footerOrder - b.footerOrder)
