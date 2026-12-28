@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   ]);
   const isAdminHost =
     headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
-    isAdminSubdomainHost(headerStore.get("host"));
+    isAdminSubdomainHost(headerStore.get("x-forwarded-host") || headerStore.get("host"));
   const publicSiteHref = isAdminHost ? appOrigin() : "/";
   const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;

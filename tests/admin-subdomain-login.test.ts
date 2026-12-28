@@ -238,3 +238,52 @@ test("login pages, admin login API, logout API, and next config wire admin subdo
   assert.match(nextConfig, /allowedDevOrigins: \["localhost", "admin\.localhost", "\*\.localhost"\]/);
   assert.match(nextConfig, /"\/admin-login"/);
 });
+
+test("proxy redirects use adminAppOrigin behind Docker/Nginx and bootstrap configures admin subdomain", () => {
+  withEnv(
+    { APP_URL: "https://holylife.techteamlead.com", ADMIN_APP_URL: undefined },
+    () => {
+      const anonRoot = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: { host: "admin.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(
+        anonRoot.headers.get("location"),
+        "https://admin.holylife.techteamlead.com/login",
+      );
+
+      const authedRoot = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: {
+            host: "admin.holylife.techteamlead.com",
+            cookie: "holy_life_session=tok",
+          },
+        }),
+      );
+      assert.equal(
+        authedRoot.headers.get("location"),
+        "https://admin.holylife.techteamlead.com/admin",
+      );
+
+      const legacyLogin = proxy(
+        new NextRequest("http://127.0.0.1:3000/admin-login?error=bad", {
+          headers: { host: "admin.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(
+        legacyLogin.headers.get("location"),
+        "https://admin.holylife.techteamlead.com/login?error=bad",
+      );
+    },
+  );
+
+  const superAdminPage = read("src/app/super-admin/page.tsx");
+  assert.match(superAdminPage, /adminAppOrigin\(\)/);
+  assert.match(superAdminPage, /href=\{adminLoginHref\}/);
+
+  const bootstrap = read("deploy/bootstrap-vps.sh");
+  assert.match(bootstrap, /ADMIN_DOMAIN=/);
+  assert.match(bootstrap, /X-Forwarded-Host/);
+  assert.match(bootstrap, /CERTBOT_DOMAINS/);
+});

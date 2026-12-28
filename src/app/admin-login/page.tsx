@@ -30,7 +30,7 @@ export default async function AdminLoginPage({
   const demoAccounts = getDemoLoginCredentials("admin");
   const isAdminHost =
     headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
-    isAdminSubdomainHost(headerStore.get("host"));
+    isAdminSubdomainHost(headerStore.get("x-forwarded-host") || headerStore.get("host"));
   const primaryOrigin = appOrigin();
   const memberLoginHref = isAdminHost ? `${primaryOrigin}/login` : "/login";
   const superAdminHref = isAdminHost ? `${primaryOrigin}/super-admin` : "/super-admin";

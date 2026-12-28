@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "@/lib/auth/config";
-import { ADMIN_SURFACE_HEADER, isAdminSubdomainRequest } from "@/lib/auth/hosts";
+import {
+  ADMIN_SURFACE_HEADER,
+  adminAppOrigin,
+  isAdminSubdomainRequest,
+} from "@/lib/auth/hosts";
 
 function withSearch(pathname: string, request: NextRequest): URL {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
   return url;
+}
+
+function redirectOnAdminOrigin(pathname: string, request: NextRequest): NextResponse {
+  const search = request.nextUrl.search;
+  return NextResponse.redirect(new URL(`${pathname}${search}`, adminAppOrigin()));
 }
 
 export function proxy(request: NextRequest): NextResponse {
@@ -19,7 +28,7 @@ export function proxy(request: NextRequest): NextResponse {
 
   if (pathname === "/") {
     const hasSession = request.cookies.has(authConfig.cookieName);
-    return NextResponse.redirect(withSearch(hasSession ? "/admin" : "/login", request));
+    return redirectOnAdminOrigin(hasSession ? "/admin" : "/login", request);
   }
 
   if (pathname === "/login") {
@@ -41,15 +50,15 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   if (pathname === "/admin-login") {
-    return NextResponse.redirect(withSearch("/login", request));
+    return redirectOnAdminOrigin("/login", request);
   }
 
   if (pathname === "/admin-forgot-password") {
-    return NextResponse.redirect(withSearch("/forgot-password", request));
+    return redirectOnAdminOrigin("/forgot-password", request);
   }
 
   if (pathname === "/admin-reset-password") {
-    return NextResponse.redirect(withSearch("/reset-password", request));
+    return redirectOnAdminOrigin("/reset-password", request);
   }
 
   return NextResponse.next({

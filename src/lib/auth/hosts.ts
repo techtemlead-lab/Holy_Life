@@ -107,6 +107,14 @@ export function isAdminSubdomainRequest(request: { headers: Headers; url?: strin
   return isAdminSubdomainHost(requestHost(request));
 }
 
+export function isAdminSubdomainHeaders(headerStore: Pick<Headers, "get">): boolean {
+  if (headerStore.get(ADMIN_SURFACE_HEADER) === "admin") return true;
+  const host = authConfig.trustProxy
+    ? headerStore.get("x-forwarded-host") || headerStore.get("host")
+    : headerStore.get("host");
+  return isAdminSubdomainHost(host);
+}
+
 export function resolveRequestOrigin(request: { headers: Headers; url?: string }): string {
   return isAdminSubdomainRequest(request) ? adminAppOrigin() : appOrigin();
 }

@@ -31,7 +31,7 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
 
   const isAdminHost =
     headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
-    isAdminSubdomainHost(headerStore.get("host"));
+    isAdminSubdomainHost(headerStore.get("x-forwarded-host") || headerStore.get("host"));
   const publicSiteHref = isAdminHost ? appOrigin() : "/";
   const navigation = await configuredSuperAdminNavigation();
   const unread = await dashboardUnreadCount(session.user.id);

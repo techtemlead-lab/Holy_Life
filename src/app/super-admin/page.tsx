@@ -29,6 +29,7 @@ import {
   utcDateToInput,
 } from "@/lib/appointments/time";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
+import { adminAppOrigin } from "@/lib/auth/hosts";
 import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import {
@@ -59,6 +60,7 @@ export default async function SuperAdminPage({
         ? params.returnTo
         : "/super-admin";
     const demoAccounts = getDemoLoginCredentials("super-admin");
+    const adminLoginHref = `${adminAppOrigin()}/login`;
 
     return (
       <AuthShell
@@ -68,7 +70,7 @@ export default async function SuperAdminPage({
         footer={
           <p>
             {uiText(locale, "auth.adminSignIn")}{" "}
-            <Link href="/admin-login">{uiText(locale, "auth.openAdmin")}</Link> ·{" "}
+            <a href={adminLoginHref}>{uiText(locale, "auth.openAdmin")}</a> ·{" "}
             {uiText(locale, "auth.memberAccount")}{" "}
             <Link href="/login">{uiText(locale, "auth.memberSignIn")}</Link>
           </p>

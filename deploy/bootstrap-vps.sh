@@ -6,6 +6,12 @@ SSH_PUBLIC_KEY_B64="${2:?SSH public key is required}"
 DEPLOY_USER="${DEPLOY_USER:-holydeploy}"
 APP_DIR="${APP_DIR:-/opt/holy-life}"
 APP_PORT="${APP_PORT:-3100}"
+BASE_DOMAIN="${DOMAIN#www.}"
+if [[ "$BASE_DOMAIN" =~ ^[0-9.]+$ || "$BASE_DOMAIN" == admin.* ]]; then
+  ADMIN_DOMAIN=""
+else
+  ADMIN_DOMAIN="admin.$BASE_DOMAIN"
+fi
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "Run bootstrap as root." >&2
@@ -43,13 +49,14 @@ configure_nginx() {
 server {
     listen 80;
     listen [::]:80;
-    server_name $DOMAIN;
+    server_name $DOMAIN${ADMIN_DOMAIN:+ $ADMIN_DOMAIN};
     client_max_body_size 20m;
 
     location / {
         proxy_pass http://127.0.0.1:$APP_PORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
@@ -72,6 +79,7 @@ configure_apache() {
   cat > "/etc/apache2/sites-available/holy-life.conf" <<APACHE
 <VirtualHost *:80>
     ServerName $DOMAIN
+${ADMIN_DOMAIN:+    ServerAlias $ADMIN_DOMAIN}
     ProxyPreserveHost On
     ProxyPass / http://127.0.0.1:$APP_PORT/
     ProxyPassReverse / http://127.0.0.1:$APP_PORT/
@@ -108,11 +116,20 @@ fi
 
 PUBLIC_IP="$(curl -4fsS --max-time 10 https://api.ipify.org || true)"
 DNS_IPS="$(getent ahostsv4 "$DOMAIN" | awk '{print $1}' | sort -u || true)"
+CERTBOT_DOMAINS=(-d "$DOMAIN")
+if [[ -n "$ADMIN_DOMAIN" ]]; then
+  ADMIN_DNS_IPS="$(getent ahostsv4 "$ADMIN_DOMAIN" | awk '{print $1}' | sort -u || true)"
+  if [[ -n "$PUBLIC_IP" ]] && grep -qx "$PUBLIC_IP" <<< "$ADMIN_DNS_IPS"; then
+    CERTBOT_DOMAINS+=(-d "$ADMIN_DOMAIN")
+  else
+    echo "DNS for $ADMIN_DOMAIN does not yet resolve to $PUBLIC_IP; add an A record for $ADMIN_DOMAIN and rerun certbot."
+  fi
+fi
 if [[ -n "$PUBLIC_IP" ]] && grep -qx "$PUBLIC_IP" <<< "$DNS_IPS"; then
   if [[ "$PROXY_KIND" == "nginx" ]]; then
-    certbot --nginx --non-interactive --agree-tos --redirect --register-unsafely-without-email -d "$DOMAIN" || true
+    certbot --nginx --non-interactive --agree-tos --redirect --register-unsafely-without-email "${CERTBOT_DOMAINS[@]}" || true
   else
-    certbot --apache --non-interactive --agree-tos --redirect --register-unsafely-without-email -d "$DOMAIN" || true
+    certbot --apache --non-interactive --agree-tos --redirect --register-unsafely-without-email "${CERTBOT_DOMAINS[@]}" || true
   fi
 else
   echo "DNS does not yet resolve to this server; SSL can be retried by rerunning bootstrap."
