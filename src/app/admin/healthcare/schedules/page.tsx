@@ -7,8 +7,9 @@ import { DoctorVisitingFeeCard } from "@/components/clinical/doctor-visiting-fee
 import { Card } from "@/components/ui/card";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
-import { isDoctorUser } from "@/lib/auth/session";
+import { hasPermission, isDoctorUser } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
+import { ensureDoctorProfileForUser } from "@/lib/appointments/doctor-account";
 import { formatDisplayDate, formatDisplayTime, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
 
@@ -40,16 +41,27 @@ export default async function DoctorSchedulesPage({
 }) {
   const session = await requirePermission("healthcare.doctors.schedule.manage", "/admin/healthcare/schedules");
   const params = await searchParams;
-  const doctors = await db.doctorProfile.findMany({
-    where: {
-      AND: [
-        doctorAccessWhere(session.user, "healthcare.doctors.schedule.manage"),
-        { status: { not: "ARCHIVED" } },
-      ],
-    },
-    include: { department: true },
-    orderBy: [{ status: "asc" }, { displayOrder: "asc" }, { name: "asc" }],
-  });
+  const loadDoctors = () =>
+    db.doctorProfile.findMany({
+      where: {
+        AND: [
+          doctorAccessWhere(session.user, "healthcare.doctors.schedule.manage"),
+          { status: { not: "ARCHIVED" } },
+        ],
+      },
+      include: { department: true },
+      orderBy: [{ status: "asc" }, { displayOrder: "asc" }, { name: "asc" }],
+    });
+  let doctors = await loadDoctors();
+  if (doctors.length === 0 && isDoctorUser(session.user)) {
+    const ensured = await ensureDoctorProfileForUser(session.user).catch((err) => {
+      console.error("Auto-linking doctor profile on schedules page failed", err);
+      return null;
+    });
+    if (ensured) {
+      doctors = await loadDoctors();
+    }
+  }
   const selectedDoctorId = doctors.some((doctor) => doctor.id === params.doctorId)
     ? params.doctorId!
     : doctors[0]?.id ?? "";
@@ -376,7 +388,20 @@ export default async function DoctorSchedulesPage({
 
         </>
       ) : (
-        <SectionCard title="No doctors available"><div className="table-empty">Create a doctor profile before adding schedules.</div></SectionCard>
+        <SectionCard title="No doctors available">
+          <div className="table-empty space-y-3">
+            <p>
+              {hasPermission(session.user, "healthcare.doctors.doctor.create")
+                ? "Create a doctor profile before adding schedules."
+                : "No doctor profile is linked to your account yet. Please ask an administrator to ensure an active medical department exists or link your doctor profile."}
+            </p>
+            {hasPermission(session.user, "healthcare.doctors.doctor.create") ? (
+              <Link className="ui-button ui-button-primary" href="/admin/healthcare/doctors/create">
+                Add doctor
+              </Link>
+            ) : null}
+          </div>
+        </SectionCard>
       )}
     </div>
   );

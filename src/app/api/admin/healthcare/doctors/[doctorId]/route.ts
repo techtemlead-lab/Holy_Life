@@ -8,6 +8,7 @@ import {
   applyDoctorAccountInTransaction,
   resolveDoctorAccountPlan,
 } from "@/lib/appointments/doctor-account";
+import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { formCheckbox, formInteger, formLongText, formMoney, formText } from "@/lib/appointments/validation";
 import { isValidBangladeshPhone, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { db } from "@/lib/db";
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     assertSameOrigin(request);
     const session = await getCurrentSession();
     if (!session || !hasPermission(session.user, "healthcare.doctors.doctor.edit")) return appointmentRedirect(request, path, "error", "Doctor edit permission is required.");
-    const existing = await db.doctorProfile.findFirst({ where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user, "healthcare.doctors.doctor.edit")] }, select: { id: true, userId: true, profileImage: { select: { id: true } } } });
+    const existing = await db.doctorProfile.findFirst({ where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user, "healthcare.doctors.doctor.edit")] }, select: { id: true, slug: true, userId: true, profileImage: { select: { id: true } } } });
     if (!existing) return appointmentRedirect(request, "/admin/healthcare/doctors", "error", "Doctor profile not found.");
     const form = await request.formData();
     const name = formText(form, "name", 100);
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    invalidateHealthcareDoctorsCache({ slug, previousSlug: existing.slug, doctorId });
     const successMessage =
       accountResult.action === "CREATED"
         ? `Doctor profile updated and login account created (${accountResult.loginEmail}).`

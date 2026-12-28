@@ -4,6 +4,7 @@ import { clientIp, assertSameOrigin, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
+import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ overrideId: string }> }): Promise<NextResponse> {
@@ -15,6 +16,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const override = await db.doctorAvailabilityOverride.findFirst({ where: { id: overrideId, doctor: doctorAccessWhere(session.user, "healthcare.doctors.schedule.manage") }, select: { doctorId: true } });
     if (!override) return appointmentRedirect(request, "/admin/healthcare/schedules", "error", "Availability override not found.");
     await db.doctorAvailabilityOverride.delete({ where: { id: overrideId } });
+    invalidateHealthcareDoctorsCache({ doctorId: override.doctorId });
     await writeAuditLog({ actorId: session.user.id, action: "DELETE", department: "HEALTHCARE", targetType: "DoctorAvailabilityOverride", targetId: overrideId, metadata: { doctorId: override.doctorId }, ipAddress: clientIp(request), userAgent: userAgent(request) });
     return appointmentRedirect(request, `/admin/healthcare/schedules?doctorId=${encodeURIComponent(override.doctorId)}`, "success", "Availability override removed.");
   } catch (error) {

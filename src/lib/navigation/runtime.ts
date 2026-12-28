@@ -49,8 +49,16 @@ export async function hiddenNavigationHrefs(surface: ConfigurableNavigationSurfa
 export function applyNavigationVisibility(items: readonly NavigationItem[], hidden: ReadonlySet<string>): NavigationItem[] {
   const output: NavigationItem[] = [];
   for (const item of items) {
-    if (item.href && hidden.has(item.href)) continue;
     const children = item.children ? applyNavigationVisibility(item.children, hidden) : undefined;
+    const selfHidden = Boolean(item.href && hidden.has(item.href));
+    if (selfHidden) {
+      if (children?.length) {
+        const { href: _omittedHref, ...rest } = item;
+        void _omittedHref;
+        output.push({ ...rest, children });
+      }
+      continue;
+    }
     if (!item.href && item.children?.length && !children?.length) continue;
     output.push({ ...item, ...(children ? { children } : {}) });
   }

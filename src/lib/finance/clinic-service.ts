@@ -13,6 +13,7 @@ import {
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import {
   calculateAccountAdjustedTotal,
@@ -156,6 +157,7 @@ export async function upsertDoctorFeeRules(input: {
       await tx.doctorProfile.update({ where: { id: doctor.id }, data: syncUpdate });
     }
   });
+  invalidateCacheTags(CACHE_TAGS.healthcareDoctors);
 
   await writeAuditLog({
     actorId: input.actorId,

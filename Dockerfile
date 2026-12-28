@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 ARG NODE_IMAGE=node:22.23.2-trixie-slim
 
 FROM ${NODE_IMAGE} AS os-security

@@ -1,4 +1,5 @@
 import type { NextRequest, NextResponse } from "next/server";
+import { appOrigin } from "@/lib/auth/config";
 import { createOpaqueToken, hashOpaqueToken } from "@/lib/auth/crypto";
 import {
   getCurrentSession,
@@ -109,11 +110,10 @@ export function createGuestChatToken(): { rawToken: string; tokenHash: string } 
 }
 
 export function setGuestChatCookie(response: NextResponse, rawToken: string): void {
-  const isProd = process.env.NODE_ENV === "production";
   response.cookies.set(CHAT_GUEST_COOKIE_NAME, rawToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure: new URL(appOrigin()).protocol === "https:",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

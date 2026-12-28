@@ -8,6 +8,7 @@ const ADMIN_PATH_PERMISSIONS: Array<[string, AdminPathPermission]> = [
   ["/admin/healthcare/appointments", "healthcare.appointments.appointment.view"],
   ["/admin/healthcare/departments", "healthcare.doctors.department.view"],
   ["/admin/healthcare/schedules", "healthcare.doctors.schedule.manage"],
+  ["/admin/healthcare/doctors/create", "healthcare.doctors.doctor.create"],
   ["/admin/healthcare/doctors", "healthcare.doctors.doctor.view"],
   ["/admin/healthcare/patients/records", "healthcare.patients.clinical-record.view"],
   ["/admin/healthcare/patients/history", "healthcare.patients.clinical-record.view"],
@@ -91,8 +92,10 @@ export function filterNavigation(
     const allowed = ownPermissions.length === 0 || ownPermissions.some((permission) => can(permission));
     if (allowed && (!item.children || (children?.length ?? 0) > 0 || Boolean(item.href))) {
       filtered.push({ ...item, ...(children ? { children } : {}) });
-    } else if (!item.href && (children?.length ?? 0) > 0) {
-      filtered.push({ ...item, children });
+    } else if ((children?.length ?? 0) > 0) {
+      const { href: _omittedHref, ...rest } = item;
+      void _omittedHref;
+      filtered.push({ ...rest, children });
     }
   }
   return filtered;

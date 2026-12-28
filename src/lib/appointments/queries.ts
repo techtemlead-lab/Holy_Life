@@ -1,5 +1,6 @@
+import { revalidatePath } from "next/cache";
 import { AppointmentStatus, Prisma } from "@/generated/prisma/client";
-import { CACHE_TAGS, cachedQuery } from "@/lib/cache/runtime-cache";
+import { CACHE_TAGS, cachedQuery, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 import { buildAppointmentSlots, buildOfflineChamberSessions } from "@/lib/appointments/availability";
 import { dateInputToUtc, nowMinutesInDhaka, todayInDhaka, utcDateToInput } from "@/lib/appointments/time";
@@ -101,6 +102,53 @@ export async function dashboardAppointments(userId: string, mode: "all" | "upcom
     orderBy: [{ appointmentDate: mode === "history" ? "desc" : "asc" }, { startTime: "asc" }],
     take: 100,
   });
+}
+
+export function resolveDoctorSlug(rawSlug: string, name: string, code: string): string {
+  const normalize = (value: string) =>
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+
+  if (rawSlug.trim()) return normalize(rawSlug);
+  const fromName = normalize(name);
+  if (fromName.length >= 3) return fromName;
+  return normalize(code);
+}
+
+export function invalidateHealthcareDoctorsCache(options?: {
+  slug?: string | null;
+  previousSlug?: string | null;
+  doctorId?: string | null;
+}): number {
+  const removed = invalidateCacheTags(CACHE_TAGS.healthcareDoctors);
+  try {
+    revalidatePath("/");
+    revalidatePath("/our-expertise");
+    revalidatePath("/doctors");
+    revalidatePath("/appointment");
+    revalidatePath("/admin/healthcare/doctors");
+    revalidatePath("/admin/healthcare/schedules");
+
+    const slugs = new Set(
+      [options?.slug, options?.previousSlug]
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    );
+    for (const slug of slugs) {
+      revalidatePath(`/our-expertise/${slug}`);
+      revalidatePath(`/doctors/${slug}`);
+    }
+    if (options?.doctorId?.trim()) {
+      revalidatePath(`/admin/healthcare/doctors/${options.doctorId.trim()}`);
+    }
+  } catch {
+    // Outside a Next.js request context (for example, unit tests), in-memory cache invalidation is sufficient.
+  }
+  return removed;
 }
 
 export function dateValue(value: Date): string {

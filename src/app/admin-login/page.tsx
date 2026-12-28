@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthRedirectForm } from "@/components/auth/auth-redirect-form";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
 import { appOrigin, authConfig } from "@/lib/auth/config";
@@ -90,7 +91,10 @@ export default async function AdminLoginPage({
           <span className="text-muted-foreground">{uiText(locale, "auth.adminCredentialHelp")}</span>
           <Link className="shrink-0 whitespace-nowrap font-semibold text-[#0e5849] hover:underline dark:text-emerald-400" href="/admin-forgot-password">{uiText(locale, "auth.forgotPassword")}</Link>
         </div>
-        <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">{uiText(locale, "auth.openAdmin")}</button>
+        <AuthSubmitButton
+          label={uiText(locale, "auth.openAdmin")}
+          pendingLabel={locale === "bn" ? "সাইন ইন হচ্ছে..." : "Signing in..."}
+        />
       </AuthRedirectForm>
       {demoAccounts.length > 0 ? <DemoLoginPanel accounts={demoAccounts} locale={locale} surface="admin" /> : null}
     </AuthShell>

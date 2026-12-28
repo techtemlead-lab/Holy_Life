@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Badge } from "@/components/ui/badge";
@@ -95,9 +96,10 @@ export default async function SuperAdminPage({
             placeholder={uiText(locale, "auth.ownerPasswordPlaceholder")}
           />
           <p className="text-xs leading-relaxed text-muted-foreground">{uiText(locale, "auth.ownerCredentialHelp")}</p>
-          <button className="public-primary-button h-11 w-full rounded-xl text-sm" type="submit">
-            {uiText(locale, "auth.openSuperAdmin")}
-          </button>
+          <AuthSubmitButton
+            label={uiText(locale, "auth.openSuperAdmin")}
+            pendingLabel={locale === "bn" ? "সাইন ইন হচ্ছে..." : "Signing in..."}
+          />
         </form>
         {demoAccounts.length > 0 ? <DemoLoginPanel accounts={demoAccounts} locale={locale} surface="super-admin" /> : null}
       </AuthShell>

@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appUrl } from "@/lib/http/redirect";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 
 export function cmsRedirect(request: NextRequest, path: string, key: "error" | "success", message: string): NextResponse {
   void request;
-  const url = appUrl(path);
-  url.searchParams.set(key, message);
-  return NextResponse.redirect(url, 303);
+  return appRedirectWithMessage(path, key, message);
 }
 
 export function formString(form: FormData, key: string, maxLength = 500): string {

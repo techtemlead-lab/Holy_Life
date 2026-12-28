@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
+import { cache } from "react";
 import { appOrigin, authConfig } from "@/lib/auth/config";
 import { createOpaqueToken, hashOpaqueToken } from "@/lib/auth/crypto";
 import { hidesMemberWorkspace, isDoctorOnlyUser, isDoctorUser } from "@/lib/auth/roles";
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 
 export { hidesMemberWorkspace, isDoctorOnlyUser, isDoctorUser };
 
@@ -109,32 +110,38 @@ export async function createSession(input: {
   const rawToken = createOpaqueToken();
   const tokenHash = hashOpaqueToken(rawToken);
 
-  const activeSessions = await db.session.findMany({
-    where: { userId: input.userId, revokedAt: null, expiresAt: { gt: now } },
-    orderBy: { lastSeenAt: "asc" },
-    select: { id: true },
-  });
+  const [session, activeSessions] = await withDbRetry(() =>
+    Promise.all([
+      db.session.create({
+        data: {
+          userId: input.userId,
+          tokenHash,
+          sessionVersion: input.sessionVersion,
+          expiresAt,
+          ipAddress: input.ipAddress ?? null,
+          userAgent: input.userAgent ?? null,
+          deviceLabel: input.deviceLabel ?? null,
+        },
+        select: { id: true },
+      }),
+      db.session.findMany({
+        where: { userId: input.userId, revokedAt: null, expiresAt: { gt: now } },
+        orderBy: { lastSeenAt: "asc" },
+        select: { id: true },
+      }),
+    ]),
+  );
 
-  const overflow = activeSessions.length - authConfig.maxActiveSessions + 1;
+  const otherActive = activeSessions.filter((item) => item.id !== session.id);
+  const overflow = otherActive.length - authConfig.maxActiveSessions + 1;
   if (overflow > 0) {
-    await db.session.updateMany({
-      where: { id: { in: activeSessions.slice(0, overflow).map((session) => session.id) } },
-      data: { revokedAt: now },
-    });
+    void db.session
+      .updateMany({
+        where: { id: { in: otherActive.slice(0, overflow).map((item) => item.id) } },
+        data: { revokedAt: now },
+      })
+      .catch(() => undefined);
   }
-
-  const session = await db.session.create({
-    data: {
-      userId: input.userId,
-      tokenHash,
-      sessionVersion: input.sessionVersion,
-      expiresAt,
-      ipAddress: input.ipAddress ?? null,
-      userAgent: input.userAgent ?? null,
-      deviceLabel: input.deviceLabel ?? null,
-    },
-    select: { id: true },
-  });
 
   return { rawToken, expiresAt, sessionId: session.id };
 }
@@ -160,17 +167,19 @@ export function clearSessionCookie(response: NextResponse): void {
   });
 }
 
-export async function getCurrentSession(): Promise<AuthSession | null> {
+const loadCurrentSession = cache(async (): Promise<AuthSession | null> => {
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(authConfig.cookieName)?.value;
   if (!rawToken) return null;
 
   const tokenHash = hashOpaqueToken(rawToken);
   const now = new Date();
-  const session = await db.session.findUnique({
-    where: { tokenHash },
-    include: { user: { include: userInclude } },
-  });
+  const session = await withDbRetry(() =>
+    db.session.findUnique({
+      where: { tokenHash },
+      include: { user: { include: userInclude } },
+    }),
+  );
 
   if (
     !session ||
@@ -180,18 +189,22 @@ export async function getCurrentSession(): Promise<AuthSession | null> {
     session.sessionVersion !== session.user.sessionVersion
   ) {
     if (session && !session.revokedAt) {
-      await db.session.update({ where: { id: session.id }, data: { revokedAt: now } }).catch(() => undefined);
+      void db.session.update({ where: { id: session.id }, data: { revokedAt: now } }).catch(() => undefined);
     }
     return null;
   }
 
   if (now.getTime() - session.lastSeenAt.getTime() > 5 * 60_000) {
-    await db.session.update({ where: { id: session.id }, data: { lastSeenAt: now } }).catch(() => undefined);
+    void db.session.update({ where: { id: session.id }, data: { lastSeenAt: now } }).catch(() => undefined);
   }
 
   const user = mapUser(session.user);
   if (!user) return null;
   return { id: session.id, user, expiresAt: session.expiresAt, currentTokenHash: tokenHash };
+});
+
+export async function getCurrentSession(): Promise<AuthSession | null> {
+  return loadCurrentSession();
 }
 
 export async function revokeSessionByToken(rawToken: string): Promise<string | null> {

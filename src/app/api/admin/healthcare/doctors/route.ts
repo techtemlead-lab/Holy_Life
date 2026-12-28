@@ -7,14 +7,14 @@ import {
   applyDoctorAccountInTransaction,
   resolveDoctorAccountPlan,
 } from "@/lib/appointments/doctor-account";
+import {
+  invalidateHealthcareDoctorsCache,
+  resolveDoctorSlug,
+} from "@/lib/appointments/queries";
 import { formCheckbox, formInteger, formLongText, formMoney, formText } from "@/lib/appointments/validation";
 import { isValidBangladeshPhone, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
 import { db } from "@/lib/db";
 import { doctorProfileImageUrl, readDoctorProfileImage } from "@/lib/appointments/doctor-image";
-
-function normalizeSlug(value: string): string {
-  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-}
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const path = "/admin/healthcare/doctors/create";
@@ -25,7 +25,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const form = await request.formData();
     const name = formText(form, "name", 100);
     const code = formText(form, "code", 30).toUpperCase().replace(/[^A-Z0-9-]/g, "");
-    const slug = normalizeSlug(formText(form, "slug", 80) || name);
+    const explicitSlug = formText(form, "slug", 80);
+    let slug = resolveDoctorSlug(explicitSlug, name, code);
     const departmentId = formText(form, "departmentId", 100);
     const emailRaw = formText(form, "email", 254);
     const email = emailRaw ? normalizeEmail(emailRaw) : null;
@@ -39,8 +40,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (phone && !isValidBangladeshPhone(phone)) return appointmentRedirect(request, path, "error", "Enter a valid Bangladesh mobile number.");
     const department = await db.medicalDepartment.findFirst({ where: { id: departmentId, isActive: true }, select: { id: true } });
     if (!department) return appointmentRedirect(request, path, "error", "Select an active medical department.");
-    const duplicate = await db.doctorProfile.findFirst({ where: { OR: [{ code }, { slug }] }, select: { id: true } });
-    if (duplicate) return appointmentRedirect(request, path, "error", "Doctor code or slug already exists.");
+    const codeDuplicate = await db.doctorProfile.findFirst({ where: { code }, select: { id: true } });
+    if (codeDuplicate) return appointmentRedirect(request, path, "error", "Doctor code already exists.");
+    const slugDuplicate = await db.doctorProfile.findFirst({ where: { slug }, select: { id: true } });
+    if (slugDuplicate) {
+      if (!explicitSlug) {
+        const suffix = `-${code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        slug = `${slug.slice(0, Math.max(0, 80 - suffix.length))}${suffix}`.replace(/^-+|-+$/g, "");
+        const fallbackDuplicate = await db.doctorProfile.findFirst({ where: { slug }, select: { id: true } });
+        if (fallbackDuplicate) return appointmentRedirect(request, path, "error", "Doctor code or slug already exists.");
+      } else {
+        return appointmentRedirect(request, path, "error", "Doctor slug already exists.");
+      }
+    }
 
     const accountCheck = await resolveDoctorAccountPlan(form, email, {
       isEdit: false,
@@ -114,6 +126,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    invalidateHealthcareDoctorsCache({ slug: doctor.slug, doctorId: doctor.id });
     const successMessage =
       accountResult.action === "CREATED"
         ? `Doctor profile and login account created (${accountResult.loginEmail}). They can sign in at /admin-login. Add their weekly schedule next.`

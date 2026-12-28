@@ -9,7 +9,7 @@ import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/
 import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
 import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 
 const DUMMY_PASSWORD_HASH = "scrypt$32768$8$1$QNj8VGIqGMiHL_lR0fcfLw$gA-AoPtgVGRvQIHwygwwoVxicey2dQDzAy60QDBOF0d4pqUMmWtNzqT_QSrkSoEMd9IkZ68hWm0mJ6JTfjckcQ";
 
@@ -39,19 +39,27 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!identifier || !password) return NextResponse.redirect(loginUrl("Enter your email or phone and password.", returnTo), 303);
 
     const ip = clientIp(request);
-    const activeBlock = await getActiveIpBlock(ip);
+    const throttleKey = `login:${identifier}:${ip ?? "unknown"}`;
+    const ipThrottleKey = ip ? `login-ip:${ip}` : null;
+    const [activeBlock, throttle, ipThrottle, user] = await withDbRetry(() =>
+      Promise.all([
+        getActiveIpBlock(ip),
+        getLoginThrottle(throttleKey),
+        ipThrottleKey
+          ? getLoginThrottle(ipThrottleKey)
+          : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+        db.user.findFirst({
+          where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
+          include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
+        }),
+      ]),
+    );
     if (activeBlock.blocked) {
       return NextResponse.redirect(
         loginUrl(`Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`, returnTo),
         303,
       );
     }
-    const throttleKey = `login:${identifier}:${ip ?? "unknown"}`;
-    const ipThrottleKey = ip ? `login-ip:${ip}` : null;
-    const [throttle, ipThrottle] = await Promise.all([
-      getLoginThrottle(throttleKey),
-      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
-    ]);
     const effectiveThrottle = throttle.locked
       ? throttle
       : ipThrottle;
@@ -59,10 +67,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(loginUrl(`Too many attempts. Try again in ${Math.ceil(effectiveThrottle.retryAfterSeconds / 60)} minute(s).`, returnTo), 303);
     }
 
-    const user = await db.user.findFirst({
-      where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
-      include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
-    });
     const passwordValid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
 
     if (!user || !passwordValid) {
@@ -122,7 +126,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(adminLoginUrl(), 303);
     }
 
-    await clearLoginThrottle(throttleKey);
     const agent = userAgent(request);
     const session = await createSession({
       userId: user.id,
@@ -131,18 +134,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: agent,
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
-    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-    if (user.email) {
-      await claimPendingCourseEnrollmentsForUser({ userId: user.id, email: user.email }).catch((err) => {
-        console.error("Claim pending enrollments on login failed", err);
-      });
-    }
-    await writeAuditLog({ actorId: user.id, action: "LOGIN", targetType: "Session", targetId: session.sessionId, ipAddress: ip, userAgent: agent, metadata: { surface: "MEMBER" } });
-
     const verified = Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);
-    const otpActive = verified
-      ? false
-      : await isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE");
+    const [, , , , otpActive] = await Promise.all([
+      clearLoginThrottle(throttleKey),
+      db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
+      user.email
+        ? claimPendingCourseEnrollmentsForUser({ userId: user.id, email: user.email }).catch((err) => {
+            console.error("Claim pending enrollments on login failed", err);
+          })
+        : Promise.resolve(undefined),
+      writeAuditLog({ actorId: user.id, action: "LOGIN", targetType: "Session", targetId: session.sessionId, ipAddress: ip, userAgent: agent, metadata: { surface: "MEMBER" } }),
+      verified
+        ? Promise.resolve(false)
+        : isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE"),
+    ]);
     const destination = authConfig.requireVerifiedContact && otpActive && !verified
       ? `/verify?returnTo=${encodeURIComponent(returnTo)}`
       : returnTo;

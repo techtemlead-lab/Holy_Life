@@ -3,6 +3,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { clientIp, assertSameOrigin, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
+import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { db } from "@/lib/db";
 
 export async function POST(
@@ -54,6 +55,7 @@ export async function POST(
       userAgent: userAgent(request),
     });
 
+    invalidateHealthcareDoctorsCache();
     return appointmentRedirect(request, path, "success", "Medical department restored.");
   } catch (error) {
     console.error("Medical department restore failed", error);

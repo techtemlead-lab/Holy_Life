@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appUrl } from "@/lib/http/redirect";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 
 const SAFE_LEARNING_RETURN_PATH =
   /^\/admin\/learning\/(?:courses(?:\/[A-Za-z0-9_-]+|\/(?:lessons|content))?|assessments(?:\/[A-Za-z0-9_-]+)?)(?:\?[A-Za-z0-9_=&%-]*)?$/;
@@ -17,7 +17,5 @@ export function learningRedirect(
   message: string,
 ): NextResponse {
   void request;
-  const url = appUrl(path);
-  url.searchParams.set(kind, message);
-  return NextResponse.redirect(url, 303);
+  return appRedirectWithMessage(path, kind, message);
 }

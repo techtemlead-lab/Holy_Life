@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appUrl } from "@/lib/http/redirect";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 
 export function appointmentRedirect(
   request: NextRequest,
@@ -9,10 +9,5 @@ export function appointmentRedirect(
   values?: Record<string, string | null | undefined>,
 ): NextResponse {
   void request;
-  const url = appUrl(path);
-  url.searchParams.set(key, message);
-  for (const [name, value] of Object.entries(values ?? {})) {
-    if (value) url.searchParams.set(name, value);
-  }
-  return NextResponse.redirect(url, 303);
+  return appRedirectWithMessage(path, key, message, values);
 }

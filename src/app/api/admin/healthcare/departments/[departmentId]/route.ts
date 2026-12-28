@@ -3,6 +3,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
+import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { formInteger, formLongText, formText } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (duplicate) return appointmentRedirect(request, path, "error", "Department code or slug already exists.");
     const department = await db.medicalDepartment.update({ where: { id: departmentId }, data: { name, nameBn: formText(form, "nameBn", 100) || null, code, slug, description: formLongText(form, "description", 500) || null, descriptionBn: formLongText(form, "descriptionBn", 500) || null, displayOrder: formInteger(form, "displayOrder", 100, 0, 10000) } });
     await writeAuditLog({ actorId: session.user.id, action: "UPDATE", department: "HEALTHCARE", targetType: "MedicalDepartment", targetId: department.id, metadata: { code, slug, name }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    invalidateHealthcareDoctorsCache();
     return appointmentRedirect(request, path, "success", "Medical department updated.");
   } catch (error) {
     console.error("Medical department update failed", error);

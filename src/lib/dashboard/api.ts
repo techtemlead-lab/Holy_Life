@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appUrl } from "@/lib/http/redirect";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 
 export function dashboardRedirect(
   request: NextRequest,
@@ -8,7 +8,5 @@ export function dashboardRedirect(
   message: string,
 ): NextResponse {
   void request;
-  const url = appUrl(path);
-  url.searchParams.set(kind, message);
-  return NextResponse.redirect(url, 303);
+  return appRedirectWithMessage(path, kind, message);
 }

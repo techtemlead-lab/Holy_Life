@@ -1,6 +1,10 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { hashPassword } from "@/lib/auth/crypto";
 import { isValidEmail, normalizeEmail, validatePassword } from "@/lib/auth/normalize";
+import {
+  invalidateHealthcareDoctorsCache,
+  resolveDoctorSlug,
+} from "@/lib/appointments/queries";
 import { formText } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 
@@ -239,4 +243,109 @@ export async function applyDoctorAccountInTransaction(
     loginEmail: null,
     action: "NONE",
   };
+}
+
+export function nextDoctorCodeFromExisting(codes: readonly string[]): string {
+  let maxNum = 0;
+  for (const raw of codes) {
+    const match = /^DOC-(\d+)$/i.exec(raw.trim());
+    if (!match) continue;
+    const value = Number.parseInt(match[1] ?? "0", 10);
+    if (Number.isFinite(value) && value > maxNum) maxNum = value;
+  }
+  return `DOC-${String(maxNum + 1).padStart(4, "0")}`;
+}
+
+export function buildUniqueDoctorSlug(
+  baseSlug: string,
+  existingSlugs: ReadonlySet<string>,
+): string {
+  const cleaned = baseSlug.trim().toLowerCase() || "doctor";
+  if (!existingSlugs.has(cleaned)) return cleaned;
+  let suffix = 2;
+  for (;;) {
+    const candidate = `${cleaned.slice(0, 74)}-${suffix}`;
+    if (!existingSlugs.has(candidate)) return candidate;
+    suffix += 1;
+  }
+}
+
+export async function ensureDoctorProfileForUser(user: {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+}): Promise<{ id: string; action: "EXISTING" | "LINKED" | "CREATED" } | null> {
+  const existing = await db.doctorProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true, status: true },
+  });
+  if (existing) {
+    if (existing.status === "ARCHIVED") return null;
+    return { id: existing.id, action: "EXISTING" };
+  }
+
+  const normalizedEmail = user.email ? normalizeEmail(user.email) : null;
+  if (normalizedEmail) {
+    const unlinked = await db.doctorProfile.findFirst({
+      where: {
+        userId: null,
+        status: { not: "ARCHIVED" },
+        email: { equals: normalizedEmail, mode: "insensitive" },
+      },
+      select: { id: true, slug: true },
+    });
+    if (unlinked) {
+      await db.doctorProfile.update({
+        where: { id: unlinked.id },
+        data: { userId: user.id },
+      });
+      invalidateHealthcareDoctorsCache({ slug: unlinked.slug, doctorId: unlinked.id });
+      return { id: unlinked.id, action: "LINKED" };
+    }
+  }
+
+  const department = await db.medicalDepartment.findFirst({
+    where: { isActive: true },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
+  });
+  if (!department) return null;
+
+  const existingRows = await db.doctorProfile.findMany({
+    select: { code: true, slug: true },
+  });
+  const code = nextDoctorCodeFromExisting(existingRows.map((row) => row.code));
+  const existingSlugs = new Set(existingRows.map((row) => row.slug.toLowerCase()));
+  const baseSlug = resolveDoctorSlug("", user.name, code);
+  const slug = buildUniqueDoctorSlug(baseSlug, existingSlugs);
+
+  try {
+    const created = await db.doctorProfile.create({
+      data: {
+        userId: user.id,
+        departmentId: department.id,
+        code,
+        slug,
+        name: user.name.trim().slice(0, 100) || "Doctor",
+        email: normalizedEmail,
+        phone: user.phone ?? null,
+        designation: "Consultant",
+        specialization: department.name,
+        status: "ACTIVE",
+      },
+      select: { id: true, slug: true },
+    });
+    invalidateHealthcareDoctorsCache({ slug: created.slug, doctorId: created.id });
+    return { id: created.id, action: "CREATED" };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const found = await db.doctorProfile.findUnique({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      if (found) return { id: found.id, action: "EXISTING" };
+    }
+    throw error;
+  }
 }

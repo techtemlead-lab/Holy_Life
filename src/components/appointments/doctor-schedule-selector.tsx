@@ -34,13 +34,19 @@ export function DoctorScheduleSelector({
         aria-label="Doctor"
         defaultValue={selectedDoctorId}
         disabled={isPending || doctors.length === 0}
+        id="schedule-doctor-select"
+        name="doctorId"
         onChange={(event) => changeDoctor(event.currentTarget.value)}
       >
-        {doctors.map((doctor) => (
-          <option key={doctor.id} value={doctor.id}>
-            {doctor.label}
-          </option>
-        ))}
+        {doctors.length === 0 ? (
+          <option value="">No doctors available</option>
+        ) : (
+          doctors.map((doctor) => (
+            <option key={doctor.id} value={doctor.id}>
+              {doctor.label}
+            </option>
+          ))
+        )}
       </select>
       <span aria-live="polite" className="schedule-doctor-select-state">
         {isPending ? "Loading schedule…" : "Changes open automatically"}

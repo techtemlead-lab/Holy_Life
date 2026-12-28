@@ -5,6 +5,7 @@ import { appointmentRedirect } from "@/lib/appointments/api";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
 
 const MAX_FEE_BDT = 100_000;
@@ -160,6 +161,7 @@ export async function POST(
       userAgent: userAgent(request),
     });
 
+    invalidateCacheTags(CACHE_TAGS.healthcareDoctors);
     revalidatePath("/");
     revalidatePath("/doctors");
     revalidatePath(`/doctors/${doctor.slug}`);

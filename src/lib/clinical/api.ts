@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ClinicalError } from "@/lib/clinical/service";
 import { ClinicalValidationError } from "@/lib/clinical/validation";
-import { appUrl } from "@/lib/http/redirect";
+import { appRedirectWithMessage } from "@/lib/http/redirect";
 
 export function clinicalRedirect(
   request: NextRequest,
@@ -10,9 +10,7 @@ export function clinicalRedirect(
   message: string,
 ): NextResponse {
   void request;
-  const url = appUrl(path);
-  url.searchParams.set(key, message);
-  return NextResponse.redirect(url, 303);
+  return appRedirectWithMessage(path, key, message);
 }
 
 export function clinicalErrorMessage(error: unknown, fallback: string): string {

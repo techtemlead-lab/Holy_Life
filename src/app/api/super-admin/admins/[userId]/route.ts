@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureDoctorProfileForUser } from "@/lib/appointments/doctor-account";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { isValidEmail, normalizeEmail } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
@@ -34,8 +35,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ us
     if (!target || target.isSuperAdmin) return redirectResult(request, userId, "error", "Admin account was not found.");
     const duplicate = await db.user.findFirst({ where: { email, id: { not: userId } }, select: { id: true } });
     if (duplicate) return redirectResult(request, userId, "error", "Another account already uses this email.");
-    const roles = await db.role.findMany({ where: { id: { in: roleIds }, isAdminRole: true, status: "ACTIVE" }, select: { id: true } });
+    const roles = await db.role.findMany({ where: { id: { in: roleIds }, isAdminRole: true, status: "ACTIVE" }, select: { id: true, code: true } });
     if (roles.length !== roleIds.length) return redirectResult(request, userId, "error", "One or more selected roles are unavailable.");
+    const assignsDoctorRole = roles.some((role) => role.code === "DOCTOR");
 
     const assignments = roleIds.map((roleId) => {
       const rawScope = String(form.get(`scope_${roleId}`) ?? "DEPARTMENT") as DataScopeValue;
@@ -72,6 +74,16 @@ export async function POST(request: NextRequest, context: { params: Promise<{ us
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    if (assignsDoctorRole) {
+      await ensureDoctorProfileForUser({
+        id: userId,
+        name,
+        email,
+        phone: target.phone,
+      }).catch((err) => {
+        console.error("Doctor profile sync on admin update failed", err);
+      });
+    }
     return redirectResult(request, userId, "success", "Admin updated. Existing sessions were revoked so permissions refresh immediately.");
   } catch (error) {
     console.error("Admin update failed", error);

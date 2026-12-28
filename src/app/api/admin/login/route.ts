@@ -9,7 +9,7 @@ import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
 import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 
 const DUMMY_PASSWORD_HASH = "scrypt$32768$8$1$QNj8VGIqGMiHL_lR0fcfLw$gA-AoPtgVGRvQIHwygwwoVxicey2dQDzAy60QDBOF0d4pqUMmWtNzqT_QSrkSoEMd9IkZ68hWm0mJ6JTfjckcQ";
 
@@ -38,19 +38,27 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const ip = clientIp(request);
-    const activeBlock = await getActiveIpBlock(ip);
+    const throttleKey = `admin-login:${identifier}:${ip ?? "unknown"}`;
+    const ipThrottleKey = ip ? `admin-login-ip:${ip}` : null;
+    const [activeBlock, throttle, ipThrottle, user] = await withDbRetry(() =>
+      Promise.all([
+        getActiveIpBlock(ip),
+        getLoginThrottle(throttleKey),
+        ipThrottleKey
+          ? getLoginThrottle(ipThrottleKey)
+          : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+        db.user.findFirst({
+          where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
+          include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
+        }),
+      ]),
+    );
     if (activeBlock.blocked) {
       return NextResponse.redirect(
         adminLoginUrl(`Your IP address is temporarily blocked. Try again in ${Math.max(1, Math.ceil(activeBlock.retryAfterSeconds / 60))} minute(s).`, returnTo, origin, loginPath),
         303,
       );
     }
-    const throttleKey = `admin-login:${identifier}:${ip ?? "unknown"}`;
-    const ipThrottleKey = ip ? `admin-login-ip:${ip}` : null;
-    const [throttle, ipThrottle] = await Promise.all([
-      getLoginThrottle(throttleKey),
-      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
-    ]);
     const effectiveThrottle = throttle.locked
       ? throttle
       : ipThrottle;
@@ -61,10 +69,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const user = await db.user.findFirst({
-      where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
-      include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
-    });
     const passwordValid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
     const hasAdminRole = Boolean(user?.roles.some(({ role }) => role.isAdminRole));
 
@@ -121,7 +125,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(adminLoginUrl("This admin account is not active. Contact the Super Admin.", returnTo, origin, loginPath), 303);
     }
 
-    await clearLoginThrottle(throttleKey);
     const agent = userAgent(request);
     const session = await createSession({
       userId: user.id,
@@ -131,21 +134,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
 
-    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-    await writeAuditLog({
-      actorId: user.id,
-      action: "LOGIN",
-      targetType: "Session",
-      targetId: session.sessionId,
-      ipAddress: ip,
-      userAgent: agent,
-      metadata: { surface: "ADMIN" },
-    });
-
     const verified = Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);
-    const otpActive = verified
-      ? false
-      : await isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE");
+    const [, , , otpActive] = await Promise.all([
+      clearLoginThrottle(throttleKey),
+      db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
+      writeAuditLog({
+        actorId: user.id,
+        action: "LOGIN",
+        targetType: "Session",
+        targetId: session.sessionId,
+        ipAddress: ip,
+        userAgent: agent,
+        metadata: { surface: "ADMIN" },
+      }),
+      verified
+        ? Promise.resolve(false)
+        : isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE"),
+    ]);
     const destination = authConfig.requireVerifiedContact && otpActive && !verified
       ? `/verify?returnTo=${encodeURIComponent(returnTo)}`
       : returnTo;

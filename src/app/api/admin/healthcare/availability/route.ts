@@ -4,6 +4,7 @@ import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { appointmentRedirect } from "@/lib/appointments/api";
+import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { dateInputToUtc, isDateInput, isTimeValue, timeToMinutes, todayInDhaka } from "@/lib/appointments/time";
 import { formInteger, formText, readScheduleConsultationMode } from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       action = "CREATE";
     }
 
+    invalidateHealthcareDoctorsCache({ doctorId });
     await writeAuditLog({
       actorId: session.user.id,
       action,

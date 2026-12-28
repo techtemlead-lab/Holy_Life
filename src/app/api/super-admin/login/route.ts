@@ -8,7 +8,7 @@ import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAge
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
 import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 
 function configuredOwnerEmail(): string {
   const value = process.env.INITIAL_SUPER_ADMIN_EMAIL;
@@ -56,7 +56,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const ip = clientIp(request);
-    const activeBlock = await getActiveIpBlock(ip);
+    const throttleKey = `super-admin-login:${email}:${ip ?? "unknown"}`;
+    const ipThrottleKey = ip ? `super-admin-login-ip:${ip}` : null;
+    const [activeBlock, throttle, ipThrottle, owner] = await withDbRetry(() =>
+      Promise.all([
+        getActiveIpBlock(ip),
+        getLoginThrottle(throttleKey),
+        ipThrottleKey
+          ? getLoginThrottle(ipThrottleKey)
+          : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
+        db.user.findFirst({
+          where: { isSuperAdmin: true, status: "ACTIVE" },
+          select: { id: true, email: true, sessionVersion: true },
+        }),
+      ]),
+    );
     if (activeBlock.blocked) {
       return redirectToLogin(
         request,
@@ -64,12 +78,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         returnTo,
       );
     }
-    const throttleKey = `super-admin-login:${email}:${ip ?? "unknown"}`;
-    const ipThrottleKey = ip ? `super-admin-login-ip:${ip}` : null;
-    const [throttle, ipThrottle] = await Promise.all([
-      getLoginThrottle(throttleKey),
-      ipThrottleKey ? getLoginThrottle(ipThrottleKey) : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
-    ]);
     const effectiveThrottle = throttle.locked
       ? throttle
       : ipThrottle;
@@ -125,17 +133,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return redirectToLogin(request, "Super Admin email or password is incorrect.", returnTo);
     }
 
-    const owner = await db.user.findFirst({
-      where: { isSuperAdmin: true, status: "ACTIVE" },
-      select: { id: true, email: true, sessionVersion: true },
-    });
-
     if (!owner || normalizeEmail(owner.email ?? "") !== expectedEmail) {
       console.error("Super Admin database identity is not synchronized with INITIAL_SUPER_ADMIN_EMAIL.");
       return redirectToLogin(request, "Super Admin account is not synchronized with server configuration.", returnTo);
     }
 
-    await clearLoginThrottle(throttleKey);
     const agent = userAgent(request);
     const session = await createSession({
       userId: owner.id,
@@ -145,16 +147,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
 
-    await db.user.update({ where: { id: owner.id }, data: { lastLoginAt: new Date() } });
-    await writeAuditLog({
-      actorId: owner.id,
-      action: "LOGIN",
-      targetType: "Session",
-      targetId: session.sessionId,
-      ipAddress: ip,
-      userAgent: agent,
-      metadata: { surface: "SUPER_ADMIN", credentialSource: "SERVER_ENV" },
-    });
+    await Promise.all([
+      clearLoginThrottle(throttleKey),
+      db.user.update({ where: { id: owner.id }, data: { lastLoginAt: new Date() } }),
+      writeAuditLog({
+        actorId: owner.id,
+        action: "LOGIN",
+        targetType: "Session",
+        targetId: session.sessionId,
+        ipAddress: ip,
+        userAgent: agent,
+        metadata: { surface: "SUPER_ADMIN", credentialSource: "SERVER_ENV" },
+      }),
+    ]);
 
     const response = NextResponse.redirect(new URL(returnTo, appOrigin()), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);

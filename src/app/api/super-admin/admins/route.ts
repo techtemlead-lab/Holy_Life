@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureDoctorProfileForUser } from "@/lib/appointments/doctor-account";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { createOpaqueToken, hashOpaqueToken, hashPassword } from "@/lib/auth/crypto";
 import { deliverAuthChallenge } from "@/lib/auth/delivery";
@@ -36,9 +37,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const roles = await db.role.findMany({
       where: { id: { in: roleIds }, isAdminRole: true, status: "ACTIVE" },
-      select: { id: true, name: true, defaultDataScope: true },
+      select: { id: true, code: true, name: true, defaultDataScope: true },
     });
     if (roles.length !== roleIds.length) return redirectResult("error", "One or more selected roles are unavailable.");
+    const assignsDoctorRole = roles.some((role) => role.code === "DOCTOR");
 
     const assignments = roles.map((role) => {
       const rawScope = String(form.get(`scope_${role.id}`) ?? role.defaultDataScope) as DataScopeValue;
@@ -90,6 +92,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ipAddress: clientIp(request),
         userAgent: userAgent(request),
       });
+      if (assignsDoctorRole) {
+        await ensureDoctorProfileForUser({
+          id: target.id,
+          name: target.name,
+          email: target.email,
+          phone: target.phone,
+        }).catch((err) => {
+          console.error("Doctor profile sync on promote failed", err);
+        });
+      }
       return redirectAdminResult(target.id, "success", "Existing user promoted to role-based admin. Active sessions were revoked so access refreshes immediately.");
     }
 
@@ -132,6 +144,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ipAddress: clientIp(request),
         userAgent: userAgent(request),
       });
+      if (assignsDoctorRole) {
+        await ensureDoctorProfileForUser({ id: admin.id, name, email }).catch((err) => {
+          console.error("Doctor profile sync on direct create failed", err);
+        });
+      }
       return redirectResult("success", "Admin account created successfully.");
     }
 

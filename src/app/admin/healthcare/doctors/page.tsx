@@ -5,7 +5,7 @@ import { DoctorDirectoryFilters } from "@/components/appointments/doctor-directo
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
-  ManagementModeTabs,
+  ButtonLink,
   MetricCard,
   PageHeader,
   SectionCard,
@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/authorization";
+import { hasPermission } from "@/lib/auth/session";
 import { doctorAccessWhere } from "@/lib/appointments/access";
 import { db } from "@/lib/db";
 
@@ -94,10 +95,18 @@ export default async function AdminDoctorsPage({
   ]);
 
   const countFor = (value: string) => counts.find((item) => item.status === value)?._count._all ?? 0;
+  const canCreateDoctor = hasPermission(session.user, "healthcare.doctors.doctor.create");
 
   return (
     <div className="w-full space-y-5 pb-10">
       <PageHeader
+        actions={
+          canCreateDoctor ? (
+            <ButtonLink href="/admin/healthcare/doctors/create" icon="doctor">
+              Add doctor
+            </ButtonLink>
+          ) : undefined
+        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Healthcare" },
@@ -106,14 +115,6 @@ export default async function AdminDoctorsPage({
         description="Manage public doctor profiles, fees, login access, status, and linked weekly schedules."
         eyebrow="Healthcare team"
         title="Doctor management"
-      />
-
-      <ManagementModeTabs
-        addHref="/admin/healthcare/doctors/create"
-        addLabel="Add doctor"
-        baseHref="/admin/healthcare/doctors"
-        dataLabel="Doctors"
-        mode="data"
       />
 
       <AppointmentFlash error={params.error} success={params.success} />

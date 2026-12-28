@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureDoctorProfileForUser } from "@/lib/appointments/doctor-account";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { hashOpaqueToken, hashPassword } from "@/lib/auth/crypto";
 import { validatePassword } from "@/lib/auth/normalize";
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const invitation = await db.adminInvitation.findUnique({
       where: { tokenHash: hashOpaqueToken(rawToken) },
-      include: { roles: true },
+      include: { roles: { include: { role: { select: { code: true } } } } },
     });
     if (!invitation || invitation.consumedAt || invitation.revokedAt || invitation.expiresAt <= new Date()) {
       return redirectResult(request, rawToken, "error", "Invitation is invalid, expired, used, or revoked.");
@@ -69,6 +70,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    if (invitation.roles.some((item) => item.role.code === "DOCTOR")) {
+      await ensureDoctorProfileForUser({
+        id: user.id,
+        name: invitation.name,
+        email: invitation.email,
+      }).catch((err) => {
+        console.error("Doctor profile sync on invitation accept failed", err);
+      });
+    }
     return redirectResult(request, "", "success", "Invitation accepted. Sign in with your new password.", "/admin-login");
   } catch (error) {
     console.error("Admin invitation acceptance failed", error);
