@@ -54,10 +54,10 @@ test("V11.59 normalizes SMS delivery targets and accepts phone-format variants w
 
 test("V11.59 uses active managed SMS automation templates with fallback transactional copy", () => {
   const service = read("src/lib/messaging/service.ts");
-  assert.match(service, /smsAutomationTemplateCode\(input\.automationKind\)/);
+  assert.match(service, /smsTemplateCodeForTrigger\(classified\.triggerKey, resolvedAutomationKind\)/);
   assert.match(service, /channel: "SMS", status: "ACTIVE"/);
   assert.match(service, /templateId: channel === "SMS" \? smsTemplate\?\.id \?\? null : null/);
-  assert.match(service, /renderMessageTemplate\(smsTemplate\?\.body \?\? body, smsVariables\)/);
+  assert.match(service, /renderSmsTemplateSafe\(smsTemplate\?\.body \?\? triggerDefaultBody \?\? body, smsVariables, body\)/);
 });
 
 test("V11.59 preserves manual, bulk, scheduled, retry, reporting, and provider-ready SMS workflows", () => {

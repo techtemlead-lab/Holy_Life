@@ -126,5 +126,5 @@ test("member-controlled return paths are normalized before redirect use", () => 
 test("password recovery redirects immediately while delivery runs after the response", () => {
   const route = source(join(root, "src/app/api/auth/forgot-password/route.ts"));
   assert.match(route, /after\(\(\) => deliverPasswordReset/);
-  assert.match(route, /NextResponse\.redirect\(recoveryDestination\(surface, identifier\), 303\)/);
+  assert.match(route, /NextResponse\.redirect\(recoveryDestination\(surface, identifier(?:, origin)?\), 303\)/);
 });
