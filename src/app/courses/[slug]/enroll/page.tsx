@@ -110,12 +110,7 @@ export default async function CourseEnrollPage({
     district: defaultAddress?.district ?? "Dhaka",
     postalCode: defaultAddress?.postalCode ?? "1000",
   };
-  const onlineIdentityReady = Boolean(
-    session.user.email &&
-      session.user.emailVerifiedAt &&
-      session.user.phone &&
-      session.user.phoneVerifiedAt,
-  );
+  const onlineIdentityReady = Boolean(session.user.id);
   const requestKeyNonce = randomUUID().slice(0, 8);
 
   const flatLessons = course.modules.flatMap((module) => module.lessons);

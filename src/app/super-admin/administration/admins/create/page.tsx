@@ -125,7 +125,8 @@ export default async function CreateAdminPage({
           ) : (
             <div className="rbac-form-grid">
               <label><span>Full name</span><input autoComplete="name" name="name" required /></label>
-              <label><span>Email</span><input autoComplete="email" name="email" required type="email" /></label>
+              <label><span>Username (optional)</span><input autoComplete="username" maxLength={40} name="username" placeholder="e.g. dr_kawsar" /></label>
+              <label><span>Email</span><input autoComplete="email" name="email" placeholder="staff@holylife.com" type="email" /></label>
               <label><span>Creation mode</span><select defaultValue="DIRECT" name="mode"><option value="DIRECT">Direct password</option><option value="INVITATION">Email invitation</option></select></label>
               <PasswordVisibilityField />
             </div>

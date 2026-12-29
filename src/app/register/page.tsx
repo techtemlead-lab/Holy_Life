@@ -53,21 +53,25 @@ export default async function RegisterPage({
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-            <span>{uiText(locale, "auth.mobileNumber")}</span>
-            <input autoComplete="tel" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" inputMode="tel" maxLength={14} name="phone" placeholder="01XXXXXXXXX" required />
+            <span>{uiText(locale, "auth.username")}</span>
+            <input autoComplete="username" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" maxLength={40} minLength={2} name="username" placeholder={locale === "bn" ? "username (যেমন: rahim24)" : "username (e.g. rahim24)"} />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-            <span>{uiText(locale, "auth.emailAddressOptional")}</span>
+            <span>{uiText(locale, "auth.emailAddress")}</span>
             <input
               autoComplete="email"
               className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20"
               maxLength={254}
               name="email"
-              placeholder={locale === "bn" ? "name@example.com (ঐচ্ছিক)" : "name@example.com (Optional)"}
+              placeholder="name@example.com"
               type="email"
             />
           </label>
         </div>
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
+          <span>{uiText(locale, "auth.mobileNumberOptional")}</span>
+          <input autoComplete="tel" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" inputMode="tel" maxLength={14} name="phone" placeholder={locale === "bn" ? "01XXXXXXXXX (ঐচ্ছিক)" : "01XXXXXXXXX (Optional)"} />
+        </label>
         <p className="text-xs leading-relaxed text-muted-foreground">{uiText(locale, "auth.contactHelp")}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <PasswordInput autoComplete="new-password" label={uiText(locale, "auth.password")} name="password" />

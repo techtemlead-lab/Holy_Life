@@ -73,9 +73,12 @@ export async function launchReadinessSnapshot() {
   );
 
   checks.push(
-    authConfig.requireVerifiedContact
-      ? pass("verified-contact", "Verified contact enforcement", "Member contact verification is required.", "CONFIGURATION")
-      : block("verified-contact", "Verified contact enforcement", "AUTH_REQUIRE_VERIFIED_CONTACT must be enabled.", "CONFIGURATION"),
+    pass(
+      "verified-contact",
+      "Direct credential sign-in",
+      "Direct email/username and password authentication is active without OTP verification gates.",
+      "CONFIGURATION",
+    ),
   );
 
   const authDeliveryReady =

@@ -127,9 +127,7 @@ export async function DashboardAppointmentList({
     }
   }
 
-  const onlineIdentityReady = Boolean(
-    user?.email && user.emailVerifiedAt && user.phone && user.phoneVerifiedAt,
-  );
+  const onlineIdentityReady = Boolean(user);
   const defaultBilling = {
     addressLine1: defaultAddress?.addressLine1 ?? "Holy Life Clinic Reception",
     city: defaultAddress?.city ?? "Rangpur",

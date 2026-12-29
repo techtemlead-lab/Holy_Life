@@ -86,9 +86,9 @@ export default async function SuperAdminPage({
               className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20"
               maxLength={254}
               name="email"
-              placeholder={uiText(locale, "auth.superAdminEmail")}
+              placeholder="owner@example.com or username"
               required
-              type="email"
+              type="text"
             />
           </label>
           <PasswordInput

@@ -36,6 +36,7 @@ export type UserSumAggregateOutputType = {
 
 export type UserMinAggregateOutputType = {
   id: string | null
+  username: string | null
   email: string | null
   phone: string | null
   name: string | null
@@ -53,6 +54,7 @@ export type UserMinAggregateOutputType = {
 
 export type UserMaxAggregateOutputType = {
   id: string | null
+  username: string | null
   email: string | null
   phone: string | null
   name: string | null
@@ -70,6 +72,7 @@ export type UserMaxAggregateOutputType = {
 
 export type UserCountAggregateOutputType = {
   id: number
+  username: number
   email: number
   phone: number
   name: number
@@ -97,6 +100,7 @@ export type UserSumAggregateInputType = {
 
 export type UserMinAggregateInputType = {
   id?: true
+  username?: true
   email?: true
   phone?: true
   name?: true
@@ -114,6 +118,7 @@ export type UserMinAggregateInputType = {
 
 export type UserMaxAggregateInputType = {
   id?: true
+  username?: true
   email?: true
   phone?: true
   name?: true
@@ -131,6 +136,7 @@ export type UserMaxAggregateInputType = {
 
 export type UserCountAggregateInputType = {
   id?: true
+  username?: true
   email?: true
   phone?: true
   name?: true
@@ -235,6 +241,7 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type UserGroupByOutputType = {
   id: string
+  username: string | null
   email: string | null
   phone: string | null
   name: string
@@ -275,6 +282,7 @@ export type UserWhereInput = {
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.StringFilter<"User"> | string
+  username?: Prisma.StringNullableFilter<"User"> | string | null
   email?: Prisma.StringNullableFilter<"User"> | string | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   name?: Prisma.StringFilter<"User"> | string
@@ -381,6 +389,7 @@ export type UserWhereInput = {
 
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -487,6 +496,7 @@ export type UserOrderByWithRelationInput = {
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  username?: string
   email?: string
   phone?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -592,10 +602,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   prescriptionsCreated?: Prisma.PrescriptionListRelationFilter
   prescriptionsSigned?: Prisma.PrescriptionListRelationFilter
   prescriptionsVoided?: Prisma.PrescriptionListRelationFilter
-}, "id" | "email" | "phone">
+}, "id" | "username" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -621,6 +632,7 @@ export type UserScalarWhereWithAggregatesInput = {
   OR?: Prisma.UserScalarWhereWithAggregatesInput[]
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
+  username?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -638,6 +650,7 @@ export type UserScalarWhereWithAggregatesInput = {
 
 export type UserCreateInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -744,6 +757,7 @@ export type UserCreateInput = {
 
 export type UserUncheckedCreateInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -850,6 +864,7 @@ export type UserUncheckedCreateInput = {
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -956,6 +971,7 @@ export type UserUpdateInput = {
 
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1062,6 +1078,7 @@ export type UserUncheckedUpdateInput = {
 
 export type UserCreateManyInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -1079,6 +1096,7 @@ export type UserCreateManyInput = {
 
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1096,6 +1114,7 @@ export type UserUpdateManyMutationInput = {
 
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1113,6 +1132,7 @@ export type UserUncheckedUpdateManyInput = {
 
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -1134,6 +1154,7 @@ export type UserAvgOrderByAggregateInput = {
 
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -1151,6 +1172,7 @@ export type UserMaxOrderByAggregateInput = {
 
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -2576,6 +2598,7 @@ export type UserUpdateOneWithoutLiveChatMessagesNestedInput = {
 
 export type UserCreateWithoutRolesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -2681,6 +2704,7 @@ export type UserCreateWithoutRolesInput = {
 
 export type UserUncheckedCreateWithoutRolesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -2802,6 +2826,7 @@ export type UserUpdateToOneWithWhereWithoutRolesInput = {
 
 export type UserUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2907,6 +2932,7 @@ export type UserUpdateWithoutRolesInput = {
 
 export type UserUncheckedUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3012,6 +3038,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
 
 export type UserCreateWithoutSentAdminInvitationsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -3117,6 +3144,7 @@ export type UserCreateWithoutSentAdminInvitationsInput = {
 
 export type UserUncheckedCreateWithoutSentAdminInvitationsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -3238,6 +3266,7 @@ export type UserUpdateToOneWithWhereWithoutSentAdminInvitationsInput = {
 
 export type UserUpdateWithoutSentAdminInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3343,6 +3372,7 @@ export type UserUpdateWithoutSentAdminInvitationsInput = {
 
 export type UserUncheckedUpdateWithoutSentAdminInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3448,6 +3478,7 @@ export type UserUncheckedUpdateWithoutSentAdminInvitationsInput = {
 
 export type UserCreateWithoutSessionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -3553,6 +3584,7 @@ export type UserCreateWithoutSessionsInput = {
 
 export type UserUncheckedCreateWithoutSessionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -3674,6 +3706,7 @@ export type UserUpdateToOneWithWhereWithoutSessionsInput = {
 
 export type UserUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3779,6 +3812,7 @@ export type UserUpdateWithoutSessionsInput = {
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3884,6 +3918,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
 
 export type UserCreateWithoutVerificationChallengesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -3989,6 +4024,7 @@ export type UserCreateWithoutVerificationChallengesInput = {
 
 export type UserUncheckedCreateWithoutVerificationChallengesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -4110,6 +4146,7 @@ export type UserUpdateToOneWithWhereWithoutVerificationChallengesInput = {
 
 export type UserUpdateWithoutVerificationChallengesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4215,6 +4252,7 @@ export type UserUpdateWithoutVerificationChallengesInput = {
 
 export type UserUncheckedUpdateWithoutVerificationChallengesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4320,6 +4358,7 @@ export type UserUncheckedUpdateWithoutVerificationChallengesInput = {
 
 export type UserCreateWithoutBlockedIpsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -4425,6 +4464,7 @@ export type UserCreateWithoutBlockedIpsInput = {
 
 export type UserUncheckedCreateWithoutBlockedIpsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -4546,6 +4586,7 @@ export type UserUpdateToOneWithWhereWithoutBlockedIpsInput = {
 
 export type UserUpdateWithoutBlockedIpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4651,6 +4692,7 @@ export type UserUpdateWithoutBlockedIpsInput = {
 
 export type UserUncheckedUpdateWithoutBlockedIpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4756,6 +4798,7 @@ export type UserUncheckedUpdateWithoutBlockedIpsInput = {
 
 export type UserCreateWithoutWebsitePagesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -4861,6 +4904,7 @@ export type UserCreateWithoutWebsitePagesCreatedInput = {
 
 export type UserUncheckedCreateWithoutWebsitePagesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -4971,6 +5015,7 @@ export type UserCreateOrConnectWithoutWebsitePagesCreatedInput = {
 
 export type UserCreateWithoutWebsitePagesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -5076,6 +5121,7 @@ export type UserCreateWithoutWebsitePagesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutWebsitePagesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -5197,6 +5243,7 @@ export type UserUpdateToOneWithWhereWithoutWebsitePagesCreatedInput = {
 
 export type UserUpdateWithoutWebsitePagesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5302,6 +5349,7 @@ export type UserUpdateWithoutWebsitePagesCreatedInput = {
 
 export type UserUncheckedUpdateWithoutWebsitePagesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5418,6 +5466,7 @@ export type UserUpdateToOneWithWhereWithoutWebsitePagesUpdatedInput = {
 
 export type UserUpdateWithoutWebsitePagesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5523,6 +5572,7 @@ export type UserUpdateWithoutWebsitePagesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutWebsitePagesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5628,6 +5678,7 @@ export type UserUncheckedUpdateWithoutWebsitePagesUpdatedInput = {
 
 export type UserCreateWithoutWebsiteRevisionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -5733,6 +5784,7 @@ export type UserCreateWithoutWebsiteRevisionsInput = {
 
 export type UserUncheckedCreateWithoutWebsiteRevisionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -5854,6 +5906,7 @@ export type UserUpdateToOneWithWhereWithoutWebsiteRevisionsInput = {
 
 export type UserUpdateWithoutWebsiteRevisionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5959,6 +6012,7 @@ export type UserUpdateWithoutWebsiteRevisionsInput = {
 
 export type UserUncheckedUpdateWithoutWebsiteRevisionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6064,6 +6118,7 @@ export type UserUncheckedUpdateWithoutWebsiteRevisionsInput = {
 
 export type UserCreateWithoutWebsiteMediaCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6169,6 +6224,7 @@ export type UserCreateWithoutWebsiteMediaCreatedInput = {
 
 export type UserUncheckedCreateWithoutWebsiteMediaCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6290,6 +6346,7 @@ export type UserUpdateToOneWithWhereWithoutWebsiteMediaCreatedInput = {
 
 export type UserUpdateWithoutWebsiteMediaCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6395,6 +6452,7 @@ export type UserUpdateWithoutWebsiteMediaCreatedInput = {
 
 export type UserUncheckedUpdateWithoutWebsiteMediaCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6500,6 +6558,7 @@ export type UserUncheckedUpdateWithoutWebsiteMediaCreatedInput = {
 
 export type UserCreateWithoutBlogPostsAuthoredInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6605,6 +6664,7 @@ export type UserCreateWithoutBlogPostsAuthoredInput = {
 
 export type UserUncheckedCreateWithoutBlogPostsAuthoredInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6715,6 +6775,7 @@ export type UserCreateOrConnectWithoutBlogPostsAuthoredInput = {
 
 export type UserCreateWithoutBlogPostsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6820,6 +6881,7 @@ export type UserCreateWithoutBlogPostsCreatedInput = {
 
 export type UserUncheckedCreateWithoutBlogPostsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -6930,6 +6992,7 @@ export type UserCreateOrConnectWithoutBlogPostsCreatedInput = {
 
 export type UserCreateWithoutBlogPostsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -7035,6 +7098,7 @@ export type UserCreateWithoutBlogPostsUpdatedInput = {
 
 export type UserUncheckedCreateWithoutBlogPostsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -7156,6 +7220,7 @@ export type UserUpdateToOneWithWhereWithoutBlogPostsAuthoredInput = {
 
 export type UserUpdateWithoutBlogPostsAuthoredInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7261,6 +7326,7 @@ export type UserUpdateWithoutBlogPostsAuthoredInput = {
 
 export type UserUncheckedUpdateWithoutBlogPostsAuthoredInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7377,6 +7443,7 @@ export type UserUpdateToOneWithWhereWithoutBlogPostsCreatedInput = {
 
 export type UserUpdateWithoutBlogPostsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7482,6 +7549,7 @@ export type UserUpdateWithoutBlogPostsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutBlogPostsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7598,6 +7666,7 @@ export type UserUpdateToOneWithWhereWithoutBlogPostsUpdatedInput = {
 
 export type UserUpdateWithoutBlogPostsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7703,6 +7772,7 @@ export type UserUpdateWithoutBlogPostsUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutBlogPostsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7808,6 +7878,7 @@ export type UserUncheckedUpdateWithoutBlogPostsUpdatedInput = {
 
 export type UserCreateWithoutAuditEventsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -7913,6 +7984,7 @@ export type UserCreateWithoutAuditEventsInput = {
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -8034,6 +8106,7 @@ export type UserUpdateToOneWithWhereWithoutAuditEventsInput = {
 
 export type UserUpdateWithoutAuditEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8139,6 +8212,7 @@ export type UserUpdateWithoutAuditEventsInput = {
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8244,6 +8318,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
 
 export type UserCreateWithoutDoctorProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -8349,6 +8424,7 @@ export type UserCreateWithoutDoctorProfileInput = {
 
 export type UserUncheckedCreateWithoutDoctorProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -8470,6 +8546,7 @@ export type UserUpdateToOneWithWhereWithoutDoctorProfileInput = {
 
 export type UserUpdateWithoutDoctorProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8575,6 +8652,7 @@ export type UserUpdateWithoutDoctorProfileInput = {
 
 export type UserUncheckedUpdateWithoutDoctorProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8680,6 +8758,7 @@ export type UserUncheckedUpdateWithoutDoctorProfileInput = {
 
 export type UserCreateWithoutPatientProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -8785,6 +8864,7 @@ export type UserCreateWithoutPatientProfileInput = {
 
 export type UserUncheckedCreateWithoutPatientProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -8906,6 +8986,7 @@ export type UserUpdateToOneWithWhereWithoutPatientProfileInput = {
 
 export type UserUpdateWithoutPatientProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9011,6 +9092,7 @@ export type UserUpdateWithoutPatientProfileInput = {
 
 export type UserUncheckedUpdateWithoutPatientProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9116,6 +9198,7 @@ export type UserUncheckedUpdateWithoutPatientProfileInput = {
 
 export type UserCreateWithoutAppointmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9221,6 +9304,7 @@ export type UserCreateWithoutAppointmentsInput = {
 
 export type UserUncheckedCreateWithoutAppointmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9331,6 +9415,7 @@ export type UserCreateOrConnectWithoutAppointmentsInput = {
 
 export type UserCreateWithoutAppointmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9436,6 +9521,7 @@ export type UserCreateWithoutAppointmentsCreatedInput = {
 
 export type UserUncheckedCreateWithoutAppointmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9546,6 +9632,7 @@ export type UserCreateOrConnectWithoutAppointmentsCreatedInput = {
 
 export type UserCreateWithoutAppointmentsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9651,6 +9738,7 @@ export type UserCreateWithoutAppointmentsUpdatedInput = {
 
 export type UserUncheckedCreateWithoutAppointmentsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -9772,6 +9860,7 @@ export type UserUpdateToOneWithWhereWithoutAppointmentsInput = {
 
 export type UserUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9877,6 +9966,7 @@ export type UserUpdateWithoutAppointmentsInput = {
 
 export type UserUncheckedUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9993,6 +10083,7 @@ export type UserUpdateToOneWithWhereWithoutAppointmentsCreatedInput = {
 
 export type UserUpdateWithoutAppointmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10098,6 +10189,7 @@ export type UserUpdateWithoutAppointmentsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutAppointmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10214,6 +10306,7 @@ export type UserUpdateToOneWithWhereWithoutAppointmentsUpdatedInput = {
 
 export type UserUpdateWithoutAppointmentsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10319,6 +10412,7 @@ export type UserUpdateWithoutAppointmentsUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutAppointmentsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10424,6 +10518,7 @@ export type UserUncheckedUpdateWithoutAppointmentsUpdatedInput = {
 
 export type UserCreateWithoutClinicalProfilesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -10529,6 +10624,7 @@ export type UserCreateWithoutClinicalProfilesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutClinicalProfilesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -10650,6 +10746,7 @@ export type UserUpdateToOneWithWhereWithoutClinicalProfilesUpdatedInput = {
 
 export type UserUpdateWithoutClinicalProfilesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10755,6 +10852,7 @@ export type UserUpdateWithoutClinicalProfilesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutClinicalProfilesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10860,6 +10958,7 @@ export type UserUncheckedUpdateWithoutClinicalProfilesUpdatedInput = {
 
 export type UserCreateWithoutClinicalEncountersCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -10965,6 +11064,7 @@ export type UserCreateWithoutClinicalEncountersCreatedInput = {
 
 export type UserUncheckedCreateWithoutClinicalEncountersCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -11075,6 +11175,7 @@ export type UserCreateOrConnectWithoutClinicalEncountersCreatedInput = {
 
 export type UserCreateWithoutClinicalEncountersUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -11180,6 +11281,7 @@ export type UserCreateWithoutClinicalEncountersUpdatedInput = {
 
 export type UserUncheckedCreateWithoutClinicalEncountersUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -11301,6 +11403,7 @@ export type UserUpdateToOneWithWhereWithoutClinicalEncountersCreatedInput = {
 
 export type UserUpdateWithoutClinicalEncountersCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11406,6 +11509,7 @@ export type UserUpdateWithoutClinicalEncountersCreatedInput = {
 
 export type UserUncheckedUpdateWithoutClinicalEncountersCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11522,6 +11626,7 @@ export type UserUpdateToOneWithWhereWithoutClinicalEncountersUpdatedInput = {
 
 export type UserUpdateWithoutClinicalEncountersUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11627,6 +11732,7 @@ export type UserUpdateWithoutClinicalEncountersUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutClinicalEncountersUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11732,6 +11838,7 @@ export type UserUncheckedUpdateWithoutClinicalEncountersUpdatedInput = {
 
 export type UserCreateWithoutPatientVitalsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -11837,6 +11944,7 @@ export type UserCreateWithoutPatientVitalsRecordedInput = {
 
 export type UserUncheckedCreateWithoutPatientVitalsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -11958,6 +12066,7 @@ export type UserUpdateToOneWithWhereWithoutPatientVitalsRecordedInput = {
 
 export type UserUpdateWithoutPatientVitalsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12063,6 +12172,7 @@ export type UserUpdateWithoutPatientVitalsRecordedInput = {
 
 export type UserUncheckedUpdateWithoutPatientVitalsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12168,6 +12278,7 @@ export type UserUncheckedUpdateWithoutPatientVitalsRecordedInput = {
 
 export type UserCreateWithoutPrescriptionsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12273,6 +12384,7 @@ export type UserCreateWithoutPrescriptionsCreatedInput = {
 
 export type UserUncheckedCreateWithoutPrescriptionsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12383,6 +12495,7 @@ export type UserCreateOrConnectWithoutPrescriptionsCreatedInput = {
 
 export type UserCreateWithoutPrescriptionsSignedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12488,6 +12601,7 @@ export type UserCreateWithoutPrescriptionsSignedInput = {
 
 export type UserUncheckedCreateWithoutPrescriptionsSignedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12598,6 +12712,7 @@ export type UserCreateOrConnectWithoutPrescriptionsSignedInput = {
 
 export type UserCreateWithoutPrescriptionsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12703,6 +12818,7 @@ export type UserCreateWithoutPrescriptionsVoidedInput = {
 
 export type UserUncheckedCreateWithoutPrescriptionsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -12824,6 +12940,7 @@ export type UserUpdateToOneWithWhereWithoutPrescriptionsCreatedInput = {
 
 export type UserUpdateWithoutPrescriptionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12929,6 +13046,7 @@ export type UserUpdateWithoutPrescriptionsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutPrescriptionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13045,6 +13163,7 @@ export type UserUpdateToOneWithWhereWithoutPrescriptionsSignedInput = {
 
 export type UserUpdateWithoutPrescriptionsSignedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13150,6 +13269,7 @@ export type UserUpdateWithoutPrescriptionsSignedInput = {
 
 export type UserUncheckedUpdateWithoutPrescriptionsSignedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13266,6 +13386,7 @@ export type UserUpdateToOneWithWhereWithoutPrescriptionsVoidedInput = {
 
 export type UserUpdateWithoutPrescriptionsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13371,6 +13492,7 @@ export type UserUpdateWithoutPrescriptionsVoidedInput = {
 
 export type UserUncheckedUpdateWithoutPrescriptionsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13476,6 +13598,7 @@ export type UserUncheckedUpdateWithoutPrescriptionsVoidedInput = {
 
 export type UserCreateWithoutCommerceCartsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -13581,6 +13704,7 @@ export type UserCreateWithoutCommerceCartsInput = {
 
 export type UserUncheckedCreateWithoutCommerceCartsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -13702,6 +13826,7 @@ export type UserUpdateToOneWithWhereWithoutCommerceCartsInput = {
 
 export type UserUpdateWithoutCommerceCartsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13807,6 +13932,7 @@ export type UserUpdateWithoutCommerceCartsInput = {
 
 export type UserUncheckedUpdateWithoutCommerceCartsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13912,6 +14038,7 @@ export type UserUncheckedUpdateWithoutCommerceCartsInput = {
 
 export type UserCreateWithoutCommerceAddressesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14017,6 +14144,7 @@ export type UserCreateWithoutCommerceAddressesInput = {
 
 export type UserUncheckedCreateWithoutCommerceAddressesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14138,6 +14266,7 @@ export type UserUpdateToOneWithWhereWithoutCommerceAddressesInput = {
 
 export type UserUpdateWithoutCommerceAddressesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14243,6 +14372,7 @@ export type UserUpdateWithoutCommerceAddressesInput = {
 
 export type UserUncheckedUpdateWithoutCommerceAddressesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14348,6 +14478,7 @@ export type UserUncheckedUpdateWithoutCommerceAddressesInput = {
 
 export type UserCreateWithoutCouponRedemptionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14453,6 +14584,7 @@ export type UserCreateWithoutCouponRedemptionsInput = {
 
 export type UserUncheckedCreateWithoutCouponRedemptionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14574,6 +14706,7 @@ export type UserUpdateToOneWithWhereWithoutCouponRedemptionsInput = {
 
 export type UserUpdateWithoutCouponRedemptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14679,6 +14812,7 @@ export type UserUpdateWithoutCouponRedemptionsInput = {
 
 export type UserUncheckedUpdateWithoutCouponRedemptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14784,6 +14918,7 @@ export type UserUncheckedUpdateWithoutCouponRedemptionsInput = {
 
 export type UserCreateWithoutCommerceOrdersInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14889,6 +15024,7 @@ export type UserCreateWithoutCommerceOrdersInput = {
 
 export type UserUncheckedCreateWithoutCommerceOrdersInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -14999,6 +15135,7 @@ export type UserCreateOrConnectWithoutCommerceOrdersInput = {
 
 export type UserCreateWithoutCommerceOrdersUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -15104,6 +15241,7 @@ export type UserCreateWithoutCommerceOrdersUpdatedInput = {
 
 export type UserUncheckedCreateWithoutCommerceOrdersUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -15225,6 +15363,7 @@ export type UserUpdateToOneWithWhereWithoutCommerceOrdersInput = {
 
 export type UserUpdateWithoutCommerceOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15330,6 +15469,7 @@ export type UserUpdateWithoutCommerceOrdersInput = {
 
 export type UserUncheckedUpdateWithoutCommerceOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15446,6 +15586,7 @@ export type UserUpdateToOneWithWhereWithoutCommerceOrdersUpdatedInput = {
 
 export type UserUpdateWithoutCommerceOrdersUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15551,6 +15692,7 @@ export type UserUpdateWithoutCommerceOrdersUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutCommerceOrdersUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15656,6 +15798,7 @@ export type UserUncheckedUpdateWithoutCommerceOrdersUpdatedInput = {
 
 export type UserCreateWithoutStockMovementsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -15761,6 +15904,7 @@ export type UserCreateWithoutStockMovementsCreatedInput = {
 
 export type UserUncheckedCreateWithoutStockMovementsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -15882,6 +16026,7 @@ export type UserUpdateToOneWithWhereWithoutStockMovementsCreatedInput = {
 
 export type UserUpdateWithoutStockMovementsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15987,6 +16132,7 @@ export type UserUpdateWithoutStockMovementsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutStockMovementsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16092,6 +16238,7 @@ export type UserUncheckedUpdateWithoutStockMovementsCreatedInput = {
 
 export type UserCreateWithoutRefundRequestsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -16197,6 +16344,7 @@ export type UserCreateWithoutRefundRequestsInput = {
 
 export type UserUncheckedCreateWithoutRefundRequestsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -16307,6 +16455,7 @@ export type UserCreateOrConnectWithoutRefundRequestsInput = {
 
 export type UserCreateWithoutRefundsResolvedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -16412,6 +16561,7 @@ export type UserCreateWithoutRefundsResolvedInput = {
 
 export type UserUncheckedCreateWithoutRefundsResolvedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -16533,6 +16683,7 @@ export type UserUpdateToOneWithWhereWithoutRefundRequestsInput = {
 
 export type UserUpdateWithoutRefundRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16638,6 +16789,7 @@ export type UserUpdateWithoutRefundRequestsInput = {
 
 export type UserUncheckedUpdateWithoutRefundRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16754,6 +16906,7 @@ export type UserUpdateToOneWithWhereWithoutRefundsResolvedInput = {
 
 export type UserUpdateWithoutRefundsResolvedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16859,6 +17012,7 @@ export type UserUpdateWithoutRefundsResolvedInput = {
 
 export type UserUncheckedUpdateWithoutRefundsResolvedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16964,6 +17118,7 @@ export type UserUncheckedUpdateWithoutRefundsResolvedInput = {
 
 export type UserCreateWithoutProductReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -17069,6 +17224,7 @@ export type UserCreateWithoutProductReviewsInput = {
 
 export type UserUncheckedCreateWithoutProductReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -17190,6 +17346,7 @@ export type UserUpdateToOneWithWhereWithoutProductReviewsInput = {
 
 export type UserUpdateWithoutProductReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17295,6 +17452,7 @@ export type UserUpdateWithoutProductReviewsInput = {
 
 export type UserUncheckedUpdateWithoutProductReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17400,6 +17558,7 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
 
 export type UserCreateWithoutInstructorProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -17505,6 +17664,7 @@ export type UserCreateWithoutInstructorProfileInput = {
 
 export type UserUncheckedCreateWithoutInstructorProfileInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -17626,6 +17786,7 @@ export type UserUpdateToOneWithWhereWithoutInstructorProfileInput = {
 
 export type UserUpdateWithoutInstructorProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17731,6 +17892,7 @@ export type UserUpdateWithoutInstructorProfileInput = {
 
 export type UserUncheckedUpdateWithoutInstructorProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17836,6 +17998,7 @@ export type UserUncheckedUpdateWithoutInstructorProfileInput = {
 
 export type UserCreateWithoutLearningCoursesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -17941,6 +18104,7 @@ export type UserCreateWithoutLearningCoursesCreatedInput = {
 
 export type UserUncheckedCreateWithoutLearningCoursesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -18051,6 +18215,7 @@ export type UserCreateOrConnectWithoutLearningCoursesCreatedInput = {
 
 export type UserCreateWithoutLearningCoursesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -18156,6 +18321,7 @@ export type UserCreateWithoutLearningCoursesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutLearningCoursesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -18277,6 +18443,7 @@ export type UserUpdateToOneWithWhereWithoutLearningCoursesCreatedInput = {
 
 export type UserUpdateWithoutLearningCoursesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18382,6 +18549,7 @@ export type UserUpdateWithoutLearningCoursesCreatedInput = {
 
 export type UserUncheckedUpdateWithoutLearningCoursesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18498,6 +18666,7 @@ export type UserUpdateToOneWithWhereWithoutLearningCoursesUpdatedInput = {
 
 export type UserUpdateWithoutLearningCoursesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18603,6 +18772,7 @@ export type UserUpdateWithoutLearningCoursesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutLearningCoursesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18708,6 +18878,7 @@ export type UserUncheckedUpdateWithoutLearningCoursesUpdatedInput = {
 
 export type UserCreateWithoutCourseEnrollmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -18813,6 +18984,7 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
 
 export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -18923,6 +19095,7 @@ export type UserCreateOrConnectWithoutCourseEnrollmentsInput = {
 
 export type UserCreateWithoutEnrollmentsManagedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -19028,6 +19201,7 @@ export type UserCreateWithoutEnrollmentsManagedInput = {
 
 export type UserUncheckedCreateWithoutEnrollmentsManagedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -19138,6 +19312,7 @@ export type UserCreateOrConnectWithoutEnrollmentsManagedInput = {
 
 export type UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -19243,6 +19418,7 @@ export type UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
 
 export type UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -19364,6 +19540,7 @@ export type UserUpdateToOneWithWhereWithoutCourseEnrollmentsInput = {
 
 export type UserUpdateWithoutCourseEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19469,6 +19646,7 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
 
 export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19585,6 +19763,7 @@ export type UserUpdateToOneWithWhereWithoutEnrollmentsManagedInput = {
 
 export type UserUpdateWithoutEnrollmentsManagedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19690,6 +19869,7 @@ export type UserUpdateWithoutEnrollmentsManagedInput = {
 
 export type UserUncheckedUpdateWithoutEnrollmentsManagedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19806,6 +19986,7 @@ export type UserUpdateToOneWithWhereWithoutCourseEnrollmentsSuperAdminApprovedIn
 
 export type UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19911,6 +20092,7 @@ export type UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
 
 export type UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20016,6 +20198,7 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput =
 
 export type UserCreateWithoutPendingCourseEnrollmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -20121,6 +20304,7 @@ export type UserCreateWithoutPendingCourseEnrollmentsCreatedInput = {
 
 export type UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -20231,6 +20415,7 @@ export type UserCreateOrConnectWithoutPendingCourseEnrollmentsCreatedInput = {
 
 export type UserCreateWithoutPendingCourseEnrollmentsClaimedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -20336,6 +20521,7 @@ export type UserCreateWithoutPendingCourseEnrollmentsClaimedInput = {
 
 export type UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -20457,6 +20643,7 @@ export type UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsCreatedInput 
 
 export type UserUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20562,6 +20749,7 @@ export type UserUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20678,6 +20866,7 @@ export type UserUpdateToOneWithWhereWithoutPendingCourseEnrollmentsClaimedInput 
 
 export type UserUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20783,6 +20972,7 @@ export type UserUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
 
 export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20888,6 +21078,7 @@ export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
 
 export type UserCreateWithoutLessonProgressInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -20993,6 +21184,7 @@ export type UserCreateWithoutLessonProgressInput = {
 
 export type UserUncheckedCreateWithoutLessonProgressInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -21114,6 +21306,7 @@ export type UserUpdateToOneWithWhereWithoutLessonProgressInput = {
 
 export type UserUpdateWithoutLessonProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21219,6 +21412,7 @@ export type UserUpdateWithoutLessonProgressInput = {
 
 export type UserUncheckedUpdateWithoutLessonProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21324,6 +21518,7 @@ export type UserUncheckedUpdateWithoutLessonProgressInput = {
 
 export type UserCreateWithoutQuizAttemptsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -21429,6 +21624,7 @@ export type UserCreateWithoutQuizAttemptsInput = {
 
 export type UserUncheckedCreateWithoutQuizAttemptsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -21550,6 +21746,7 @@ export type UserUpdateToOneWithWhereWithoutQuizAttemptsInput = {
 
 export type UserUpdateWithoutQuizAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21655,6 +21852,7 @@ export type UserUpdateWithoutQuizAttemptsInput = {
 
 export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21760,6 +21958,7 @@ export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
 
 export type UserCreateWithoutAssignmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -21865,6 +22064,7 @@ export type UserCreateWithoutAssignmentsCreatedInput = {
 
 export type UserUncheckedCreateWithoutAssignmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -21975,6 +22175,7 @@ export type UserCreateOrConnectWithoutAssignmentsCreatedInput = {
 
 export type UserCreateWithoutAssignmentsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -22080,6 +22281,7 @@ export type UserCreateWithoutAssignmentsUpdatedInput = {
 
 export type UserUncheckedCreateWithoutAssignmentsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -22201,6 +22403,7 @@ export type UserUpdateToOneWithWhereWithoutAssignmentsCreatedInput = {
 
 export type UserUpdateWithoutAssignmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22306,6 +22509,7 @@ export type UserUpdateWithoutAssignmentsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutAssignmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22422,6 +22626,7 @@ export type UserUpdateToOneWithWhereWithoutAssignmentsUpdatedInput = {
 
 export type UserUpdateWithoutAssignmentsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22527,6 +22732,7 @@ export type UserUpdateWithoutAssignmentsUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutAssignmentsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22632,6 +22838,7 @@ export type UserUncheckedUpdateWithoutAssignmentsUpdatedInput = {
 
 export type UserCreateWithoutAssignmentSubmissionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -22737,6 +22944,7 @@ export type UserCreateWithoutAssignmentSubmissionsInput = {
 
 export type UserUncheckedCreateWithoutAssignmentSubmissionsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -22847,6 +23055,7 @@ export type UserCreateOrConnectWithoutAssignmentSubmissionsInput = {
 
 export type UserCreateWithoutAssignmentReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -22952,6 +23161,7 @@ export type UserCreateWithoutAssignmentReviewsInput = {
 
 export type UserUncheckedCreateWithoutAssignmentReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -23073,6 +23283,7 @@ export type UserUpdateToOneWithWhereWithoutAssignmentSubmissionsInput = {
 
 export type UserUpdateWithoutAssignmentSubmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23178,6 +23389,7 @@ export type UserUpdateWithoutAssignmentSubmissionsInput = {
 
 export type UserUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23294,6 +23506,7 @@ export type UserUpdateToOneWithWhereWithoutAssignmentReviewsInput = {
 
 export type UserUpdateWithoutAssignmentReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23399,6 +23612,7 @@ export type UserUpdateWithoutAssignmentReviewsInput = {
 
 export type UserUncheckedUpdateWithoutAssignmentReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23504,6 +23718,7 @@ export type UserUncheckedUpdateWithoutAssignmentReviewsInput = {
 
 export type UserCreateWithoutCourseCertificatesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -23609,6 +23824,7 @@ export type UserCreateWithoutCourseCertificatesInput = {
 
 export type UserUncheckedCreateWithoutCourseCertificatesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -23719,6 +23935,7 @@ export type UserCreateOrConnectWithoutCourseCertificatesInput = {
 
 export type UserCreateWithoutCertificatesIssuedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -23824,6 +24041,7 @@ export type UserCreateWithoutCertificatesIssuedInput = {
 
 export type UserUncheckedCreateWithoutCertificatesIssuedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -23945,6 +24163,7 @@ export type UserUpdateToOneWithWhereWithoutCourseCertificatesInput = {
 
 export type UserUpdateWithoutCourseCertificatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24050,6 +24269,7 @@ export type UserUpdateWithoutCourseCertificatesInput = {
 
 export type UserUncheckedUpdateWithoutCourseCertificatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24166,6 +24386,7 @@ export type UserUpdateToOneWithWhereWithoutCertificatesIssuedInput = {
 
 export type UserUpdateWithoutCertificatesIssuedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24271,6 +24492,7 @@ export type UserUpdateWithoutCertificatesIssuedInput = {
 
 export type UserUncheckedUpdateWithoutCertificatesIssuedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24376,6 +24598,7 @@ export type UserUncheckedUpdateWithoutCertificatesIssuedInput = {
 
 export type UserCreateWithoutCourseReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -24481,6 +24704,7 @@ export type UserCreateWithoutCourseReviewsInput = {
 
 export type UserUncheckedCreateWithoutCourseReviewsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -24591,6 +24815,7 @@ export type UserCreateOrConnectWithoutCourseReviewsInput = {
 
 export type UserCreateWithoutReviewsModeratedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -24696,6 +24921,7 @@ export type UserCreateWithoutReviewsModeratedInput = {
 
 export type UserUncheckedCreateWithoutReviewsModeratedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -24817,6 +25043,7 @@ export type UserUpdateToOneWithWhereWithoutCourseReviewsInput = {
 
 export type UserUpdateWithoutCourseReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24922,6 +25149,7 @@ export type UserUpdateWithoutCourseReviewsInput = {
 
 export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -25038,6 +25266,7 @@ export type UserUpdateToOneWithWhereWithoutReviewsModeratedInput = {
 
 export type UserUpdateWithoutReviewsModeratedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -25143,6 +25372,7 @@ export type UserUpdateWithoutReviewsModeratedInput = {
 
 export type UserUncheckedUpdateWithoutReviewsModeratedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -25248,6 +25478,7 @@ export type UserUncheckedUpdateWithoutReviewsModeratedInput = {
 
 export type UserCreateWithoutDashboardNotificationsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -25353,6 +25584,7 @@ export type UserCreateWithoutDashboardNotificationsInput = {
 
 export type UserUncheckedCreateWithoutDashboardNotificationsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -25474,6 +25706,7 @@ export type UserUpdateToOneWithWhereWithoutDashboardNotificationsInput = {
 
 export type UserUpdateWithoutDashboardNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -25579,6 +25812,7 @@ export type UserUpdateWithoutDashboardNotificationsInput = {
 
 export type UserUncheckedUpdateWithoutDashboardNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -25684,6 +25918,7 @@ export type UserUncheckedUpdateWithoutDashboardNotificationsInput = {
 
 export type UserCreateWithoutMessagingPreferenceInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -25789,6 +26024,7 @@ export type UserCreateWithoutMessagingPreferenceInput = {
 
 export type UserUncheckedCreateWithoutMessagingPreferenceInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -25910,6 +26146,7 @@ export type UserUpdateToOneWithWhereWithoutMessagingPreferenceInput = {
 
 export type UserUpdateWithoutMessagingPreferenceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26015,6 +26252,7 @@ export type UserUpdateWithoutMessagingPreferenceInput = {
 
 export type UserUncheckedUpdateWithoutMessagingPreferenceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26120,6 +26358,7 @@ export type UserUncheckedUpdateWithoutMessagingPreferenceInput = {
 
 export type UserCreateWithoutMessagingTemplatesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -26225,6 +26464,7 @@ export type UserCreateWithoutMessagingTemplatesCreatedInput = {
 
 export type UserUncheckedCreateWithoutMessagingTemplatesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -26335,6 +26575,7 @@ export type UserCreateOrConnectWithoutMessagingTemplatesCreatedInput = {
 
 export type UserCreateWithoutMessagingTemplatesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -26440,6 +26681,7 @@ export type UserCreateWithoutMessagingTemplatesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutMessagingTemplatesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -26561,6 +26803,7 @@ export type UserUpdateToOneWithWhereWithoutMessagingTemplatesCreatedInput = {
 
 export type UserUpdateWithoutMessagingTemplatesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26666,6 +26909,7 @@ export type UserUpdateWithoutMessagingTemplatesCreatedInput = {
 
 export type UserUncheckedUpdateWithoutMessagingTemplatesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26782,6 +27026,7 @@ export type UserUpdateToOneWithWhereWithoutMessagingTemplatesUpdatedInput = {
 
 export type UserUpdateWithoutMessagingTemplatesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26887,6 +27132,7 @@ export type UserUpdateWithoutMessagingTemplatesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutMessagingTemplatesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -26992,6 +27238,7 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesUpdatedInput = {
 
 export type UserCreateWithoutMessagingCampaignsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -27097,6 +27344,7 @@ export type UserCreateWithoutMessagingCampaignsCreatedInput = {
 
 export type UserUncheckedCreateWithoutMessagingCampaignsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -27218,6 +27466,7 @@ export type UserUpdateToOneWithWhereWithoutMessagingCampaignsCreatedInput = {
 
 export type UserUpdateWithoutMessagingCampaignsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -27323,6 +27572,7 @@ export type UserUpdateWithoutMessagingCampaignsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutMessagingCampaignsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -27428,6 +27678,7 @@ export type UserUncheckedUpdateWithoutMessagingCampaignsCreatedInput = {
 
 export type UserCreateWithoutMessagingDeliveriesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -27533,6 +27784,7 @@ export type UserCreateWithoutMessagingDeliveriesInput = {
 
 export type UserUncheckedCreateWithoutMessagingDeliveriesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -27654,6 +27906,7 @@ export type UserUpdateToOneWithWhereWithoutMessagingDeliveriesInput = {
 
 export type UserUpdateWithoutMessagingDeliveriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -27759,6 +28012,7 @@ export type UserUpdateWithoutMessagingDeliveriesInput = {
 
 export type UserUncheckedUpdateWithoutMessagingDeliveriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -27864,6 +28118,7 @@ export type UserUncheckedUpdateWithoutMessagingDeliveriesInput = {
 
 export type UserCreateWithoutWellnessProgramsCoachedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -27969,6 +28224,7 @@ export type UserCreateWithoutWellnessProgramsCoachedInput = {
 
 export type UserUncheckedCreateWithoutWellnessProgramsCoachedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -28079,6 +28335,7 @@ export type UserCreateOrConnectWithoutWellnessProgramsCoachedInput = {
 
 export type UserCreateWithoutWellnessProgramsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -28184,6 +28441,7 @@ export type UserCreateWithoutWellnessProgramsCreatedInput = {
 
 export type UserUncheckedCreateWithoutWellnessProgramsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -28294,6 +28552,7 @@ export type UserCreateOrConnectWithoutWellnessProgramsCreatedInput = {
 
 export type UserCreateWithoutWellnessProgramsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -28399,6 +28658,7 @@ export type UserCreateWithoutWellnessProgramsUpdatedInput = {
 
 export type UserUncheckedCreateWithoutWellnessProgramsUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -28520,6 +28780,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessProgramsCoachedInput = {
 
 export type UserUpdateWithoutWellnessProgramsCoachedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -28625,6 +28886,7 @@ export type UserUpdateWithoutWellnessProgramsCoachedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessProgramsCoachedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -28741,6 +29003,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessProgramsCreatedInput = {
 
 export type UserUpdateWithoutWellnessProgramsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -28846,6 +29109,7 @@ export type UserUpdateWithoutWellnessProgramsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessProgramsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -28962,6 +29226,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessProgramsUpdatedInput = {
 
 export type UserUpdateWithoutWellnessProgramsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -29067,6 +29332,7 @@ export type UserUpdateWithoutWellnessProgramsUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessProgramsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -29172,6 +29438,7 @@ export type UserUncheckedUpdateWithoutWellnessProgramsUpdatedInput = {
 
 export type UserCreateWithoutWellnessMilestonesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -29277,6 +29544,7 @@ export type UserCreateWithoutWellnessMilestonesCreatedInput = {
 
 export type UserUncheckedCreateWithoutWellnessMilestonesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -29398,6 +29666,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessMilestonesCreatedInput = {
 
 export type UserUpdateWithoutWellnessMilestonesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -29503,6 +29772,7 @@ export type UserUpdateWithoutWellnessMilestonesCreatedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -29608,6 +29878,7 @@ export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
 
 export type UserCreateWithoutWellnessEnrollmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -29713,6 +29984,7 @@ export type UserCreateWithoutWellnessEnrollmentsInput = {
 
 export type UserUncheckedCreateWithoutWellnessEnrollmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -29823,6 +30095,7 @@ export type UserCreateOrConnectWithoutWellnessEnrollmentsInput = {
 
 export type UserCreateWithoutWellnessAssignmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -29928,6 +30201,7 @@ export type UserCreateWithoutWellnessAssignmentsInput = {
 
 export type UserUncheckedCreateWithoutWellnessAssignmentsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -30049,6 +30323,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessEnrollmentsInput = {
 
 export type UserUpdateWithoutWellnessEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30154,6 +30429,7 @@ export type UserUpdateWithoutWellnessEnrollmentsInput = {
 
 export type UserUncheckedUpdateWithoutWellnessEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30270,6 +30546,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessAssignmentsInput = {
 
 export type UserUpdateWithoutWellnessAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30375,6 +30652,7 @@ export type UserUpdateWithoutWellnessAssignmentsInput = {
 
 export type UserUncheckedUpdateWithoutWellnessAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30480,6 +30758,7 @@ export type UserUncheckedUpdateWithoutWellnessAssignmentsInput = {
 
 export type UserCreateWithoutWellnessCheckInsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -30585,6 +30864,7 @@ export type UserCreateWithoutWellnessCheckInsRecordedInput = {
 
 export type UserUncheckedCreateWithoutWellnessCheckInsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -30706,6 +30986,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessCheckInsRecordedInput = {
 
 export type UserUpdateWithoutWellnessCheckInsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30811,6 +31092,7 @@ export type UserUpdateWithoutWellnessCheckInsRecordedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -30916,6 +31198,7 @@ export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
 
 export type UserCreateWithoutSupportTicketsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31021,6 +31304,7 @@ export type UserCreateWithoutSupportTicketsInput = {
 
 export type UserUncheckedCreateWithoutSupportTicketsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31142,6 +31426,7 @@ export type UserUpdateToOneWithWhereWithoutSupportTicketsInput = {
 
 export type UserUpdateWithoutSupportTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31247,6 +31532,7 @@ export type UserUpdateWithoutSupportTicketsInput = {
 
 export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31352,6 +31638,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
 
 export type UserCreateWithoutSupportMessagesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31457,6 +31744,7 @@ export type UserCreateWithoutSupportMessagesInput = {
 
 export type UserUncheckedCreateWithoutSupportMessagesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31578,6 +31866,7 @@ export type UserUpdateToOneWithWhereWithoutSupportMessagesInput = {
 
 export type UserUpdateWithoutSupportMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31683,6 +31972,7 @@ export type UserUpdateWithoutSupportMessagesInput = {
 
 export type UserUncheckedUpdateWithoutSupportMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31788,6 +32078,7 @@ export type UserUncheckedUpdateWithoutSupportMessagesInput = {
 
 export type UserCreateWithoutSavedItemsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31893,6 +32184,7 @@ export type UserCreateWithoutSavedItemsInput = {
 
 export type UserUncheckedCreateWithoutSavedItemsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32014,6 +32306,7 @@ export type UserUpdateToOneWithWhereWithoutSavedItemsInput = {
 
 export type UserUpdateWithoutSavedItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -32119,6 +32412,7 @@ export type UserUpdateWithoutSavedItemsInput = {
 
 export type UserUncheckedUpdateWithoutSavedItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -32224,6 +32518,7 @@ export type UserUncheckedUpdateWithoutSavedItemsInput = {
 
 export type UserCreateWithoutPaymentAccountsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32329,6 +32624,7 @@ export type UserCreateWithoutPaymentAccountsInput = {
 
 export type UserUncheckedCreateWithoutPaymentAccountsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32450,6 +32746,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentAccountsInput = {
 
 export type UserUpdateWithoutPaymentAccountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -32555,6 +32852,7 @@ export type UserUpdateWithoutPaymentAccountsInput = {
 
 export type UserUncheckedUpdateWithoutPaymentAccountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -32660,6 +32958,7 @@ export type UserUncheckedUpdateWithoutPaymentAccountsInput = {
 
 export type UserCreateWithoutPaymentTransactionsSubmittedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32765,6 +33064,7 @@ export type UserCreateWithoutPaymentTransactionsSubmittedInput = {
 
 export type UserUncheckedCreateWithoutPaymentTransactionsSubmittedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32875,6 +33175,7 @@ export type UserCreateOrConnectWithoutPaymentTransactionsSubmittedInput = {
 
 export type UserCreateWithoutPaymentTransactionsVerifiedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -32980,6 +33281,7 @@ export type UserCreateWithoutPaymentTransactionsVerifiedInput = {
 
 export type UserUncheckedCreateWithoutPaymentTransactionsVerifiedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33090,6 +33392,7 @@ export type UserCreateOrConnectWithoutPaymentTransactionsVerifiedInput = {
 
 export type UserCreateWithoutPaymentTransactionsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33195,6 +33498,7 @@ export type UserCreateWithoutPaymentTransactionsVoidedInput = {
 
 export type UserUncheckedCreateWithoutPaymentTransactionsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33316,6 +33620,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentTransactionsSubmittedInput = {
 
 export type UserUpdateWithoutPaymentTransactionsSubmittedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33421,6 +33726,7 @@ export type UserUpdateWithoutPaymentTransactionsSubmittedInput = {
 
 export type UserUncheckedUpdateWithoutPaymentTransactionsSubmittedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33537,6 +33843,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentTransactionsVerifiedInput = {
 
 export type UserUpdateWithoutPaymentTransactionsVerifiedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33642,6 +33949,7 @@ export type UserUpdateWithoutPaymentTransactionsVerifiedInput = {
 
 export type UserUncheckedUpdateWithoutPaymentTransactionsVerifiedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33758,6 +34066,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentTransactionsVoidedInput = {
 
 export type UserUpdateWithoutPaymentTransactionsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33863,6 +34172,7 @@ export type UserUpdateWithoutPaymentTransactionsVoidedInput = {
 
 export type UserUncheckedUpdateWithoutPaymentTransactionsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33968,6 +34278,7 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVoidedInput = {
 
 export type UserCreateWithoutPaymentGatewayAttemptsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -34073,6 +34384,7 @@ export type UserCreateWithoutPaymentGatewayAttemptsInput = {
 
 export type UserUncheckedCreateWithoutPaymentGatewayAttemptsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -34194,6 +34506,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentGatewayAttemptsInput = {
 
 export type UserUpdateWithoutPaymentGatewayAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -34299,6 +34612,7 @@ export type UserUpdateWithoutPaymentGatewayAttemptsInput = {
 
 export type UserUncheckedUpdateWithoutPaymentGatewayAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -34404,6 +34718,7 @@ export type UserUncheckedUpdateWithoutPaymentGatewayAttemptsInput = {
 
 export type UserCreateWithoutDoctorFeeRulesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -34509,6 +34824,7 @@ export type UserCreateWithoutDoctorFeeRulesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutDoctorFeeRulesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -34630,6 +34946,7 @@ export type UserUpdateToOneWithWhereWithoutDoctorFeeRulesUpdatedInput = {
 
 export type UserUpdateWithoutDoctorFeeRulesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -34735,6 +35052,7 @@ export type UserUpdateWithoutDoctorFeeRulesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutDoctorFeeRulesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -34840,6 +35158,7 @@ export type UserUncheckedUpdateWithoutDoctorFeeRulesUpdatedInput = {
 
 export type UserCreateWithoutPaymentAdjustmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -34945,6 +35264,7 @@ export type UserCreateWithoutPaymentAdjustmentsCreatedInput = {
 
 export type UserUncheckedCreateWithoutPaymentAdjustmentsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -35055,6 +35375,7 @@ export type UserCreateOrConnectWithoutPaymentAdjustmentsCreatedInput = {
 
 export type UserCreateWithoutPaymentAdjustmentsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -35160,6 +35481,7 @@ export type UserCreateWithoutPaymentAdjustmentsVoidedInput = {
 
 export type UserUncheckedCreateWithoutPaymentAdjustmentsVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -35281,6 +35603,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentAdjustmentsCreatedInput = {
 
 export type UserUpdateWithoutPaymentAdjustmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -35386,6 +35709,7 @@ export type UserUpdateWithoutPaymentAdjustmentsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutPaymentAdjustmentsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -35502,6 +35826,7 @@ export type UserUpdateToOneWithWhereWithoutPaymentAdjustmentsVoidedInput = {
 
 export type UserUpdateWithoutPaymentAdjustmentsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -35607,6 +35932,7 @@ export type UserUpdateWithoutPaymentAdjustmentsVoidedInput = {
 
 export type UserUncheckedUpdateWithoutPaymentAdjustmentsVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -35712,6 +36038,7 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsVoidedInput = {
 
 export type UserCreateWithoutCommissionRulesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -35817,6 +36144,7 @@ export type UserCreateWithoutCommissionRulesUpdatedInput = {
 
 export type UserUncheckedCreateWithoutCommissionRulesUpdatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -35938,6 +36266,7 @@ export type UserUpdateToOneWithWhereWithoutCommissionRulesUpdatedInput = {
 
 export type UserUpdateWithoutCommissionRulesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -36043,6 +36372,7 @@ export type UserUpdateWithoutCommissionRulesUpdatedInput = {
 
 export type UserUncheckedUpdateWithoutCommissionRulesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -36148,6 +36478,7 @@ export type UserUncheckedUpdateWithoutCommissionRulesUpdatedInput = {
 
 export type UserCreateWithoutDoctorPayoutsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -36253,6 +36584,7 @@ export type UserCreateWithoutDoctorPayoutsCreatedInput = {
 
 export type UserUncheckedCreateWithoutDoctorPayoutsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -36363,6 +36695,7 @@ export type UserCreateOrConnectWithoutDoctorPayoutsCreatedInput = {
 
 export type UserCreateWithoutDoctorPayoutsProcessedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -36468,6 +36801,7 @@ export type UserCreateWithoutDoctorPayoutsProcessedInput = {
 
 export type UserUncheckedCreateWithoutDoctorPayoutsProcessedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -36589,6 +36923,7 @@ export type UserUpdateToOneWithWhereWithoutDoctorPayoutsCreatedInput = {
 
 export type UserUpdateWithoutDoctorPayoutsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -36694,6 +37029,7 @@ export type UserUpdateWithoutDoctorPayoutsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutDoctorPayoutsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -36810,6 +37146,7 @@ export type UserUpdateToOneWithWhereWithoutDoctorPayoutsProcessedInput = {
 
 export type UserUpdateWithoutDoctorPayoutsProcessedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -36915,6 +37252,7 @@ export type UserUpdateWithoutDoctorPayoutsProcessedInput = {
 
 export type UserUncheckedUpdateWithoutDoctorPayoutsProcessedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -37020,6 +37358,7 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsProcessedInput = {
 
 export type UserCreateWithoutFinanceRefundsRequestedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37125,6 +37464,7 @@ export type UserCreateWithoutFinanceRefundsRequestedInput = {
 
 export type UserUncheckedCreateWithoutFinanceRefundsRequestedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37235,6 +37575,7 @@ export type UserCreateOrConnectWithoutFinanceRefundsRequestedInput = {
 
 export type UserCreateWithoutFinanceRefundsReviewedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37340,6 +37681,7 @@ export type UserCreateWithoutFinanceRefundsReviewedInput = {
 
 export type UserUncheckedCreateWithoutFinanceRefundsReviewedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37450,6 +37792,7 @@ export type UserCreateOrConnectWithoutFinanceRefundsReviewedInput = {
 
 export type UserCreateWithoutFinanceRefundsRefundedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37555,6 +37898,7 @@ export type UserCreateWithoutFinanceRefundsRefundedInput = {
 
 export type UserUncheckedCreateWithoutFinanceRefundsRefundedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -37676,6 +38020,7 @@ export type UserUpdateToOneWithWhereWithoutFinanceRefundsRequestedInput = {
 
 export type UserUpdateWithoutFinanceRefundsRequestedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -37781,6 +38126,7 @@ export type UserUpdateWithoutFinanceRefundsRequestedInput = {
 
 export type UserUncheckedUpdateWithoutFinanceRefundsRequestedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -37897,6 +38243,7 @@ export type UserUpdateToOneWithWhereWithoutFinanceRefundsReviewedInput = {
 
 export type UserUpdateWithoutFinanceRefundsReviewedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38002,6 +38349,7 @@ export type UserUpdateWithoutFinanceRefundsReviewedInput = {
 
 export type UserUncheckedUpdateWithoutFinanceRefundsReviewedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38118,6 +38466,7 @@ export type UserUpdateToOneWithWhereWithoutFinanceRefundsRefundedInput = {
 
 export type UserUpdateWithoutFinanceRefundsRefundedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38223,6 +38572,7 @@ export type UserUpdateWithoutFinanceRefundsRefundedInput = {
 
 export type UserUncheckedUpdateWithoutFinanceRefundsRefundedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38328,6 +38678,7 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRefundedInput = {
 
 export type UserCreateWithoutClinicExpensesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -38433,6 +38784,7 @@ export type UserCreateWithoutClinicExpensesCreatedInput = {
 
 export type UserUncheckedCreateWithoutClinicExpensesCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -38543,6 +38895,7 @@ export type UserCreateOrConnectWithoutClinicExpensesCreatedInput = {
 
 export type UserCreateWithoutClinicExpensesVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -38648,6 +39001,7 @@ export type UserCreateWithoutClinicExpensesVoidedInput = {
 
 export type UserUncheckedCreateWithoutClinicExpensesVoidedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -38769,6 +39123,7 @@ export type UserUpdateToOneWithWhereWithoutClinicExpensesCreatedInput = {
 
 export type UserUpdateWithoutClinicExpensesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38874,6 +39229,7 @@ export type UserUpdateWithoutClinicExpensesCreatedInput = {
 
 export type UserUncheckedUpdateWithoutClinicExpensesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -38990,6 +39346,7 @@ export type UserUpdateToOneWithWhereWithoutClinicExpensesVoidedInput = {
 
 export type UserUpdateWithoutClinicExpensesVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -39095,6 +39452,7 @@ export type UserUpdateWithoutClinicExpensesVoidedInput = {
 
 export type UserUncheckedUpdateWithoutClinicExpensesVoidedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -39200,6 +39558,7 @@ export type UserUncheckedUpdateWithoutClinicExpensesVoidedInput = {
 
 export type UserCreateWithoutCashRegistersAsCashierInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -39305,6 +39664,7 @@ export type UserCreateWithoutCashRegistersAsCashierInput = {
 
 export type UserUncheckedCreateWithoutCashRegistersAsCashierInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -39415,6 +39775,7 @@ export type UserCreateOrConnectWithoutCashRegistersAsCashierInput = {
 
 export type UserCreateWithoutCashRegistersVerifiedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -39520,6 +39881,7 @@ export type UserCreateWithoutCashRegistersVerifiedInput = {
 
 export type UserUncheckedCreateWithoutCashRegistersVerifiedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -39641,6 +40003,7 @@ export type UserUpdateToOneWithWhereWithoutCashRegistersAsCashierInput = {
 
 export type UserUpdateWithoutCashRegistersAsCashierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -39746,6 +40109,7 @@ export type UserUpdateWithoutCashRegistersAsCashierInput = {
 
 export type UserUncheckedUpdateWithoutCashRegistersAsCashierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -39862,6 +40226,7 @@ export type UserUpdateToOneWithWhereWithoutCashRegistersVerifiedInput = {
 
 export type UserUpdateWithoutCashRegistersVerifiedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -39967,6 +40332,7 @@ export type UserUpdateWithoutCashRegistersVerifiedInput = {
 
 export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -40072,6 +40438,7 @@ export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
 
 export type UserCreateWithoutLiveChatThreadsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -40177,6 +40544,7 @@ export type UserCreateWithoutLiveChatThreadsInput = {
 
 export type UserUncheckedCreateWithoutLiveChatThreadsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -40287,6 +40655,7 @@ export type UserCreateOrConnectWithoutLiveChatThreadsInput = {
 
 export type UserCreateWithoutAssignedLiveChatsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -40392,6 +40761,7 @@ export type UserCreateWithoutAssignedLiveChatsInput = {
 
 export type UserUncheckedCreateWithoutAssignedLiveChatsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -40513,6 +40883,7 @@ export type UserUpdateToOneWithWhereWithoutLiveChatThreadsInput = {
 
 export type UserUpdateWithoutLiveChatThreadsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -40618,6 +40989,7 @@ export type UserUpdateWithoutLiveChatThreadsInput = {
 
 export type UserUncheckedUpdateWithoutLiveChatThreadsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -40734,6 +41106,7 @@ export type UserUpdateToOneWithWhereWithoutAssignedLiveChatsInput = {
 
 export type UserUpdateWithoutAssignedLiveChatsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -40839,6 +41212,7 @@ export type UserUpdateWithoutAssignedLiveChatsInput = {
 
 export type UserUncheckedUpdateWithoutAssignedLiveChatsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -40944,6 +41318,7 @@ export type UserUncheckedUpdateWithoutAssignedLiveChatsInput = {
 
 export type UserCreateWithoutLiveChatMessagesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -41049,6 +41424,7 @@ export type UserCreateWithoutLiveChatMessagesInput = {
 
 export type UserUncheckedCreateWithoutLiveChatMessagesInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -41170,6 +41546,7 @@ export type UserUpdateToOneWithWhereWithoutLiveChatMessagesInput = {
 
 export type UserUpdateWithoutLiveChatMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -41275,6 +41652,7 @@ export type UserUpdateWithoutLiveChatMessagesInput = {
 
 export type UserUncheckedUpdateWithoutLiveChatMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -42167,6 +42545,7 @@ export type UserCountOutputTypeCountPrescriptionsVoidedArgs<ExtArgs extends runt
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  username?: boolean
   email?: boolean
   phone?: boolean
   name?: boolean
@@ -42274,6 +42653,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  username?: boolean
   email?: boolean
   phone?: boolean
   name?: boolean
@@ -42291,6 +42671,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  username?: boolean
   email?: boolean
   phone?: boolean
   name?: boolean
@@ -42308,6 +42689,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type UserSelectScalar = {
   id?: boolean
+  username?: boolean
   email?: boolean
   phone?: boolean
   name?: boolean
@@ -42323,7 +42705,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "phone" | "name" | "passwordHash" | "status" | "isSuperAdmin" | "emailVerifiedAt" | "phoneVerifiedAt" | "passwordChangedAt" | "lastLoginAt" | "sessionVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "phone" | "name" | "passwordHash" | "status" | "isSuperAdmin" | "emailVerifiedAt" | "phoneVerifiedAt" | "passwordChangedAt" | "lastLoginAt" | "sessionVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -42514,6 +42896,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    username: string | null
     email: string | null
     phone: string | null
     name: string
@@ -43040,6 +43423,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
+  readonly username: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly name: Prisma.FieldRef<"User", 'String'>

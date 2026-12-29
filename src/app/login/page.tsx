@@ -5,10 +5,9 @@ import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
-import { authConfig } from "@/lib/auth/config";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
 import { adminAppOrigin } from "@/lib/auth/hosts";
-import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { safeMemberReturnTo } from "@/lib/auth/request";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
@@ -31,7 +30,7 @@ export default async function LoginPage({
         : "You have been signed out."
       : params.success;
 
-  if (session && (!authConfig.requireVerifiedContact || hasVerifiedContact(session.user))) {
+  if (session) {
     redirect(session.user.isSuperAdmin ? "/super-admin" : isAdminUser(session.user) ? "/admin" : returnTo);
   }
 
@@ -59,7 +58,7 @@ export default async function LoginPage({
             className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20"
             maxLength={254}
             name="identifier"
-            placeholder="name@example.com or 01XXXXXXXXX"
+            placeholder="name@example.com or username"
             required
           />
         </label>

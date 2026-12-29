@@ -6,11 +6,11 @@ import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
-import { appOrigin, authConfig } from "@/lib/auth/config";
+import { appOrigin } from "@/lib/auth/config";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
 import { ADMIN_SURFACE_HEADER, isAdminSubdomainHost } from "@/lib/auth/hosts";
 import { safeAdminReturnTo } from "@/lib/auth/request";
-import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 
@@ -50,9 +50,6 @@ export default async function AdminLoginPage({
           : "/dashboard?error=admin-access-required",
       );
     }
-    if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
-      redirect(`/verify?returnTo=${encodeURIComponent(returnTo)}`);
-    }
     redirect(returnTo);
   }
 
@@ -84,7 +81,7 @@ export default async function AdminLoginPage({
         <input name="returnTo" type="hidden" value={returnTo} />
         <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
           <span>{uiText(locale, "auth.emailOrPhone")}</span>
-          <input autoComplete="username" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" maxLength={254} name="identifier" placeholder="admin@example.com or 01XXXXXXXXX" required />
+          <input autoComplete="username" className="h-10 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground/85 focus:border-ring focus:ring-2 focus:ring-ring/20" maxLength={254} name="identifier" placeholder="admin@example.com or username" required />
         </label>
         <PasswordInput autoComplete="current-password" label={uiText(locale, "auth.password")} name="password" placeholder={uiText(locale, "auth.enterPassword")} />
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

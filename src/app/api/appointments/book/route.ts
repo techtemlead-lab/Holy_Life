@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { clientIp, assertSameOrigin, readForm, userAgent } from "@/lib/auth/request";
-import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/session";
 import { appointmentRedirect } from "@/lib/appointments/api";
 import { AppointmentBookingError, createAppointment } from "@/lib/appointments/service";
 import { formatDisplayTime } from "@/lib/appointments/time";
@@ -32,9 +32,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       loginUrl.searchParams.set("returnTo", "/appointment");
       loginUrl.searchParams.set("error", "Sign in before booking an appointment.");
       return NextResponse.redirect(loginUrl, 303);
-    }
-    if (!hasVerifiedContact(session.user)) {
-      return appointmentRedirect(request, "/verify", "error", "Verify your email or phone before booking.");
     }
 
     const form = await readForm(request);

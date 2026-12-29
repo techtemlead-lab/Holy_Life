@@ -28,7 +28,7 @@ $content = $content.Replace("replace-with-random-owner-password", (New-HolyLifeP
 $content = $content.Replace("replace-with-random-member-password", (New-HolyLifePassword))
 
 $required = [ordered]@{
-    AUTH_REQUIRE_VERIFIED_CONTACT = "true"
+    AUTH_REQUIRE_VERIFIED_CONTACT = "false"
     TRUST_PROXY = "false"
     AUTH_DELIVERY_MODE = "log"
     SESSION_DAYS = "14"

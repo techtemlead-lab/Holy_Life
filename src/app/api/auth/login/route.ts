@@ -2,13 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { appOrigin, authConfig } from "@/lib/auth/config";
 import { hashSensitiveValue, verifyPassword } from "@/lib/auth/crypto";
-import { normalizeIdentifier } from "@/lib/auth/normalize";
+import { buildUserIdentifierWhere, normalizeIdentifier, normalizeUsername } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, safeMemberReturnTo, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
 import { blockIpAddress, getActiveIpBlock, IP_RATE_LIMITS } from "@/lib/auth/ip-guard";
 import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
-import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 import { db, withDbRetry } from "@/lib/db";
 
 const DUMMY_PASSWORD_HASH = "scrypt$32768$8$1$QNj8VGIqGMiHL_lR0fcfLw$gA-AoPtgVGRvQIHwygwwoVxicey2dQDzAy60QDBOF0d4pqUMmWtNzqT_QSrkSoEMd9IkZ68hWm0mJ6JTfjckcQ";
@@ -27,16 +26,34 @@ function adminLoginUrl(): URL {
   return url;
 }
 
+async function findLoginUser(rawIdentifier: string) {
+  const direct = await db.user.findFirst({
+    where: buildUserIdentifierWhere(rawIdentifier),
+    include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
+  });
+  if (direct || rawIdentifier.includes("@")) return direct;
+
+  const prefix = normalizeUsername(rawIdentifier);
+  if (!prefix) return null;
+  const emailPrefixMatches = await db.user.findMany({
+    where: { email: { startsWith: `${prefix}@` } },
+    take: 2,
+    include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
+  });
+  return emailPrefixMatches.length === 1 ? emailPrefixMatches[0]! : null;
+}
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
   let identifier = "";
   let returnTo = "/dashboard";
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
-    identifier = normalizeIdentifier(String(form.get("identifier") ?? ""));
+    const rawIdentifier = String(form.get("identifier") ?? "").trim();
+    identifier = normalizeIdentifier(rawIdentifier);
     const password = String(form.get("password") ?? "");
     returnTo = safeMemberReturnTo(form.get("returnTo"));
-    if (!identifier || !password) return NextResponse.redirect(loginUrl("Enter your email or phone and password.", returnTo), 303);
+    if (!identifier || !password) return NextResponse.redirect(loginUrl("Enter your email or username and password.", returnTo), 303);
 
     const ip = clientIp(request);
     const throttleKey = `login:${identifier}:${ip ?? "unknown"}`;
@@ -48,10 +65,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ipThrottleKey
           ? getLoginThrottle(ipThrottleKey)
           : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
-        db.user.findFirst({
-          where: identifier.includes("@") ? { email: identifier } : { phone: identifier },
-          include: { roles: { where: { role: { status: "ACTIVE" } }, include: { role: true } } },
-        }),
+        findLoginUser(rawIdentifier),
       ]),
     );
     if (activeBlock.blocked) {
@@ -107,7 +121,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           userAgent: agent,
         });
       }
-      return NextResponse.redirect(loginUrl("Email/phone or password is incorrect.", returnTo), 303);
+      return NextResponse.redirect(loginUrl("Email/username or password is incorrect.", returnTo), 303);
     }
 
     if (user.status !== "ACTIVE") {
@@ -134,23 +148,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       userAgent: agent,
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
-    const verified = Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);
-    const [, , , , otpActive] = await Promise.all([
+    const now = new Date();
+    await Promise.all([
       clearLoginThrottle(throttleKey),
-      db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
+      db.user.update({
+        where: { id: user.id },
+        data: {
+          lastLoginAt: now,
+          ...(user.email && !user.emailVerifiedAt ? { emailVerifiedAt: now } : {}),
+          ...(user.phone && !user.phoneVerifiedAt ? { phoneVerifiedAt: now } : {}),
+        },
+      }),
       user.email
         ? claimPendingCourseEnrollmentsForUser({ userId: user.id, email: user.email }).catch((err) => {
             console.error("Claim pending enrollments on login failed", err);
           })
         : Promise.resolve(undefined),
       writeAuditLog({ actorId: user.id, action: "LOGIN", targetType: "Session", targetId: session.sessionId, ipAddress: ip, userAgent: agent, metadata: { surface: "MEMBER" } }),
-      verified
-        ? Promise.resolve(false)
-        : isLiveOtpProviderConfigured(user.email ? "EMAIL" : "PHONE"),
     ]);
-    const destination = authConfig.requireVerifiedContact && otpActive && !verified
-      ? `/verify?returnTo=${encodeURIComponent(returnTo)}`
-      : returnTo;
+    const destination = returnTo;
     const response = NextResponse.redirect(new URL(destination, appOrigin()), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);
     return response;

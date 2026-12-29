@@ -248,7 +248,7 @@ export function DoctorAccountFields({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-foreground">
-                Login Email{" "}
+                Login Email or Username{" "}
                 <span className="font-normal text-muted-foreground">(optional if Contact Email is filled)</span>
               </span>
               <input
@@ -256,8 +256,8 @@ export function DoctorAccountFields({
                 className="h-9.5 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 maxLength={254}
                 name="loginEmail"
-                placeholder="doctor@holylife.com (blank = use Contact Email)"
-                type="email"
+                placeholder="doctor@holylife.com or username"
+                type="text"
               />
             </label>
 

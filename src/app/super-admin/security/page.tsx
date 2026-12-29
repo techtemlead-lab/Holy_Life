@@ -234,13 +234,14 @@ export default async function SuperAdminSecurityPage({
                 <TableRow key={user.id}>
                   <TableCell>
                     <strong>{user.name}</strong>
-                    <span>{user.email ?? user.phone ?? "No contact"} · Joined {formatter.format(user.createdAt)}</span>
+                    <span>{user.email ?? user.username ?? user.phone ?? "No contact"} · Joined {formatter.format(user.createdAt)}</span>
                   </TableCell>
                   <TableCell>{user.roles.map(({ role }) => role.name).join(", ") || "No role"}</TableCell>
                   <TableCell>
                     <div className="table-status-stack">
-                      {user.email ? <StatusBadge tone={user.emailVerifiedAt ? "success" : "warning"}>Email {user.emailVerifiedAt ? "verified" : "pending"}</StatusBadge> : null}
-                      {user.phone ? <StatusBadge tone={user.phoneVerifiedAt ? "success" : "warning"}>Phone {user.phoneVerifiedAt ? "verified" : "pending"}</StatusBadge> : null}
+                      {user.username ? <StatusBadge tone="success">@{user.username}</StatusBadge> : null}
+                      {user.email ? <StatusBadge tone="success">Email active</StatusBadge> : null}
+                      {user.phone ? <StatusBadge tone="success">Phone active</StatusBadge> : null}
                     </div>
                   </TableCell>
                   <TableCell><strong>{user.sessions.length}</strong><span>active</span></TableCell>

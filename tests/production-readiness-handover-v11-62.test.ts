@@ -41,7 +41,7 @@ test("V11.62 runs a non-secret remote production preflight before the pre-deploy
   );
 
   assert.match(preflight, /APP_URL must be a bare HTTPS production origin/);
-  assert.match(preflight, /AUTH_REQUIRE_VERIFIED_CONTACT must remain true/);
+  assert.doesNotMatch(preflight, /AUTH_REQUIRE_VERIFIED_CONTACT must remain true/);
   assert.match(preflight, /Application image is not pinned to the requested release SHA/);
   assert.match(preflight, /Migrator image must use the content-addressed 32-hex tag/);
   assert.match(preflight, /CHECK_OFFSITE_BACKUP CHECK_RESTORE_TEST CHECK_REPOSITORY_INTEGRITY/);

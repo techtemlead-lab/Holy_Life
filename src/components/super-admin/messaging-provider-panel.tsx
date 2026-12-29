@@ -216,20 +216,14 @@ export function MessagingProviderPanel({
           <div className="flex flex-wrap items-center gap-2">
             <ShieldCheck className="size-4 shrink-0" />
             <strong className="text-sm font-bold">
-              {settings.otpMode === "active"
-                ? "OTP Verification Active"
-                : "Auto-Register Mode (No OTP Provider Active)"}
+              Direct Email / Username &amp; Password Login Enabled
             </strong>
-            <Badge
-              variant={settings.otpMode === "active" ? "success" : "warning"}
-            >
-              {settings.otpMode === "active" ? "OTP Required" : "Auto-Verify On"}
+            <Badge variant="success">
+              No OTP Required
             </Badge>
           </div>
           <p className="max-w-3xl text-xs leading-relaxed opacity-90">
-            {settings.otpMode === "active"
-              ? "New customer registrations automatically receive a 6-digit OTP code via your configured Email or SMS provider and verify on /verify. Credentials are encrypted with AES-256-GCM."
-              : "No live Email SMTP or SMS provider is enabled right now. New customers can register immediately without OTP verification until you enable a provider below."}
+            Accounts sign in directly with Email or Username and Password without mandatory OTP verification. Configured Email SMTP and SMS gateways remain active for system notifications, password recovery, and automated messages.
           </p>
         </div>
       </div>
