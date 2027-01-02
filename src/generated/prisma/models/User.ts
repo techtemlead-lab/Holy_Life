@@ -30960,6 +30960,7 @@ export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
 
 export type UserCreateWithoutWellnessLiveSessionsHostedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31069,6 +31070,7 @@ export type UserCreateWithoutWellnessLiveSessionsHostedInput = {
 
 export type UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31183,6 +31185,7 @@ export type UserCreateOrConnectWithoutWellnessLiveSessionsHostedInput = {
 
 export type UserCreateWithoutWellnessLiveSessionsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31292,6 +31295,7 @@ export type UserCreateWithoutWellnessLiveSessionsCreatedInput = {
 
 export type UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -31417,6 +31421,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessLiveSessionsHostedInput = {
 
 export type UserUpdateWithoutWellnessLiveSessionsHostedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31526,6 +31531,7 @@ export type UserUpdateWithoutWellnessLiveSessionsHostedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessLiveSessionsHostedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31646,6 +31652,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessLiveSessionsCreatedInput = {
 
 export type UserUpdateWithoutWellnessLiveSessionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -31755,6 +31762,7 @@ export type UserUpdateWithoutWellnessLiveSessionsCreatedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessLiveSessionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33232,6 +33240,7 @@ export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
 
 export type UserCreateWithoutWellnessHealthLogsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33341,6 +33350,7 @@ export type UserCreateWithoutWellnessHealthLogsInput = {
 
 export type UserUncheckedCreateWithoutWellnessHealthLogsInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33455,6 +33465,7 @@ export type UserCreateOrConnectWithoutWellnessHealthLogsInput = {
 
 export type UserCreateWithoutWellnessHealthLogsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33564,6 +33575,7 @@ export type UserCreateWithoutWellnessHealthLogsRecordedInput = {
 
 export type UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput = {
   id?: string
+  username?: string | null
   email?: string | null
   phone?: string | null
   name: string
@@ -33689,6 +33701,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessHealthLogsInput = {
 
 export type UserUpdateWithoutWellnessHealthLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33798,6 +33811,7 @@ export type UserUpdateWithoutWellnessHealthLogsInput = {
 
 export type UserUncheckedUpdateWithoutWellnessHealthLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -33918,6 +33932,7 @@ export type UserUpdateToOneWithWhereWithoutWellnessHealthLogsRecordedInput = {
 
 export type UserUpdateWithoutWellnessHealthLogsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -34027,6 +34042,7 @@ export type UserUpdateWithoutWellnessHealthLogsRecordedInput = {
 
 export type UserUncheckedUpdateWithoutWellnessHealthLogsRecordedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
