@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "@/lib/ui/toast";
 import {
   AUTO_SMS_TRIGGERS,
   type AutoSmsSettings,
@@ -96,7 +97,6 @@ export function AutoSmsPanel({
   );
   const [testPhone, setTestPhone] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const activeCount = AUTO_SMS_TRIGGERS.filter((t) => triggers[t.key]).length;
   const activeTemplatesSet = new Set(activeTemplateCodes);
@@ -107,7 +107,6 @@ export function AutoSmsPanel({
 
   async function postAction(action: string, payload: Record<string, unknown> = {}) {
     setBusy(action);
-    setFeedback(null);
     try {
       const res = await fetch("/api/admin/messages/auto-sms", {
         method: "POST",
@@ -128,12 +127,12 @@ export function AutoSmsPanel({
         setTriggers(data.settings.triggers);
       }
       if (!res.ok || !data.ok) {
-        setFeedback({ ok: false, text: data.error || data.message || "Operation failed." });
+        toast.error(data.error || data.message || "Operation failed.");
       } else {
-        setFeedback({ ok: true, text: data.message || "Completed successfully." });
+        toast.success(data.message || "Completed successfully.");
       }
     } catch {
-      setFeedback({ ok: false, text: "Network error. Please try again." });
+      toast.error("Network error. Please try again.");
     } finally {
       setBusy(null);
     }
@@ -237,25 +236,6 @@ export function AutoSmsPanel({
       </CardHeader>
 
       <CardContent className="space-y-5 p-5">
-        {feedback ? (
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium",
-              feedback.ok
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-rose-200 bg-rose-50 text-rose-900",
-            )}
-            role={feedback.ok ? "status" : "alert"}
-          >
-            {feedback.ok ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            ) : (
-              <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            )}
-            <span>{feedback.text}</span>
-          </div>
-        ) : null}
-
         {/* Master Controls */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/20 px-4 py-3">

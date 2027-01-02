@@ -7,17 +7,23 @@ const schedulePage = fs.readFileSync("src/app/admin/healthcare/schedules/page.ts
 const css = fs.readFileSync("src/app/globals.css", "utf8");
 
 test("doctor photo control remains below the primary identity and contact grids", () => {
+  const bioMedia = fs.readFileSync(
+    "src/components/appointments/doctor-biography-media-section.tsx",
+    "utf8",
+  );
   const identitySection = doctorForm.indexOf('doctor-form-section-number">01');
   const contactSection = doctorForm.indexOf('doctor-form-section-number">02');
   const biographySection = doctorForm.indexOf('doctor-form-section-number">03');
-  const bios = doctorForm.indexOf('Professional bio (English)');
-  const photo = doctorForm.indexOf('className="doctor-profile-photo-row doctor-form-span-6"');
+  const bioMediaMount = doctorForm.indexOf("<DoctorBiographyMediaSection");
+  const photo = bioMedia.indexOf('className="doctor-profile-photo-row doctor-form-span-6"');
+  const bios = bioMedia.indexOf("Professional bio (English)");
 
   assert.ok(identitySection >= 0, "identity section must remain present");
   assert.ok(contactSection > identitySection, "contact section must follow identity");
   assert.ok(biographySection > contactSection, "biography section must follow contact");
-  assert.ok(bios > biographySection, "biography fields must remain inside the media section");
-  assert.ok(photo > bios, "photo should sit below the biography fields");
+  assert.ok(bioMediaMount > biographySection, "biography media section must live inside section 03");
+  assert.ok(photo >= 0, "photo row must exist inside biography media section");
+  assert.ok(bios >= 0, "biography fields must remain inside the media section");
 });
 
 test("doctor photo row is bounded and mobile-safe", () => {

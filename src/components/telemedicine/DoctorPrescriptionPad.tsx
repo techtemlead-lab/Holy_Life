@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
 import { Icon } from "@/components/ui/icon";
 import type { PrescriptionFormLibrary } from "@/lib/clinical/prescription-library";
+import {
+  PRESCRIPTION_TEMPLATES,
+  normalizePrescriptionTemplate,
+  type PrescriptionTemplateKey,
+} from "@/lib/clinical/prescription-templates";
 
 export type PadAppointmentOption = {
   id: string;
@@ -40,6 +45,7 @@ export type PadAppointmentOption = {
 };
 
 export type PadDoctorInfo = {
+  doctorId?: string | null;
   code?: string | null;
   name: string;
   nameBn?: string | null;
@@ -55,6 +61,8 @@ export type PadDoctorInfo = {
   locationBn?: string | null;
   phone?: string | null;
   visitingHours?: string | null;
+  prescriptionTemplate?: string | null;
+  logoUrl?: string | null;
 };
 
 export type PadPatientInfo = {
@@ -82,6 +90,7 @@ export type PadInitialPrescription = {
   dietAdvice: string | null;
   exerciseAdvice: string | null;
   investigationAdvice: string | null;
+  templateKey?: string | null;
   followUpDate: string | null;
   items: Array<{
     medicineName: string;
@@ -504,6 +513,70 @@ function doctorInfoFromAppointment(appt: PadAppointmentOption): PadDoctorInfo {
   };
 }
 
+function TemplateLayoutThumbnail({
+  templateKey,
+}: {
+  templateKey: PrescriptionTemplateKey;
+}) {
+  if (templateKey === "CLINICAL_BLUE") {
+    return (
+      <svg aria-hidden="true" className="rx-pad-template-thumb" viewBox="0 0 40 50">
+        <rect fill="#ffffff" height="48" rx="3" stroke="#bdd4e6" strokeWidth="1" width="38" x="1" y="1" />
+        <rect fill="#0a2540" height="12" rx="2" width="38" x="1" y="1" />
+        <rect fill="#ffffff" height="7" rx="1.5" width="7" x="4" y="3.5" />
+        <rect fill="#bae6fd" height="2" rx="1" width="14" x="14" y="4.5" />
+        <rect fill="#7dd3fc" height="1.5" rx="0.75" width="10" x="14" y="8" />
+        <rect fill="#e0f2fe" height="5" rx="1" width="34" x="3" y="15" />
+        <rect fill="#f0f7fc" height="20" rx="1" width="11" x="26" y="22" />
+        <rect fill="#0284c7" height="4.5" rx="1" width="19" x="4" y="23" />
+        <rect fill="#bae6fd" height="4.5" rx="1" width="19" x="4" y="29.5" />
+        <rect fill="#dbeafe" height="4.5" rx="1" width="19" x="4" y="36" />
+        <rect fill="#0a2540" height="5" rx="1" width="38" x="1" y="44" />
+      </svg>
+    );
+  }
+  if (templateKey === "COMPACT_CLINIC") {
+    return (
+      <svg aria-hidden="true" className="rx-pad-template-thumb" viewBox="0 0 40 50">
+        <rect fill="#ffffff" height="48" rx="3" stroke="#b9d4d4" strokeWidth="1" width="38" x="1" y="1" />
+        <rect fill="#0f3d47" height="12" width="11" x="1" y="1" />
+        <rect fill="#ffffff" height="5" rx="1" width="5" x="4" y="4.5" />
+        <rect fill="#e6f2f2" height="12" width="27" x="12" y="1" />
+        <rect fill="#0f3d47" height="2" rx="1" width="16" x="15" y="4.5" />
+        <rect fill="#0d9488" height="1.5" rx="0.75" width="11" x="15" y="8" />
+        <line stroke="#0f3d47" strokeWidth="1" x1="1" x2="39" y1="15" y2="15" />
+        <rect fill="#f2f8f8" height="3" width="38" x="1" y="15" />
+        <rect fill="#e3f0f0" height="7" rx="1" stroke="#b9d4d4" strokeWidth="0.6" width="11" x="3" y="20" />
+        <rect fill="#e3f0f0" height="7" rx="1" stroke="#b9d4d4" strokeWidth="0.6" width="11" x="3" y="29" />
+        <rect fill="#e3f0f0" height="5" rx="1" stroke="#b9d4d4" strokeWidth="0.6" width="11" x="3" y="38" />
+        <rect fill="#ffffff" height="5" rx="1" stroke="#b9d4d4" strokeWidth="0.7" width="20" x="16.5" y="20" />
+        <rect fill="#f4f9f9" height="5" rx="1" stroke="#b9d4d4" strokeWidth="0.7" width="20" x="16.5" y="27" />
+        <rect fill="#ffffff" height="5" rx="1" stroke="#b9d4d4" strokeWidth="0.7" width="20" x="16.5" y="34" />
+        <line stroke="#0f3d47" strokeWidth="1" x1="1" x2="39" y1="44" y2="44" />
+        <line stroke="#b9d4d4" strokeWidth="0.8" x1="25" x2="25" y1="44" y2="49" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" className="rx-pad-template-thumb" viewBox="0 0 40 50">
+      <rect fill="#ffffff" height="48" rx="3" stroke="#cbd5e1" strokeWidth="1" width="38" x="1" y="1" />
+      <rect fill="#14593c" height="2" rx="1" width="10" x="3.5" y="5" />
+      <rect fill="none" height="8" rx="1.5" stroke="#14593c" strokeWidth="1" width="8" x="16" y="4" />
+      <rect fill="#14593c" height="2" rx="1" width="10" x="26.5" y="5" />
+      <line stroke="#14593c" strokeWidth="1" x1="3" x2="37" y1="15" y2="15" />
+      <line stroke="#14593c" strokeWidth="1" x1="3" x2="37" y1="19" y2="19" />
+      <line stroke="#14593c" strokeWidth="1" x1="14" x2="14" y1="19" y2="44" />
+      <rect fill="#cbd5e1" height="2" rx="1" width="8" x="4" y="22" />
+      <rect fill="#cbd5e1" height="2" rx="1" width="7" x="4" y="27" />
+      <rect fill="#14593c" height="2.2" rx="1" width="6" x="17" y="22" />
+      <line stroke="#cbd5e1" strokeWidth="1.2" x1="17" x2="35" y1="28" y2="28" />
+      <line stroke="#cbd5e1" strokeWidth="1.2" x1="17" x2="35" y1="33" y2="33" />
+      <line stroke="#cbd5e1" strokeWidth="1.2" x1="17" x2="29" y1="38" y2="38" />
+      <line stroke="#14593c" strokeWidth="1" x1="3" x2="37" y1="44" y2="44" />
+    </svg>
+  );
+}
+
 export function DoctorPrescriptionPad({
   library,
   appointments,
@@ -581,8 +654,97 @@ export function DoctorPrescriptionPad({
   // Mode toggle, active preset & quick-add chip tab
   const [previewMode, setPreviewMode] = useState<boolean>(isViewOnly);
   const [publishOnSubmit, setPublishOnSubmit] = useState<boolean>(true);
+  const [templateKey, setTemplateKey] = useState<PrescriptionTemplateKey>(() =>
+    normalizePrescriptionTemplate(
+      initialPrescription?.templateKey ?? defaultDoctor.prescriptionTemplate,
+    ),
+  );
+  const [templateSaveNotice, setTemplateSaveNotice] = useState<string | null>(null);
+  const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(
+    defaultDoctor.logoUrl ?? null,
+  );
+  const [logoStatus, setLogoStatus] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [activePresetKey, setActivePresetKey] = useState<string | null>(null);
   const [quickTab, setQuickTab] = useState<"complaints" | "tests" | "advice">("complaints");
+
+  function handleSelectTemplate(nextKey: PrescriptionTemplateKey) {
+    setTemplateKey(nextKey);
+    if (isViewOnly) return;
+    setTemplateSaveNotice("Saving…");
+    void fetch("/api/admin/healthcare/prescriptions/template-preference", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ templateKey: nextKey }),
+    })
+      .then((res) => {
+        setTemplateSaveNotice(res.ok ? "Saved as default" : null);
+      })
+      .catch(() => {
+        setTemplateSaveNotice(null);
+      });
+  }
+
+  async function handleLogoFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setLogoStatus("Max 2 MB PNG/JPG/WEBP");
+      return;
+    }
+    setLogoUploading(true);
+    setLogoStatus("Uploading…");
+    try {
+      const data = new FormData();
+      data.append("logoFile", file);
+      if (defaultDoctor.doctorId) data.append("doctorId", defaultDoctor.doctorId);
+      const res = await fetch("/api/admin/healthcare/prescriptions/logo", {
+        method: "POST",
+        body: data,
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        logoUrl?: string | null;
+        error?: string;
+      };
+      if (!res.ok || !json.logoUrl) {
+        setLogoStatus(json.error ?? "Upload failed");
+        return;
+      }
+      setCustomLogoUrl(json.logoUrl);
+      setLogoStatus("Logo saved");
+    } catch {
+      setLogoStatus("Upload failed");
+    } finally {
+      setLogoUploading(false);
+    }
+  }
+
+  async function handleResetLogo() {
+    setLogoUploading(true);
+    setLogoStatus("Resetting…");
+    try {
+      const data = new FormData();
+      data.append("remove", "on");
+      if (defaultDoctor.doctorId) data.append("doctorId", defaultDoctor.doctorId);
+      const res = await fetch("/api/admin/healthcare/prescriptions/logo", {
+        method: "POST",
+        body: data,
+      });
+      if (!res.ok) {
+        setLogoStatus("Reset failed");
+        return;
+      }
+      setCustomLogoUrl(null);
+      setLogoStatus("Default restored");
+    } catch {
+      setLogoStatus("Reset failed");
+    } finally {
+      setLogoUploading(false);
+    }
+  }
 
   // Editable bilingual letterhead
   const [doctorNameBn, setDoctorNameBn] = useState<string>(buildBanglaDoctorName(initialDoctor));
@@ -961,6 +1123,7 @@ export function DoctorPrescriptionPad({
             onSubmit={() => setIsSubmitting(true)}
           >
           <input name="appointmentId" type="hidden" value={selectedAppointment?.id ?? initialPrescription?.appointmentId ?? ""} />
+          <input name="templateKey" type="hidden" value={templateKey} />
           <input name="autoCheckIn" type="hidden" value={needsAutoCheckIn ? "1" : ""} />
           <input name="publishToPatient" type="hidden" value={publishOnSubmit ? "1" : "0"} />
           {returnTo ? <input name="returnTo" type="hidden" value={returnTo} /> : null}
@@ -1018,6 +1181,7 @@ export function DoctorPrescriptionPad({
               className={`rx-pad-sheet${isPrintingTarget ? " is-print-target" : ""}${
                 previewMode ? " is-paper-preview" : ""
               }`}
+              data-rx-template={templateKey}
               ref={sheetRef}
             >
               {/* 1. Three-Column Bilingual Clinic Letterhead */}
@@ -1051,8 +1215,29 @@ export function DoctorPrescriptionPad({
 
                 <div className="rx-pad-center-emblem" aria-label="Holy Life Clinic Emblem">
                   <div className="rx-pad-emblem-box">
-                    <HolyLifeMark size={48} title="Holy Life" />
+                    {customLogoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        alt="Clinic logo"
+                        className="rx-pad-custom-logo"
+                        height={48}
+                        src={customLogoUrl}
+                        width={48}
+                      />
+                    ) : (
+                      <HolyLifeMark size={48} title="Holy Life" />
+                    )}
                     <span className="rx-pad-emblem-caption">HOLY LIFE</span>
+                    {!isViewOnly && !previewMode ? (
+                      <button
+                        className="rx-pad-emblem-change-btn no-print"
+                        onClick={() => logoInputRef.current?.click()}
+                        title="Change prescription logo"
+                        type="button"
+                      >
+                        Change
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 
@@ -1898,6 +2083,96 @@ export function DoctorPrescriptionPad({
 
               {sidebarAfterActions ? (
                 <div className="rx-pad-rail-after-actions">{sidebarAfterActions}</div>
+              ) : null}
+            </div>
+
+            <div className="rx-pad-rail-card">
+              <div className="rx-pad-rail-card-head">
+                <span className="rx-pad-rail-card-title">
+                  <Icon name="file" size={13} />
+                  Pad Template
+                </span>
+                <span className="rx-pad-rail-card-sub">
+                  {templateSaveNotice ?? "3 layouts"}
+                </span>
+              </div>
+              <div
+                aria-label="Prescription pad template"
+                className="rx-pad-template-grid"
+                role="radiogroup"
+              >
+                {PRESCRIPTION_TEMPLATES.map((tpl) => {
+                  const selected = templateKey === tpl.key;
+                  return (
+                    <button
+                      aria-checked={selected}
+                      className={`rx-pad-template-card${selected ? " is-active" : ""}`}
+                      key={tpl.key}
+                      onClick={() => handleSelectTemplate(tpl.key)}
+                      role="radio"
+                      type="button"
+                    >
+                      <TemplateLayoutThumbnail templateKey={tpl.key} />
+                      <span className="rx-pad-template-meta">
+                        <strong>{tpl.name}</strong>
+                        <small>{tpl.subtitle}</small>
+                      </span>
+                      {selected ? (
+                        <span
+                          className="rx-pad-template-check"
+                          aria-hidden="true"
+                          style={{ background: tpl.primaryHex }}
+                        >
+                          <Icon name="check" size={12} />
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!isViewOnly ? (
+                <div className="rx-pad-logo-bar">
+                  <div className="rx-pad-logo-preview" aria-hidden="true">
+                    {customLogoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img alt="" height={26} src={customLogoUrl} width={26} />
+                    ) : (
+                      <HolyLifeMark size={26} />
+                    )}
+                  </div>
+                  <div className="rx-pad-logo-meta">
+                    <strong>Pad Logo</strong>
+                    <small>{logoStatus ?? "PNG / JPG · Max 2 MB"}</small>
+                  </div>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden
+                    onChange={handleLogoFileChange}
+                    ref={logoInputRef}
+                    type="file"
+                  />
+                  <div className="rx-pad-logo-actions">
+                    <button
+                      className="rx-pad-logo-btn"
+                      disabled={logoUploading}
+                      onClick={() => logoInputRef.current?.click()}
+                      type="button"
+                    >
+                      Change Logo
+                    </button>
+                    {customLogoUrl ? (
+                      <button
+                        className="rx-pad-logo-reset-btn"
+                        disabled={logoUploading}
+                        onClick={handleResetLogo}
+                        type="button"
+                      >
+                        Reset
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
               ) : null}
             </div>
 

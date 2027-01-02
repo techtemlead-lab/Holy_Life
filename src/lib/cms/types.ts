@@ -52,6 +52,28 @@ export type PublicWebsitePage = {
   sections: PublicWebsiteSection[];
 };
 
+export type WebsiteThemePreset =
+  | "emerald"
+  | "ocean"
+  | "royal"
+  | "gold"
+  | "violet"
+  | "rose"
+  | "custom";
+
+export type WebsiteThemeRadius = "sharp" | "rounded" | "pill";
+
+export type WebsiteThemeConfig = {
+  preset: WebsiteThemePreset;
+  primaryColor: string;
+  primaryHoverColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+  radius: WebsiteThemeRadius;
+  defaultMode: "light" | "dark";
+};
+
 export type WebsiteBranding = {
   name: string;
   tagline: string;
@@ -63,4 +85,5 @@ export type WebsiteBranding = {
   mapEmbedUrl?: string;
   logoUrl?: string;
   faviconUrl?: string;
+  theme?: WebsiteThemeConfig;
 };

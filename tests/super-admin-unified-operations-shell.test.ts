@@ -5,10 +5,11 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-test("Super Admin keeps the owner shell while using /admin operational routes", () => {
+test("Super Admin keeps the owner shell while guarding /admin routes with the streamlined allowlist", () => {
   const adminLayout = read("src/app/admin/layout.tsx");
 
   assert.match(adminLayout, /const isOwner = session\.user\.isSuperAdmin/);
+  assert.match(adminLayout, /isAllowedSuperAdminPath\(normalizedPath\)/);
   assert.match(adminLayout, /isOwner\s*\? await configuredSuperAdminNavigation\(\)/);
   assert.match(adminLayout, /surface=\{isOwner \? "super-admin" : "admin"\}/);
   assert.match(adminLayout, /"মালিকের নিয়ন্ত্রণ কেন্দ্র"/);
@@ -17,27 +18,21 @@ test("Super Admin keeps the owner shell while using /admin operational routes", 
   assert.match(adminLayout, /"Super Admin"/);
 });
 
-test("owner and owner-operation pages share one deduplicated top-level configured navigation tree", () => {
+test("owner layout enforces the streamlined route policy and shares configuredSuperAdminNavigation", () => {
   const ownerLayout = read("src/app/super-admin/layout.tsx");
   const runtime = read("src/lib/navigation/super-admin-runtime.ts");
   const navigation = read("src/config/navigation.ts");
 
-  assert.match(
-    ownerLayout,
-    /const navigation = await configuredSuperAdminNavigation\(\);/,
-  );
+  assert.match(ownerLayout, /const navigation = await configuredSuperAdminNavigation\(\);/);
+  assert.match(ownerLayout, /isAllowedSuperAdminPath\(pathname\)/);
   assert.match(ownerLayout, /navigation=\{navigation\}/);
   assert.match(ownerLayout, /profileHref="\/super-admin"/);
-  assert.match(runtime, /configuredNavigation\("ADMIN_PANEL", adminNavigation\)/);
-  assert.match(runtime, /\.\.\.superAdminOwnerTopNavigation/);
-  assert.match(runtime, /\.\.\.superAdminOperationalNavigation\(configuredAdmin\)/);
-  assert.match(runtime, /\.\.\.superAdminOwnerBottomNavigation/);
-  assert.doesNotMatch(runtime, /super-admin-master-operations/);
-  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminOperationalNavigation\(adminNavigation\),\s*\.\.\.superAdminOwnerBottomNavigation,/);
+  assert.match(runtime, /return superAdminNavigation;/);
+  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminCoreModulesNavigation,\s*\.\.\.superAdminOwnerBottomNavigation,/);
   assert.doesNotMatch(navigation, /id: "super-admin-master-operations"/);
 });
 
-test("normal Admin accounts still use permission-filtered Admin navigation", () => {
+test("normal Admin and Doctor accounts still use permission-filtered Admin navigation", () => {
   const adminLayout = read("src/app/admin/layout.tsx");
 
   assert.ok(adminLayout.includes("filterNavigation("));

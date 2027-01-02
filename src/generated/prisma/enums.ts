@@ -482,6 +482,35 @@ export const WellnessTransformationImageKind = {
 export type WellnessTransformationImageKind = (typeof WellnessTransformationImageKind)[keyof typeof WellnessTransformationImageKind]
 
 
+export const WellnessLiveSessionStatus = {
+  SCHEDULED: 'SCHEDULED',
+  LIVE: 'LIVE',
+  ENDED: 'ENDED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type WellnessLiveSessionStatus = (typeof WellnessLiveSessionStatus)[keyof typeof WellnessLiveSessionStatus]
+
+
+export const WellnessLiveSessionProvider = {
+  BUILTIN_GROUP: 'BUILTIN_GROUP',
+  ZOOM: 'ZOOM',
+  GOOGLE_MEET: 'GOOGLE_MEET',
+  OTHER: 'OTHER'
+} as const
+
+export type WellnessLiveSessionProvider = (typeof WellnessLiveSessionProvider)[keyof typeof WellnessLiveSessionProvider]
+
+
+export const WellnessGlucoseContext = {
+  FASTING: 'FASTING',
+  POST_MEAL: 'POST_MEAL',
+  RANDOM: 'RANDOM'
+} as const
+
+export type WellnessGlucoseContext = (typeof WellnessGlucoseContext)[keyof typeof WellnessGlucoseContext]
+
+
 export const SupportTicketStatus = {
   OPEN: 'OPEN',
   IN_PROGRESS: 'IN_PROGRESS',

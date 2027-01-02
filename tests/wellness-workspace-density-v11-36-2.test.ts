@@ -6,20 +6,18 @@ function read(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-test("V11.36.2 keeps Wellness program detail cards compact without changing workflow markup", () => {
+test("V11.36.2 keeps Wellness program detail workspace redesigned cleanly with shadcn", () => {
   const page = read("src/app/admin/healthcare/programs/[programId]/page.tsx");
-  const css = read("src/app/globals.css");
+  const tabs = read("src/components/programs/program-detail-tabs.tsx");
 
-  assert.match(page, /wellness-program-overview-grid/);
-  assert.match(page, /wellness-plan-grid/);
-  assert.match(page, /wellness-milestone-create-form/);
-  assert.match(page, /wellness-assign-member-form/);
-
-  assert.match(css, /V11\.36\.2 — Wellness detail \+ participant workspace density polish/);
-  assert.match(css, /\.wellness-program-overview-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.62fr\)/s);
-  assert.match(css, /\.wellness-plan-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.68fr\)/s);
-  assert.match(css, /\.wellness-operations-snapshot > div\s*\{[^}]*min-height:\s*66px/s);
-  assert.match(css, /\.wellness-milestone-create-form\s*\{[^}]*grid-template-columns:\s*repeat\(2,/s);
+  assert.match(page, /ProgramDetailTabs/);
+  assert.match(page, /ProgramLiveSessionsManager/);
+  assert.match(page, /Program milestones/);
+  assert.match(page, /Participant operations/);
+  assert.match(page, /Assign member/);
+  assert.match(tabs, /TabsList/);
+  assert.match(tabs, /TabsTrigger/);
+  assert.match(tabs, /TabsContent/);
 });
 
 test("V11.36.2 balances participant summary, plan, check-in and mobile stacking", () => {

@@ -47,6 +47,7 @@ const noStoreHeaders = [
 
 const privateRoutes = [
   "/login",
+  "/doctor-login",
   "/admin-login",
   "/admin-forgot-password",
   "/admin-reset-password",
@@ -64,6 +65,7 @@ const privateRoutes = [
   "/admin/:path*",
   "/super-admin/:path*",
   "/api/auth/:path*",
+  "/api/doctor/:path*",
   "/api/dashboard/:path*",
   "/api/admin/:path*",
   "/api/admin-invitation/:path*",

@@ -5,6 +5,7 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
+import { encodeProgramDescription, parseProgramDescription } from "@/lib/programs/program-content";
 import {
   optionalWellnessText,
   requiredWellnessText,
@@ -43,7 +44,7 @@ export async function POST(
           wellnessProgramAccessWhere(session.user, "healthcare.wellness.program.manage"),
         ],
       },
-      select: { id: true, price: true, currency: true, _count: { select: { enrollments: true } } },
+      select: { id: true, price: true, currency: true, description: true, _count: { select: { enrollments: true } } },
     });
     if (!accessible) throw new Error("Wellness program was not found or is outside your assigned scope.");
 
@@ -95,6 +96,28 @@ export async function POST(
       throw new Error("Program price and currency are locked after the first enrollment to preserve payment history.");
     }
 
+    const rawDescInput = optionalWellnessText(form, "description", 5000) ?? "";
+    const existingParsed = parseProgramDescription(accessible.description);
+    const hasCoverField = form.has("coverImageUrl");
+    const submittedCover = hasCoverField ? String(form.get("coverImageUrl") ?? "").trim() : existingParsed.meta.coverImageUrl;
+    const submittedParsed = parseProgramDescription(rawDescInput);
+    const descriptionToSave = encodeProgramDescription(submittedParsed.body, {
+      whyJoin: submittedParsed.meta.whyJoin || existingParsed.meta.whyJoin,
+      whoBenefits:
+        submittedParsed.meta.whoBenefits.length > 0
+          ? submittedParsed.meta.whoBenefits
+          : existingParsed.meta.whoBenefits,
+      outcomes:
+        submittedParsed.meta.outcomes.length > 0
+          ? submittedParsed.meta.outcomes
+          : existingParsed.meta.outcomes,
+      language:
+        submittedParsed.meta.language !== "both"
+          ? submittedParsed.meta.language
+          : existingParsed.meta.language,
+      coverImageUrl: submittedCover,
+    });
+
     await db.wellnessProgram.update({
       where: { id: programId },
       data: {
@@ -103,7 +126,7 @@ export async function POST(
         slug,
         summary: optionalWellnessText(form, "summary", 500),
         summaryBn: optionalWellnessText(form, "summaryBn", 500),
-        description: optionalWellnessText(form, "description", 5000),
+        description: descriptionToSave || null,
         descriptionBn: optionalWellnessText(form, "descriptionBn", 5000),
         coachUserId,
         durationDays: wellnessInteger(form, "durationDays", 1, 3650, 30),

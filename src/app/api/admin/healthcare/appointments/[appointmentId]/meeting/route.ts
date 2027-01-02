@@ -23,12 +23,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const meetingNotes = formLongText(form, "meetingNotes", 500) || null;
     const validated = validateMeetingUrl(rawUrl);
     if (!validated.valid) {
-      return appointmentRedirect(request, path, "error", validated.error ?? "Enter a valid https:// Zoom or Google Meet link.");
+      return appointmentRedirect(
+        request,
+        path,
+        "error",
+        validated.error ?? "Enter a valid https:// Zoom, Google Meet, WhatsApp, or meeting link.",
+      );
     }
 
     const appointment = await db.appointment.findFirst({
       where: { AND: [{ id: appointmentId }, appointmentAccessWhere(session.user, "healthcare.appointments.appointment.edit")] },
-      select: { id: true, code: true, userId: true, consultationMode: true, status: true },
+      select: { id: true, code: true, userId: true, patientEmail: true, consultationMode: true, status: true },
     });
     if (!appointment) {
       return appointmentRedirect(request, "/admin/healthcare/appointments", "error", "Appointment not found.");
@@ -67,14 +72,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       userAgent: userAgent(request),
     });
 
-    if (validated.value && appointment.userId) {
+    if (validated.value && (appointment.userId || appointment.patientEmail)) {
       await createDashboardNotification({
         userId: appointment.userId,
+        fallbackEmail: appointment.patientEmail,
         dedupeKey: `appointment:${appointment.id}:meeting-link:${Date.now()}`,
         kind: "INFO",
         department: "HEALTHCARE",
         title: "Online meeting link ready",
-        message: `${appointment.code} · Join via ${platform}`,
+        message: `${appointment.code} · Join via ${platform}${validated.value ? `\n${validated.value}` : ""}`,
         href: `/dashboard/healthcare/appointments/${appointment.id}`,
       });
     }

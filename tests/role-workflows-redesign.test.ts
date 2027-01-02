@@ -40,11 +40,10 @@ test("Super Admin receives ALL data scope and unrestricted access filters across
 
   const superAdminPage = read("src/app/super-admin/page.tsx");
   assert.match(superAdminPage, /\/super-admin\/administration\/roles/);
-  assert.match(superAdminPage, /\/super-admin\/administration\/users/);
-  assert.match(superAdminPage, /\/super-admin\/administration\/admins\/create/);
-  assert.match(superAdminPage, /db\.prescription\.count/);
-  assert.match(superAdminPage, /db\.paymentAccount\.aggregate/);
-  assert.match(superAdminPage, /db\.auditLog\.count/);
+  assert.match(superAdminPage, /\/admin\/healthcare\/doctors\/create/);
+  assert.match(superAdminPage, /\/admin\/website\/customize/);
+  assert.match(superAdminPage, /\/admin\/learning\/courses\/create/);
+  assert.match(superAdminPage, /\/admin\/commerce\/orders/);
 });
 
 test("DOCTOR role template includes ASSIGNED-scoped own schedule permission and idempotent seed sync", () => {

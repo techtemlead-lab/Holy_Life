@@ -27,12 +27,9 @@ test("Doctor/Admin, Super Admin, and Patient dashboards render live flow, bar, a
   assert.match(adminPage, /Earnings & fee schedule/);
 
   const superAdminPage = read("src/app/super-admin/page.tsx");
-  assert.match(superAdminPage, /DashboardBarChart/);
-  assert.match(superAdminPage, /DashboardDonutChart/);
-  assert.match(superAdminPage, /DashboardAreaChart/);
-  assert.match(superAdminPage, /getPlatformEarningsSummary/);
-  assert.match(superAdminPage, /Owner earnings &amp; revenue command/);
-  assert.match(superAdminPage, /Doctor-wise earnings/);
+  assert.match(superAdminPage, /title="Super Admin Dashboard"/);
+  assert.match(superAdminPage, /Doctors &amp; schedules|Doctors & schedules/);
+  assert.match(superAdminPage, /E-commerce products &amp; orders|E-commerce products & orders/);
 
   const earningsModule = read("src/lib/dashboard/earnings.ts");
   assert.match(earningsModule, /export async function getDoctorEarningsSummary/);

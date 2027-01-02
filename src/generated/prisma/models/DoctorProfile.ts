@@ -66,6 +66,7 @@ export type DoctorProfileMinAggregateOutputType = {
   roomLabelBn: string | null
   location: string | null
   locationBn: string | null
+  prescriptionTemplate: string | null
   status: $Enums.DoctorStatus | null
   isFeatured: boolean | null
   displayOrder: number | null
@@ -99,6 +100,7 @@ export type DoctorProfileMaxAggregateOutputType = {
   roomLabelBn: string | null
   location: string | null
   locationBn: string | null
+  prescriptionTemplate: string | null
   status: $Enums.DoctorStatus | null
   isFeatured: boolean | null
   displayOrder: number | null
@@ -132,6 +134,7 @@ export type DoctorProfileCountAggregateOutputType = {
   roomLabelBn: number
   location: number
   locationBn: number
+  prescriptionTemplate: number
   status: number
   isFeatured: number
   displayOrder: number
@@ -181,6 +184,7 @@ export type DoctorProfileMinAggregateInputType = {
   roomLabelBn?: true
   location?: true
   locationBn?: true
+  prescriptionTemplate?: true
   status?: true
   isFeatured?: true
   displayOrder?: true
@@ -214,6 +218,7 @@ export type DoctorProfileMaxAggregateInputType = {
   roomLabelBn?: true
   location?: true
   locationBn?: true
+  prescriptionTemplate?: true
   status?: true
   isFeatured?: true
   displayOrder?: true
@@ -247,6 +252,7 @@ export type DoctorProfileCountAggregateInputType = {
   roomLabelBn?: true
   location?: true
   locationBn?: true
+  prescriptionTemplate?: true
   status?: true
   isFeatured?: true
   displayOrder?: true
@@ -367,6 +373,7 @@ export type DoctorProfileGroupByOutputType = {
   roomLabelBn: string | null
   location: string | null
   locationBn: string | null
+  prescriptionTemplate: string
   status: $Enums.DoctorStatus
   isFeatured: boolean
   displayOrder: number
@@ -423,6 +430,7 @@ export type DoctorProfileWhereInput = {
   roomLabelBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   location?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   locationBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
+  prescriptionTemplate?: Prisma.StringFilter<"DoctorProfile"> | string
   status?: Prisma.EnumDoctorStatusFilter<"DoctorProfile"> | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   displayOrder?: Prisma.IntFilter<"DoctorProfile"> | number
@@ -467,6 +475,7 @@ export type DoctorProfileOrderByWithRelationInput = {
   roomLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   locationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  prescriptionTemplate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
@@ -514,6 +523,7 @@ export type DoctorProfileWhereUniqueInput = Prisma.AtLeast<{
   roomLabelBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   location?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   locationBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
+  prescriptionTemplate?: Prisma.StringFilter<"DoctorProfile"> | string
   status?: Prisma.EnumDoctorStatusFilter<"DoctorProfile"> | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   displayOrder?: Prisma.IntFilter<"DoctorProfile"> | number
@@ -558,6 +568,7 @@ export type DoctorProfileOrderByWithAggregationInput = {
   roomLabelBn?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   locationBn?: Prisma.SortOrderInput | Prisma.SortOrder
+  prescriptionTemplate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
@@ -599,6 +610,7 @@ export type DoctorProfileScalarWhereWithAggregatesInput = {
   roomLabelBn?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
   locationBn?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
+  prescriptionTemplate?: Prisma.StringWithAggregatesFilter<"DoctorProfile"> | string
   status?: Prisma.EnumDoctorStatusWithAggregatesFilter<"DoctorProfile"> | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolWithAggregatesFilter<"DoctorProfile"> | boolean
   displayOrder?: Prisma.IntWithAggregatesFilter<"DoctorProfile"> | number
@@ -630,6 +642,7 @@ export type DoctorProfileCreateInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -674,6 +687,7 @@ export type DoctorProfileUncheckedCreateInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -714,6 +728,7 @@ export type DoctorProfileUpdateInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -758,6 +773,7 @@ export type DoctorProfileUncheckedUpdateInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -800,6 +816,7 @@ export type DoctorProfileCreateManyInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -831,6 +848,7 @@ export type DoctorProfileUpdateManyMutationInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -864,6 +882,7 @@ export type DoctorProfileUncheckedUpdateManyInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -912,6 +931,7 @@ export type DoctorProfileCountOrderByAggregateInput = {
   roomLabelBn?: Prisma.SortOrder
   location?: Prisma.SortOrder
   locationBn?: Prisma.SortOrder
+  prescriptionTemplate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
@@ -952,6 +972,7 @@ export type DoctorProfileMaxOrderByAggregateInput = {
   roomLabelBn?: Prisma.SortOrder
   location?: Prisma.SortOrder
   locationBn?: Prisma.SortOrder
+  prescriptionTemplate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
@@ -985,6 +1006,7 @@ export type DoctorProfileMinOrderByAggregateInput = {
   roomLabelBn?: Prisma.SortOrder
   location?: Prisma.SortOrder
   locationBn?: Prisma.SortOrder
+  prescriptionTemplate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
@@ -1240,6 +1262,7 @@ export type DoctorProfileCreateWithoutUserInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1282,6 +1305,7 @@ export type DoctorProfileUncheckedCreateWithoutUserInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1338,6 +1362,7 @@ export type DoctorProfileUpdateWithoutUserInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1380,6 +1405,7 @@ export type DoctorProfileUncheckedUpdateWithoutUserInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1420,6 +1446,7 @@ export type DoctorProfileCreateWithoutDepartmentInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1462,6 +1489,7 @@ export type DoctorProfileUncheckedCreateWithoutDepartmentInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1533,6 +1561,7 @@ export type DoctorProfileScalarWhereInput = {
   roomLabelBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   location?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   locationBn?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
+  prescriptionTemplate?: Prisma.StringFilter<"DoctorProfile"> | string
   status?: Prisma.EnumDoctorStatusFilter<"DoctorProfile"> | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   displayOrder?: Prisma.IntFilter<"DoctorProfile"> | number
@@ -1564,6 +1593,7 @@ export type DoctorProfileCreateWithoutProfileImageInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1607,6 +1637,7 @@ export type DoctorProfileUncheckedCreateWithoutProfileImageInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1662,6 +1693,7 @@ export type DoctorProfileUpdateWithoutProfileImageInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1705,6 +1737,7 @@ export type DoctorProfileUncheckedUpdateWithoutProfileImageInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1744,6 +1777,7 @@ export type DoctorProfileCreateWithoutSchedulesInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1787,6 +1821,7 @@ export type DoctorProfileUncheckedCreateWithoutSchedulesInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1842,6 +1877,7 @@ export type DoctorProfileUpdateWithoutSchedulesInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1885,6 +1921,7 @@ export type DoctorProfileUncheckedUpdateWithoutSchedulesInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1924,6 +1961,7 @@ export type DoctorProfileCreateWithoutAvailabilityInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -1967,6 +2005,7 @@ export type DoctorProfileUncheckedCreateWithoutAvailabilityInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2022,6 +2061,7 @@ export type DoctorProfileUpdateWithoutAvailabilityInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2065,6 +2105,7 @@ export type DoctorProfileUncheckedUpdateWithoutAvailabilityInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2104,6 +2145,7 @@ export type DoctorProfileCreateWithoutAppointmentsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2147,6 +2189,7 @@ export type DoctorProfileUncheckedCreateWithoutAppointmentsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2202,6 +2245,7 @@ export type DoctorProfileUpdateWithoutAppointmentsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2245,6 +2289,7 @@ export type DoctorProfileUncheckedUpdateWithoutAppointmentsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2284,6 +2329,7 @@ export type DoctorProfileCreateWithoutClinicalEncountersInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2327,6 +2373,7 @@ export type DoctorProfileUncheckedCreateWithoutClinicalEncountersInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2382,6 +2429,7 @@ export type DoctorProfileUpdateWithoutClinicalEncountersInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2425,6 +2473,7 @@ export type DoctorProfileUncheckedUpdateWithoutClinicalEncountersInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2464,6 +2513,7 @@ export type DoctorProfileCreateWithoutPrescriptionsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2507,6 +2557,7 @@ export type DoctorProfileUncheckedCreateWithoutPrescriptionsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2562,6 +2613,7 @@ export type DoctorProfileUpdateWithoutPrescriptionsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2605,6 +2657,7 @@ export type DoctorProfileUncheckedUpdateWithoutPrescriptionsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2644,6 +2697,7 @@ export type DoctorProfileCreateWithoutFeeRulesInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2687,6 +2741,7 @@ export type DoctorProfileUncheckedCreateWithoutFeeRulesInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2742,6 +2797,7 @@ export type DoctorProfileUpdateWithoutFeeRulesInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2785,6 +2841,7 @@ export type DoctorProfileUncheckedUpdateWithoutFeeRulesInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2824,6 +2881,7 @@ export type DoctorProfileCreateWithoutCommissionRuleInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2867,6 +2925,7 @@ export type DoctorProfileUncheckedCreateWithoutCommissionRuleInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -2922,6 +2981,7 @@ export type DoctorProfileUpdateWithoutCommissionRuleInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2965,6 +3025,7 @@ export type DoctorProfileUncheckedUpdateWithoutCommissionRuleInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3004,6 +3065,7 @@ export type DoctorProfileCreateWithoutPayoutsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -3047,6 +3109,7 @@ export type DoctorProfileUncheckedCreateWithoutPayoutsInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -3102,6 +3165,7 @@ export type DoctorProfileUpdateWithoutPayoutsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3145,6 +3209,7 @@ export type DoctorProfileUncheckedUpdateWithoutPayoutsInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3185,6 +3250,7 @@ export type DoctorProfileCreateManyDepartmentInput = {
   roomLabelBn?: string | null
   location?: string | null
   locationBn?: string | null
+  prescriptionTemplate?: string
   status?: $Enums.DoctorStatus
   isFeatured?: boolean
   displayOrder?: number
@@ -3216,6 +3282,7 @@ export type DoctorProfileUpdateWithoutDepartmentInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3258,6 +3325,7 @@ export type DoctorProfileUncheckedUpdateWithoutDepartmentInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3299,6 +3367,7 @@ export type DoctorProfileUncheckedUpdateManyWithoutDepartmentInput = {
   roomLabelBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionTemplate?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumDoctorStatusFieldUpdateOperationsInput | $Enums.DoctorStatus
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3417,6 +3486,7 @@ export type DoctorProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   roomLabelBn?: boolean
   location?: boolean
   locationBn?: boolean
+  prescriptionTemplate?: boolean
   status?: boolean
   isFeatured?: boolean
   displayOrder?: boolean
@@ -3462,6 +3532,7 @@ export type DoctorProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   roomLabelBn?: boolean
   location?: boolean
   locationBn?: boolean
+  prescriptionTemplate?: boolean
   status?: boolean
   isFeatured?: boolean
   displayOrder?: boolean
@@ -3497,6 +3568,7 @@ export type DoctorProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   roomLabelBn?: boolean
   location?: boolean
   locationBn?: boolean
+  prescriptionTemplate?: boolean
   status?: boolean
   isFeatured?: boolean
   displayOrder?: boolean
@@ -3532,6 +3604,7 @@ export type DoctorProfileSelectScalar = {
   roomLabelBn?: boolean
   location?: boolean
   locationBn?: boolean
+  prescriptionTemplate?: boolean
   status?: boolean
   isFeatured?: boolean
   displayOrder?: boolean
@@ -3539,7 +3612,7 @@ export type DoctorProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DoctorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "departmentId" | "code" | "slug" | "name" | "nameBn" | "email" | "phone" | "designation" | "designationBn" | "specialization" | "specializationBn" | "qualifications" | "qualificationsBn" | "experienceYears" | "bio" | "bioBn" | "consultationFee" | "followUpFee" | "imageUrl" | "roomLabel" | "roomLabelBn" | "location" | "locationBn" | "status" | "isFeatured" | "displayOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["doctorProfile"]>
+export type DoctorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "departmentId" | "code" | "slug" | "name" | "nameBn" | "email" | "phone" | "designation" | "designationBn" | "specialization" | "specializationBn" | "qualifications" | "qualificationsBn" | "experienceYears" | "bio" | "bioBn" | "consultationFee" | "followUpFee" | "imageUrl" | "roomLabel" | "roomLabelBn" | "location" | "locationBn" | "prescriptionTemplate" | "status" | "isFeatured" | "displayOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["doctorProfile"]>
 export type DoctorProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.DoctorProfile$userArgs<ExtArgs>
   department?: boolean | Prisma.MedicalDepartmentDefaultArgs<ExtArgs>
@@ -3604,6 +3677,7 @@ export type $DoctorProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
     roomLabelBn: string | null
     location: string | null
     locationBn: string | null
+    prescriptionTemplate: string
     status: $Enums.DoctorStatus
     isFeatured: boolean
     displayOrder: number
@@ -4068,6 +4142,7 @@ export interface DoctorProfileFieldRefs {
   readonly roomLabelBn: Prisma.FieldRef<"DoctorProfile", 'String'>
   readonly location: Prisma.FieldRef<"DoctorProfile", 'String'>
   readonly locationBn: Prisma.FieldRef<"DoctorProfile", 'String'>
+  readonly prescriptionTemplate: Prisma.FieldRef<"DoctorProfile", 'String'>
   readonly status: Prisma.FieldRef<"DoctorProfile", 'DoctorStatus'>
   readonly isFeatured: Prisma.FieldRef<"DoctorProfile", 'Boolean'>
   readonly displayOrder: Prisma.FieldRef<"DoctorProfile", 'Int'>

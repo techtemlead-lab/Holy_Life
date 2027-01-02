@@ -193,19 +193,6 @@ export default async function AdminSupportPage({
         title="Support tickets"
       />
 
-      {params.error ? (
-        <div className="notice-box notice-danger">
-          <strong>Action required</strong>
-          <p>{params.error}</p>
-        </div>
-      ) : null}
-      {params.success ? (
-        <div className="notice-box notice-success">
-          <strong>Success</strong>
-          <p>{params.success}</p>
-        </div>
-      ) : null}
-
       {/* Clickable KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link className="block" href="/admin/messages/support?status=OPEN">

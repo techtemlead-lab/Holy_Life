@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { getCurrentSession } from "@/lib/auth/session";
 import { buildPrescriptionPrintViewData } from "@/lib/clinical/prescription-print-data";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -51,8 +52,10 @@ export async function GET(
     metadata: { version: prescription.version },
   });
 
+  const logoUrl = await getDoctorPrescriptionLogoUrl(prescription.doctorId);
+
   return Response.json(
-    { prescription: buildPrescriptionPrintViewData(prescription) },
+    { prescription: buildPrescriptionPrintViewData(prescription, { logoUrl }) },
     {
       status: 200,
       headers: {

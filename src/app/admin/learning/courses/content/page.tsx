@@ -16,6 +16,7 @@ import {
   Upload,
   Video,
 } from "lucide-react";
+import { CourseWorkspaceBanner } from "@/components/learning/course-workspace-banner";
 import { LessonVideoSourceField } from "@/components/learning/course-media-inputs";
 import { ModuleMcqBuilder, ModuleMcqQuestionList } from "@/components/learning/module-mcq-builder";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +84,7 @@ export default async function Page({
     tab?: string;
   }>;
 }) {
-  await requirePermission("learning.courses.lesson.manage", "/admin/learning/courses/content");
+  const session = await requirePermission("learning.courses.lesson.manage", "/admin/learning/courses/content");
   const locale = await getLocale();
   const isBn = locale === "bn";
   const query = await searchParams;
@@ -105,6 +106,9 @@ export default async function Page({
     ? await db.course.findUnique({
         where: { id: selectedCourseId },
         include: {
+          category: true,
+          instructor: true,
+          _count: { select: { enrollments: true } },
           modules: {
             include: {
               lessons: {
@@ -251,13 +255,22 @@ export default async function Page({
   return (
     <div className="admin-page management-mode-stack space-y-5">
       <PageHeader
-        breadcrumbs={[
-          { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
-          { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
-          { label: isBn ? "মডিউল ও ভিডিও" : "Content" },
-        ]}
+        breadcrumbs={
+          course
+            ? [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: courseDisplayTitle, href: `/admin/learning/courses/${course.id}` },
+                { label: isBn ? "মডিউল ও ভিডিও" : "Manage content" },
+              ]
+            : [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: isBn ? "মডিউল ও ভিডিও" : "Content" },
+              ]
+        }
         eyebrow={isBn ? "লার্নিং কনটেন্ট স্টুডিও" : "Learning content studio"}
-        title={isBn ? "মডিউল ও ভিডিও কনটেন্ট" : "Content"}
+        title={course ? (isBn ? `${courseDisplayTitle} — কনটেন্ট` : `${courseDisplayTitle} — Manage content`) : isBn ? "মডিউল ও ভিডিও কনটেন্ট" : "Content"}
         description={
           isBn
             ? "বাম পাশে মডিউল তৈরি ও নির্বাচন করুন, ডান পাশে ভিডিও আপলোড, ইউটিউব লিংক এবং পাঠ সম্পাদনা করুন।"
@@ -333,6 +346,36 @@ export default async function Page({
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}
+
+      {course ? (
+        <CourseWorkspaceBanner
+          activeTab="content"
+          course={{
+            id: course.id,
+            title: courseDisplayTitle,
+            slug: course.slug,
+            status: course.status,
+            thumbnailUrl: course.thumbnailUrl,
+            categoryName: localizedText(locale, course.category.name, course.category.nameBn),
+            instructorName: course.instructor
+              ? localizedText(locale, course.instructor.name, course.instructor.nameBn)
+              : isBn
+                ? "হলি লাইফ একাডেমি"
+                : "Holy Life Academy",
+            moduleCount: course.modules.length,
+            lessonCount: allLessons.length,
+            enrollmentCount: course._count.enrollments,
+            isFinished: course.isFinished,
+          }}
+          locale={locale}
+          showAssignmentsTab={!session.user.isSuperAdmin}
+          switchCourses={courses.map((item) => ({
+            id: item.id,
+            title: localizedText(locale, item.title, item.titleBn),
+            status: item.status,
+          }))}
+        />
+      ) : null}
 
       {!courses.length || !course ? (
         <EmptyState

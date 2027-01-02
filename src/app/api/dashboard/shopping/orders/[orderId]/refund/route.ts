@@ -5,6 +5,7 @@ import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/requ
 import { getCurrentSession } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { requiredText } from "@/lib/commerce/validation";
+import { createDashboardNotification, notifySuperAdmins } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
 
 export async function POST(
@@ -56,6 +57,25 @@ export async function POST(
       metadata: { orderId: order.id, amount: refund.amount.toString() },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
+    });
+    await createDashboardNotification({
+      userId: session.user.id,
+      fallbackEmail: order.customerEmail,
+      dedupeKey: `refund:${refund.id}:requested`,
+      kind: "INFO",
+      department: "COMMERCE",
+      title: "Refund request submitted",
+      message: `${order.code} · ${order.currency} ${refund.amount.toString()}`,
+      href: `/dashboard/shopping/orders/detail?code=${encodeURIComponent(order.code)}`,
+    });
+    await notifySuperAdmins({
+      dedupeKey: `refund:${refund.id}:owner-requested`,
+      kind: "ACTION",
+      department: "COMMERCE",
+      title: "New refund request",
+      message: `${order.code} · ${order.currency} ${refund.amount.toString()} · ${refund.reason.slice(0, 160)}`,
+      href: `/admin/commerce/orders/returns`,
+      excludeUserId: session.user.id,
     });
     return commerceRedirect(
       request,

@@ -1,5 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
+import {
+  normalizePrescriptionTemplate,
+  type PrescriptionTemplateKey,
+} from "@/lib/clinical/prescription-templates";
 import { cn } from "@/lib/utils";
 
 export type PrescriptionSheetItem = {
@@ -33,6 +37,7 @@ export type PrescriptionSheetProps = {
     departmentName?: string | null;
     roomLabel?: string | null;
     location?: string | null;
+    logoUrl?: string | null;
   };
   patient: {
     name: string;
@@ -59,6 +64,7 @@ export type PrescriptionSheetProps = {
     exercise: string;
   };
   medicationsListClassName?: string;
+  templateKey?: string | null;
 };
 
 const IGNORED_ALLERGIES = new Set([
@@ -113,6 +119,59 @@ function statusBadgeProps(status: string): {
   }
 }
 
+const SHEET_THEMES: Record<
+  PrescriptionTemplateKey,
+  {
+    articleTop: string;
+    headerBg: string;
+    monogramBg: string;
+    qualText: string;
+    stripBg: string;
+    bulletDot: string;
+    followUpBox: string;
+    followUpLabel: string;
+    rxGlyph: string;
+    freqPill: string;
+  }
+> = {
+  CLASSIC_GREEN: {
+    articleTop: "border-t-emerald-700 dark:border-t-emerald-500",
+    headerBg: "",
+    monogramBg: "bg-emerald-700 dark:bg-emerald-600",
+    qualText: "text-emerald-700 dark:text-emerald-400",
+    stripBg: "bg-zinc-50/90 dark:bg-zinc-900/60",
+    bulletDot: "bg-emerald-600",
+    followUpBox: "border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/30",
+    followUpLabel: "text-emerald-800 dark:text-emerald-300",
+    rxGlyph: "text-emerald-800 dark:text-emerald-400",
+    freqPill: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300",
+  },
+  CLINICAL_BLUE: {
+    articleTop: "border-t-[#0b3d60] dark:border-t-sky-500",
+    headerBg: "bg-[#f0f7fc] dark:bg-sky-950/30",
+    monogramBg: "bg-[#0b4f7c] rounded-full dark:bg-sky-600",
+    qualText: "text-[#0b4f7c] dark:text-sky-400",
+    stripBg: "bg-[#f1f7fb] dark:bg-sky-950/20",
+    bulletDot: "bg-[#0b4f7c]",
+    followUpBox: "border-sky-200/80 bg-sky-50/70 dark:border-sky-900/50 dark:bg-sky-950/30",
+    followUpLabel: "text-[#0b4f7c] dark:text-sky-300",
+    rxGlyph: "text-[#0b4f7c] dark:text-sky-400",
+    freqPill: "border-sky-200 bg-sky-50 text-[#0b4f7c] dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-300",
+  },
+  COMPACT_CLINIC: {
+    articleTop: "border-t-[#0f3d47] dark:border-t-teal-500",
+    headerBg: "bg-[#f4fafa] dark:bg-teal-950/30",
+    monogramBg: "bg-[#0f3d47] dark:bg-teal-700",
+    qualText: "text-[#0d9488] dark:text-teal-400",
+    stripBg: "bg-[#edf6f6] dark:bg-teal-950/20",
+    bulletDot: "bg-[#0d9488]",
+    followUpBox: "border-[#c3d9da] bg-[#edf6f6] dark:border-teal-900/50 dark:bg-teal-950/30",
+    followUpLabel: "text-[#0f3d47] dark:text-teal-300",
+    rxGlyph: "text-[#0f3d47] dark:text-teal-400",
+    freqPill: "border-[#c3d9da] bg-[#e1efef] text-[#0f3d47] dark:border-teal-900/50 dark:bg-teal-950/40 dark:text-teal-300",
+  },
+};
+
 export function PrescriptionSheet({
   code,
   version,
@@ -142,7 +201,10 @@ export function PrescriptionSheet({
     exercise: "Exercise advice",
   },
   medicationsListClassName,
+  templateKey,
 }: PrescriptionSheetProps) {
+  const resolvedTemplate = normalizePrescriptionTemplate(templateKey);
+  const sheetTheme = SHEET_THEMES[resolvedTemplate];
   const ageLabel = computePatientAge(patient.dateOfBirth);
   const genderLabel = formatGender(patient.gender);
   const ageGenderText = [ageLabel, genderLabel].filter(Boolean).join(" · ") || "Not specified";
@@ -171,42 +233,126 @@ export function PrescriptionSheet({
   return (
     <article
       aria-label={`Prescription ${code}`}
-      className="overflow-hidden rounded-2xl border border-zinc-200 border-t-4 border-t-emerald-700 bg-white text-zinc-900 shadow-sm dark:border-zinc-800 dark:border-t-emerald-500 dark:bg-zinc-950 dark:text-zinc-100"
+      className={cn(
+        "overflow-hidden rounded-2xl border border-zinc-200 border-t-4 bg-white text-zinc-900 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100",
+        sheetTheme.articleTop,
+      )}
+      data-rx-template={resolvedTemplate}
     >
       {/* Doctor Letterhead Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 px-5 py-5 sm:px-6 dark:border-zinc-800">
+      <header
+        className={cn(
+          "flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 px-5 py-5 sm:px-6 dark:border-zinc-800",
+          sheetTheme.headerBg,
+          resolvedTemplate === "CLINICAL_BLUE" &&
+            "border-b-[#0284c7] bg-[#0a2540] text-white dark:bg-[#0a2540]",
+          resolvedTemplate === "COMPACT_CLINIC" && "border-b-2 border-b-[#0f3d47]",
+        )}
+      >
         <div className="flex min-w-0 items-start gap-3.5">
           <div
             aria-hidden="true"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold tracking-tight text-white shadow-xs dark:bg-emerald-600"
+            className={cn(
+              "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl text-lg font-bold tracking-tight text-white shadow-xs",
+              doctor.logoUrl
+                ? "border border-[#c9a86c]/60 bg-white p-1"
+                : resolvedTemplate === "CLINICAL_BLUE"
+                  ? "bg-white text-[#0a2540]"
+                  : sheetTheme.monogramBg,
+            )}
           >
-            HL
+            {doctor.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                alt={doctor.name}
+                className="h-full w-full object-contain"
+                height={40}
+                src={doctor.logoUrl}
+                width={40}
+              />
+            ) : (
+              "HL"
+            )}
           </div>
           <div className="min-w-0 space-y-1">
-            <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+            <h2
+              className={cn(
+                "text-xl font-bold tracking-tight",
+                resolvedTemplate === "CLINICAL_BLUE"
+                  ? "text-white"
+                  : "text-zinc-950 dark:text-zinc-50",
+              )}
+            >
               {doctor.name}
             </h2>
             {doctor.qualifications ? (
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <p
+                className={cn(
+                  "text-xs font-semibold",
+                  resolvedTemplate === "CLINICAL_BLUE" ? "text-sky-200" : sheetTheme.qualText,
+                )}
+              >
                 {doctor.qualifications}
               </p>
             ) : null}
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+            <p
+              className={cn(
+                "text-xs",
+                resolvedTemplate === "CLINICAL_BLUE"
+                  ? "text-sky-100/85"
+                  : "text-zinc-600 dark:text-zinc-400",
+              )}
+            >
               {[doctor.specialization, doctor.departmentName].filter(Boolean).join(" · ")}
             </p>
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{chamberLine}</p>
+            <p
+              className={cn(
+                "text-[11px] font-medium",
+                resolvedTemplate === "CLINICAL_BLUE"
+                  ? "text-sky-200/75"
+                  : "text-zinc-500 dark:text-zinc-400",
+              )}
+            >
+              {chamberLine}
+            </p>
           </div>
         </div>
 
         <div className="flex flex-col items-start gap-1.5 sm:items-end">
           <Badge variant={badge.variant}>{badge.label}</Badge>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs font-semibold",
+              resolvedTemplate === "CLINICAL_BLUE"
+                ? "text-sky-100"
+                : "text-zinc-800 dark:text-zinc-200",
+            )}
+          >
             <span>{code}</span>
-            <span className="text-zinc-400">·</span>
+            <span className={resolvedTemplate === "CLINICAL_BLUE" ? "text-sky-300/60" : "text-zinc-400"}>
+              ·
+            </span>
             <span>v{version}</span>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Date: <strong className="font-medium text-zinc-800 dark:text-zinc-200">{visitDateLabel}</strong>
+          <p
+            className={cn(
+              "text-xs",
+              resolvedTemplate === "CLINICAL_BLUE"
+                ? "text-sky-200/80"
+                : "text-zinc-500 dark:text-zinc-400",
+            )}
+          >
+            Date:{" "}
+            <strong
+              className={cn(
+                "font-medium",
+                resolvedTemplate === "CLINICAL_BLUE"
+                  ? "text-white"
+                  : "text-zinc-800 dark:text-zinc-200",
+              )}
+            >
+              {visitDateLabel}
+            </strong>
             {" · "}
             Visit: <span className="font-mono">{appointmentCode}</span>
           </p>
@@ -216,7 +362,10 @@ export function PrescriptionSheet({
       {/* Patient Strip */}
       <section
         aria-label="Patient information"
-        className="grid grid-cols-2 gap-3 border-b border-zinc-200 bg-zinc-50/90 px-5 py-3.5 text-xs sm:grid-cols-5 sm:px-6 dark:border-zinc-800 dark:bg-zinc-900/60"
+        className={cn(
+          "grid grid-cols-2 gap-3 border-b border-zinc-200 px-5 py-3.5 text-xs sm:grid-cols-5 sm:px-6 dark:border-zinc-800",
+          sheetTheme.stripBg,
+        )}
       >
         <div className="min-w-0 space-y-0.5">
           <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -272,10 +421,19 @@ export function PrescriptionSheet({
         </div>
       ) : null}
 
-      {/* Authentic 2-Column Prescription Body */}
+      {/* Structural Prescription Body (adapts per template) */}
       <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* Left Clinical Margin (33%) */}
-        <aside className="space-y-5 border-b border-zinc-200 bg-zinc-50/45 p-5 sm:p-6 md:col-span-4 md:border-r md:border-b-0 dark:border-zinc-800 dark:bg-zinc-900/25">
+        {/* Clinical Summary Column (Left on Classic/Grid, Swapped Right on Hospital) */}
+        <aside
+          className={cn(
+            "border-b border-zinc-200 bg-zinc-50/45 p-5 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/25",
+            resolvedTemplate === "CLINICAL_BLUE"
+              ? "space-y-5 bg-[#f4f8fc] md:order-2 md:col-span-4 md:border-l md:border-b-0 dark:bg-sky-950/15"
+              : resolvedTemplate === "COMPACT_CLINIC"
+                ? "space-y-3 bg-[#f7fbfb] md:col-span-4 md:border-r md:border-b-0 dark:bg-teal-950/15"
+                : "space-y-5 md:col-span-4 md:border-r md:border-b-0",
+          )}
+        >
           {symptoms?.trim() ? (
             <section className="space-y-1.5">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -322,7 +480,7 @@ export function PrescriptionSheet({
                     className="flex items-start gap-2 rounded-md border border-zinc-200/80 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950"
                     key={`${line}-${index}`}
                   >
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+                    <span className={cn("mt-1 h-1.5 w-1.5 shrink-0 rounded-full", sheetTheme.bulletDot)} aria-hidden="true" />
                     <span className="leading-snug">{line}</span>
                   </li>
                 ))}
@@ -333,12 +491,12 @@ export function PrescriptionSheet({
           </section>
 
           <section className="border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
-            <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/30">
-              <span className="text-emerald-700 dark:text-emerald-400" aria-hidden="true">
+            <div className={cn("flex items-center gap-2.5 rounded-lg border px-3 py-2.5", sheetTheme.followUpBox)}>
+              <span className={sheetTheme.qualText} aria-hidden="true">
                 <Icon name="calendar" size={16} />
               </span>
               <div className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                <span className={cn("block text-[10px] font-bold uppercase tracking-wider", sheetTheme.followUpLabel)}>
                   Next Visit / Follow-up
                 </span>
                 <strong className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -349,15 +507,22 @@ export function PrescriptionSheet({
           </section>
         </aside>
 
-        {/* Right Rx Medications & Advice Column (67%) */}
-        <div className="flex flex-col justify-between space-y-6 p-5 sm:p-6 md:col-span-8">
+        {/* Rx Medications & Advice Column (Right on Classic/Grid, Swapped Left on Hospital) */}
+        <div
+          className={cn(
+            "flex flex-col justify-between space-y-6 p-5 sm:p-6",
+            resolvedTemplate === "CLINICAL_BLUE"
+              ? "md:order-1 md:col-span-8"
+              : "md:col-span-8",
+          )}
+        >
           <div className="space-y-5">
             {/* Rx Header */}
             <div className="flex items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
               <div className="flex items-baseline gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="font-serif text-4xl font-bold leading-none text-emerald-800 dark:text-emerald-400"
+                  className={cn("font-serif text-4xl font-bold leading-none", sheetTheme.rxGlyph)}
                 >
                   ℞
                 </span>
@@ -379,7 +544,16 @@ export function PrescriptionSheet({
             {items.length > 0 ? (
               <ol className={cn("divide-y divide-zinc-200/80 dark:divide-zinc-800", medicationsListClassName)}>
                 {items.map((item, index) => (
-                  <li className="py-3.5 first:pt-1 last:pb-1" key={item.id}>
+                  <li
+                    className={cn(
+                      "py-3.5 first:pt-1 last:pb-1",
+                      resolvedTemplate === "CLINICAL_BLUE" &&
+                        "my-2 rounded-lg border border-sky-200/80 border-l-[3.5px] border-l-[#0284c7] bg-[#f8fbfe] px-3 py-2.5 first:pt-2.5 last:pb-2.5 dark:border-sky-900/60 dark:bg-sky-950/20",
+                      resolvedTemplate === "COMPACT_CLINIC" &&
+                        "my-1.5 rounded-md border border-[#c3d9da] px-3 py-2.5 odd:bg-white even:bg-[#f4fafa] first:pt-2.5 last:pb-2.5 dark:border-teal-900/50 dark:odd:bg-zinc-950 dark:even:bg-teal-950/20",
+                    )}
+                    key={item.id}
+                  >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex min-w-0 items-baseline gap-2.5">
                         <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 px-1.5 text-[11px] font-bold tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
@@ -415,7 +589,7 @@ export function PrescriptionSheet({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-7 text-xs text-zinc-600 dark:text-zinc-400">
-                      <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      <span className={cn("inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold", sheetTheme.freqPill)}>
                         {item.frequency}
                       </span>
                       <span className="font-medium text-zinc-800 dark:text-zinc-200">{item.dose}</span>

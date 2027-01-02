@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { appOrigin, authConfig } from "@/lib/auth/config";
+import { authConfig } from "@/lib/auth/config";
 import { hashSensitiveValue, verifyPassword } from "@/lib/auth/crypto";
 import { isAdminSubdomainRequest, resolveRequestOrigin } from "@/lib/auth/hosts";
 import { normalizeIdentifier } from "@/lib/auth/normalize";
@@ -73,7 +73,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const hasAdminRole = Boolean(user?.roles.some(({ role }) => role.isAdminRole));
 
     if (user?.isSuperAdmin && passwordValid) {
-      return NextResponse.redirect(new URL("/super-admin?error=Use+the+dedicated+Super+Admin+sign-in.", appOrigin()), 303);
+      const target = new URL(loginPath, origin);
+      target.searchParams.set("mode", "super-admin");
+      target.searchParams.set("error", "Use the Super Admin tab to sign in.");
+      return NextResponse.redirect(target, 303);
     }
 
     if (!user || !passwordValid || !hasAdminRole) {

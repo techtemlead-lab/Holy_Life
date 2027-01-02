@@ -67,7 +67,7 @@ function getVisitGuide(input: {
           ? "Step 2: Awaiting doctor confirmation"
           : "Step 2: Awaiting doctor / reception confirmation",
         body: isOnline
-          ? `Your online request (${input.code}) for ${time} is queued. Once confirmed, your built-in free video consultation room will unlock right here.`
+          ? `Your online request (${input.code}) for ${time} is queued. Once confirmed, your doctor will activate the built-in video room or share a Zoom, Google Meet, WhatsApp, or other meeting link right here.`
           : `Your offline chamber request (${input.code}, Serial ${serial}) is queued for ${chamberWindow} at ${input.location} (${input.roomLabel}).`,
         tone: "warning",
         activeStage: 1,
@@ -76,12 +76,12 @@ function getVisitGuide(input: {
       return {
         headline: isOnline
           ? input.meetingUrl
-            ? `Your video room & ${platform} link are ready — join at ${time}`
+            ? `Your ${platform} link is ready — join at ${time}`
             : `Confirmed for ${time} — your built-in video room is ready`
           : `Offline chamber confirmed — Serial ${serial}`,
         body: isOnline
           ? input.meetingUrl
-            ? `Join ${input.doctorName} at ${time} using the built-in video call or ${platform} button below.`
+            ? `Join ${input.doctorName} at ${time} using the ${platform} link below (the built-in video call room is also available as backup).`
             : `Join ${input.doctorName} directly inside Holy Life at ${time} using the Join Video Call button below.`
           : `Visit ${input.location} (${input.roomLabel}) during chamber hours (${chamberWindow}). Your queue serial is ${serial} — present code ${input.code} at reception.`,
         tone: isOnline ? "success" : "info",

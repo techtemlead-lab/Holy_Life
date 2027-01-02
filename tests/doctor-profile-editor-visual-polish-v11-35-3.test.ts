@@ -17,7 +17,10 @@ test("V11.35.3 gives the Doctor editor an information-first overview without cha
 });
 
 test("V11.35.3 preserves every Doctor profile mutation field while reorganizing the form", () => {
-  const form = read("src/components/appointments/doctor-form.tsx");
+  const form =
+    read("src/components/appointments/doctor-form.tsx") +
+    "\n" +
+    read("src/components/appointments/doctor-biography-media-section.tsx");
   const requiredNames = [
     "code",
     "experienceYears",

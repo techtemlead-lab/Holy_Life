@@ -32,9 +32,9 @@ test("subsections with children open their primary child and expose the rest as 
 
 
 test("contextual child tabs use Tailwind uppercase headers and rounded pill buttons", () => {
-  assert.match(shell, /text-\[10\.5px\] font-semibold uppercase tracking-wider text-muted-foreground/);
+  assert.match(shell, /text-\[11\.5px\] font-semibold uppercase tracking-wider text-muted-foreground/);
   assert.match(shell, /flex flex-wrap items-center gap-1\.5/);
-  assert.match(shell, /inline-flex h-8 items-center gap-1\.5 rounded-lg border px-3 text-xs font-semibold transition-colors/);
+  assert.match(shell, /inline-flex h-9 items-center gap-1\.5 rounded-xl border px-3\.5 text-\[13px\] font-semibold transition-colors/);
 });
 
 test("active route automatically keeps the owning main section expanded without effect-driven state sync", () => {

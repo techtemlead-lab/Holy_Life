@@ -155,9 +155,6 @@ export async function DepartmentManualPaymentsWorkspace({
         description={`Verify user-submitted manual references and record audited ${copy.reference} payments or refunds without mixing this department with other payment operations.`}
       />
 
-      {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
-      {query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
-
       <SectionCard
         action={<span className="finance-result-count">{accounts.length} shown · Page {currentPage}</span>}
         className="finance-filter-card"
@@ -344,8 +341,6 @@ export async function DepartmentOnlinePaymentsWorkspace({
         title={`${copy.title} · Online`}
         description={`Gateway attempts are isolated to ${paymentDomainLabel(domain).toLowerCase()} accounts. Provider validation creates the verified finance ledger entry; callbacks never credit an account directly.`}
       />
-      {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
-      {query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
       {domain === "LEARNING" ? <SectionCard title="Course filter"><AutoFilterForm className="finance-filter-form department-payment-filter-form"><select defaultValue={courseFilter.selectedCourseId} name="courseId"><option value="">All courses</option>{courseFilter.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></AutoFilterForm></SectionCard> : null}
       <SectionCard title="Online gateway attempts" description={`${attempts.length} recent ${paymentDomainLabel(domain).toLowerCase()} record${attempts.length === 1 ? "" : "s"}`}>
         <div className="data-table-wrap">

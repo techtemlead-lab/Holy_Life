@@ -9,7 +9,9 @@ import {
 } from "../src/lib/appointments/availability";
 import { addDaysToDateInput, todayInDhaka } from "../src/lib/appointments/time";
 import {
+  detectConsultationChannel,
   meetingPlatformLabel,
+  readOnlineConsultationChannel,
   validateAppointmentForm,
   validateMeetingUrl,
 } from "../src/lib/appointments/validation";
@@ -144,8 +146,29 @@ test("meeting URL validator permits HTTPS Zoom/Meet links and rejects unsafe pro
   const zoom = validateMeetingUrl("https://us05web.zoom.us/j/123456789");
   assert.equal(zoom.valid, true);
   assert.equal(meetingPlatformLabel(zoom.value), "Zoom");
+  assert.equal(detectConsultationChannel(zoom.value), "ZOOM");
+
+  const whatsappDirect = validateMeetingUrl("https://wa.me/8801711000000");
+  assert.equal(whatsappDirect.valid, true);
+  assert.equal(meetingPlatformLabel(whatsappDirect.value), "WhatsApp");
+  assert.equal(detectConsultationChannel(whatsappDirect.value), "WHATSAPP");
+
+  const whatsappCall = validateMeetingUrl("https://call.whatsapp.com/video/abc123");
+  assert.equal(whatsappCall.valid, true);
+  assert.equal(meetingPlatformLabel(whatsappCall.value), "WhatsApp");
+  assert.equal(detectConsultationChannel(whatsappCall.value), "WHATSAPP");
+
+  assert.equal(detectConsultationChannel("https://meet.jit.si/holylife-room"), "OTHER");
+  assert.equal(detectConsultationChannel(null), "IN_APP");
+  assert.equal(readOnlineConsultationChannel("whatsapp"), "WHATSAPP");
+  assert.equal(readOnlineConsultationChannel("invalid"), null);
 
   assert.deepEqual(validateMeetingUrl("   "), { valid: true, value: null });
+  assert.equal(validateMeetingUrl("", { required: true, channel: "ZOOM" }).valid, false);
+  assert.match(
+    validateMeetingUrl("", { required: true, channel: "WHATSAPP" }).error ?? "",
+    /WhatsApp/,
+  );
   assert.equal(validateMeetingUrl("http://meet.google.com/abc-defg-hij").valid, false);
   assert.equal(validateMeetingUrl("javascript:alert(1)").valid, false);
   assert.equal(validateMeetingUrl("not a url").valid, false);
@@ -188,12 +211,26 @@ test("meeting link route, doctor time rewrite, and booking mode UI enforce secur
   assert.match(statusRouteSrc, /rawReturnTo\.startsWith\("\/admin\/healthcare\/appointments"\)/);
   assert.match(statusRouteSrc, /checkedInAt: current\.checkedInAt \?\? now/);
   assert.match(statusRouteSrc, /consultationStartedAt: current\.consultationStartedAt \?\? now/);
+  assert.match(statusRouteSrc, /readOnlineConsultationChannel/);
+  assert.match(statusRouteSrc, /required: true, channel: consultationChannel/);
 
   const statusActions = read("src/components/appointments/appointment-status-actions.tsx");
-  assert.match(statusActions, /Confirm &amp; activate video room/);
+  assert.match(statusActions, /OnlineConfirmModal/);
+  assert.match(statusActions, /Confirm online consultation/);
   assert.match(statusActions, /Cancel appointment/);
   assert.match(statusActions, /name="meetingUrl"/);
   assert.match(statusActions, /name="cancellationReason"/);
+
+  const onlineConfirmModal = read("src/components/appointments/online-confirm-modal.tsx");
+  assert.match(onlineConfirmModal, /Confirm & activate video room/);
+  assert.match(onlineConfirmModal, /value: "IN_APP"/);
+  assert.match(onlineConfirmModal, /value: "ZOOM"/);
+  assert.match(onlineConfirmModal, /value: "GOOGLE_MEET"/);
+  assert.match(onlineConfirmModal, /value: "WHATSAPP"/);
+  assert.match(onlineConfirmModal, /value: "OTHER"/);
+  assert.match(onlineConfirmModal, /name="consultationChannel"/);
+  assert.match(onlineConfirmModal, /name="meetingUrl"/);
+  assert.match(appointmentsWorkspace, /OnlineConfirmModal/);
 
   const detailPage = read("src/app/admin/healthcare/appointments/[appointmentId]/page.tsx");
   assert.match(detailPage, /AppointmentStatusActions/);

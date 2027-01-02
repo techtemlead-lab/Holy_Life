@@ -42,7 +42,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       message: paymentRequired ? `${program.name} · complete payment to continue.` : `${program.name} · enrollment active.`,
       href: `/dashboard/healthcare/programs/${enrollment.id}`,
     });
-    return appRedirectWithMessage(path, "success", paymentRequired ? "You joined the wellness program. Complete payment from Payments." : "You joined the wellness program.");
+    return appRedirectWithMessage(
+      paymentRequired ? path : `/dashboard/healthcare/programs/${enrollment.id}`,
+      "success",
+      paymentRequired
+        ? "You joined the wellness program. Complete payment from Payments."
+        : "You joined the wellness program! Track your health and join live classes here.",
+    );
   } catch (error) {
     console.error("Member wellness enrollment failed", error);
     return appRedirectWithMessage(path, "error", error instanceof Error ? error.message : "You could not join the program.");

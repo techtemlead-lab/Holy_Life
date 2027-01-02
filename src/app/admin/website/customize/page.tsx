@@ -55,14 +55,8 @@ export default async function WebsiteCustomizePage({
       <PageHeader
         actions={
           <div className="page-header-actions">
-            <ButtonLink href="/admin/website" variant="secondary">
-              Pages CMS
-            </ButtonLink>
             <ButtonLink href="/admin/website/settings" variant="secondary">
-              Logo &amp; Favicon
-            </ButtonLink>
-            <ButtonLink href="/admin/website/media" variant="secondary">
-              Media Library
+              Theme, Logo &amp; Brand
             </ButtonLink>
             <ButtonLink href="/" variant="secondary">
               View Live Site ↗
@@ -71,7 +65,7 @@ export default async function WebsiteCustomizePage({
         }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
-          { label: "Website", href: "/admin/website" },
+          { label: "Website & theme" },
           { label: "Customize texts & images" },
         ]}
         description="Edit every homepage text (English & Bangla), hero banner, photo, FAQ, footer copy, auth screen copy, and inner page heading live from the dashboard — zero code edits required."

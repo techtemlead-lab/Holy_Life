@@ -48,10 +48,7 @@ test("V11.36 program workspace exposes milestones, participant Open actions and 
   const list = read("src/app/admin/healthcare/programs/page.tsx");
   const detail = read("src/app/admin/healthcare/programs/[programId]/page.tsx");
 
-  assert.match(list, /Program directory/);
-  assert.match(list, /locale === "bn" \? "খুলুন" : "Open"/);
-  assert.match(list, /checkInCadenceDays/);
-  assert.match(list, /Description \/ member guidance/);
+  assert.match(list, /ProgramsAdminStudio/);
   assert.match(detail, /Program milestones/);
   assert.match(detail, /Participant operations/);
   assert.match(detail, /participants\/\$\{enrollment\.id\}/);

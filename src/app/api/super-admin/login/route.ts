@@ -1,8 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { appOrigin, authConfig } from "@/lib/auth/config";
+import { authConfig } from "@/lib/auth/config";
 import { hashSensitiveValue } from "@/lib/auth/crypto";
+import { isAdminSubdomainRequest, resolveRequestOrigin } from "@/lib/auth/hosts";
 import { normalizeEmail } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
@@ -33,7 +34,10 @@ function safeSuperAdminReturnTo(value: FormDataEntryValue | null): string {
 }
 
 function redirectToLogin(request: NextRequest, error: string, returnTo: string): NextResponse {
-  const url = new URL("/super-admin", appOrigin());
+  const origin = resolveRequestOrigin(request);
+  const loginPath = isAdminSubdomainRequest(request) ? "/login" : "/admin-login";
+  const url = new URL(loginPath, origin);
+  url.searchParams.set("mode", "super-admin");
   url.searchParams.set("error", error);
   if (returnTo !== "/super-admin") url.searchParams.set("returnTo", returnTo);
   return NextResponse.redirect(url, 303);
@@ -161,7 +165,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }),
     ]);
 
-    const response = NextResponse.redirect(new URL(returnTo, appOrigin()), 303);
+    const response = NextResponse.redirect(new URL(returnTo, resolveRequestOrigin(request)), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);
     return response;
   } catch (error) {

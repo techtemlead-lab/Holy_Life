@@ -92,6 +92,7 @@ export type PublicMessagingProviderSettings = {
     secure: boolean;
     user: string;
     hasPassword: boolean;
+    hasEnvPassword: boolean;
     passwordHint: string;
     fromName: string;
     fromEmail: string;
@@ -225,6 +226,247 @@ function validEmail(raw: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
 }
 
+const HOSTNAME_RE =
+  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+
+function isValidIpv4(value: string): boolean {
+  const parts = value.split(".");
+  if (parts.length !== 4) return false;
+  return parts.every((part) => {
+    if (!/^\d{1,3}$/.test(part)) return false;
+    const num = Number(part);
+    return num >= 0 && num <= 255;
+  });
+}
+
+export function normalizeSmtpHost(rawHost: string): string {
+  let value = rawHost.trim().toLowerCase();
+  value = value.replace(/^(?:smtps?|https?):\/\//i, "");
+  const slashIdx = value.indexOf("/");
+  if (slashIdx !== -1) {
+    value = value.slice(0, slashIdx);
+  }
+  value = value.trim();
+
+  if (value.includes("@")) {
+    if (value.endsWith("@gmail.com") || value.endsWith("@googlemail.com")) {
+      throw new Error(
+        'SMTP Host must be a mail server hostname (for Gmail, use "smtp.gmail.com"), not an email address.',
+      );
+    }
+    throw new Error(
+      "SMTP Host must be a mail server hostname (e.g. smtp.gmail.com), not an email address.",
+    );
+  }
+
+  // Strip accidental :port suffix when there is no '@'
+  value = value.replace(/:\d{1,5}$/, "").trim();
+
+  if (!value || (!HOSTNAME_RE.test(value) && !isValidIpv4(value))) {
+    throw new Error("Enter a valid SMTP server hostname (e.g. smtp.gmail.com).");
+  }
+  return value;
+}
+
+export function isValidSmtpHost(rawHost: string): boolean {
+  try {
+    normalizeSmtpHost(rawHost);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeSmtpPassword(rawPassword: string, host: string): string {
+  const trimmed = rawPassword.trim();
+  if (
+    host.toLowerCase().endsWith("gmail.com") &&
+    trimmed.replace(/\s+/g, "").length === 16
+  ) {
+    return trimmed.replace(/\s+/g, "");
+  }
+  return trimmed;
+}
+
+export function resolveSmtpSecureFlag(port: number, secure: boolean): boolean {
+  if (port === 465) return true;
+  if (port === 587 || port === 25) return false;
+  return Boolean(secure);
+}
+
+export function inferSmtpDefaultsFromEmail(rawEmail: string): {
+  host: string;
+  port: number;
+  secure: boolean;
+  providerLabel: string;
+} | null {
+  const email = rawEmail.trim().toLowerCase();
+  const at = email.lastIndexOf("@");
+  if (at === -1 || at === email.length - 1) return null;
+  const domain = email.slice(at + 1);
+
+  if (domain === "gmail.com" || domain === "googlemail.com") {
+    return {
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      providerLabel: "Gmail",
+    };
+  }
+  if (
+    domain === "outlook.com" ||
+    domain === "hotmail.com" ||
+    domain === "live.com" ||
+    domain === "office365.com"
+  ) {
+    return {
+      host: "smtp.office365.com",
+      port: 587,
+      secure: false,
+      providerLabel: "Outlook / 365",
+    };
+  }
+  if (domain === "zoho.com" || domain === "zohomail.com" || domain === "zohomail.in") {
+    return {
+      host: "smtp.zoho.com",
+      port: 465,
+      secure: true,
+      providerLabel: "Zoho Mail",
+    };
+  }
+  if (domain === "yahoo.com" || domain === "ymail.com") {
+    return {
+      host: "smtp.mail.yahoo.com",
+      port: 465,
+      secure: true,
+      providerLabel: "Yahoo Mail",
+    };
+  }
+  return null;
+}
+
+export async function verifySmtpCredentials(input: {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  password: string;
+  fromName?: string;
+  fromEmail: string;
+  replyTo?: string;
+  testRecipientEmail?: string;
+  timeoutMs?: number;
+}): Promise<{ ok: true; message: string; host: string; port: number; secure: boolean } | { ok: false; message: string }> {
+  const target = input.testRecipientEmail?.trim().toLowerCase();
+  if (target && !validEmail(target)) {
+    return {
+      ok: false,
+      message: "Enter a valid test recipient email address (e.g. you@gmail.com).",
+    };
+  }
+
+  let hostRaw = input.host.trim();
+  let port = Number.isInteger(input.port) && input.port >= 1 && input.port <= 65535 ? input.port : 587;
+  let secure = Boolean(input.secure);
+
+  if (!hostRaw) {
+    const inferred = inferSmtpDefaultsFromEmail(input.user || input.fromEmail);
+    if (inferred) {
+      hostRaw = inferred.host;
+      port = inferred.port;
+      secure = inferred.secure;
+    }
+  }
+
+  try {
+    const host = normalizeSmtpHost(hostRaw);
+    const resolvedSecure = resolveSmtpSecureFlag(port, secure);
+    const resolvedPassword = normalizeSmtpPassword(input.password, host);
+    const user = input.user.trim();
+    const fromEmail = input.fromEmail.trim().toLowerCase();
+    const fromName = (input.fromName?.trim() || "Holy Life").slice(0, 120);
+    const replyTo = (input.replyTo?.trim() || fromEmail).toLowerCase();
+
+    if (!host || !user || !resolvedPassword || !fromEmail) {
+      throw new Error("Email address, app password, and SMTP host are required.");
+    }
+    if (!validEmail(fromEmail)) {
+      throw new Error("Enter a valid From email address.");
+    }
+    if (replyTo && !validEmail(replyTo)) {
+      throw new Error("Enter a valid Reply-To email address.");
+    }
+
+    const timeoutMs = input.timeoutMs ?? authConfig.smtpTimeoutMs;
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: resolvedSecure,
+      requireTLS: !resolvedSecure,
+      auth: {
+        user,
+        pass: resolvedPassword,
+      },
+      connectionTimeout: timeoutMs,
+      greetingTimeout: timeoutMs,
+      socketTimeout: timeoutMs,
+    });
+
+    await transporter.verify();
+
+    if (target) {
+      await transporter.sendMail({
+        from: { name: fromName, address: fromEmail },
+        to: target,
+        replyTo: replyTo || fromEmail,
+        subject: "Holy Life SMTP Test Email",
+        text: "Your Holy Life email provider is configured properly and ready to send OTP verification and automatic update notifications.",
+        html: `<div style="font-family:Arial,sans-serif;padding:24px;color:#172624"><h2 style="margin:0 0 8px;color:#0e5a4c">Holy Life Email Connected</h2><p style="margin:0;line-height:1.6">Your SMTP provider is configured properly and ready to send OTP verification codes and automatic email notifications.</p></div>`,
+      });
+      return {
+        ok: true,
+        host,
+        port,
+        secure: resolvedSecure,
+        message: `SMTP verified and test email sent to ${target}.`,
+      };
+    }
+
+    return {
+      ok: true,
+      host,
+      port,
+      secure: resolvedSecure,
+      message: `SMTP connection verified successfully (${host}:${port}).`,
+    };
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : "SMTP connection failed.";
+    let cleaned = redactSecret(rawMsg, [
+      input.password,
+      normalizeSmtpPassword(input.password, hostRaw),
+    ]);
+    if (
+      hostRaw.toLowerCase().includes("gmail.com") &&
+      /535|invalid login|username and password not accepted|EAUTH/i.test(rawMsg)
+    ) {
+      cleaned +=
+        " For Gmail, enable 2-Step Verification and use a 16-character Google App Password (not your regular Gmail password).";
+    }
+    return { ok: false, message: cleaned };
+  }
+}
+
+export type EmailProviderDraft = {
+  host?: string;
+  port?: number;
+  secure?: boolean;
+  user?: string;
+  password?: string;
+  fromName?: string;
+  fromEmail?: string;
+  replyTo?: string;
+};
+
 function smsConfigFromStored(sms?: StoredSmsProvider): MessagingProviderConfig {
   return {
     providerTimeoutMs: messagingConfig.providerTimeoutMs,
@@ -262,16 +504,18 @@ export async function getRuntimeEmailProviderConfig(): Promise<RuntimeEmailProvi
   const email = vault.email;
   if (email?.enabled) {
     const smtpPass = readSecret(email.password);
-    if (email.host && email.user && smtpPass && email.fromEmail) {
+    if (email.host && email.user && smtpPass && email.fromEmail && isValidSmtpHost(email.host)) {
+      const normalizedHost = normalizeSmtpHost(email.host);
+      const port = email.port || 587;
       return {
         configured: true,
         source: "vault",
         autoEmailNotifications: Boolean(email.autoEmailNotifications),
-        host: email.host,
-        port: email.port || 587,
-        secure: Boolean(email.secure),
+        host: normalizedHost,
+        port,
+        secure: resolveSmtpSecureFlag(port, Boolean(email.secure)),
         user: email.user,
-        password: smtpPass,
+        password: normalizeSmtpPassword(smtpPass, normalizedHost),
         fromName: email.fromName || "Holy Life",
         fromEmail: email.fromEmail,
         replyTo: email.replyTo || email.fromEmail,
@@ -281,25 +525,27 @@ export async function getRuntimeEmailProviderConfig(): Promise<RuntimeEmailProvi
   }
 
   if (
-    authConfig.deliveryMode === "smtp" &&
+    authConfig.deliveryMode !== "webhook" &&
     authConfig.smtpHost &&
     authConfig.smtpUser &&
     authConfig.smtpPassword &&
-    authConfig.smtpFromEmail
+    authConfig.smtpFromEmail &&
+    isValidSmtpHost(authConfig.smtpHost)
   ) {
-    const envPass = authConfig.smtpPassword;
+    const normalizedHost = normalizeSmtpHost(authConfig.smtpHost);
+    const port = authConfig.smtpPort || 587;
     return {
       configured: true,
       source: "env",
       autoEmailNotifications: true,
-      host: authConfig.smtpHost,
-      port: authConfig.smtpPort,
-      secure: authConfig.smtpSecure,
-      user: authConfig.smtpUser,
-      password: envPass,
-      fromName: authConfig.smtpFromName,
-      fromEmail: authConfig.smtpFromEmail,
-      replyTo: authConfig.smtpReplyTo || authConfig.smtpFromEmail,
+      host: normalizedHost,
+      port,
+      secure: resolveSmtpSecureFlag(port, authConfig.smtpSecure),
+      user: authConfig.smtpUser.trim(),
+      password: normalizeSmtpPassword(authConfig.smtpPassword, normalizedHost),
+      fromName: authConfig.smtpFromName || "Holy Life",
+      fromEmail: authConfig.smtpFromEmail.trim().toLowerCase(),
+      replyTo: (authConfig.smtpReplyTo || authConfig.smtpFromEmail).trim().toLowerCase(),
       timeoutMs: authConfig.smtpTimeoutMs,
     };
   }
@@ -353,24 +599,28 @@ export async function getPublicMessagingProviderSettings(): Promise<PublicMessag
     (authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl)) ||
     (phoneOtpEnabled && authConfig.phoneDeliveryMode === "webhook" && Boolean(authConfig.phoneDeliveryWebhookUrl));
 
+  const emailSource = emailRuntime.configured && emailRuntime.source === "env" ? emailRuntime : null;
+  const vaultHostValid = Boolean(email?.host && isValidSmtpHost(email.host));
+
   return {
     email: {
-      enabled: Boolean(email?.enabled),
+      enabled: Boolean(email?.enabled && vaultHostValid),
       autoEmailNotifications: email?.autoEmailNotifications ?? true,
-      host: email?.host ?? "",
-      port: email?.port ?? 587,
-      secure: Boolean(email?.secure),
-      user: email?.user ?? "",
+      host: (vaultHostValid ? email?.host : undefined) || emailSource?.host || "",
+      port: (vaultHostValid ? email?.port : undefined) || emailSource?.port || 587,
+      secure: vaultHostValid ? Boolean(email?.secure) : Boolean(emailSource?.secure),
+      user: email?.user || emailSource?.user || "",
       hasPassword: Boolean(email?.password?.value),
-      passwordHint: email?.password?.hint ?? "",
-      fromName: email?.fromName ?? "Holy Life",
-      fromEmail: email?.fromEmail ?? "",
-      replyTo: email?.replyTo ?? "",
+      hasEnvPassword: Boolean(emailSource?.password),
+      passwordHint: email?.password?.hint ?? (emailSource ? "loaded from .env" : ""),
+      fromName: email?.fromName || emailSource?.fromName || "Holy Life",
+      fromEmail: email?.fromEmail || emailSource?.fromEmail || "",
+      replyTo: email?.replyTo || emailSource?.replyTo || "",
       isConfigured: emailRuntime.configured,
       source: emailRuntime.source,
-      lastTestedAt: email?.lastTestedAt ?? null,
-      lastTestStatus: email?.lastTestStatus ?? null,
-      lastTestMessage: email?.lastTestMessage ?? null,
+      lastTestedAt: vaultHostValid ? email?.lastTestedAt ?? null : null,
+      lastTestStatus: vaultHostValid ? email?.lastTestStatus ?? null : null,
+      lastTestMessage: vaultHostValid ? email?.lastTestMessage ?? null : null,
     },
     sms: {
       enabled: Boolean(sms?.enabled),
@@ -412,31 +662,66 @@ export async function getPublicMessagingProviderSettings(): Promise<PublicMessag
 export async function saveEmailProviderSettings(input: {
   enabled: boolean;
   autoEmailNotifications: boolean;
-  host: string;
-  port: number;
-  secure: boolean;
-  user: string;
+  host?: string;
+  port?: number;
+  secure?: boolean;
+  user?: string;
   password?: string;
-  fromName: string;
-  fromEmail: string;
+  fromName?: string;
+  fromEmail?: string;
   replyTo?: string;
+  lastTestStatus?: "passed" | "failed";
+  lastTestMessage?: string;
 }): Promise<PublicMessagingProviderSettings> {
-  const host = input.host.trim().slice(0, 200);
-  const user = input.user.trim().slice(0, 200);
-  const fromName = (input.fromName.trim() || "Holy Life").slice(0, 120);
-  const fromEmail = input.fromEmail.trim().toLowerCase().slice(0, 200);
-  const replyTo = (input.replyTo?.trim() || fromEmail).toLowerCase().slice(0, 200);
-  const port = Number.isInteger(input.port) && input.port >= 1 && input.port <= 65535 ? input.port : 587;
-
   const vault = await readVault();
-  const storedPass = buildSecretEntry(input.password, vault.email?.password);
+  const submittedUser = (input.user ?? "").trim().slice(0, 200);
+  const submittedFromEmail = (input.fromEmail ?? "").trim().toLowerCase().slice(0, 200);
+  const user = submittedUser || submittedFromEmail || vault.email?.user || "";
+  const fromEmail = (submittedFromEmail || (validEmail(submittedUser) ? submittedUser : "") || vault.email?.fromEmail || "").toLowerCase();
+  const fromName = (input.fromName?.trim() || vault.email?.fromName || "Holy Life").slice(0, 120);
+  const replyTo = (input.replyTo?.trim() || fromEmail).toLowerCase().slice(0, 200);
+
+  const inferred = inferSmtpDefaultsFromEmail(user || fromEmail);
+  const rawHost = (input.host ?? "").trim().slice(0, 200);
+  const hostCandidate = rawHost || inferred?.host || "";
+  const host = input.enabled || hostCandidate ? normalizeSmtpHost(hostCandidate) : "";
+  const defaultPort = inferred?.port ?? 587;
+  const requestedPort =
+    input.port !== undefined && Number.isInteger(input.port) && input.port >= 1 && input.port <= 65535
+      ? input.port
+      : rawHost
+        ? 587
+        : defaultPort;
+  const secure = resolveSmtpSecureFlag(
+    requestedPort,
+    input.secure ?? (rawHost ? false : inferred?.secure ?? false),
+  );
+
+  let effectiveSubmittedPass =
+    typeof input.password === "string" && input.password.trim()
+      ? normalizeSmtpPassword(input.password, host)
+      : undefined;
+
+  if (!effectiveSubmittedPass && !vault.email?.password?.value && input.enabled) {
+    const runtime = await getRuntimeEmailProviderConfig();
+    if (
+      runtime.configured &&
+      runtime.source === "env" &&
+      runtime.host === host &&
+      runtime.user.toLowerCase() === user.toLowerCase()
+    ) {
+      effectiveSubmittedPass = runtime.password;
+    }
+  }
+
+  const storedPass = buildSecretEntry(effectiveSubmittedPass, vault.email?.password);
 
   if (input.enabled) {
     if (!host || !user || !storedPass?.value || !fromEmail) {
-      throw new Error("Host, username, password, and From email are required to enable SMTP email.");
+      throw new Error("Email address, app password, and SMTP host are required to enable email.");
     }
     if (!validEmail(fromEmail)) {
-      throw new Error("Enter a valid From email address.");
+      throw new Error("Enter a valid email address.");
     }
     if (replyTo && !validEmail(replyTo)) {
       throw new Error("Enter a valid Reply-To email address.");
@@ -447,21 +732,86 @@ export async function saveEmailProviderSettings(input: {
     enabled: input.enabled,
     autoEmailNotifications: input.autoEmailNotifications,
     host,
-    port,
-    secure: input.secure,
+    port: requestedPort,
+    secure,
     user,
     password: storedPass,
     fromName,
     fromEmail,
     replyTo,
-    lastTestedAt: vault.email?.lastTestedAt ?? null,
-    lastTestStatus: vault.email?.lastTestStatus,
-    lastTestMessage: vault.email?.lastTestMessage,
+    lastTestedAt: input.lastTestStatus ? new Date().toISOString() : vault.email?.lastTestedAt ?? null,
+    lastTestStatus: input.lastTestStatus ?? vault.email?.lastTestStatus,
+    lastTestMessage: input.lastTestMessage ?? vault.email?.lastTestMessage,
     updatedAt: new Date().toISOString(),
   };
 
   await writeVault(vault);
   return getPublicMessagingProviderSettings();
+}
+
+export async function resolveEmailDraftForVerification(draft: {
+  host?: string;
+  port?: number;
+  secure?: boolean;
+  user?: string;
+  password?: string;
+  fromName?: string;
+  fromEmail?: string;
+  replyTo?: string;
+}): Promise<{
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  password: string;
+  fromName: string;
+  fromEmail: string;
+  replyTo: string;
+}> {
+  const vault = await readVault();
+  const savedEmail = vault.email;
+  const savedPassword = readSecret(savedEmail?.password);
+
+  const submittedUser = (draft.user ?? "").trim();
+  const submittedFromEmail = (draft.fromEmail ?? "").trim().toLowerCase();
+  const user = submittedUser || submittedFromEmail || savedEmail?.user || "";
+  const fromEmail = (
+    submittedFromEmail ||
+    (validEmail(submittedUser) ? submittedUser : "") ||
+    savedEmail?.fromEmail ||
+    ""
+  ).toLowerCase();
+  const fromName = (draft.fromName?.trim() || savedEmail?.fromName || "Holy Life").slice(0, 120);
+  const replyTo = (draft.replyTo?.trim() || fromEmail).toLowerCase();
+  const inferred = inferSmtpDefaultsFromEmail(user || fromEmail);
+  const rawHost = (draft.host ?? "").trim();
+  const host = rawHost || inferred?.host || savedEmail?.host || "";
+  const port =
+    draft.port !== undefined && Number.isInteger(draft.port) && draft.port >= 1 && draft.port <= 65535
+      ? draft.port
+      : rawHost
+        ? 587
+        : inferred?.port ?? savedEmail?.port ?? 587;
+  const secure = resolveSmtpSecureFlag(
+    port,
+    draft.secure ?? (rawHost ? false : inferred?.secure ?? savedEmail?.secure ?? false),
+  );
+
+  let password = draft.password?.trim() ? draft.password : savedPassword;
+  if (!password) {
+    const runtime = await getRuntimeEmailProviderConfig();
+    if (
+      runtime.configured &&
+      runtime.source === "env" &&
+      isValidSmtpHost(host) &&
+      normalizeSmtpHost(host) === runtime.host &&
+      user.toLowerCase() === runtime.user.toLowerCase()
+    ) {
+      password = runtime.password;
+    }
+  }
+
+  return { host, port, secure, user, password, fromName, fromEmail, replyTo };
 }
 
 export async function clearEmailProviderSettings(): Promise<PublicMessagingProviderSettings> {
@@ -575,10 +925,30 @@ export async function clearSmsProviderSettings(): Promise<PublicMessagingProvide
 
 export async function testEmailProviderConnection(
   testRecipientEmail?: string,
+  draft?: EmailProviderDraft,
 ): Promise<{ ok: boolean; message: string; settings: PublicMessagingProviderSettings }> {
   const vault = await readVault();
-  const runtime = await getRuntimeEmailProviderConfig();
-  if (!runtime.configured) {
+  const target = testRecipientEmail?.trim().toLowerCase();
+  if (target && !validEmail(target)) {
+    return {
+      ok: false,
+      message: "Enter a valid test recipient email address (e.g. you@gmail.com).",
+      settings: await getPublicMessagingProviderSettings(),
+    };
+  }
+
+  const resolved = await resolveEmailDraftForVerification({
+    host: draft?.host,
+    port: draft?.port,
+    secure: draft?.secure,
+    user: draft?.user,
+    password: draft?.password,
+    fromName: draft?.fromName,
+    fromEmail: draft?.fromEmail,
+    replyTo: draft?.replyTo,
+  });
+
+  if (!resolved.host && !resolved.user && !resolved.password) {
     return {
       ok: false,
       message: "Email SMTP provider is not configured or enabled yet.",
@@ -586,48 +956,13 @@ export async function testEmailProviderConnection(
     };
   }
 
-  let ok = true;
-  let message = "SMTP connection verified successfully.";
-
-  try {
-    const transporter = nodemailer.createTransport({
-      host: runtime.host,
-      port: runtime.port,
-      secure: runtime.secure,
-      requireTLS: !runtime.secure,
-      auth: {
-        user: runtime.user,
-        pass: runtime.password,
-      },
-      connectionTimeout: runtime.timeoutMs,
-      greetingTimeout: runtime.timeoutMs,
-      socketTimeout: runtime.timeoutMs,
-    });
-
-    await transporter.verify();
-
-    const target = testRecipientEmail?.trim().toLowerCase();
-    if (target) {
-      if (!validEmail(target)) {
-        throw new Error("Enter a valid test recipient email address.");
-      }
-      await transporter.sendMail({
-        from: { name: runtime.fromName, address: runtime.fromEmail },
-        to: target,
-        replyTo: runtime.replyTo,
-        subject: "Holy Life SMTP Test Email",
-        text: "Your Holy Life email provider is configured properly and ready to send OTP verification and notifications.",
-        html: `<div style="font-family:Arial,sans-serif;padding:24px;color:#172624"><h2 style="margin:0 0 8px;color:#0e5a4c">Holy Life Email Connected</h2><p style="margin:0;line-height:1.6">Your SMTP provider is configured properly and ready to send OTP verification codes and automatic email notifications.</p></div>`,
-      });
-      message = `SMTP verified and test email sent to ${target}.`;
-    }
-  } catch (err) {
-    ok = false;
-    message = redactSecret(
-      err instanceof Error ? err.message : "SMTP connection failed.",
-      [runtime.password],
-    );
-  }
+  const verifyResult = await verifySmtpCredentials({
+    ...resolved,
+    testRecipientEmail: target,
+    timeoutMs: authConfig.smtpTimeoutMs,
+  });
+  const ok = verifyResult.ok;
+  const message = verifyResult.message;
 
   if (vault.email) {
     vault.email.lastTestedAt = new Date().toISOString();

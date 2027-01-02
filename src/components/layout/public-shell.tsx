@@ -99,6 +99,24 @@ async function PublicHeader({ locale, themePreference }: { locale: Locale; theme
           : {}),
       };
     });
+
+  if (
+    !hidden.has("/programs") &&
+    !localizedNavigation.some((item) => item.href === "/programs")
+  ) {
+    const programsItem = {
+      id: "auto-programs-nav",
+      href: "/programs",
+      label: locale === "bn" ? "প্রোগ্রাম" : "Programs",
+      openInNewTab: false,
+    };
+    const coursesIndex = localizedNavigation.findIndex((item) => item.href === "/courses");
+    if (coursesIndex >= 0) {
+      localizedNavigation.splice(coursesIndex + 1, 0, programsItem);
+    } else {
+      localizedNavigation.push(programsItem);
+    }
+  }
   const showBanner =
     runtimeSettings.announcementBannerEnabled &&
     runtimeSettings.announcementBannerText.trim().length > 0;

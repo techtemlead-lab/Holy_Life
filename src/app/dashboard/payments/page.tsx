@@ -243,9 +243,6 @@ export default async function UnifiedPaymentsPage({
         ]}
       />
 
-      {query.success ? <div className="notice-box notice-success"><strong>Success</strong><p>{query.success}</p></div> : null}
-      {query.error ? <div className="notice-box notice-danger"><strong>Action required</strong><p>{query.error}</p></div> : null}
-
       {selectedAccount && selectedAccountMeta ? (
         <GatewayPayModal
           accountId={selectedAccount.id}

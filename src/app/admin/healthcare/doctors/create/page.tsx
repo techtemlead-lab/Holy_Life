@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, Calendar, ChevronRight, ShieldCheck, Stethoscope } from "lucide-react";
+import { ArrowLeft, ChevronRight, Hash } from "lucide-react";
 import { AppointmentFlash } from "@/components/appointments/appointment-ui";
-import { DoctorForm } from "@/components/appointments/doctor-form";
+import { DoctorCreateStudio } from "@/components/appointments/doctor-create-studio";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
 
@@ -28,13 +28,17 @@ export default async function CreateDoctorPage({
   searchParams: Promise<{ success?: string; error?: string }>;
 }) {
   await requirePermission("healthcare.doctors.doctor.create", "/admin/healthcare/doctors/create");
-  const [params, departments, suggestedCode, linkableUsers] = await Promise.all([
+  const [params, departments, suggestedCode, maxOrderAgg, linkableUsers] = await Promise.all([
     searchParams,
     db.medicalDepartment.findMany({
       where: { isActive: true },
+      select: { id: true, name: true, nameBn: true },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     }),
     suggestNextDoctorCode(),
+    db.doctorProfile.aggregate({
+      _max: { displayOrder: true },
+    }),
     db.user.findMany({
       where: {
         isSuperAdmin: false,
@@ -48,67 +52,59 @@ export default async function CreateDoctorPage({
     }),
   ]);
 
+  const suggestedDisplayOrder = (maxOrderAgg._max.displayOrder ?? 0) + 1;
+
   return (
-    <div className="w-full space-y-5 pb-12">
-      {/* Clean Elevated Header */}
-      <header className="rounded-2xl border border-border/75 bg-card p-5 shadow-2xs sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Link className="transition hover:text-foreground" href="/admin">
-                Admin
-              </Link>
-              <ChevronRight className="size-3 text-muted-foreground/60" />
-              <Link className="transition hover:text-foreground" href="/admin/healthcare/doctors">
-                Doctors
-              </Link>
-              <ChevronRight className="size-3 text-muted-foreground/60" />
-              <span className="font-medium text-foreground">Add doctor</span>
-            </nav>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+    <div className="w-full space-y-6 pb-14">
+      <header className="flex flex-col gap-4 border-b border-border/75 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground"
+          >
+            <Link className="transition hover:text-foreground" href="/admin">
+              Admin
+            </Link>
+            <ChevronRight className="size-3.5 text-muted-foreground/60" />
+            <Link className="transition hover:text-foreground" href="/admin/healthcare/doctors">
+              Doctors
+            </Link>
+            <ChevronRight className="size-3.5 text-muted-foreground/60" />
+            <span className="font-medium text-foreground">New doctor</span>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-[family-name:var(--font-display-stack)] text-[28px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[32px]">
               Add new doctor
             </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Create the doctor&apos;s public profile, consultation fees, and login credentials (Email &amp; Password) in one step.
-            </p>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[12px] font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <Hash className="size-3" />
+              {suggestedCode}
+            </span>
           </div>
 
-          <Link
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition hover:bg-secondary"
-            href="/admin/healthcare/doctors"
-          >
-            <ArrowLeft className="size-3.5" />
-            All doctors
-          </Link>
+          <p className="max-w-2xl text-[14.5px] leading-relaxed text-muted-foreground">
+            Build the doctor&apos;s public profile with live card preview, set their Appointment
+            page index, and provision login access in one workspace.
+          </p>
         </div>
 
-        {/* 3-Step Flow Indicator */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/70 pt-4 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <Stethoscope className="size-3.5" />
-            1. Profile &amp; Fees
-          </span>
-          <ChevronRight className="size-3.5 text-muted-foreground/60" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <ShieldCheck className="size-3.5" />
-            2. Login Account (Email &amp; Password)
-          </span>
-          <ChevronRight className="size-3.5 text-muted-foreground/60" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 font-medium text-muted-foreground">
-            <Calendar className="size-3.5" />
-            3. Weekly Schedule (next)
-          </span>
-        </div>
+        <Link
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 text-[13.5px] font-semibold text-foreground shadow-2xs transition hover:bg-secondary"
+          href="/admin/healthcare/doctors"
+        >
+          <ArrowLeft className="size-4" />
+          Back to Doctors
+        </Link>
       </header>
 
       <AppointmentFlash error={params.error} success={params.success} />
 
-      <DoctorForm
-        action="/api/admin/healthcare/doctors"
+      <DoctorCreateStudio
         departments={departments}
         linkableUsers={linkableUsers}
-        submitLabel="Create doctor & account"
         suggestedCode={suggestedCode}
+        suggestedDisplayOrder={suggestedDisplayOrder}
       />
     </div>
   );

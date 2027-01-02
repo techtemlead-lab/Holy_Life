@@ -78,6 +78,7 @@ export async function POST(
 
       await createDashboardNotification({
         userId: result.order.userId,
+        fallbackEmail: result.order.customerEmail,
         dedupeKey: `order:${result.order.id}:tracking:${trackingNumber ?? courierName ?? Date.now()}`,
         kind: "INFO",
         department: "COMMERCE",
@@ -137,6 +138,7 @@ export async function POST(
 
     await createDashboardNotification({
       userId: result.order.userId,
+      fallbackEmail: result.order.customerEmail,
       dedupeKey: `order:${result.order.id}:status:${next}`,
       kind: next === "CANCELLED" ? "WARNING" : next === "DELIVERED" ? "SUCCESS" : "INFO",
       department: "COMMERCE",

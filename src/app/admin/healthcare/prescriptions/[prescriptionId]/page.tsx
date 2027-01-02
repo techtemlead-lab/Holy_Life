@@ -23,6 +23,7 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { clinicalAppointmentAccessWhere } from "@/lib/clinical/access";
 import { loadPrescriptionFormLibrary } from "@/lib/clinical/prescription-library";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { getAdminPrescription } from "@/lib/clinical/queries";
 import { prescriptionStatusLabel } from "@/lib/clinical/status";
 import { db } from "@/lib/db";
@@ -86,7 +87,7 @@ export default async function PrescriptionDetailPage({
   const canCreatePrescription = hasPermission(session.user, "healthcare.prescriptions.prescription.create");
   const canRepeat = canCreatePrescription && prescription.status === "SIGNED";
 
-  const [library, repeatAppointments] = await Promise.all([
+  const [library, repeatAppointments, customLogoUrl] = await Promise.all([
     loadPrescriptionFormLibrary(),
     canRepeat
       ? db.appointment.findMany({
@@ -103,6 +104,7 @@ export default async function PrescriptionDetailPage({
           take: 50,
         })
       : Promise.resolve([]),
+    getDoctorPrescriptionLogoUrl(prescription.doctorId),
   ]);
 
   const visitDateLabel = formatDisplayDate(prescription.appointment.appointmentDate);
@@ -153,6 +155,7 @@ export default async function PrescriptionDetailPage({
   };
 
   const doctorInfo: PadDoctorInfo = {
+    doctorId: prescription.doctorId,
     code: prescription.doctor.code,
     name: prescription.doctor.name,
     nameBn: prescription.doctor.nameBn,
@@ -168,6 +171,8 @@ export default async function PrescriptionDetailPage({
     locationBn: prescription.doctor.locationBn,
     phone: prescription.doctor.phone,
     visitingHours: formatDoctorVisitingHours(prescription.doctor.schedules),
+    prescriptionTemplate: prescription.doctor.prescriptionTemplate,
+    logoUrl: customLogoUrl,
   };
 
   const initialPrescription: PadInitialPrescription = {
@@ -184,6 +189,7 @@ export default async function PrescriptionDetailPage({
     dietAdvice: prescription.dietAdvice,
     exerciseAdvice: prescription.exerciseAdvice,
     investigationAdvice: prescription.investigationAdvice,
+    templateKey: prescription.templateKey,
     followUpDate: prescription.followUpDate ? utcDateToInput(prescription.followUpDate) : null,
     items: prescription.items.map((item) => ({
       medicineName: item.medicineName,

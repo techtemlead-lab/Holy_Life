@@ -27,6 +27,7 @@ import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { parseProgramDescription } from "@/lib/programs/program-content";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -95,11 +96,17 @@ export default async function MemberWellnessProgramsPage({
         program: {
           include: {
             coach: { select: { name: true } },
-            _count: { select: { milestones: true } },
+            liveSessions: {
+              where: { status: { in: ["LIVE", "SCHEDULED"] } },
+              select: { id: true, status: true, roomCode: true },
+              orderBy: [{ status: "asc" }, { scheduledAt: "asc" }],
+              take: 1,
+            },
+            _count: { select: { milestones: true, liveSessions: true } },
           },
         },
         currentMilestone: { select: { title: true, titleBn: true } },
-        _count: { select: { checkIns: true } },
+        _count: { select: { checkIns: true, healthLogs: true } },
       },
       orderBy: { updatedAt: "desc" },
     }),
@@ -172,6 +179,8 @@ export default async function MemberWellnessProgramsPage({
     const programSummary = isBn
       ? enrollment.program.summaryBn || enrollment.program.summary
       : enrollment.program.summary;
+    const coverImageUrl = parseProgramDescription(enrollment.program.description).meta.coverImageUrl;
+    const nextLive = enrollment.program.liveSessions[0] ?? null;
     const isPaidProgram = Number(enrollment.program.price) > 0;
     const payment = isPaidProgram ? paymentByEnrollment.get(enrollment.id) : undefined;
     const netPaid = payment ? Math.max(0, Number(payment.paidAmount) - Number(payment.refundedAmount)) : 0;
@@ -206,6 +215,16 @@ export default async function MemberWellnessProgramsPage({
           key={enrollment.id}
         >
           <div className={cn("h-1 w-full", accentClass)} />
+          {coverImageUrl ? (
+            <div className="relative aspect-[16/8] w-full overflow-hidden bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt={programTitle}
+                className="h-full w-full object-cover"
+                src={coverImageUrl}
+              />
+            </div>
+          ) : null}
           <div className="space-y-4 p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
@@ -328,8 +347,20 @@ export default async function MemberWellnessProgramsPage({
               href={`/dashboard/healthcare/programs/${enrollment.id}`}
               style={!needsPayment ? TEAL_BUTTON_STYLE : undefined}
             >
-              {isBn ? "অগ্রগতি খুলুন" : "Open tracking"}
+              {isBn ? "অগ্রগতি ও হেলথ ট্র্যাক" : "Open tracking & live"}
             </Link>
+            {!needsPayment && nextLive ? (
+              <Link
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold !text-white transition",
+                  nextLive.status === "LIVE" ? "bg-rose-600 hover:bg-rose-500" : "bg-emerald-700 hover:bg-emerald-600",
+                )}
+                href={`/programs/live/${nextLive.roomCode}`}
+              >
+                <Icon name="video" size={14} />
+                {nextLive.status === "LIVE" ? (isBn ? "লাইভে জয়েন" : "Join Live") : isBn ? "ক্লাস রুম" : "Class Room"}
+              </Link>
+            ) : null}
             <Link
               className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 rounded-lg px-3.5 text-xs")}
               href={`/dashboard/healthcare/programs/${enrollment.id}/transformation-report`}

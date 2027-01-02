@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowUpRight, Boxes, FolderTree, Plus, Tag } from "lucide-react";
+import { CommerceFilterPills, CommercePageHero } from "@/components/commerce/commerce-ui";
 import { ProductThumbnail } from "@/components/commerce/product-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -50,63 +52,108 @@ export async function AdminProductList({
   const selectedStatus = ["ACTIVE", "DRAFT"].includes(status) ? status : "";
   const selectedStock = ["IN", "LOW", "OUT"].includes(stock) ? stock : "";
 
-  const [summary, pagination, categories, brands] = await Promise.all([
-    commerceSummary(),
-    listAdminProductsPaginated({
-      q,
-      status: selectedStatus,
-      categoryId,
-      brandId,
-      stock: selectedStock,
-      page,
-      pageSize: ADMIN_PRODUCTS_PAGE_SIZE,
-    }),
-    db.productCategory.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-      take: 200,
-    }),
-    db.productBrand.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-      take: 200,
-    }),
-  ]);
+  const [summary, pagination, categories, brands, draftCount, outOfStockSkuCount] =
+    await Promise.all([
+      commerceSummary(),
+      listAdminProductsPaginated({
+        q,
+        status: selectedStatus,
+        categoryId,
+        brandId,
+        stock: selectedStock,
+        page,
+        pageSize: ADMIN_PRODUCTS_PAGE_SIZE,
+      }),
+      db.productCategory.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+        take: 200,
+      }),
+      db.productBrand.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+        take: 200,
+      }),
+      db.product.count({ where: { status: "DRAFT" } }),
+      db.productVariant.count({
+        where: {
+          isActive: true,
+          stockOnHand: { lte: 0 },
+          product: { status: { not: "ARCHIVED" } },
+        },
+      }),
+    ]);
 
   const activeFilters = Boolean(selectedStatus || categoryId || brandId || selectedStock);
   const pageProducts = pagination.items;
   const pageWindow = buildPageWindow(pagination.page, pagination.totalPages);
 
-  const buildPageHref = (targetPage: number) => {
+  const buildFilterHref = (overrides: { status?: string; stock?: string; page?: number }) => {
     const qs = new URLSearchParams();
     if (q) qs.set("q", q);
-    if (selectedStatus) qs.set("status", selectedStatus);
+    const nextStatus = overrides.status !== undefined ? overrides.status : selectedStatus;
+    const nextStock = overrides.stock !== undefined ? overrides.stock : selectedStock;
+    const nextPage = overrides.page ?? 1;
+    if (nextStatus) qs.set("status", nextStatus);
     if (categoryId) qs.set("categoryId", categoryId);
     if (brandId) qs.set("brandId", brandId);
-    if (selectedStock) qs.set("stock", selectedStock);
-    if (targetPage > 1) qs.set("page", String(targetPage));
+    if (nextStock) qs.set("stock", nextStock);
+    if (nextPage > 1) qs.set("page", String(nextPage));
     return qs.toString() ? `/admin/commerce/products?${qs.toString()}` : "/admin/commerce/products";
   };
 
+  const buildPageHref = (targetPage: number) => buildFilterHref({ page: targetPage });
+
   return (
-    <div className="admin-page">
-      <PageHeader
-        actions={
-          <ButtonLink href="/admin/commerce/products/create" icon="package">
-            Add product
-          </ButtonLink>
-        }
-        breadcrumbs={[
-          { label: "Admin", href: "/admin" },
-          { label: "Commerce", href: "/admin/commerce" },
-          { label: "Products" },
-        ]}
-        description="Catalog, variants, pricing and inventory."
-        eyebrow="E-commerce"
-        title="Product management"
-      />
+    <div className="admin-page space-y-5 pb-8">
+      <CommercePageHero>
+        <PageHeader
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-2xs transition hover:bg-secondary"
+                href="/admin/commerce/products/categories"
+              >
+                <FolderTree className="size-3.5 text-emerald-700 dark:text-emerald-400" />
+                Categories
+              </Link>
+              <Link
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-2xs transition hover:bg-secondary"
+                href="/admin/commerce/products/brands"
+              >
+                <Tag className="size-3.5 text-sky-700 dark:text-sky-400" />
+                Brands
+              </Link>
+              <Link
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-2xs transition hover:bg-secondary"
+                href="/admin/commerce/products/inventory"
+              >
+                <Boxes className="size-3.5 text-amber-700 dark:text-amber-400" />
+                Inventory
+              </Link>
+              <Link
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 text-xs font-semibold text-white! shadow-xs transition hover:bg-emerald-800"
+                href="/admin/commerce/products/create"
+                style={{ color: "#ffffff" }}
+              >
+                <Plus className="size-3.5" />
+                Add product
+              </Link>
+            </div>
+          }
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Commerce", href: "/admin/commerce" },
+            { label: "Products" },
+          ]}
+          description="Manage your store catalog, pricing, variants, thumbnails, and live stock availability."
+          eyebrow="E-commerce"
+          title="Product management"
+        />
+      </CommercePageHero>
+
       <div className="metric-grid">
         <MetricCard
           helper="Not archived"
@@ -123,10 +170,10 @@ export async function AdminProductList({
           value={String(summary.activeProducts)}
         />
         <MetricCard
-          helper="Needs attention"
+          helper="Needs restocking"
           icon="inventory"
           label="Low stock"
-          tone="warning"
+          tone={summary.lowStock > 0 ? "warning" : "success"}
           value={String(summary.lowStock)}
         />
         <MetricCard
@@ -137,84 +184,135 @@ export async function AdminProductList({
           value={String(summary.totalOrders)}
         />
       </div>
+
       {error ? <div className="form-alert error">{error}</div> : null}
       {success ? <div className="form-alert success">{success}</div> : null}
+
       <SectionCard
         description={`${pagination.totalItems} matching product record${pagination.totalItems === 1 ? "" : "s"}`}
         title="Catalog"
       >
-        <ManagementSearch
-          action="/admin/commerce/products"
-          filterCount={4}
-          hasActiveFilters={activeFilters}
-          placeholder="Search product or SKU..."
-          query={q}
-          resultLabel={`${pagination.startItem}–${pagination.endItem} of ${pagination.totalItems}`}
-        >
-          <select
-            aria-label="Filter products by status"
-            className="management-filter-control"
-            defaultValue={selectedStatus}
-            name="status"
+        <div className="mb-3 space-y-3">
+          <CommerceFilterPills
+            ariaLabel="Product quick filters"
+            items={[
+              {
+                key: "all",
+                label: "All",
+                href: buildFilterHref({ status: "", stock: "" }),
+                active: !selectedStatus && !selectedStock,
+                count: summary.products,
+              },
+              {
+                key: "active",
+                label: "Active",
+                href: buildFilterHref({ status: "ACTIVE", stock: "" }),
+                active: selectedStatus === "ACTIVE" && !selectedStock,
+                count: summary.activeProducts,
+                dotColor: "emerald",
+              },
+              {
+                key: "draft",
+                label: "Draft",
+                href: buildFilterHref({ status: "DRAFT", stock: "" }),
+                active: selectedStatus === "DRAFT" && !selectedStock,
+                count: draftCount,
+                dotColor: "amber",
+              },
+              {
+                key: "low",
+                label: "Low stock",
+                href: buildFilterHref({ status: "", stock: "LOW" }),
+                active: selectedStock === "LOW",
+                count: summary.lowStock,
+                dotColor: "amber",
+              },
+              {
+                key: "out",
+                label: "Out of stock",
+                href: buildFilterHref({ status: "", stock: "OUT" }),
+                active: selectedStock === "OUT",
+                count: outOfStockSkuCount,
+                dotColor: "rose",
+              },
+            ]}
+          />
+
+          <ManagementSearch
+            action="/admin/commerce/products"
+            filterCount={4}
+            hasActiveFilters={activeFilters}
+            placeholder="Search product, name or SKU..."
+            query={q}
+            resultLabel={`${pagination.startItem}–${pagination.endItem} of ${pagination.totalItems}`}
           >
-            <option value="">All statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="DRAFT">Draft</option>
-          </select>
-          <select
-            aria-label="Filter products by category"
-            className="management-filter-control"
-            defaultValue={categoryId}
-            name="categoryId"
-          >
-            <option value="">All categories</option>
-            {categories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter products by brand"
-            className="management-filter-control"
-            defaultValue={brandId}
-            name="brandId"
-          >
-            <option value="">All brands</option>
-            <option value="NONE">No brand</option>
-            {brands.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter products by stock"
-            className="management-filter-control"
-            defaultValue={selectedStock}
-            name="stock"
-          >
-            <option value="">All stock</option>
-            <option value="IN">In stock</option>
-            <option value="LOW">Low stock</option>
-            <option value="OUT">Out of stock</option>
-          </select>
-        </ManagementSearch>
+            <select
+              aria-label="Filter products by status"
+              className="management-filter-control"
+              defaultValue={selectedStatus}
+              name="status"
+            >
+              <option value="">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="DRAFT">Draft</option>
+            </select>
+            <select
+              aria-label="Filter products by category"
+              className="management-filter-control"
+              defaultValue={categoryId}
+              name="categoryId"
+            >
+              <option value="">All categories</option>
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter products by brand"
+              className="management-filter-control"
+              defaultValue={brandId}
+              name="brandId"
+            >
+              <option value="">All brands</option>
+              <option value="NONE">No brand</option>
+              {brands.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter products by stock"
+              className="management-filter-control"
+              defaultValue={selectedStock}
+              name="stock"
+            >
+              <option value="">All stock</option>
+              <option value="IN">In stock</option>
+              <option value="LOW">Low stock</option>
+              <option value="OUT">Out of stock</option>
+            </select>
+          </ManagementSearch>
+        </div>
+
         {pageProducts.length === 0 ? (
           <EmptyState
-            description="Try changing the search or filters."
+            action={<ButtonLink href="/admin/commerce/products/create">Add product</ButtonLink>}
+            description="Try adjusting your search or filter pills, or add a new product."
             icon="package"
             title="No matching products"
           />
         ) : (
           <>
-            <div className="data-table-wrap">
+            <div className="data-table-wrap overflow-hidden rounded-xl border border-border/80">
               <Table className="data-table">
-                <TableHeader>
+                <TableHeader className="bg-muted/40">
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Product</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Default price</TableHead>
+                    <TableHead>Category &amp; brand</TableHead>
+                    <TableHead>Price</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -225,8 +323,12 @@ export async function AdminProductList({
                     const variant = product.variants[0];
                     const image = product.images[0] ?? null;
                     const totalStock = product.variants.reduce((sum, item) => sum + item.stockOnHand, 0);
+                    const hasDiscount =
+                      variant?.compareAtPrice &&
+                      Number(variant.compareAtPrice) > Number(variant.price);
+
                     return (
-                      <TableRow key={product.id}>
+                      <TableRow className="transition-colors hover:bg-muted/25" key={product.id}>
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Link className="shrink-0" href={`/admin/commerce/products/${product.id}`}>
@@ -235,28 +337,56 @@ export async function AdminProductList({
                                 src={image?.url ?? null}
                               />
                             </Link>
-                            <div className="min-w-0">
-                              <strong className="block truncate text-[13px] font-semibold text-foreground">
+                            <div className="min-w-0 max-w-[260px]">
+                              <Link
+                                className="block truncate text-[13.5px] font-semibold text-foreground transition hover:text-emerald-700 dark:hover:text-emerald-300"
+                                href={`/admin/commerce/products/${product.id}`}
+                              >
                                 {product.name}
-                              </strong>
-                              <span className="mt-0.5 block font-mono text-[11px] text-muted-foreground">
-                                {variant?.sku ?? "No SKU"}
-                              </span>
+                              </Link>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                                  {variant?.sku ?? "No SKU"}
+                                </span>
+                                <span className="text-[11px] text-muted-foreground">
+                                  {product.variants.length}{" "}
+                                  {product.variants.length === 1 ? "variant" : "variants"}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <span className="block text-[13px] font-medium text-foreground">
+                          <Link
+                            className="inline-flex rounded-full border border-border/80 bg-secondary/60 px-2.5 py-0.5 text-[11.5px] font-medium text-foreground transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200"
+                            href={`/admin/commerce/products?categoryId=${product.categoryId}`}
+                          >
                             {product.category.name}
-                          </span>
+                          </Link>
                           {product.brand ? (
-                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                            <Link
+                              className="mt-1 block text-xs text-muted-foreground transition hover:text-foreground"
+                              href={`/admin/commerce/products?brandId=${product.brandId}`}
+                            >
                               {product.brand.name}
-                            </span>
+                            </Link>
                           ) : null}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap font-semibold tabular-nums text-foreground">
-                          {variant ? formatMoney(variant.price.toString()) : "—"}
+                        <TableCell className="whitespace-nowrap">
+                          {variant ? (
+                            <div>
+                              <strong className="block text-[13.5px] font-bold tabular-nums text-foreground">
+                                {formatMoney(variant.price.toString())}
+                              </strong>
+                              {hasDiscount ? (
+                                <span className="text-[11px] tabular-nums text-muted-foreground line-through">
+                                  {formatMoney(variant.compareAtPrice!.toString())}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           <Badge
@@ -268,7 +398,11 @@ export async function AdminProductList({
                                   : "secondary"
                             }
                           >
-                            {totalStock} in stock
+                            {totalStock <= 0
+                              ? "Out of stock"
+                              : totalStock <= 5
+                                ? `Low: ${totalStock}`
+                                : `${totalStock} in stock`}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -276,13 +410,26 @@ export async function AdminProductList({
                             {product.status}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <Link
-                            className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-secondary"
-                            href={`/admin/commerce/products/${product.id}`}
-                          >
-                            Manage
-                          </Link>
+                        <TableCell className="whitespace-nowrap text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            {product.status === "ACTIVE" ? (
+                              <Link
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-[11.5px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                                href={`/shop/${product.slug}`}
+                                target="_blank"
+                                title="View in live shop"
+                              >
+                                <span>Live</span>
+                                <ArrowUpRight className="size-3" />
+                              </Link>
+                            ) : null}
+                            <Link
+                              className="inline-flex h-8 items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+                              href={`/admin/commerce/products/${product.id}`}
+                            >
+                              Manage
+                            </Link>
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
@@ -293,16 +440,19 @@ export async function AdminProductList({
             {pagination.totalPages > 1 ? (
               <nav
                 aria-label="Pagination"
-                className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 text-xs text-muted-foreground"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3.5 text-xs text-muted-foreground"
               >
                 <span>
-                  Showing <strong className="text-foreground">{pagination.startItem}–{pagination.endItem}</strong> of{" "}
-                  <strong className="text-foreground">{pagination.totalItems}</strong> products
+                  Showing{" "}
+                  <strong className="text-foreground">
+                    {pagination.startItem}–{pagination.endItem}
+                  </strong>{" "}
+                  of <strong className="text-foreground">{pagination.totalItems}</strong> products
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {pagination.hasPreviousPage ? (
                     <Link
-                      className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
+                      className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 font-semibold text-foreground transition hover:bg-secondary"
                       href={buildPageHref(pagination.page - 1)}
                     >
                       Previous
@@ -319,14 +469,14 @@ export async function AdminProductList({
                     ) : entry === pagination.page ? (
                       <span
                         aria-current="page"
-                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-primary px-2.5 font-mono font-semibold text-primary-foreground"
+                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-emerald-700 px-2.5 font-mono font-semibold text-white"
                         key={entry}
                       >
                         {entry}
                       </span>
                     ) : (
                       <Link
-                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-border bg-card px-2.5 font-mono font-semibold text-foreground hover:bg-secondary"
+                        className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2.5 font-mono font-semibold text-foreground transition hover:bg-secondary"
                         href={buildPageHref(entry)}
                         key={entry}
                       >
@@ -336,7 +486,7 @@ export async function AdminProductList({
                   )}
                   {pagination.hasNextPage ? (
                     <Link
-                      className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 font-semibold text-foreground hover:bg-secondary"
+                      className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 font-semibold text-foreground transition hover:bg-secondary"
                       href={buildPageHref(pagination.page + 1)}
                     >
                       Next

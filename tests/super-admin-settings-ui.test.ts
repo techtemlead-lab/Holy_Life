@@ -64,17 +64,13 @@ test("public routes and header enforce module switches and announcement banner",
   assert.match(shell, /data-public-announcement-banner="true"/);
 });
 
-test("super-admin settings page and workspace expose 4 interactive tabs and audit log", () => {
+test("super-admin settings page focuses strictly on Email SMTP provider configuration", () => {
   const page = read("src/app/super-admin/settings/page.tsx");
-  const workspace = read("src/components/super-admin/super-admin-settings-workspace.tsx");
+  const panel = read("src/components/super-admin/messaging-provider-panel.tsx");
 
   assert.match(page, /requireSuperAdminSession\("\/super-admin\/settings"\)/);
-  assert.match(page, /<SuperAdminSettingsWorkspace/);
-  assert.match(workspace, /id: "features"/);
-  assert.match(workspace, /id: "banner"/);
-  assert.match(workspace, /id: "branding"/);
-  assert.match(workspace, /id: "system"/);
-  assert.match(workspace, /role="switch"/);
-  assert.match(workspace, /Live public header preview/);
-  assert.match(workspace, /Recent settings changes/);
+  assert.match(page, /<MessagingProviderPanel focus="email"/);
+  assert.match(panel, /Email Provider \(SMTP\)/);
+  assert.match(panel, /focus === "all" \|\| focus === "email"/);
+  assert.match(panel, /focus !== "email"/);
 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@/generated/prisma/client";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { clientIp, assertSameOrigin, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
@@ -8,6 +9,10 @@ import {
   applyDoctorAccountInTransaction,
   resolveDoctorAccountPlan,
 } from "@/lib/appointments/doctor-account";
+import {
+  doctorProfileMetaKey,
+  parseDoctorProfileMetaJson,
+} from "@/lib/appointments/doctor-profile-meta";
 import { invalidateHealthcareDoctorsCache } from "@/lib/appointments/queries";
 import { formCheckbox, formInteger, formLongText, formMoney, formText } from "@/lib/appointments/validation";
 import { isValidBangladeshPhone, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/auth/normalize";
@@ -47,6 +52,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (duplicate) return appointmentRedirect(request, path, "error", "Doctor code or slug already exists.");
     const statusRaw = formText(form, "status", 20);
     const status = statusRaw === "INACTIVE" || statusRaw === "ARCHIVED" ? statusRaw : "ACTIVE";
+    const profileMetaRaw = form.get("profileMetaJson");
+    const parsedProfileMeta = parseDoctorProfileMetaJson(
+      typeof profileMetaRaw === "string" ? profileMetaRaw : null,
+    );
     const profileImageUrl = removeProfileImage ? null : (imageResult.image || existing.profileImage ? doctorProfileImageUrl(doctorId) : null);
     const accountCheck = await resolveDoctorAccountPlan(form, email, {
       isEdit: true,
@@ -104,6 +113,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           update: imageResult.image,
         });
       }
+      if (parsedProfileMeta) {
+        await tx.systemSetting.upsert({
+          where: { key: doctorProfileMetaKey(doctorId) },
+          create: {
+            key: doctorProfileMetaKey(doctorId),
+            value: parsedProfileMeta as unknown as Prisma.InputJsonValue,
+            isSecret: false,
+          },
+          update: {
+            value: parsedProfileMeta as unknown as Prisma.InputJsonValue,
+          },
+        });
+      }
       return result;
     });
     await writeAuditLog({
@@ -138,5 +160,201 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch (error) {
     console.error("Doctor update failed", error);
     return appointmentRedirect(request, path, "error", "Doctor profile could not be updated.");
+  }
+}
+
+const VALID_DOCTOR_STATUSES = new Set(["ACTIVE", "INACTIVE", "ARCHIVED"] as const);
+type DoctorStatusInput = "ACTIVE" | "INACTIVE" | "ARCHIVED";
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ doctorId: string }> },
+): Promise<NextResponse> {
+  const { doctorId } = await params;
+  try {
+    assertSameOrigin(request);
+    const session = await getCurrentSession();
+    if (!session || !hasPermission(session.user, "healthcare.doctors.doctor.edit")) {
+      return NextResponse.json({ error: "Doctor edit permission is required." }, { status: 403 });
+    }
+
+    const existing = await db.doctorProfile.findFirst({
+      where: {
+        AND: [
+          { id: doctorId },
+          doctorAccessWhere(session.user, "healthcare.doctors.doctor.edit"),
+        ],
+      },
+      select: { id: true, slug: true, status: true, displayOrder: true, isFeatured: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Doctor profile not found." }, { status: 404 });
+    }
+
+    const body = (await request.json().catch(() => null)) as
+      | { displayOrder?: unknown; status?: unknown }
+      | null;
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    }
+
+    const data: {
+      displayOrder?: number;
+      status?: DoctorStatusInput;
+      isFeatured?: boolean;
+    } = {};
+
+    if (body.displayOrder !== undefined) {
+      const parsedOrder =
+        typeof body.displayOrder === "number"
+          ? body.displayOrder
+          : typeof body.displayOrder === "string" && body.displayOrder.trim() !== ""
+            ? Number(body.displayOrder)
+            : Number.NaN;
+      if (!Number.isInteger(parsedOrder) || parsedOrder < 0 || parsedOrder > 10000) {
+        return NextResponse.json(
+          { error: "Display order must be a whole number between 0 and 10000." },
+          { status: 400 },
+        );
+      }
+      data.displayOrder = parsedOrder;
+    }
+
+    if (body.status !== undefined) {
+      const nextStatus = typeof body.status === "string" ? body.status.toUpperCase() : "";
+      if (!VALID_DOCTOR_STATUSES.has(nextStatus as DoctorStatusInput)) {
+        return NextResponse.json(
+          { error: "Status must be ACTIVE, INACTIVE, or ARCHIVED." },
+          { status: 400 },
+        );
+      }
+      data.status = nextStatus as DoctorStatusInput;
+      if (data.status === "ARCHIVED") {
+        data.isFeatured = false;
+      }
+    }
+
+    if (data.displayOrder === undefined && data.status === undefined) {
+      return NextResponse.json(
+        { error: "Provide displayOrder or status to update." },
+        { status: 400 },
+      );
+    }
+
+    const updated = await db.doctorProfile.update({
+      where: { id: doctorId },
+      data,
+      select: { id: true, slug: true, status: true, displayOrder: true, isFeatured: true },
+    });
+
+    const statusChanged = data.status !== undefined && data.status !== existing.status;
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: statusChanged ? "STATUS_CHANGE" : "UPDATE",
+      department: "HEALTHCARE",
+      targetType: "DoctorProfile",
+      targetId: doctorId,
+      metadata: {
+        previousStatus: existing.status,
+        nextStatus: updated.status,
+        previousDisplayOrder: existing.displayOrder,
+        nextDisplayOrder: updated.displayOrder,
+      },
+      ipAddress: clientIp(request),
+      userAgent: userAgent(request),
+    });
+
+    invalidateHealthcareDoctorsCache({ slug: existing.slug, doctorId });
+    return NextResponse.json({ ok: true, doctor: updated });
+  } catch (error) {
+    console.error("Doctor patch failed", error);
+    return NextResponse.json({ error: "Doctor profile could not be updated." }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ doctorId: string }> },
+): Promise<NextResponse> {
+  const { doctorId } = await params;
+  try {
+    assertSameOrigin(request);
+    const session = await getCurrentSession();
+    if (
+      !session ||
+      (!hasPermission(session.user, "healthcare.doctors.doctor.archive") &&
+        !session.user.isSuperAdmin)
+    ) {
+      return NextResponse.json({ error: "Doctor delete permission is required." }, { status: 403 });
+    }
+
+    const existing = await db.doctorProfile.findFirst({
+      where: {
+        AND: [
+          { id: doctorId },
+          doctorAccessWhere(session.user, "healthcare.doctors.doctor.archive"),
+        ],
+      },
+      select: {
+        id: true,
+        code: true,
+        slug: true,
+        name: true,
+        _count: {
+          select: {
+            appointments: true,
+            clinicalEncounters: true,
+            prescriptions: true,
+            payouts: true,
+          },
+        },
+      },
+    });
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Doctor profile not found or outside your data scope." },
+        { status: 404 },
+      );
+    }
+
+    const linkedTotal =
+      existing._count.appointments +
+      existing._count.clinicalEncounters +
+      existing._count.prescriptions +
+      existing._count.payouts;
+    if (linkedTotal > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "This doctor has linked appointments, clinical records, prescriptions, or payouts and cannot be permanently deleted. Disable or archive the doctor instead.",
+          canDisableInstead: true,
+          counts: existing._count,
+        },
+        { status: 409 },
+      );
+    }
+
+    await db.doctorProfile.delete({ where: { id: doctorId } });
+
+    await writeAuditLog({
+      actorId: session.user.id,
+      action: "DELETE",
+      department: "HEALTHCARE",
+      targetType: "DoctorProfile",
+      targetId: doctorId,
+      metadata: {
+        code: existing.code,
+        slug: existing.slug,
+        name: existing.name,
+      },
+      ipAddress: clientIp(request),
+      userAgent: userAgent(request),
+    });
+
+    invalidateHealthcareDoctorsCache({ slug: existing.slug, doctorId });
+    return NextResponse.json({ ok: true, deletedId: doctorId });
+  } catch (error) {
+    console.error("Doctor delete failed", error);
+    return NextResponse.json({ error: "Doctor profile could not be deleted." }, { status: 500 });
   }
 }

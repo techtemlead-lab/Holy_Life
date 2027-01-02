@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, CheckCircle2, Video, XCircle } from "lucide-react";
+import { OnlineConfirmModal } from "@/components/appointments/online-confirm-modal";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,12 +22,21 @@ export function AppointmentStatusActions({
   appointmentCode,
   consultationMode,
   transitions,
+  patientName,
+  existingMeetingUrl,
+  existingMeetingNotes,
+  returnTo,
 }: {
   appointmentId: string;
   appointmentCode: string;
   consultationMode: "OFFLINE" | "ONLINE";
   transitions: AppointmentStatusValue[];
+  patientName?: string;
+  existingMeetingUrl?: string | null;
+  existingMeetingNotes?: string | null;
+  returnTo?: string;
 }) {
+  const [confirmOnlineOpen, setConfirmOnlineOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const statusUrl = `/api/admin/healthcare/appointments/${appointmentId}/status`;
 
@@ -36,17 +46,16 @@ export function AppointmentStatusActions({
         {transitions.map((status) => {
           if (status === "CONFIRMED" && consultationMode === "ONLINE") {
             return (
-              <form action={statusUrl} key={status} method="post">
-                <input name="status" type="hidden" value="CONFIRMED" />
-                <button
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 !text-xs !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
-                  style={{ backgroundColor: "#047857", color: "#ffffff" }}
-                  type="submit"
-                >
-                  <Video className="size-3.5" />
-                  Confirm &amp; activate video room
-                </button>
-              </form>
+              <button
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 !text-xs !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
+                key={status}
+                onClick={() => setConfirmOnlineOpen(true)}
+                style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                type="button"
+              >
+                <Video className="size-3.5" />
+                Confirm online consultation
+              </button>
             );
           }
 
@@ -105,6 +114,19 @@ export function AppointmentStatusActions({
           );
         })}
       </div>
+
+      {consultationMode === "ONLINE" && transitions.includes("CONFIRMED") ? (
+        <OnlineConfirmModal
+          appointmentCode={appointmentCode}
+          appointmentId={appointmentId}
+          existingMeetingNotes={existingMeetingNotes}
+          existingMeetingUrl={existingMeetingUrl}
+          onOpenChange={setConfirmOnlineOpen}
+          open={confirmOnlineOpen}
+          patientName={patientName}
+          returnTo={returnTo}
+        />
+      ) : null}
 
       {/* Cancel Appointment Modal */}
       <Dialog onOpenChange={setCancelModalOpen} open={cancelModalOpen}>
@@ -173,7 +195,8 @@ export function EditMeetingLinkModal({
           <DialogHeader>
             <DialogTitle>Online meeting link</DialogTitle>
             <DialogDescription>
-              Update the Zoom or Google Meet URL for <strong>{appointmentCode}</strong>.
+              Update the Zoom, Google Meet, WhatsApp, or other HTTPS meeting link for{" "}
+              <strong>{appointmentCode}</strong>. Leave it blank to use the built-in video room.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -182,14 +205,16 @@ export function EditMeetingLinkModal({
             method="post"
           >
             <div className="space-y-2">
-              <Label htmlFor="edit-meeting-url">Zoom or Google Meet link (https://)</Label>
+              <Label htmlFor="edit-meeting-url">
+                Zoom, Google Meet, WhatsApp, or other link (https://)
+              </Label>
               <Input
                 className="rounded-lg"
                 defaultValue={existingMeetingUrl ?? ""}
                 id="edit-meeting-url"
                 maxLength={500}
                 name="meetingUrl"
-                placeholder="https://meet.google.com/xxx-xxxx-xxx or https://zoom.us/j/..."
+                placeholder="https://meet.google.com/..., https://zoom.us/j/..., or https://wa.me/..."
                 type="url"
               />
             </div>

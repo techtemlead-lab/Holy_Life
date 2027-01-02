@@ -69,6 +69,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       endTime: string;
       consultationMode: ConsultationModeValue;
       userId: string | null;
+      patientEmail: string | null;
       code: string;
       serialNumber: number | null;
     } | null = null;
@@ -206,6 +207,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
               endTime: true,
               consultationMode: true,
               userId: true,
+              patientEmail: true,
               code: true,
               serialNumber: true,
             },
@@ -240,9 +242,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
-    if (updated.userId) {
+    if (updated.userId || updated.patientEmail) {
       await createDashboardNotification({
         userId: updated.userId,
+        fallbackEmail: updated.patientEmail,
         dedupeKey: `appointment:${appointmentId}:rescheduled:${effectiveDateStr}:${updated.startTime}`,
         kind: "INFO",
         department: "HEALTHCARE",

@@ -8,6 +8,10 @@ import {
   getBengaliFontMetadata,
   shapeBengaliRun,
 } from "@/lib/clinical/bengali-pdf-font";
+import {
+  normalizePrescriptionTemplate,
+  type PrescriptionTemplateKey,
+} from "@/lib/clinical/prescription-templates";
 
 type PrescriptionPdfItem = {
   medicineName: string;
@@ -32,6 +36,8 @@ export type PrescriptionPdfData = {
   dietAdvice: string | null;
   exerciseAdvice: string | null;
   investigationAdvice: string | null;
+  templateKey?: string | null;
+  customLogoAsset?: { bytes: Buffer; mimeType: string } | null;
   followUpDate: Date | null;
   signedAt: Date | null;
   patient: {
@@ -98,6 +104,268 @@ const COLOR_DARK: RgbColor = [0.09, 0.118, 0.11];
 const COLOR_MUTED: RgbColor = [0.39, 0.44, 0.42];
 const COLOR_RED: RgbColor = [0.69, 0.11, 0.11];
 
+type PdfTemplatePalette = {
+  primary: RgbColor;
+  accent: RgbColor;
+  divider: RgbColor;
+  topBar?: RgbColor;
+  headerFill?: RgbColor;
+  stripFill?: RgbColor;
+  footerFill?: RgbColor;
+  doubleHeaderRule?: boolean;
+};
+
+const PDF_TEMPLATE_PALETTES: Record<PrescriptionTemplateKey, PdfTemplatePalette> = {
+  CLASSIC_GREEN: {
+    primary: COLOR_PAD_GREEN,
+    accent: COLOR_PAD_GREEN,
+    divider: COLOR_PAD_GREEN,
+  },
+  CLINICAL_BLUE: {
+    primary: [0.039, 0.145, 0.251], // #0a2540 deep navy banner
+    accent: [0.008, 0.518, 0.78], // #0284c7 sky accent
+    divider: [0.796, 0.851, 0.902], // #cbd9e6
+    topBar: [0.039, 0.145, 0.251],
+    headerFill: [0.039, 0.145, 0.251],
+    stripFill: [0.929, 0.961, 0.988], // #edf5fc
+    footerFill: [0.039, 0.145, 0.251],
+  },
+  COMPACT_CLINIC: {
+    primary: [0.059, 0.239, 0.278], // #0f3d47 deep teal-slate
+    accent: [0.051, 0.58, 0.533], // #0d9488 teal accent
+    divider: [0.059, 0.239, 0.278],
+    topBar: [0.059, 0.239, 0.278],
+    headerFill: [0.957, 0.98, 0.98], // #f4fafa
+    stripFill: [0.929, 0.965, 0.965], // #edf6f6
+    footerFill: [0.929, 0.965, 0.965],
+  },
+};
+
+const COLOR_WHITE: RgbColor = [1, 1, 1];
+const COLOR_SKY_LIGHT: RgbColor = [0.729, 0.902, 0.992]; // #bae6fd
+const COLOR_SKY_CARD: RgbColor = [0.973, 0.984, 0.996]; // #f8fbfe
+const COLOR_SKY_PANEL: RgbColor = [0.957, 0.973, 0.988]; // #f4f8fc
+const COLOR_TEAL_HDR: RgbColor = [0.882, 0.937, 0.937]; // #e1efef
+const COLOR_TEAL_BORDER: RgbColor = [0.765, 0.851, 0.855]; // #c3d9da
+const COLOR_TEAL_SOFT: RgbColor = [0.957, 0.98, 0.98]; // #f4fafa
+
+function drawRectStroke(
+  commands: string[],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: RgbColor,
+  lineWidth = 0.75,
+): void {
+  const [cr, cg, cb] = color;
+  commands.push(
+    `q ${cr} ${cg} ${cb} RG ${lineWidth.toFixed(2)} w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S Q`,
+  );
+}
+
+function drawClinicalBlueHeader(
+  commands: string[],
+  prescription: PrescriptionPdfData,
+  tracker: FontUsageTracker,
+  hasBrandMark: boolean,
+  pageIndex: number,
+  palette: PdfTemplatePalette,
+): number {
+  if (pageIndex > 0) {
+    drawFilledRect(commands, 0, 792, PAGE_WIDTH, 50, palette.primary);
+    drawTextLine(commands, PAD_LEFT, 811, "HOLY LIFE", { fontSize: 10.5, bold: true, color: COLOR_WHITE }, tracker);
+    drawTextLine(
+      commands,
+      104,
+      811,
+      `${prescription.code} (v${prescription.version}) - ${prescription.patient.name} | Page ${pageIndex + 1}`,
+      { fontSize: 8.5, color: COLOR_SKY_LIGHT },
+      tracker,
+    );
+    drawSolidLine(commands, 0, 792, PAGE_WIDTH, 792, palette.accent, 2.2);
+    return 788;
+  }
+
+  // Full-bleed dark navy hospital hero banner
+  const bannerBottomY = 742;
+  drawFilledRect(commands, 0, bannerBottomY, PAGE_WIDTH, PAGE_HEIGHT - bannerBottomY, palette.primary);
+
+  // Left-anchored white emblem tile
+  const boxX = PAD_LEFT;
+  const boxY = 758;
+  const boxW = 60;
+  const boxH = 60;
+  drawFilledRect(commands, boxX, boxY, boxW, boxH, COLOR_WHITE);
+  if (hasBrandMark) {
+    const imgSize = 36;
+    commands.push(
+      `q ${imgSize} 0 0 ${imgSize} ${(boxX + (boxW - imgSize) / 2).toFixed(2)} ${(boxY + 18).toFixed(2)} cm /Im1 Do Q`,
+    );
+  } else {
+    drawCenteredTextLine(commands, boxX + boxW / 2, boxY + 29, "HL", { fontSize: 18, bold: true, color: palette.primary }, tracker);
+  }
+  drawCenteredTextLine(commands, boxX + boxW / 2, boxY + 7, "HOLY LIFE", { fontSize: 6.4, bold: true, color: palette.primary }, tracker);
+
+  // Center-left: English doctor info (white + sky)
+  let enY = 812;
+  for (const line of wrapTextToWidth(prescription.doctor.name.toUpperCase(), 215, 11.5, true)) {
+    drawTextLine(commands, 108, enY, line, { fontSize: 11.5, bold: true, color: COLOR_WHITE }, tracker);
+    enY -= 13.5;
+  }
+  for (const metaLine of buildEnglishHeaderLines(prescription.doctor).slice(0, 3)) {
+    for (const wrapped of wrapTextToWidth(metaLine, 215, 7.6, false)) {
+      drawTextLine(commands, 108, enY, wrapped, { fontSize: 7.6, color: COLOR_SKY_LIGHT }, tracker);
+      enY -= 10;
+    }
+  }
+
+  // Far-right: Bangla doctor info (right aligned)
+  let bnY = 812;
+  for (const line of wrapTextToWidth(buildBanglaDoctorName(prescription.doctor), 220, 12, true)) {
+    drawRightAlignedTextLine(commands, PAD_RIGHT, bnY, line, { fontSize: 12, bold: true, color: COLOR_WHITE }, tracker);
+    bnY -= 14;
+  }
+  for (const metaLine of buildBanglaHeaderLines(prescription.doctor).slice(0, 3)) {
+    for (const wrapped of wrapTextToWidth(metaLine, 220, 7.6, false)) {
+      drawRightAlignedTextLine(commands, PAD_RIGHT, bnY, wrapped, { fontSize: 7.6, color: COLOR_SKY_LIGHT }, tracker);
+      bnY -= 10;
+    }
+  }
+
+  // 2-Row Boxed Hospital Patient Intake Grid
+  const gridTopY = bannerBottomY;
+  const gridHeight = 52;
+  const gridBottomY = gridTopY - gridHeight;
+  drawFilledRect(commands, 0, gridBottomY, PAGE_WIDTH, gridHeight, palette.stripFill ?? COLOR_SKY_PANEL);
+  drawSolidLine(commands, 0, gridBottomY, PAGE_WIDTH, gridBottomY, palette.accent, 2.0);
+
+  const cells = [
+    { label: "PATIENT", value: prescription.patient.name },
+    { label: "PATIENT ID", value: prescription.patient.patientCode },
+    { label: "DATE", value: formatSlashDateDhaka(prescription.appointment.appointmentDate) || "-" },
+    { label: "AGE", value: computeAgeLabel(prescription.patient.dateOfBirth) ?? "-" },
+    { label: "ADDRESS", value: prescription.patient.address?.trim() || "-" },
+    { label: "VISIT REF", value: prescription.appointment.code },
+  ];
+  const cellGap = 6;
+  const cellW = (PAD_INNER_WIDTH - cellGap * 2) / 3;
+  const cellH = 20;
+  cells.forEach((cell, idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const cx = PAD_LEFT + col * (cellW + cellGap);
+    const cy = gridTopY - 5 - (row + 1) * cellH - row * 4;
+    drawFilledRect(commands, cx, cy, cellW, cellH, COLOR_WHITE);
+    drawRectStroke(commands, cx, cy, cellW, cellH, palette.divider, 0.6);
+    drawTextLine(commands, cx + 6, cy + 12.2, cell.label, { fontSize: 6.2, bold: true, color: palette.accent }, tracker);
+    drawTextLine(
+      commands,
+      cx + 6,
+      cy + 4,
+      truncateToWidth(cell.value, cellW - 12, 8.0, true),
+      { fontSize: 8.0, bold: true, color: COLOR_DARK },
+      tracker,
+    );
+  });
+
+  return gridBottomY;
+}
+
+function drawCompactClinicHeader(
+  commands: string[],
+  prescription: PrescriptionPdfData,
+  tracker: FontUsageTracker,
+  hasBrandMark: boolean,
+  pageIndex: number,
+  palette: PdfTemplatePalette,
+): number {
+  if (pageIndex > 0) {
+    drawFilledRect(commands, PAD_LEFT, 796, 76, 28, palette.primary);
+    drawCenteredTextLine(commands, PAD_LEFT + 38, 807, "HOLY LIFE", { fontSize: 8.5, bold: true, color: COLOR_WHITE }, tracker);
+    drawRectStroke(commands, PAD_LEFT, 796, PAD_INNER_WIDTH, 28, palette.primary, 1.0);
+    drawTextLine(
+      commands,
+      PAD_LEFT + 88,
+      807,
+      `${prescription.code} (v${prescription.version}) · ${prescription.patient.name} · Page ${pageIndex + 1}`,
+      { fontSize: 8.2, color: palette.primary },
+      tracker,
+    );
+    return 792;
+  }
+
+  // Asymmetric Split Header: Dark Teal Left Tile + Dual Doctor Info Box
+  const headerBottomY = 746;
+  const headerH = 74;
+  drawFilledRect(commands, PAD_LEFT, headerBottomY, PAD_INNER_WIDTH, headerH, COLOR_TEAL_SOFT);
+  drawFilledRect(commands, PAD_LEFT, headerBottomY, 82, headerH, palette.primary);
+  drawFilledRect(commands, PAD_LEFT + 19, headerBottomY + 23, 44, 42, COLOR_WHITE);
+  if (hasBrandMark) {
+    const imgSize = 30;
+    commands.push(
+      `q ${imgSize} 0 0 ${imgSize} ${(PAD_LEFT + 26).toFixed(2)} ${(headerBottomY + 29).toFixed(2)} cm /Im1 Do Q`,
+    );
+  } else {
+    drawCenteredTextLine(commands, PAD_LEFT + 41, headerBottomY + 40, "HL", { fontSize: 16, bold: true, color: palette.primary }, tracker);
+  }
+  drawCenteredTextLine(commands, PAD_LEFT + 41, headerBottomY + 10, "HOLY LIFE", { fontSize: 6.8, bold: true, color: COLOR_WHITE }, tracker);
+
+  // Center BN doctor info
+  const bnX = PAD_LEFT + 92;
+  const midDividerX = 338;
+  drawSolidLine(commands, midDividerX, headerBottomY, midDividerX, headerBottomY + headerH, COLOR_TEAL_BORDER, 0.8);
+  let bnY = headerBottomY + 57;
+  drawTextLine(commands, bnX, bnY, truncateToWidth(buildBanglaDoctorName(prescription.doctor), midDividerX - bnX - 8, 11.2, true), { fontSize: 11.2, bold: true, color: palette.primary }, tracker);
+  bnY -= 13;
+  for (const metaLine of buildBanglaHeaderLines(prescription.doctor).slice(0, 3)) {
+    drawTextLine(commands, bnX, bnY, truncateToWidth(metaLine, midDividerX - bnX - 8, 7.6, false), { fontSize: 7.6, color: palette.primary }, tracker);
+    bnY -= 10.5;
+  }
+
+  // Right EN doctor info
+  const enX = midDividerX + 10;
+  let enY = headerBottomY + 57;
+  drawTextLine(commands, enX, enY, truncateToWidth(prescription.doctor.name.toUpperCase(), PAD_RIGHT - enX - 8, 10.5, true), { fontSize: 10.5, bold: true, color: palette.primary }, tracker);
+  enY -= 13;
+  for (const metaLine of buildEnglishHeaderLines(prescription.doctor).slice(0, 3)) {
+    drawTextLine(commands, enX, enY, truncateToWidth(metaLine, PAD_RIGHT - enX - 8, 7.6, false), { fontSize: 7.6, color: palette.primary }, tracker);
+    enY -= 10.5;
+  }
+
+  drawRectStroke(commands, PAD_LEFT, headerBottomY, PAD_INNER_WIDTH, headerH, palette.primary, 1.2);
+
+  // Cell-divided bordered patient bar
+  const stripH = 24;
+  const stripBottomY = headerBottomY - stripH;
+  drawFilledRect(commands, PAD_LEFT, stripBottomY, PAD_INNER_WIDTH, stripH, palette.stripFill ?? COLOR_TEAL_SOFT);
+  drawRectStroke(commands, PAD_LEFT, stripBottomY, PAD_INNER_WIDTH, stripH, palette.primary, 1.0);
+
+  const cols = [
+    { label: "নামঃ ", value: prescription.patient.name, width: 146 },
+    { label: "ID: ", value: prescription.patient.patientCode, width: 96 },
+    { label: "ঠিকানাঃ ", value: prescription.patient.address?.trim() || "-", width: 118 },
+    { label: "বয়সঃ ", value: computeAgeLabel(prescription.patient.dateOfBirth) ?? "-", width: 68 },
+    { label: "তারিখঃ ", value: formatSlashDateDhaka(prescription.appointment.appointmentDate) || "-", width: 103 },
+  ];
+  let cx = PAD_LEFT;
+  cols.forEach((col, i) => {
+    if (i > 0) drawSolidLine(commands, cx, stripBottomY, cx, headerBottomY, COLOR_TEAL_BORDER, 0.7);
+    const endX = drawTextLine(commands, cx + 5, stripBottomY + 8.5, col.label, { fontSize: 7.6, bold: true, color: palette.primary }, tracker);
+    drawTextLine(
+      commands,
+      endX,
+      stripBottomY + 8.5,
+      truncateToWidth(col.value, col.width - (endX - cx) - 8, 7.8, true),
+      { fontSize: 7.8, bold: true, color: COLOR_DARK },
+      tracker,
+    );
+    cx += col.width;
+  });
+
+  return stripBottomY;
+}
+
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
 
 type FontUsageTracker = {
@@ -105,14 +373,11 @@ type FontUsageTracker = {
   glyphToText: Map<number, string>;
 };
 
-type DecodedPngAsset = {
-  width: number;
-  height: number;
-  rgbCompressed: Buffer;
-  alphaCompressed: Buffer;
-};
+type PdfImageAsset =
+  | { kind: "png"; width: number; height: number; rgbCompressed: Buffer; alphaCompressed: Buffer }
+  | { kind: "jpeg"; width: number; height: number; jpegBytes: Buffer };
 
-let cachedBrandMark: DecodedPngAsset | null | undefined;
+let cachedBrandMark: PdfImageAsset | null | undefined;
 
 function paethPredictor(a: number, b: number, c: number): number {
   const p = a + b - c;
@@ -124,10 +389,8 @@ function paethPredictor(a: number, b: number, c: number): number {
   return c;
 }
 
-function decodeRgbaPngToPdfStreams(filePath: string): DecodedPngAsset | null {
+function decodeRgbaPngBufferToPdfStreams(png: Buffer): PdfImageAsset | null {
   try {
-    if (!fs.existsSync(filePath)) return null;
-    const png = fs.readFileSync(filePath);
     const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
     if (png.length < 24 || !png.subarray(0, 8).equals(sig)) return null;
 
@@ -201,6 +464,7 @@ function decodeRgbaPngToPdfStreams(filePath: string): DecodedPngAsset | null {
     }
 
     return {
+      kind: "png",
       width,
       height,
       rgbCompressed: deflateSync(rgb),
@@ -211,10 +475,53 @@ function decodeRgbaPngToPdfStreams(filePath: string): DecodedPngAsset | null {
   }
 }
 
-function getBrandMarkAsset(): DecodedPngAsset | null {
+function decodeJpegBufferToPdfAsset(jpeg: Buffer): PdfImageAsset | null {
+  if (jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8) return null;
+  let offset = 2;
+  while (offset + 8 < jpeg.length) {
+    if (jpeg[offset] !== 0xff) {
+      offset += 1;
+      continue;
+    }
+    const marker = jpeg[offset + 1]!;
+    if (marker === 0xd8 || marker === 0xd9) {
+      offset += 2;
+      continue;
+    }
+    const segLen = jpeg.readUInt16BE(offset + 2);
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      const height = jpeg.readUInt16BE(offset + 5);
+      const width = jpeg.readUInt16BE(offset + 7);
+      if (width > 0 && height > 0) {
+        return { kind: "jpeg", width, height, jpegBytes: jpeg };
+      }
+      return null;
+    }
+    if (segLen < 2) break;
+    offset += 2 + segLen;
+  }
+  return null;
+}
+
+function resolveLogoAsset(customLogo: { bytes: Buffer; mimeType: string } | null | undefined): PdfImageAsset | null {
+  if (customLogo?.bytes?.length) {
+    if (customLogo.mimeType === "image/png") {
+      const decoded = decodeRgbaPngBufferToPdfStreams(customLogo.bytes);
+      if (decoded) return decoded;
+    } else if (customLogo.mimeType === "image/jpeg") {
+      const decoded = decodeJpegBufferToPdfAsset(customLogo.bytes);
+      if (decoded) return decoded;
+    }
+  }
+  return getBrandMarkAsset();
+}
+
+function getBrandMarkAsset(): PdfImageAsset | null {
   if (cachedBrandMark !== undefined) return cachedBrandMark;
   const candidate = path.join(process.cwd(), "public", "brand-mark.png");
-  cachedBrandMark = decodeRgbaPngToPdfStreams(candidate);
+  cachedBrandMark = fs.existsSync(candidate)
+    ? decodeRgbaPngBufferToPdfStreams(fs.readFileSync(candidate))
+    : null;
   return cachedBrandMark;
 }
 
@@ -456,6 +763,18 @@ function drawRoundedRectStroke(
   );
 }
 
+function drawFilledRect(
+  commands: string[],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: RgbColor,
+): void {
+  const [cr, cg, cb] = color;
+  commands.push(`q ${cr} ${cg} ${cb} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f Q`);
+}
+
 function drawSolidLine(
   commands: string[],
   x1: number,
@@ -652,7 +971,12 @@ function drawPadHeader(
   tracker: FontUsageTracker,
   hasBrandMark: boolean,
   pageIndex: number,
+  palette: PdfTemplatePalette,
 ): number {
+  if (palette.topBar) {
+    drawFilledRect(commands, 0, PAGE_HEIGHT - 8, PAGE_WIDTH, 8, palette.topBar);
+  }
+
   if (pageIndex > 0) {
     // Clean continuation header matching pad styling
     drawTextLine(
@@ -660,7 +984,7 @@ function drawPadHeader(
       PAD_LEFT,
       804,
       "HOLY LIFE",
-      { fontSize: 10.5, bold: true, color: COLOR_PAD_GREEN },
+      { fontSize: 10.5, bold: true, color: palette.primary },
       tracker,
     );
     drawTextLine(
@@ -671,8 +995,13 @@ function drawPadHeader(
       { fontSize: 8.5, color: COLOR_MUTED },
       tracker,
     );
-    drawSolidLine(commands, PAD_LEFT, 792, PAD_RIGHT, 792, COLOR_PAD_GREEN, 1.3);
+    drawSolidLine(commands, PAD_LEFT, 792, PAD_RIGHT, 792, palette.accent, 1.3);
     return 792;
+  }
+
+  // Optional soft tinted letterhead band (CLINICAL_BLUE)
+  if (palette.headerFill) {
+    drawFilledRect(commands, PAD_LEFT - 6, 738, PAD_INNER_WIDTH + 12, 86, palette.headerFill);
   }
 
   // 3-Column Bilingual Clinic Letterhead
@@ -685,13 +1014,13 @@ function drawPadHeader(
   const bnName = buildBanglaDoctorName(prescription.doctor);
   let leftY = headerTopY;
   for (const line of wrapTextToWidth(bnName, leftMaxW, 13, true)) {
-    drawTextLine(commands, PAD_LEFT, leftY, line, { fontSize: 13, bold: true, color: COLOR_PAD_GREEN }, tracker);
+    drawTextLine(commands, PAD_LEFT, leftY, line, { fontSize: 13, bold: true, color: palette.primary }, tracker);
     leftY -= 15.5;
   }
   leftY -= 1;
   for (const metaLine of buildBanglaHeaderLines(prescription.doctor)) {
     for (const wrapped of wrapTextToWidth(metaLine, leftMaxW, 8.2, false)) {
-      drawTextLine(commands, PAD_LEFT, leftY, wrapped, { fontSize: 8.2, color: COLOR_PAD_GREEN }, tracker);
+      drawTextLine(commands, PAD_LEFT, leftY, wrapped, { fontSize: 8.2, color: palette.primary }, tracker);
       leftY -= 11.2;
     }
   }
@@ -701,7 +1030,7 @@ function drawPadHeader(
   const boxH = 62;
   const boxX = (PAGE_WIDTH - boxW) / 2; // 266.5
   const boxY = 749;
-  drawRoundedRectStroke(commands, boxX, boxY, boxW, boxH, 6, COLOR_PAD_GREEN, 1.0);
+  drawRoundedRectStroke(commands, boxX, boxY, boxW, boxH, 6, palette.accent, 1.0);
   if (hasBrandMark) {
     const imgSize = 38;
     const imgX = boxX + (boxW - imgSize) / 2;
@@ -713,7 +1042,7 @@ function drawPadHeader(
       boxX + boxW / 2,
       boxY + 31,
       "HL",
-      { fontSize: 19, bold: true, color: COLOR_PAD_GREEN },
+      { fontSize: 19, bold: true, color: palette.primary },
       tracker,
     );
   }
@@ -722,7 +1051,7 @@ function drawPadHeader(
     boxX + boxW / 2,
     boxY + 8,
     "HOLY LIFE",
-    { fontSize: 6.8, bold: true, color: COLOR_PAD_GREEN },
+    { fontSize: 6.8, bold: true, color: palette.accent },
     tracker,
   );
 
@@ -730,22 +1059,28 @@ function drawPadHeader(
   const enName = prescription.doctor.name.toUpperCase();
   let rightY = headerTopY;
   for (const line of wrapTextToWidth(enName, rightMaxW, 12, true)) {
-    drawTextLine(commands, rightX, rightY, line, { fontSize: 12, bold: true, color: COLOR_PAD_GREEN }, tracker);
+    drawTextLine(commands, rightX, rightY, line, { fontSize: 12, bold: true, color: palette.primary }, tracker);
     rightY -= 14.5;
   }
   rightY -= 1;
   for (const metaLine of buildEnglishHeaderLines(prescription.doctor)) {
     for (const wrapped of wrapTextToWidth(metaLine, rightMaxW, 8.2, false)) {
-      drawTextLine(commands, rightX, rightY, wrapped, { fontSize: 8.2, color: COLOR_PAD_GREEN }, tracker);
+      drawTextLine(commands, rightX, rightY, wrapped, { fontSize: 8.2, color: palette.primary }, tracker);
       rightY -= 11.2;
     }
   }
 
   const ruleTopY = Math.min(leftY, rightY, boxY - 4) - 2;
-  drawSolidLine(commands, PAD_LEFT, ruleTopY, PAD_RIGHT, ruleTopY, COLOR_PAD_GREEN, 1.3);
+  drawSolidLine(commands, PAD_LEFT, ruleTopY, PAD_RIGHT, ruleTopY, palette.accent, 1.3);
+  if (palette.doubleHeaderRule) {
+    drawSolidLine(commands, PAD_LEFT, ruleTopY - 2.6, PAD_RIGHT, ruleTopY - 2.6, palette.primary, 0.7);
+  }
 
   // Single-row horizontal Patient Info Strip
   const stripHeight = 25;
+  if (palette.stripFill) {
+    drawFilledRect(commands, PAD_LEFT, ruleTopY - stripHeight, PAD_INNER_WIDTH, stripHeight, palette.stripFill);
+  }
   const stripTextY = ruleTopY - 16.5;
   const drawStripField = (
     x: number,
@@ -758,7 +1093,7 @@ function drawPadHeader(
       x,
       stripTextY,
       `${label} `,
-      { fontSize: 8.5, bold: true, color: COLOR_PAD_GREEN },
+      { fontSize: 8.5, bold: true, color: palette.accent },
       tracker,
     );
     const remainingW = Math.max(24, maxTotalWidth - (endX - x));
@@ -785,7 +1120,7 @@ function drawPadHeader(
     dateX,
     stripTextY,
     "তারিখঃ ",
-    { fontSize: 8.5, bold: true, color: COLOR_PAD_GREEN },
+    { fontSize: 8.5, bold: true, color: palette.accent },
     tracker,
   );
   drawTextLine(
@@ -803,7 +1138,7 @@ function drawPadHeader(
   drawStripField(420, "বয়সঃ", ageLabel, Math.max(46, dateX - 426));
 
   const bodyTopY = ruleTopY - stripHeight;
-  drawSolidLine(commands, PAD_LEFT, bodyTopY, PAD_RIGHT, bodyTopY, COLOR_PAD_GREEN, 1.3);
+  drawSolidLine(commands, PAD_LEFT, bodyTopY, PAD_RIGHT, bodyTopY, palette.primary, 1.3);
 
   return bodyTopY;
 }
@@ -814,17 +1149,58 @@ function drawPadFooter(
   tracker: FontUsageTracker,
   pageNumber: number,
   totalPages: number,
+  palette: PdfTemplatePalette,
+  templateKey: PrescriptionTemplateKey,
 ): void {
-  drawSolidLine(commands, PAD_LEFT, BODY_BOTTOM_Y, PAD_RIGHT, BODY_BOTTOM_Y, COLOR_PAD_GREEN, 1.3);
-
   const chamber = buildChamberParts(prescription.doctor);
+
+  if (templateKey === "CLINICAL_BLUE") {
+    drawFilledRect(commands, 0, 16, PAGE_WIDTH, BODY_BOTTOM_Y - 16, palette.primary);
+    drawSolidLine(commands, 0, BODY_BOTTOM_Y, PAGE_WIDTH, BODY_BOTTOM_Y, palette.accent, 2.5);
+    const leftEnd = drawTextLine(commands, PAD_LEFT, 58, "চেম্বারঃ ", { fontSize: 8.2, bold: true, color: COLOR_SKY_LIGHT }, tracker);
+    drawTextLine(commands, leftEnd, 58, truncateToWidth(chamber.location, 290, 8.2, false), { fontSize: 8.2, color: COLOR_WHITE }, tracker);
+    if (chamber.phone) {
+      const pEnd = drawTextLine(commands, PAD_LEFT, 42, "সিরিয়ালের জন্যঃ ", { fontSize: 8.2, bold: true, color: COLOR_SKY_LIGHT }, tracker);
+      drawTextLine(commands, pEnd, 42, chamber.phone, { fontSize: 8.2, color: COLOR_WHITE }, tracker);
+    }
+    drawRightAlignedTextLine(commands, PAD_RIGHT, 58, "রোগী দেখার সময়ঃ", { fontSize: 8.2, bold: true, color: COLOR_SKY_LIGHT }, tracker);
+    drawRightAlignedTextLine(commands, PAD_RIGHT, 44, formatVisitingHours(prescription.doctor.schedules), { fontSize: 8.2, color: COLOR_WHITE }, tracker);
+    if (totalPages > 1) {
+      drawRightAlignedTextLine(commands, PAD_RIGHT, 27, `Page ${pageNumber} of ${totalPages}`, { fontSize: 7.4, color: COLOR_SKY_LIGHT }, tracker);
+    }
+    return;
+  }
+
+  if (templateKey === "COMPACT_CLINIC") {
+    drawFilledRect(commands, PAD_LEFT, 24, PAD_INNER_WIDTH, BODY_BOTTOM_Y - 24, palette.footerFill ?? COLOR_TEAL_SOFT);
+    drawRectStroke(commands, PAD_LEFT, 24, PAD_INNER_WIDTH, BODY_BOTTOM_Y - 24, palette.primary, 1.1);
+    drawSolidLine(commands, 378, 24, 378, BODY_BOTTOM_Y, COLOR_TEAL_BORDER, 0.9);
+    const cEnd = drawTextLine(commands, PAD_LEFT + 8, 59, "চেম্বারঃ ", { fontSize: 8.0, bold: true, color: palette.primary }, tracker);
+    drawTextLine(commands, cEnd, 59, truncateToWidth(chamber.location, 270, 8.0, false), { fontSize: 8.0, color: COLOR_DARK }, tracker);
+    if (chamber.phone) {
+      const pEnd = drawTextLine(commands, PAD_LEFT + 8, 43, "সিরিয়ালের জন্যঃ ", { fontSize: 8.0, bold: true, color: palette.primary }, tracker);
+      drawTextLine(commands, pEnd, 43, chamber.phone, { fontSize: 8.0, color: COLOR_DARK }, tracker);
+    }
+    drawRightAlignedTextLine(commands, PAD_RIGHT - 8, 59, "রোগী দেখার সময়ঃ", { fontSize: 8.0, bold: true, color: palette.primary }, tracker);
+    drawRightAlignedTextLine(commands, PAD_RIGHT - 8, 43, formatVisitingHours(prescription.doctor.schedules), { fontSize: 8.0, color: COLOR_DARK }, tracker);
+    if (totalPages > 1) {
+      drawRightAlignedTextLine(commands, PAD_RIGHT - 8, 30, `Page ${pageNumber} of ${totalPages}`, { fontSize: 7.2, color: COLOR_MUTED }, tracker);
+    }
+    return;
+  }
+
+  if (palette.footerFill) {
+    drawFilledRect(commands, PAD_LEFT - 6, 22, PAD_INNER_WIDTH + 12, BODY_BOTTOM_Y - 22, palette.footerFill);
+  }
+  drawSolidLine(commands, PAD_LEFT, BODY_BOTTOM_Y, PAD_RIGHT, BODY_BOTTOM_Y, palette.primary, 1.3);
+
   let leftY = 60;
   const chamberLabelEnd = drawTextLine(
     commands,
     PAD_LEFT,
     leftY,
     "চেম্বারঃ ",
-    { fontSize: 8.2, bold: true, color: COLOR_PAD_GREEN },
+    { fontSize: 8.2, bold: true, color: palette.accent },
     tracker,
   );
   drawTextLine(
@@ -855,7 +1231,7 @@ function drawPadFooter(
       PAD_LEFT,
       leftY,
       "সিরিয়ালের জন্যঃ ",
-      { fontSize: 8.2, bold: true, color: COLOR_PAD_GREEN },
+      { fontSize: 8.2, bold: true, color: palette.accent },
       tracker,
     );
     drawTextLine(
@@ -874,7 +1250,7 @@ function drawPadFooter(
     PAD_RIGHT,
     60,
     "রোগী দেখার সময়ঃ",
-    { fontSize: 8.2, bold: true, color: COLOR_PAD_GREEN },
+    { fontSize: 8.2, bold: true, color: palette.accent },
     tracker,
   );
   drawRightAlignedTextLine(
@@ -902,9 +1278,11 @@ function drawSignatureAndReminders(
   commands: string[],
   prescription: PrescriptionPdfData,
   tracker: FontUsageTracker,
+  rightColStartX = RIGHT_COL_X,
+  rightColEndX = PAD_RIGHT,
 ): void {
-  const sigCenterX = 486;
-  drawDashedLine(commands, 412, 134, PAD_RIGHT - 3, 134, COLOR_MUTED, 0.75);
+  const sigCenterX = rightColEndX - 77;
+  drawDashedLine(commands, rightColEndX - 151, 134, rightColEndX - 3, 134, COLOR_MUTED, 0.75);
   drawCenteredTextLine(
     commands,
     sigCenterX,
@@ -942,13 +1320,13 @@ function drawSignatureAndReminders(
         ? `${followUpSlash} তারিখে আসবেন।`
         : ".................. দিন/সপ্তাহ/মাস পরে আসবেন।";
 
-  drawBulletDot(commands, RIGHT_COL_X, 96, COLOR_DARK);
-  drawTextLine(commands, RIGHT_COL_X + 7, 95, reminder1, { fontSize: 7.9, color: COLOR_DARK }, tracker);
+  drawBulletDot(commands, rightColStartX, 96, COLOR_DARK);
+  drawTextLine(commands, rightColStartX + 7, 95, reminder1, { fontSize: 7.9, color: COLOR_DARK }, tracker);
 
-  drawBulletDot(commands, RIGHT_COL_X, 85, COLOR_DARK);
+  drawBulletDot(commands, rightColStartX, 85, COLOR_DARK);
   drawTextLine(
     commands,
-    RIGHT_COL_X + 7,
+    rightColStartX + 7,
     84,
     "পরবর্তী সাক্ষাতের সময় প্রেসক্রিপশনসহ যাবতীয় পরীক্ষার কাগজ সঙ্গে আনবেন।",
     { fontSize: 7.9, color: COLOR_DARK },
@@ -1112,8 +1490,21 @@ function buildContentStreams(
   tracker: FontUsageTracker,
   hasBrandMark: boolean,
 ): string[] {
+  const templateKey = normalizePrescriptionTemplate(prescription.templateKey);
+  const palette = PDF_TEMPLATE_PALETTES[templateKey];
   const leftItems = buildLeftColumnItems(prescription);
   const rightItems = buildRightColumnItems(prescription);
+
+  // Structural column geometry per template
+  const isSwapped = templateKey === "CLINICAL_BLUE";
+  const isGrid = templateKey === "COMPACT_CLINIC";
+
+  const clinX = isSwapped ? 407 : LEFT_COL_X;
+  const clinW = isSwapped ? PAD_RIGHT - clinX : isGrid ? 168 : LEFT_COL_WIDTH;
+  const rxX = isSwapped ? PAD_LEFT : isGrid ? 226 : RIGHT_COL_X;
+  const rxEndX = isSwapped ? 385 : PAD_RIGHT;
+  const rxW = rxEndX - rxX;
+  const dividerX = isSwapped ? 395 : isGrid ? 216 : DIVIDER_X;
 
   const pageCommandsList: string[][] = [];
   let leftIndex = 0;
@@ -1122,49 +1513,75 @@ function buildContentStreams(
 
   while (pageIndex === 0 || leftIndex < leftItems.length || rightIndex < rightItems.length) {
     const commands: string[] = [];
-    const bodyTopY = drawPadHeader(commands, prescription, tracker, hasBrandMark, pageIndex);
+    let bodyTopY: number;
+    if (isSwapped) {
+      bodyTopY = drawClinicalBlueHeader(commands, prescription, tracker, hasBrandMark, pageIndex, palette);
+    } else if (isGrid) {
+      bodyTopY = drawCompactClinicHeader(commands, prescription, tracker, hasBrandMark, pageIndex, palette);
+    } else {
+      bodyTopY = drawPadHeader(commands, prescription, tracker, hasBrandMark, pageIndex, palette);
+    }
 
-    // Full-height crisp green vertical divider touching BOTH horizontal rules
-    drawSolidLine(commands, DIVIDER_X, bodyTopY, DIVIDER_X, BODY_BOTTOM_Y, COLOR_PAD_GREEN, 1.3);
+    const startRxY = bodyTopY - 18;
+
+    if (isSwapped) {
+      // Swapped clinical panel on RIGHT with tinted background
+      drawFilledRect(commands, dividerX, BODY_BOTTOM_Y, PAGE_WIDTH - dividerX, bodyTopY - BODY_BOTTOM_Y, COLOR_SKY_PANEL);
+      drawSolidLine(commands, dividerX, bodyTopY, dividerX, BODY_BOTTOM_Y, palette.divider, 1.4);
+    } else if (isGrid) {
+      drawFilledRect(commands, PAD_LEFT, BODY_BOTTOM_Y, dividerX - PAD_LEFT, bodyTopY - BODY_BOTTOM_Y, COLOR_TEAL_SOFT);
+      drawSolidLine(commands, dividerX, bodyTopY, dividerX, BODY_BOTTOM_Y, palette.divider, 1.4);
+    } else {
+      // Classic full-height crisp green vertical divider touching BOTH horizontal rules
+      drawSolidLine(commands, dividerX, bodyTopY, dividerX, BODY_BOTTOM_Y, palette.divider, 1.3);
+    }
 
     const startContentY = bodyTopY - 18;
     const isLikelyFinalRightPage =
       rightItems.slice(rightIndex).reduce((sum, item) => sum + item.stepAfter, 0) <=
-      startContentY - FINAL_PAGE_RESERVE_BOTTOM_Y;
+      startRxY - FINAL_PAGE_RESERVE_BOTTOM_Y;
     const rightLimitY = isLikelyFinalRightPage ? FINAL_PAGE_RESERVE_BOTTOM_Y : BODY_BOTTOM_Y + 12;
 
-    // Draw Left Clinical Column
+    // Draw Clinical Column (Left on Classic/Grid, Right on CLINICAL_BLUE)
     let yLeft = startContentY;
     while (leftIndex < leftItems.length) {
       const item = leftItems[leftIndex];
       if (yLeft - item.stepAfter < BODY_BOTTOM_Y + 10) break;
 
       if (item.kind === "heading" && item.text) {
-        drawTextLine(
-          commands,
-          LEFT_COL_X,
-          yLeft,
-          item.text,
-          { fontSize: 9.4, bold: true, color: COLOR_DARK },
-          tracker,
-        );
+        if (isGrid) {
+          drawFilledRect(commands, clinX - 3, yLeft - 3.5, clinW + 4, 13.5, COLOR_TEAL_HDR);
+          drawTextLine(commands, clinX + 1, yLeft, item.text.toUpperCase(), { fontSize: 7.8, bold: true, color: palette.primary }, tracker);
+        } else {
+          drawTextLine(
+            commands,
+            clinX,
+            yLeft,
+            isSwapped ? item.text.toUpperCase() : item.text,
+            { fontSize: isSwapped ? 8.2 : 9.4, bold: true, color: isSwapped ? palette.primary : COLOR_DARK },
+            tracker,
+          );
+          if (isSwapped) {
+            drawSolidLine(commands, clinX, yLeft - 3, PAD_RIGHT - 2, yLeft - 3, palette.divider, 0.7);
+          }
+        }
       } else if (item.kind === "bullet" && item.text) {
-        drawBulletDot(commands, LEFT_COL_X + 2, yLeft + 0.5, COLOR_DARK);
+        drawBulletDot(commands, clinX + 2, yLeft + 0.5, isSwapped ? palette.accent : COLOR_DARK);
         drawTextLine(
           commands,
-          LEFT_COL_X + 9,
+          clinX + 9,
           yLeft,
-          item.text,
-          { fontSize: 8.6, color: COLOR_DARK },
+          truncateToWidth(item.text, clinW - 10, 8.3, false),
+          { fontSize: 8.3, color: COLOR_DARK },
           tracker,
         );
       } else if (item.kind === "empty" && item.text) {
         drawTextLine(
           commands,
-          LEFT_COL_X + (item.text === "-" ? 0 : 9),
+          clinX + (item.text === "-" ? 0 : 9),
           yLeft,
-          item.text,
-          { fontSize: 8.6, color: item.text === "-" ? COLOR_MUTED : COLOR_DARK },
+          truncateToWidth(item.text, clinW - 10, 8.3, false),
+          { fontSize: 8.3, color: item.text === "-" ? COLOR_MUTED : COLOR_DARK },
           tracker,
         );
       }
@@ -1173,8 +1590,9 @@ function buildContentStreams(
       leftIndex += 1;
     }
 
-    // Draw Right Prescription Column
-    let yRight = startContentY;
+    // Draw Rx Column
+    let yRight = startRxY;
+    let cardCount = 0;
     while (rightIndex < rightItems.length) {
       const item = rightItems[rightIndex];
       if (yRight - item.stepAfter < rightLimitY) break;
@@ -1182,25 +1600,43 @@ function buildContentStreams(
       if (item.kind === "rx-symbol") {
         drawTextLine(
           commands,
-          RIGHT_COL_X,
+          rxX,
           yRight - 5,
           "Rx,",
-          { fontSize: 20, bold: true, color: COLOR_DARK, family: "serif" },
+          {
+            fontSize: 20,
+            bold: true,
+            color: templateKey === "CLASSIC_GREEN" ? COLOR_DARK : palette.accent,
+            family: "serif",
+          },
           tracker,
         );
+        if (isSwapped || isGrid) {
+          drawSolidLine(commands, rxX, yRight - 10, rxEndX, yRight - 10, palette.divider, isGrid ? 1.2 : 0.8);
+        }
       } else if (item.kind === "med-title") {
-        let curX = RIGHT_COL_X + 4;
+        if (isSwapped && item.index > 0) {
+          drawFilledRect(commands, rxX, yRight - 21, rxW, 33, COLOR_SKY_CARD);
+          drawRectStroke(commands, rxX, yRight - 21, rxW, 33, palette.divider, 0.55);
+          drawFilledRect(commands, rxX, yRight - 21, 3, 33, palette.accent);
+        } else if (isGrid && item.index > 0) {
+          cardCount += 1;
+          drawFilledRect(commands, rxX, yRight - 20, rxW, 31, cardCount % 2 === 0 ? COLOR_TEAL_SOFT : COLOR_WHITE);
+          drawRectStroke(commands, rxX, yRight - 20, rxW, 31, COLOR_TEAL_BORDER, 0.6);
+        }
+
+        let curX = rxX + (isSwapped || isGrid ? 8 : 4);
         if (item.index > 0) {
           curX = drawTextLine(
             commands,
             curX,
             yRight,
             `${item.index}. `,
-            { fontSize: 9.6, bold: true, color: COLOR_DARK },
+            { fontSize: 9.6, bold: true, color: templateKey === "CLASSIC_GREEN" ? COLOR_DARK : palette.accent },
             tracker,
           );
         } else {
-          curX = RIGHT_COL_X + 18;
+          curX = rxX + 18;
         }
         curX = drawTextLine(
           commands,
@@ -1211,7 +1647,7 @@ function buildContentStreams(
           tracker,
         );
         if (item.generic) {
-          const remaining = PAD_RIGHT - curX - 4;
+          const remaining = rxEndX - curX - 8;
           if (remaining > 45) {
             drawTextLine(
               commands,
@@ -1224,52 +1660,55 @@ function buildContentStreams(
           }
         }
       } else if (item.kind === "med-schedule") {
+        const col1X = rxX + (isSwapped || isGrid ? 16 : 18);
+        const col2X = rxX + Math.round(rxW * 0.4);
+        const col3X = rxX + Math.round(rxW * 0.74);
         drawTextLine(
           commands,
-          RIGHT_COL_X + 18,
+          col1X,
           yRight,
-          truncateToWidth(item.frequency, 114, 8.6, false),
-          { fontSize: 8.6, color: COLOR_DARK },
+          truncateToWidth(item.frequency, col2X - col1X - 6, 8.5, false),
+          { fontSize: 8.5, color: COLOR_DARK },
           tracker,
         );
         drawTextLine(
           commands,
-          RIGHT_COL_X + 140,
+          col2X,
           yRight,
-          truncateToWidth(item.instructions, 114, 8.6, false),
-          { fontSize: 8.6, color: COLOR_DARK },
+          truncateToWidth(item.instructions, col3X - col2X - 6, 8.5, false),
+          { fontSize: 8.5, color: COLOR_DARK },
           tracker,
         );
         drawTextLine(
           commands,
-          RIGHT_COL_X + 264,
+          col3X,
           yRight,
-          truncateToWidth(item.duration, 80, 8.6, false),
-          { fontSize: 8.6, color: COLOR_DARK },
+          truncateToWidth(item.duration, rxEndX - col3X - 4, 8.5, false),
+          { fontSize: 8.5, color: COLOR_DARK },
           tracker,
         );
       } else if (item.kind === "med-note") {
         drawTextLine(
           commands,
-          RIGHT_COL_X + 18,
+          rxX + 18,
           yRight,
-          truncateToWidth(item.text, RIGHT_COL_WIDTH - 22, 8.0, false),
+          truncateToWidth(item.text, rxW - 24, 8.0, false),
           { fontSize: 8.0, color: COLOR_MUTED },
           tracker,
         );
       } else if (item.kind === "heading") {
         drawTextLine(
           commands,
-          RIGHT_COL_X,
+          rxX,
           yRight,
           item.text,
-          { fontSize: 9.5, bold: true, color: COLOR_DARK },
+          { fontSize: 9.5, bold: true, color: templateKey === "CLASSIC_GREEN" ? COLOR_DARK : palette.primary },
           tracker,
         );
       } else if (item.kind === "advice-line") {
         drawTextLine(
           commands,
-          RIGHT_COL_X + 6,
+          rxX + 6,
           yRight,
           item.text,
           { fontSize: 8.8, color: COLOR_DARK },
@@ -1279,16 +1718,16 @@ function buildContentStreams(
         if (item.label) {
           drawTextLine(
             commands,
-            RIGHT_COL_X + 6,
+            rxX + 6,
             yRight,
             item.label,
-            { fontSize: 8.3, bold: true, color: COLOR_PAD_GREEN },
+            { fontSize: 8.3, bold: true, color: palette.accent },
             tracker,
           );
         }
         drawTextLine(
           commands,
-          RIGHT_COL_X + 82,
+          rxX + 82,
           yRight,
           item.text,
           { fontSize: 8.4, color: COLOR_DARK },
@@ -1297,10 +1736,10 @@ function buildContentStreams(
       } else if (item.kind === "followup") {
         const endX = drawTextLine(
           commands,
-          RIGHT_COL_X,
+          rxX,
           yRight,
           "পরবর্তী সাক্ষাতঃ ",
-          { fontSize: 9.5, bold: true, color: COLOR_DARK },
+          { fontSize: 9.5, bold: true, color: templateKey === "CLASSIC_GREEN" ? COLOR_DARK : palette.accent },
           tracker,
         );
         drawTextLine(
@@ -1314,7 +1753,7 @@ function buildContentStreams(
       } else if (item.kind === "muted") {
         drawTextLine(
           commands,
-          RIGHT_COL_X + 6,
+          rxX + 6,
           yRight,
           item.text,
           { fontSize: 8.6, color: COLOR_MUTED },
@@ -1332,11 +1771,17 @@ function buildContentStreams(
   }
 
   // Ensure Signature & reminder block always sits on the final page cleanly
-  drawSignatureAndReminders(pageCommandsList[pageCommandsList.length - 1], prescription, tracker);
+  drawSignatureAndReminders(
+    pageCommandsList[pageCommandsList.length - 1],
+    prescription,
+    tracker,
+    rxX,
+    rxEndX,
+  );
 
   const totalPages = pageCommandsList.length;
   return pageCommandsList.map((cmds, idx) => {
-    drawPadFooter(cmds, prescription, tracker, idx + 1, totalPages);
+    drawPadFooter(cmds, prescription, tracker, idx + 1, totalPages, palette, templateKey);
     return cmds.join("\n");
   });
 }
@@ -1347,7 +1792,7 @@ export function buildPrescriptionPdf(prescription: PrescriptionPdfData): ArrayBu
     glyphToText: new Map<number, string>(),
   };
 
-  const brandMark = getBrandMarkAsset();
+  const brandMark = resolveLogoAsset(prescription.customLogoAsset);
   const streams = buildContentStreams(prescription, tracker, Boolean(brandMark));
   const pageCount = streams.length;
   const hasBengaliFont = tracker.usedGlyphIds.size > 0;
@@ -1359,14 +1804,14 @@ export function buildPrescriptionPdf(prescription: PrescriptionPdfData): ArrayBu
   // 4: Helvetica-Bold (/F2)
   // 5..9: NotoSansBengali CIDFont (/F3, reserved slots when used)
   // 10: Times-Bold (/F4 for serif "Rx,")
-  // Optional 11 (/Im1 RGB image) and 12 (SMask alpha image) when brandMark is available
+  // Optional 11 (/Im1 image) and optional 12 (SMask alpha image for PNG)
   let nextObjId = 5;
   const bengaliFontObjId = hasBengaliFont ? nextObjId : 0;
   if (hasBengaliFont) nextObjId += 5; // occupies 5,6,7,8,9
 
   const serifBoldObjId = nextObjId++; // 10 when Bengali font embedded
   const imageObjId = brandMark ? nextObjId++ : 0;
-  const smaskObjId = brandMark ? nextObjId++ : 0;
+  const smaskObjId = brandMark && brandMark.kind === "png" ? nextObjId++ : 0;
 
   const firstPageObject = nextObjId;
   const firstContentObject = firstPageObject + pageCount;
@@ -1416,28 +1861,42 @@ export function buildPrescriptionPdf(prescription: PrescriptionPdfData): ArrayBu
   }
 
   if (brandMark) {
-    objects.set(
-      imageObjId,
-      Buffer.concat([
-        Buffer.from(
-          `<< /Type /XObject /Subtype /Image /Width ${brandMark.width} /Height ${brandMark.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${smaskObjId} 0 R /Filter /FlateDecode /Length ${brandMark.rgbCompressed.byteLength} >>\nstream\n`,
-          "ascii",
-        ),
-        brandMark.rgbCompressed,
-        Buffer.from("\nendstream", "ascii"),
-      ]),
-    );
-    objects.set(
-      smaskObjId,
-      Buffer.concat([
-        Buffer.from(
-          `<< /Type /XObject /Subtype /Image /Width ${brandMark.width} /Height ${brandMark.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ${brandMark.alphaCompressed.byteLength} >>\nstream\n`,
-          "ascii",
-        ),
-        brandMark.alphaCompressed,
-        Buffer.from("\nendstream", "ascii"),
-      ]),
-    );
+    if (brandMark.kind === "png") {
+      objects.set(
+        imageObjId,
+        Buffer.concat([
+          Buffer.from(
+            `<< /Type /XObject /Subtype /Image /Width ${brandMark.width} /Height ${brandMark.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${smaskObjId} 0 R /Filter /FlateDecode /Length ${brandMark.rgbCompressed.byteLength} >>\nstream\n`,
+            "ascii",
+          ),
+          brandMark.rgbCompressed,
+          Buffer.from("\nendstream", "ascii"),
+        ]),
+      );
+      objects.set(
+        smaskObjId,
+        Buffer.concat([
+          Buffer.from(
+            `<< /Type /XObject /Subtype /Image /Width ${brandMark.width} /Height ${brandMark.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ${brandMark.alphaCompressed.byteLength} >>\nstream\n`,
+            "ascii",
+          ),
+          brandMark.alphaCompressed,
+          Buffer.from("\nendstream", "ascii"),
+        ]),
+      );
+    } else {
+      objects.set(
+        imageObjId,
+        Buffer.concat([
+          Buffer.from(
+            `<< /Type /XObject /Subtype /Image /Width ${brandMark.width} /Height ${brandMark.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${brandMark.jpegBytes.byteLength} >>\nstream\n`,
+            "ascii",
+          ),
+          brandMark.jpegBytes,
+          Buffer.from("\nendstream", "ascii"),
+        ]),
+      );
+    }
   }
 
   const fontEntries = [

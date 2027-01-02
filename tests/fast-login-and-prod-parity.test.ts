@@ -111,7 +111,6 @@ test("login pages use AuthSubmitButton while keeping AuthRedirectForm browser-na
   for (const pagePath of [
     "src/app/login/page.tsx",
     "src/app/admin-login/page.tsx",
-    "src/app/super-admin/page.tsx",
   ]) {
     assert.match(read(pagePath), /<AuthSubmitButton/);
   }

@@ -35,7 +35,6 @@ test("V11.35 promotes Blog to a first-class department and canonical Admin works
 
   assert.match(schema, /enum DepartmentCode[\s\S]*BLOG/);
   assert.match(navigation, /label: "Blog management"[\s\S]*href: "\/admin\/blog"/);
-  assert.match(navigation, /label: "Blog"[\s\S]*href: "\/super-admin\/departments\/blog"/);
   assert.match(departmentControl, /code: "BLOG"[\s\S]*prefixes: \["\/blog", "\/admin\/blog"\]/);
   assert.match(blogDepartment, /title="Blog control"/);
   assert.match(blogDepartment, /Open Blog operations/);
@@ -129,8 +128,7 @@ test("V11.35 keeps Blog and Website summaries separate", () => {
   assert.match(admin, /title="Blog"/);
   assert.match(admin, /href="\/admin\/blog"/);
   assert.match(admin, /In review/);
-  assert.match(owner, /title="Blog"/);
-  assert.match(owner, /href="\/super-admin\/departments\/blog"/);
+  assert.doesNotMatch(owner, /title="Blog"/);
   assert.match(website, /href="\/admin\/blog"[\s\S]*Open Blog department/);
 });
 

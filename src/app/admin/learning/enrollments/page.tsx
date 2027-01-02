@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Info, Mail, ShieldCheck, UserCheck, UserPlus } from "lucide-react";
+import { CourseJumpBar } from "@/components/learning/course-jump-bar";
+import { CourseWorkspaceBanner } from "@/components/learning/course-workspace-banner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -19,6 +21,8 @@ import {
 } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { db } from "@/lib/db";
+import { localizedText } from "@/lib/i18n/content";
+import { getLocale } from "@/lib/i18n/server";
 import { getCourseEnrollmentPaymentAccessMap } from "@/lib/learning/access";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +51,8 @@ export default async function Page({
     "learning.enrollments.enrollment.view",
     "/admin/learning/enrollments",
   );
+  const locale = await getLocale();
+  const isBn = locale === "bn";
   const isSuperAdmin = session.user.isSuperAdmin;
   const query = await searchParams;
   const mode = query.view === "add" || Boolean(query.error) ? "add" : "data";
@@ -62,7 +68,7 @@ export default async function Page({
     ? query.payment ?? ""
     : "";
 
-  const [rawEnrollments, pendingEnrollments, courses, users] = await Promise.all([
+  const [rawEnrollments, pendingEnrollments, courses, users, selectedCourse] = await Promise.all([
     mode === "data"
       ? db.courseEnrollment.findMany({
           where: q
@@ -87,7 +93,10 @@ export default async function Page({
       : Promise.resolve([]),
     mode === "data"
       ? db.pendingCourseEnrollment.findMany({
-          where: { status: "PENDING" },
+          where: {
+            status: "PENDING",
+            ...(courseId ? { courseId } : {}),
+          },
           include: {
             course: { select: { title: true, price: true, currency: true } },
             createdBy: { select: { name: true } },
@@ -97,7 +106,7 @@ export default async function Page({
         })
       : Promise.resolve([]),
     db.course.findMany({
-      where: { status: { in: ["PUBLISHED", "UNPUBLISHED"] } },
+      where: { status: { not: "ARCHIVED" } },
       orderBy: { title: "asc" },
       take: 200,
     }),
@@ -109,7 +118,31 @@ export default async function Page({
           take: 200,
         })
       : Promise.resolve([]),
+    courseId
+      ? db.course.findUnique({
+          where: { id: courseId },
+          include: {
+            category: true,
+            instructor: true,
+            modules: { select: { id: true, _count: { select: { lessons: true } } } },
+            _count: { select: { enrollments: true } },
+          },
+        })
+      : Promise.resolve(null),
   ]);
+
+  const selectedCourseTitle = selectedCourse
+    ? localizedText(locale, selectedCourse.title, selectedCourse.titleBn)
+    : "";
+  const selectedCourseLessonCount = selectedCourse
+    ? selectedCourse.modules.reduce((sum, mod) => sum + mod._count.lessons, 0)
+    : 0;
+  const enrollmentsBaseDataHref = selectedCourse
+    ? `/admin/learning/enrollments?courseId=${selectedCourse.id}`
+    : "/admin/learning/enrollments";
+  const enrollmentsAddHref = selectedCourse
+    ? `/admin/learning/enrollments?courseId=${selectedCourse.id}&view=add`
+    : "/admin/learning/enrollments?view=add";
 
   const paymentAccess =
     mode === "data" ? await getCourseEnrollmentPaymentAccessMap(rawEnrollments) : new Map();
@@ -139,23 +172,78 @@ export default async function Page({
     );
   });
 
-  const activeCount = rawEnrollments.filter((e) => e.status === "ACTIVE").length;
-  const completedCount = rawEnrollments.filter((e) => e.status === "COMPLETED").length;
-  const superAdminApprovedCount = rawEnrollments.filter((e) => Boolean(e.superAdminApprovedAt)).length;
-  const avgProgress = rawEnrollments.length
-    ? Math.round(rawEnrollments.reduce((sum, e) => sum + e.progressPercent, 0) / rawEnrollments.length)
+  const scopedEnrollments = selectedCourse
+    ? rawEnrollments.filter((e) => e.courseId === selectedCourse.id)
+    : rawEnrollments;
+  const activeCount = scopedEnrollments.filter((e) => e.status === "ACTIVE").length;
+  const completedCount = scopedEnrollments.filter((e) => e.status === "COMPLETED").length;
+  const superAdminApprovedCount = scopedEnrollments.filter((e) => Boolean(e.superAdminApprovedAt)).length;
+  const avgProgress = scopedEnrollments.length
+    ? Math.round(scopedEnrollments.reduce((sum, e) => sum + e.progressPercent, 0) / scopedEnrollments.length)
     : 0;
 
   return (
     <div className="admin-page management-mode-stack space-y-6">
       <PageHeader
+        breadcrumbs={
+          selectedCourse
+            ? [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: selectedCourseTitle, href: `/admin/learning/courses/${selectedCourse.id}` },
+                { label: isBn ? "শিক্ষার্থীরা" : "Students" },
+              ]
+            : undefined
+        }
         eyebrow="Learning"
-        title="Enrollments"
+        title={selectedCourse ? `${selectedCourseTitle} — Students` : "Enrollments"}
         description="Enroll students, monitor payment access, approve unpaid enrollments (Super Admin only), issue certificates, or manage enrollment status."
       />
+      {selectedCourse ? (
+        <CourseWorkspaceBanner
+          activeTab="students"
+          allCoursesHref="/admin/learning/enrollments"
+          course={{
+            id: selectedCourse.id,
+            title: selectedCourseTitle,
+            slug: selectedCourse.slug,
+            status: selectedCourse.status,
+            thumbnailUrl: selectedCourse.thumbnailUrl,
+            categoryName: localizedText(locale, selectedCourse.category.name, selectedCourse.category.nameBn),
+            instructorName: selectedCourse.instructor
+              ? localizedText(locale, selectedCourse.instructor.name, selectedCourse.instructor.nameBn)
+              : isBn
+                ? "হলি লাইফ একাডেমি"
+                : "Holy Life Academy",
+            moduleCount: selectedCourse.modules.length,
+            lessonCount: selectedCourseLessonCount,
+            enrollmentCount: selectedCourse._count.enrollments,
+            isFinished: selectedCourse.isFinished,
+          }}
+          locale={locale}
+          showAssignmentsTab={!isSuperAdmin}
+          switchCourses={courses.map((item) => ({
+            id: item.id,
+            title: localizedText(locale, item.title, item.titleBn),
+            status: item.status,
+          }))}
+        />
+      ) : (
+        <CourseJumpBar
+          courses={courses.map((item) => ({
+            id: item.id,
+            title: localizedText(locale, item.title, item.titleBn),
+            status: item.status,
+          }))}
+          locale={locale}
+          targetRoute="enrollments"
+        />
+      )}
       <ManagementModeTabs
+        addHref={enrollmentsAddHref}
         addLabel="Add enrollment"
         baseHref="/admin/learning/enrollments"
+        dataHref={enrollmentsBaseDataHref}
         dataLabel="Enrollments"
         mode={mode}
       />
@@ -168,7 +256,7 @@ export default async function Page({
             <MetricCard
               icon="users"
               label="Total enrollments"
-              value={String(rawEnrollments.length)}
+              value={String(scopedEnrollments.length)}
               helper={`${superAdminApprovedCount} Approved by Super Admin`}
               tone="learning"
             />
@@ -202,7 +290,14 @@ export default async function Page({
                         <TableRow key={item.id}>
                           <TableCell className="text-xs font-semibold text-foreground">{item.email}</TableCell>
                           <TableCell className="text-xs text-muted-foreground">{item.studentName ?? "—"}</TableCell>
-                          <TableCell className="text-xs font-medium text-foreground">{item.course.title}</TableCell>
+                          <TableCell className="text-xs font-medium text-foreground">
+                            <Link
+                              className="hover:text-emerald-700 hover:underline dark:hover:text-emerald-300"
+                              href={`/admin/learning/courses/${item.courseId}`}
+                            >
+                              {item.course.title}
+                            </Link>
+                          </TableCell>
                           <TableCell>
                             {item.approveWithoutPayment ? (
                               <div className="space-y-0.5">
@@ -312,7 +407,14 @@ export default async function Page({
                           <strong className="block text-xs font-semibold text-foreground">{item.user.name}</strong>
                           <span className="text-[11px] text-muted-foreground">{item.user.email ?? item.user.phone}</span>
                         </TableCell>
-                        <TableCell className="text-xs font-medium text-foreground">{item.course.title}</TableCell>
+                        <TableCell className="text-xs font-medium text-foreground">
+                          <Link
+                            className="hover:text-emerald-700 hover:underline dark:hover:text-emerald-300"
+                            href={`/admin/learning/courses/${item.courseId}`}
+                          >
+                            {item.course.title}
+                          </Link>
+                        </TableCell>
                         <TableCell className="min-w-[130px]">
                           <div className="flex items-center gap-2">
                             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -475,6 +577,7 @@ export default async function Page({
                   </div>
                   <select
                     className="h-10 w-full rounded-lg border border-border bg-background px-3.5 text-sm text-foreground outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                    defaultValue={courseId}
                     id="enroll-course-id"
                     name="courseId"
                     required

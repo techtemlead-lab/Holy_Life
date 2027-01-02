@@ -86,13 +86,15 @@ test("homepage, footer, auth shell, and inner pages consume getWebsiteContent", 
   assert.match(read("src/app/super-admin/control/public-site/page.tsx"), /\/admin\/website\/customize/);
 });
 
-test("Customize texts & images appears at top level of Admin and Super Admin menus with edit permission", () => {
+test("Customize texts & images appears in Admin menu and under Website & theme in Super Admin menu with edit permission", () => {
   const inAdmin = adminNavigation.find((item) => item.id === "admin-website-customize");
   assert.ok(inAdmin, "Expected admin-website-customize in adminNavigation");
   assert.equal(inAdmin.href, "/admin/website/customize");
 
-  const inSuperAdmin = superAdminNavigation.find((item) => item.id === "admin-website-customize");
-  assert.ok(inSuperAdmin, "Expected admin-website-customize at top level of superAdminNavigation");
+  const websiteGroup = superAdminNavigation.find((item) => item.id === "super-admin-website");
+  assert.ok(websiteGroup, "Expected super-admin-website group in superAdminNavigation");
+  const inSuperAdmin = websiteGroup.children?.find((item) => item.id === "admin-website-customize");
+  assert.ok(inSuperAdmin, "Expected admin-website-customize under Website & theme in superAdminNavigation");
   assert.equal(inSuperAdmin.href, "/admin/website/customize");
 
   assert.deepEqual(permissionsForAdminPath("/admin/website/customize"), ["website.cms.content.edit"]);

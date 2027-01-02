@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CourseJumpBar } from "@/components/learning/course-jump-bar";
+import { CourseWorkspaceBanner } from "@/components/learning/course-workspace-banner";
 import { LessonVideoSourceField } from "@/components/learning/course-media-inputs";
 import {
   ManagementModeTabs,
@@ -46,7 +48,7 @@ export default async function Page({
     status?: string;
   }>;
 }) {
-  await requirePermission("learning.courses.lesson.manage", "/admin/learning/courses/lessons");
+  const session = await requirePermission("learning.courses.lesson.manage", "/admin/learning/courses/lessons");
   const locale = await getLocale();
   const isBn = locale === "bn";
   const query = await searchParams;
@@ -59,7 +61,7 @@ export default async function Page({
     ? query.status ?? ""
     : "";
 
-  const [rawLessons, courses] = await Promise.all([
+  const [rawLessons, courses, selectedCourse] = await Promise.all([
     mode === "data"
       ? db.courseLesson.findMany({
           include: {
@@ -77,6 +79,7 @@ export default async function Page({
         id: true,
         title: true,
         titleBn: true,
+        status: true,
         modules: {
           select: { id: true, title: true, titleBn: true, position: true },
           orderBy: { position: "asc" },
@@ -85,7 +88,38 @@ export default async function Page({
       orderBy: { title: "asc" },
       take: 200,
     }),
+    query.courseId
+      ? db.course.findUnique({
+          where: { id: query.courseId },
+          include: {
+            category: true,
+            instructor: true,
+            modules: { select: { id: true, _count: { select: { lessons: true } } }, orderBy: { position: "asc" } },
+            _count: { select: { enrollments: true } },
+          },
+        })
+      : Promise.resolve(null),
   ]);
+
+  const selectedCourseTitle = selectedCourse
+    ? localizedText(locale, selectedCourse.title, selectedCourse.titleBn)
+    : "";
+  const selectedCourseLessonCount = selectedCourse
+    ? selectedCourse.modules.reduce((sum, mod) => sum + mod._count.lessons, 0)
+    : 0;
+  const scopedLessons = selectedCourse
+    ? rawLessons.filter((lesson) => lesson.module.course.id === selectedCourse.id)
+    : rawLessons;
+  const defaultModuleRef =
+    selectedCourse && selectedCourse.modules[0]
+      ? `${selectedCourse.id}::${selectedCourse.modules[0].id}`
+      : "";
+  const lessonsBaseDataHref = selectedCourse
+    ? `/admin/learning/courses/lessons?courseId=${selectedCourse.id}`
+    : "/admin/learning/courses/lessons";
+  const lessonsAddHref = selectedCourse
+    ? `/admin/learning/courses/lessons?courseId=${selectedCourse.id}&view=add`
+    : "/admin/learning/courses/lessons?view=add";
 
   const lessons = rawLessons.filter((lesson) => {
     const matchesQuery =
@@ -108,31 +142,90 @@ export default async function Page({
     return matchesQuery && matchesCourse && matchesType && matchesStatus;
   });
 
-  const publishedCount = rawLessons.filter((lesson) => lesson.isPublished).length;
-  const previewCount = rawLessons.filter((lesson) => lesson.isPreview).length;
-  const contentReadyCount = rawLessons.filter((lesson) =>
+  const publishedCount = scopedLessons.filter((lesson) => lesson.isPublished).length;
+  const previewCount = scopedLessons.filter((lesson) => lesson.isPreview).length;
+  const contentReadyCount = scopedLessons.filter((lesson) =>
     Boolean(lesson.content || lesson.contentBn || lesson.videoUrl || lesson.documentUrl),
   ).length;
 
   return (
     <div className="admin-page management-mode-stack space-y-6">
       <PageHeader
-        breadcrumbs={[
-          { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
-          { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
-          { label: isBn ? "পাঠসমূহ" : "Lessons" },
-        ]}
+        breadcrumbs={
+          selectedCourse
+            ? [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: selectedCourseTitle, href: `/admin/learning/courses/${selectedCourse.id}` },
+                { label: isBn ? "পাঠসমূহ" : "Manage lessons" },
+              ]
+            : [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: isBn ? "পাঠসমূহ" : "Lessons" },
+              ]
+        }
         eyebrow={isBn ? "লার্নিং কারিকুলাম" : "Learning curriculum"}
-        title={isBn ? "পাঠসমূহ" : "Lessons"}
+        title={
+          selectedCourse
+            ? isBn
+              ? `${selectedCourseTitle} — পাঠসমূহ`
+              : `${selectedCourseTitle} — Manage lessons`
+            : isBn
+              ? "পাঠসমূহ"
+              : "Lessons"
+        }
         description={
           isBn
             ? "পাঠের শিরোনাম, ধরন, সময়, ক্রম, দৃশ্যমানতা এবং প্রিভিউ পরিচালনা করুন। নতুন পাঠ তৈরির সময়ই ইউটিউব বা লোকাল ভিডিও যুক্ত করা যাবে।"
             : "Manage lesson identity, type, duration, order, visibility, and preview access. You can also attach a YouTube link or local video upload right when creating a lesson."
         }
       />
+      {selectedCourse ? (
+        <CourseWorkspaceBanner
+          activeTab="lessons"
+          allCoursesHref="/admin/learning/courses/lessons"
+          course={{
+            id: selectedCourse.id,
+            title: selectedCourseTitle,
+            slug: selectedCourse.slug,
+            status: selectedCourse.status,
+            thumbnailUrl: selectedCourse.thumbnailUrl,
+            categoryName: localizedText(locale, selectedCourse.category.name, selectedCourse.category.nameBn),
+            instructorName: selectedCourse.instructor
+              ? localizedText(locale, selectedCourse.instructor.name, selectedCourse.instructor.nameBn)
+              : isBn
+                ? "হলি লাইফ একাডেমি"
+                : "Holy Life Academy",
+            moduleCount: selectedCourse.modules.length,
+            lessonCount: selectedCourseLessonCount,
+            enrollmentCount: selectedCourse._count.enrollments,
+            isFinished: selectedCourse.isFinished,
+          }}
+          locale={locale}
+          showAssignmentsTab={!session.user.isSuperAdmin}
+          switchCourses={courses.map((item) => ({
+            id: item.id,
+            title: localizedText(locale, item.title, item.titleBn),
+            status: item.status,
+          }))}
+        />
+      ) : (
+        <CourseJumpBar
+          courses={courses.map((item) => ({
+            id: item.id,
+            title: localizedText(locale, item.title, item.titleBn),
+            status: item.status,
+          }))}
+          locale={locale}
+          targetRoute="lessons"
+        />
+      )}
       <ManagementModeTabs
+        addHref={lessonsAddHref}
         addLabel={isBn ? "নতুন পাঠ" : "Add lesson"}
         baseHref="/admin/learning/courses/lessons"
+        dataHref={lessonsBaseDataHref}
         dataLabel={isBn ? "পাঠসমূহ" : "Lessons"}
         mode={mode}
       />
@@ -145,8 +238,8 @@ export default async function Page({
             <MetricCard
               icon="learning"
               label={isBn ? "মোট পাঠ" : "Lessons"}
-              value={String(rawLessons.length)}
-              helper={isBn ? "লোডকৃত কারিকুলাম" : "Loaded curriculum"}
+              value={String(scopedLessons.length)}
+              helper={selectedCourse ? (isBn ? "এই কোর্সের পাঠ" : "This course") : isBn ? "লোডকৃত কারিকুলাম" : "Loaded curriculum"}
               tone="learning"
             />
             <MetricCard
@@ -347,9 +440,15 @@ export default async function Page({
                         </button>
                         <Link
                           className="text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300"
-                          href={`/admin/learning/courses/content?courseId=${lesson.module.course.id}`}
+                          href={`/admin/learning/courses/content?courseId=${lesson.module.course.id}&moduleId=${lesson.module.id}&lessonId=${lesson.id}&panel=lesson`}
                         >
                           {isBn ? "ভিডিও / কনটেন্ট সম্পাদনা →" : "Edit video / content →"}
+                        </Link>
+                        <Link
+                          className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+                          href={`/admin/learning/courses/${lesson.module.course.id}`}
+                        >
+                          {isBn ? "কোর্স পেজ খুলুন →" : "Open course settings →"}
                         </Link>
                       </div>
                     </form>
@@ -380,11 +479,11 @@ export default async function Page({
             key={`add-lesson-form-${locale}`}
             method="post"
           >
-            <input name="returnTo" type="hidden" value="/admin/learning/courses/lessons" />
+            <input name="returnTo" type="hidden" value={lessonsBaseDataHref} />
             <div className="panel-form-grid">
               <label className="form-span-2">
                 {isBn ? "কোর্স / মডিউল" : "Course / module"}
-                <select defaultValue="" name="moduleRef" required>
+                <select defaultValue={defaultModuleRef} name="moduleRef" required>
                   <option disabled value="">
                     {isBn ? "একটি মডিউল নির্বাচন করুন" : "Select a module"}
                   </option>

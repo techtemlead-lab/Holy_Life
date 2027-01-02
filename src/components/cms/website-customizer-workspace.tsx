@@ -51,6 +51,7 @@ import type {
 } from "@/lib/cms/site-content";
 import type { WebsiteBranding } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
+import { toast as notifyToast } from "@/lib/ui/toast";
 
 type MediaAssetOption = {
   id: string;
@@ -410,7 +411,11 @@ export function WebsiteCustomizerWorkspace({
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("split");
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const setToast = (value: { type: "success" | "error"; text: string } | null) => {
+    if (!value) return;
+    if (value.type === "success") notifyToast.success(value.text);
+    else notifyToast.error(value.text);
+  };
   const hasUnsavedChanges = JSON.stringify(content) !== savedSnapshot;
   const brandName = branding.name;
 
@@ -559,29 +564,6 @@ export function WebsiteCustomizerWorkspace({
 
   return (
     <div className="space-y-4">
-      {toast ? (
-        <div
-          className={cn(
-            "flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium",
-            toast.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
-              : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200",
-          )}
-          role="status"
-        >
-          <span className="flex items-center gap-2">
-            {toast.type === "success" ? <CheckCircle2 className="size-4" /> : null}
-            {toast.text}
-          </span>
-          <button
-            className="!text-xs !font-semibold !text-current opacity-75 hover:opacity-100"
-            onClick={() => setToast(null)}
-            type="button"
-          >
-            Dismiss
-          </button>
-        </div>
-      ) : null}
 
       {/* Horizontal Section Tabs */}
       <Card className="p-2">

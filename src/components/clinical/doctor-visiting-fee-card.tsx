@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Save, Stethoscope } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { toast } from "@/lib/ui/toast";
 
 const FEE_PRESETS = [500, 800, 1000, 1200, 1500, 2000] as const;
 
@@ -39,9 +40,6 @@ export function DoctorVisitingFeeCard({
   const [consultationFee, setConsultationFee] = useState(String(initialConsultationFee));
   const [followUpFee, setFollowUpFee] = useState(String(initialFollowUpFee));
   const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(
-    null,
-  );
 
   const numericConsultation = Number(consultationFee);
   const numericFollowUp = Number(followUpFee);
@@ -51,14 +49,13 @@ export function DoctorVisitingFeeCard({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFeedback(null);
 
     if (consultationFee.trim() === "" || !Number.isFinite(numericConsultation) || numericConsultation < 0) {
-      setFeedback({ kind: "error", message: "Enter a valid non-negative visiting fee." });
+      toast.error("Enter a valid non-negative visiting fee.");
       return;
     }
     if (followUpFee.trim() === "" || !Number.isFinite(numericFollowUp) || numericFollowUp < 0) {
-      setFeedback({ kind: "error", message: "Enter a valid non-negative follow-up fee." });
+      toast.error("Enter a valid non-negative follow-up fee.");
       return;
     }
 
@@ -85,10 +82,7 @@ export function DoctorVisitingFeeCard({
       } | null;
 
       if (!response.ok || !payload?.ok) {
-        setFeedback({
-          kind: "error",
-          message: payload?.error ?? "Could not update visiting fees. Please try again.",
-        });
+        toast.error(payload?.error ?? "Could not update visiting fees. Please try again.");
         return;
       }
 
@@ -98,16 +92,12 @@ export function DoctorVisitingFeeCard({
       setSavedFollowUpFee(nextFollowUp);
       setConsultationFee(String(nextConsultation));
       setFollowUpFee(String(nextFollowUp));
-      setFeedback({
-        kind: "success",
-        message: `Saved! New bookings will now charge ${formatBdt(nextConsultation)} (follow-up ${formatBdt(nextFollowUp)}).`,
-      });
+      toast.success(
+        `Saved! New bookings will now charge ${formatBdt(nextConsultation)} (follow-up ${formatBdt(nextFollowUp)}).`,
+      );
       router.refresh();
     } catch {
-      setFeedback({
-        kind: "error",
-        message: "Network error while saving visiting fees.",
-      });
+      toast.error("Network error while saving visiting fees.");
     } finally {
       setIsSaving(false);
     }
@@ -179,7 +169,6 @@ export function DoctorVisitingFeeCard({
                 name="consultationFee"
                 onChange={(event) => {
                   setConsultationFee(event.target.value);
-                  setFeedback(null);
                 }}
                 placeholder="1000"
                 required
@@ -205,7 +194,6 @@ export function DoctorVisitingFeeCard({
                 name="followUpFee"
                 onChange={(event) => {
                   setFollowUpFee(event.target.value);
-                  setFeedback(null);
                 }}
                 placeholder="500"
                 required
@@ -224,7 +212,6 @@ export function DoctorVisitingFeeCard({
                 onClick={() => {
                   setConsultationFee(String(savedConsultationFee));
                   setFollowUpFee(String(savedFollowUpFee));
-                  setFeedback(null);
                 }}
                 type="button"
               >
@@ -267,7 +254,6 @@ export function DoctorVisitingFeeCard({
                   key={preset}
                   onClick={() => {
                     setConsultationFee(String(preset));
-                    setFeedback(null);
                   }}
                   style={active ? { color: "#ffffff" } : undefined}
                   type="button"
@@ -282,24 +268,6 @@ export function DoctorVisitingFeeCard({
             Applies immediately to new bookings. Existing appointments keep their original fee.
           </p>
         </div>
-
-        {feedback ? (
-          <div
-            className={
-              feedback.kind === "success"
-                ? "flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-                : "flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-            }
-            role="status"
-          >
-            {feedback.kind === "success" ? (
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
-            ) : (
-              <AlertCircle className="size-4 shrink-0 text-rose-700 dark:text-rose-300" />
-            )}
-            <span>{feedback.message}</span>
-          </div>
-        ) : null}
       </form>
     </Card>
   );

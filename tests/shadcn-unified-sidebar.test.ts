@@ -24,8 +24,8 @@ test("shadcn Sidebar primitive module exports structural sidebar building blocks
   assert.match(sidebar, /data-shadcn-sidebar="true"/);
   assert.match(sidebar, /data-surface=\{surface\}/);
   assert.match(sidebar, /data-compact=\{compact \? "true" : undefined\}/);
-  assert.match(sidebar, /bg-zinc-950/);
-  assert.match(sidebar, /lg:w-\[272px\]/);
+  assert.match(sidebar, /bg-\[#0c1117\]/);
+  assert.match(sidebar, /lg:w-\[276px\]/);
   assert.match(sidebar, /lg:w-\[76px\]/);
 });
 

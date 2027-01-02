@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { notifySuperAdmins } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 import { generateSupportTicketCode, requiredSupportText, supportChoice } from "@/lib/support/validation";
@@ -41,6 +42,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return created;
     });
     await writeAuditLog({ actorId: session.user.id, action: "CREATE", department: "SYSTEM", targetType: "SupportTicket", targetId: ticket.id, metadata: { code, category, priority }, ipAddress: clientIp(request), userAgent: userAgent(request) });
+    await notifySuperAdmins({
+      dedupeKey: `support-ticket:${ticket.id}:owner-created`,
+      kind: "ACTION",
+      department: "SYSTEM",
+      title: `New support ticket · ${code}`,
+      message: `${subject}\n\n${message.slice(0, 400)}`,
+      href: `/admin/messages/support/${ticket.id}`,
+      excludeUserId: session.user.id,
+    });
     return appRedirectWithMessage(`/dashboard/support/${ticket.id}`, "success", "Support ticket created.");
   } catch (error) {
     console.error("Support ticket creation failed", error);

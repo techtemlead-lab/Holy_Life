@@ -63,16 +63,15 @@ test("production compose and production env template never enable DEMO_LOGIN_HIN
   assert.match(prodEnv, /DEMO_LOGIN_HINTS=false/);
 });
 
-test("login, admin-login, and super-admin pages wire DemoLoginPanel", () => {
-  for (const [path, surface] of [
-    ["src/app/login/page.tsx", "member"],
-    ["src/app/admin-login/page.tsx", "admin"],
-    ["src/app/super-admin/page.tsx", "super-admin"],
-  ] as const) {
-    const source = read(path);
-    assert.match(source, new RegExp(`getDemoLoginCredentials\\("${surface}"\\)`));
-    assert.match(source, /<DemoLoginPanel\b/);
-  }
+test("login and admin-login pages wire DemoLoginPanel for member, admin, and super-admin surfaces", () => {
+  const loginSource = read("src/app/login/page.tsx");
+  assert.match(loginSource, /getDemoLoginCredentials\("member"\)/);
+  assert.match(loginSource, /<DemoLoginPanel\b/);
+
+  const adminLoginSource = read("src/app/admin-login/page.tsx");
+  assert.match(adminLoginSource, /getDemoLoginCredentials\("admin"\)/);
+  assert.match(adminLoginSource, /getDemoLoginCredentials\("super-admin"\)/);
+  assert.match(adminLoginSource, /<DemoLoginPanel\b/);
 
   const form = read("src/components/auth/auth-redirect-form.tsx");
   assert.doesNotMatch(form, /fetch\(/);
@@ -138,8 +137,14 @@ test("isDoctorOnlyUser detects DOCTOR-only sessions, isDoctorUser detects any no
   assert.match(adminLayout, /profileHref=\{isOwner \? "\/super-admin" : isDoctor \? "\/admin" : "\/dashboard\/profile"\}/);
 
   const dashboardLayout = read("src/app/dashboard/layout.tsx");
-  assert.match(dashboardLayout, /if \(session\.user\.isSuperAdmin\)\s*\{\s*redirect\("\/super-admin"\)/);
-  assert.match(dashboardLayout, /if \(isDoctorUser\(session\.user\)\)\s*\{\s*redirect\("\/admin"\)/);
+  assert.match(
+    dashboardLayout,
+    /if \(session\.user\.isSuperAdmin\)\s*\{\s*redirect\(isUserHost \? `\$\{appOrigin\(\)\}\/super-admin` : "\/super-admin"\)/,
+  );
+  assert.match(
+    dashboardLayout,
+    /if \(isDoctorUser\(session\.user\)\)\s*\{\s*redirect\(isUserHost \? `\$\{doctorAppOrigin\(\)\}\/admin` : "\/admin"\)/,
+  );
   assert.match(dashboardLayout, /isAdminUser\(session\.user\) && !isDoctorUser\(session\.user\)/);
 
   const adminPage = read("src/app/admin/page.tsx");

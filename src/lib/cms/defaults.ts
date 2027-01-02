@@ -1,4 +1,10 @@
-import type { PublicWebsitePage, WebsiteBranding, WebsiteSectionTypeValue } from "./types";
+import type {
+  PublicWebsitePage,
+  WebsiteBranding,
+  WebsiteSectionTypeValue,
+  WebsiteThemeConfig,
+  WebsiteThemePreset,
+} from "./types";
 
 export type WebsitePageSeed = {
   slug: string;
@@ -21,6 +27,106 @@ export type WebsitePageSeed = {
   }>;
 };
 
+export const DEFAULT_WEBSITE_THEME: WebsiteThemeConfig = {
+  preset: "emerald",
+  primaryColor: "#0f766e",
+  primaryHoverColor: "#0d5f59",
+  accentColor: "#059669",
+  backgroundColor: "#fafafa",
+  surfaceColor: "#ffffff",
+  radius: "rounded",
+  defaultMode: "light",
+};
+
+export const WEBSITE_THEME_PRESETS: ReadonlyArray<{
+  id: Exclude<WebsiteThemePreset, "custom">;
+  label: string;
+  description: string;
+  theme: WebsiteThemeConfig;
+}> = [
+  {
+    id: "emerald",
+    label: "Emerald Medical",
+    description: "Default clinical teal & crisp white",
+    theme: DEFAULT_WEBSITE_THEME,
+  },
+  {
+    id: "ocean",
+    label: "Ocean Teal",
+    description: "Fresh sky & deep marine blue",
+    theme: {
+      preset: "ocean",
+      primaryColor: "#0369a1",
+      primaryHoverColor: "#075985",
+      accentColor: "#0891b2",
+      backgroundColor: "#f8fbfd",
+      surfaceColor: "#ffffff",
+      radius: "rounded",
+      defaultMode: "light",
+    },
+  },
+  {
+    id: "royal",
+    label: "Royal Navy",
+    description: "Executive hospital slate & indigo",
+    theme: {
+      preset: "royal",
+      primaryColor: "#1e3a8a",
+      primaryHoverColor: "#1e40af",
+      accentColor: "#2563eb",
+      backgroundColor: "#f8fafc",
+      surfaceColor: "#ffffff",
+      radius: "rounded",
+      defaultMode: "light",
+    },
+  },
+  {
+    id: "gold",
+    label: "Warm Gold",
+    description: "Premium wellness bronze & ivory",
+    theme: {
+      preset: "gold",
+      primaryColor: "#9a6b2f",
+      primaryHoverColor: "#7c541f",
+      accentColor: "#b45309",
+      backgroundColor: "#faf8f4",
+      surfaceColor: "#ffffff",
+      radius: "rounded",
+      defaultMode: "light",
+    },
+  },
+  {
+    id: "violet",
+    label: "Violet Wellness",
+    description: "Calm mindfulness & holistic care",
+    theme: {
+      preset: "violet",
+      primaryColor: "#6d28d9",
+      primaryHoverColor: "#5b21b6",
+      accentColor: "#7c3aed",
+      backgroundColor: "#faf8fc",
+      surfaceColor: "#ffffff",
+      radius: "rounded",
+      defaultMode: "light",
+    },
+  },
+  {
+    id: "rose",
+    label: "Rose Care",
+    description: "Warm family & women's health",
+    theme: {
+      preset: "rose",
+      primaryColor: "#be123c",
+      primaryHoverColor: "#9f1239",
+      accentColor: "#e11d48",
+      backgroundColor: "#fdf9fa",
+      surfaceColor: "#ffffff",
+      radius: "rounded",
+      defaultMode: "light",
+    },
+  },
+];
+
 export const DEFAULT_WEBSITE_BRANDING: WebsiteBranding = {
   name: "Holy Life",
   tagline: "An Integrated Health, Fitness & Wellness Platform",
@@ -32,6 +138,7 @@ export const DEFAULT_WEBSITE_BRANDING: WebsiteBranding = {
   mapEmbedUrl: "",
   logoUrl: "/holy-life-logo-hd.png",
   faviconUrl: "/brand-mark.png",
+  theme: DEFAULT_WEBSITE_THEME,
 };
 
 export const DEFAULT_WEBSITE_PAGES: WebsitePageSeed[] = [

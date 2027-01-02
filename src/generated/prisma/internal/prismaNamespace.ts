@@ -481,9 +481,11 @@ export const ModelName = {
   MessagingDelivery: 'MessagingDelivery',
   WellnessProgram: 'WellnessProgram',
   WellnessMilestone: 'WellnessMilestone',
+  WellnessLiveSession: 'WellnessLiveSession',
   WellnessEnrollment: 'WellnessEnrollment',
   WellnessCheckIn: 'WellnessCheckIn',
   WellnessTransformationImage: 'WellnessTransformationImage',
+  WellnessHealthLog: 'WellnessHealthLog',
   SupportTicket: 'SupportTicket',
   SupportMessage: 'SupportMessage',
   SavedItem: 'SavedItem',
@@ -514,7 +516,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "operationalRun" | "user" | "role" | "permission" | "userRole" | "rolePermission" | "adminInvitation" | "adminInvitationRole" | "session" | "verificationChallenge" | "loginThrottle" | "blockedIp" | "navigationItem" | "websitePage" | "websiteSection" | "websitePageRevision" | "websiteMedia" | "storedMediaAsset" | "blogCategory" | "blogTag" | "blogPost" | "blogPostTag" | "siteSection" | "systemSetting" | "auditLog" | "medicalDepartment" | "doctorProfile" | "doctorProfileImage" | "doctorSchedule" | "doctorAvailabilityOverride" | "patientProfile" | "appointment" | "patientClinicalProfile" | "clinicalEncounter" | "patientVital" | "prescription" | "prescriptionItem" | "medicineCatalog" | "prescriptionMedicineTemplate" | "prescriptionAdviceTemplate" | "prescriptionInvestigationTemplate" | "productCategory" | "productBrand" | "product" | "productImage" | "productVariant" | "commerceCart" | "commerceCartItem" | "commerceAddress" | "shippingMethod" | "coupon" | "couponRedemption" | "commerceOrder" | "commerceOrderItem" | "stockMovement" | "orderStatusHistory" | "refundRequest" | "productReview" | "courseCategory" | "instructorProfile" | "course" | "courseModule" | "courseLesson" | "courseResource" | "courseEnrollment" | "pendingCourseEnrollment" | "lessonProgress" | "quiz" | "quizQuestion" | "quizOption" | "quizAttempt" | "quizAnswer" | "courseAssignment" | "assignmentSubmission" | "assignmentSubmissionFile" | "courseCertificate" | "courseReview" | "dashboardNotification" | "messagingPreference" | "messagingTemplate" | "messagingCampaign" | "messagingDelivery" | "wellnessProgram" | "wellnessMilestone" | "wellnessEnrollment" | "wellnessCheckIn" | "wellnessTransformationImage" | "supportTicket" | "supportMessage" | "savedItem" | "paymentAccount" | "paymentTransaction" | "paymentGatewayAttempt" | "doctorFeeRule" | "paymentAccountAdjustment" | "doctorCommissionRule" | "doctorPayout" | "financeRefundRequest" | "clinicExpense" | "dailyCashRegister" | "liveChatThread" | "liveChatMessage"
+    modelProps: "operationalRun" | "user" | "role" | "permission" | "userRole" | "rolePermission" | "adminInvitation" | "adminInvitationRole" | "session" | "verificationChallenge" | "loginThrottle" | "blockedIp" | "navigationItem" | "websitePage" | "websiteSection" | "websitePageRevision" | "websiteMedia" | "storedMediaAsset" | "blogCategory" | "blogTag" | "blogPost" | "blogPostTag" | "siteSection" | "systemSetting" | "auditLog" | "medicalDepartment" | "doctorProfile" | "doctorProfileImage" | "doctorSchedule" | "doctorAvailabilityOverride" | "patientProfile" | "appointment" | "patientClinicalProfile" | "clinicalEncounter" | "patientVital" | "prescription" | "prescriptionItem" | "medicineCatalog" | "prescriptionMedicineTemplate" | "prescriptionAdviceTemplate" | "prescriptionInvestigationTemplate" | "productCategory" | "productBrand" | "product" | "productImage" | "productVariant" | "commerceCart" | "commerceCartItem" | "commerceAddress" | "shippingMethod" | "coupon" | "couponRedemption" | "commerceOrder" | "commerceOrderItem" | "stockMovement" | "orderStatusHistory" | "refundRequest" | "productReview" | "courseCategory" | "instructorProfile" | "course" | "courseModule" | "courseLesson" | "courseResource" | "courseEnrollment" | "pendingCourseEnrollment" | "lessonProgress" | "quiz" | "quizQuestion" | "quizOption" | "quizAttempt" | "quizAnswer" | "courseAssignment" | "assignmentSubmission" | "assignmentSubmissionFile" | "courseCertificate" | "courseReview" | "dashboardNotification" | "messagingPreference" | "messagingTemplate" | "messagingCampaign" | "messagingDelivery" | "wellnessProgram" | "wellnessMilestone" | "wellnessLiveSession" | "wellnessEnrollment" | "wellnessCheckIn" | "wellnessTransformationImage" | "wellnessHealthLog" | "supportTicket" | "supportMessage" | "savedItem" | "paymentAccount" | "paymentTransaction" | "paymentGatewayAttempt" | "doctorFeeRule" | "paymentAccountAdjustment" | "doctorCommissionRule" | "doctorPayout" | "financeRefundRequest" | "clinicExpense" | "dailyCashRegister" | "liveChatThread" | "liveChatMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6734,6 +6736,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WellnessLiveSession: {
+      payload: Prisma.$WellnessLiveSessionPayload<ExtArgs>
+      fields: Prisma.WellnessLiveSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WellnessLiveSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WellnessLiveSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.WellnessLiveSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WellnessLiveSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        findMany: {
+          args: Prisma.WellnessLiveSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>[]
+        }
+        create: {
+          args: Prisma.WellnessLiveSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        createMany: {
+          args: Prisma.WellnessLiveSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WellnessLiveSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.WellnessLiveSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        update: {
+          args: Prisma.WellnessLiveSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WellnessLiveSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WellnessLiveSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WellnessLiveSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WellnessLiveSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessLiveSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.WellnessLiveSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWellnessLiveSession>
+        }
+        groupBy: {
+          args: Prisma.WellnessLiveSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WellnessLiveSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WellnessLiveSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WellnessLiveSessionCountAggregateOutputType> | number
+        }
+      }
+    }
     WellnessEnrollment: {
       payload: Prisma.$WellnessEnrollmentPayload<ExtArgs>
       fields: Prisma.WellnessEnrollmentFieldRefs
@@ -6953,6 +7029,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WellnessTransformationImageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WellnessTransformationImageCountAggregateOutputType> | number
+        }
+      }
+    }
+    WellnessHealthLog: {
+      payload: Prisma.$WellnessHealthLogPayload<ExtArgs>
+      fields: Prisma.WellnessHealthLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WellnessHealthLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WellnessHealthLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        findFirst: {
+          args: Prisma.WellnessHealthLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WellnessHealthLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        findMany: {
+          args: Prisma.WellnessHealthLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>[]
+        }
+        create: {
+          args: Prisma.WellnessHealthLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        createMany: {
+          args: Prisma.WellnessHealthLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WellnessHealthLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>[]
+        }
+        delete: {
+          args: Prisma.WellnessHealthLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        update: {
+          args: Prisma.WellnessHealthLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.WellnessHealthLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WellnessHealthLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WellnessHealthLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.WellnessHealthLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WellnessHealthLogPayload>
+        }
+        aggregate: {
+          args: Prisma.WellnessHealthLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWellnessHealthLog>
+        }
+        groupBy: {
+          args: Prisma.WellnessHealthLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WellnessHealthLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WellnessHealthLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WellnessHealthLogCountAggregateOutputType> | number
         }
       }
     }
@@ -8550,6 +8700,7 @@ export const DoctorProfileScalarFieldEnum = {
   roomLabelBn: 'roomLabelBn',
   location: 'location',
   locationBn: 'locationBn',
+  prescriptionTemplate: 'prescriptionTemplate',
   status: 'status',
   isFeatured: 'isFeatured',
   displayOrder: 'displayOrder',
@@ -8750,6 +8901,7 @@ export const PrescriptionScalarFieldEnum = {
   dietAdvice: 'dietAdvice',
   exerciseAdvice: 'exerciseAdvice',
   investigationAdvice: 'investigationAdvice',
+  templateKey: 'templateKey',
   followUpDate: 'followUpDate',
   supersedesId: 'supersedesId',
   createdById: 'createdById',
@@ -9675,6 +9827,32 @@ export const WellnessMilestoneScalarFieldEnum = {
 export type WellnessMilestoneScalarFieldEnum = (typeof WellnessMilestoneScalarFieldEnum)[keyof typeof WellnessMilestoneScalarFieldEnum]
 
 
+export const WellnessLiveSessionScalarFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  title: 'title',
+  titleBn: 'titleBn',
+  description: 'description',
+  hostUserId: 'hostUserId',
+  scheduledAt: 'scheduledAt',
+  durationMinutes: 'durationMinutes',
+  provider: 'provider',
+  roomCode: 'roomCode',
+  meetingUrl: 'meetingUrl',
+  recordingUrl: 'recordingUrl',
+  status: 'status',
+  maxParticipants: 'maxParticipants',
+  isFreePreview: 'isFreePreview',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WellnessLiveSessionScalarFieldEnum = (typeof WellnessLiveSessionScalarFieldEnum)[keyof typeof WellnessLiveSessionScalarFieldEnum]
+
+
 export const WellnessEnrollmentScalarFieldEnum = {
   id: 'id',
   programId: 'programId',
@@ -9729,6 +9907,40 @@ export const WellnessTransformationImageScalarFieldEnum = {
 } as const
 
 export type WellnessTransformationImageScalarFieldEnum = (typeof WellnessTransformationImageScalarFieldEnum)[keyof typeof WellnessTransformationImageScalarFieldEnum]
+
+
+export const WellnessHealthLogScalarFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  enrollmentId: 'enrollmentId',
+  userId: 'userId',
+  liveSessionId: 'liveSessionId',
+  recordedById: 'recordedById',
+  source: 'source',
+  recordedAt: 'recordedAt',
+  heightCm: 'heightCm',
+  weightKg: 'weightKg',
+  bmi: 'bmi',
+  waistCm: 'waistCm',
+  hipCm: 'hipCm',
+  whRatio: 'whRatio',
+  bodyFatPercent: 'bodyFatPercent',
+  systolicMmHg: 'systolicMmHg',
+  diastolicMmHg: 'diastolicMmHg',
+  pulseBpm: 'pulseBpm',
+  oxygenSaturation: 'oxygenSaturation',
+  bloodGlucoseMgDl: 'bloodGlucoseMgDl',
+  glucoseContext: 'glucoseContext',
+  hba1cPercent: 'hba1cPercent',
+  sleepHours: 'sleepHours',
+  waterLiters: 'waterLiters',
+  patientNote: 'patientNote',
+  doctorNote: 'doctorNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WellnessHealthLogScalarFieldEnum = (typeof WellnessHealthLogScalarFieldEnum)[keyof typeof WellnessHealthLogScalarFieldEnum]
 
 
 export const SupportTicketScalarFieldEnum = {
@@ -10963,6 +11175,34 @@ export type ListEnumWellnessProgramStatusFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'WellnessLiveSessionProvider'
+ */
+export type EnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessLiveSessionProvider'>
+    
+
+
+/**
+ * Reference to a field of type 'WellnessLiveSessionProvider[]'
+ */
+export type ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessLiveSessionProvider[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WellnessLiveSessionStatus'
+ */
+export type EnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessLiveSessionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WellnessLiveSessionStatus[]'
+ */
+export type ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessLiveSessionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'WellnessEnrollmentStatus'
  */
 export type EnumWellnessEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessEnrollmentStatus'>
@@ -10987,6 +11227,20 @@ export type EnumWellnessTransformationImageKindFieldRefInput<$PrismaModel> = Fie
  * Reference to a field of type 'WellnessTransformationImageKind[]'
  */
 export type ListEnumWellnessTransformationImageKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessTransformationImageKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WellnessGlucoseContext'
+ */
+export type EnumWellnessGlucoseContextFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessGlucoseContext'>
+    
+
+
+/**
+ * Reference to a field of type 'WellnessGlucoseContext[]'
+ */
+export type ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WellnessGlucoseContext[]'>
     
 
 
@@ -11532,9 +11786,11 @@ export type GlobalOmitConfig = {
   messagingDelivery?: Prisma.MessagingDeliveryOmit
   wellnessProgram?: Prisma.WellnessProgramOmit
   wellnessMilestone?: Prisma.WellnessMilestoneOmit
+  wellnessLiveSession?: Prisma.WellnessLiveSessionOmit
   wellnessEnrollment?: Prisma.WellnessEnrollmentOmit
   wellnessCheckIn?: Prisma.WellnessCheckInOmit
   wellnessTransformationImage?: Prisma.WellnessTransformationImageOmit
+  wellnessHealthLog?: Prisma.WellnessHealthLogOmit
   supportTicket?: Prisma.SupportTicketOmit
   supportMessage?: Prisma.SupportMessageOmit
   savedItem?: Prisma.SavedItemOmit

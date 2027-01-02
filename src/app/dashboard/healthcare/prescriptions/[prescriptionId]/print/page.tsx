@@ -3,6 +3,7 @@ import { PrescriptionPrintView } from "@/components/clinical/prescription-print-
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { buildPrescriptionPrintViewData } from "@/lib/clinical/prescription-print-data";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -54,12 +55,14 @@ export default async function DashboardPrescriptionPrint({
     metadata: { version: prescription.version },
   });
 
+  const logoUrl = await getDoctorPrescriptionLogoUrl(prescription.doctorId);
+
   return (
     <PrescriptionPrintView
       autoPrint={query.autoPrint === "1"}
       backHref={`/dashboard/healthcare/prescriptions/${prescription.id}`}
       pdfHref={`/api/dashboard/healthcare/prescriptions/${prescription.id}/pdf`}
-      prescription={buildPrescriptionPrintViewData(prescription)}
+      prescription={buildPrescriptionPrintViewData(prescription, { logoUrl })}
       sectionLabels={{
         investigation: "Investigation advice",
         lifestyle: "Lifestyle advice",

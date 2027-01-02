@@ -18,6 +18,7 @@ import {
   SectionCard,
   StatusBadge,
 } from "@/components/ui/panel-ui";
+import { getCurrentSession, isDoctorUser } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
 import { courseLevelLabel, localizedText } from "@/lib/i18n/content";
@@ -60,12 +61,14 @@ export async function AdminCourseList({
   categoryId?: string;
   instructorId?: string;
 }) {
-  const locale = await getLocale();
+  const [session, locale] = await Promise.all([getCurrentSession(), getLocale()]);
   const isBn = locale === "bn";
+  const isOwner = Boolean(session?.user.isSuperAdmin);
+  const isDoctor = session ? isDoctorUser(session.user) : false;
   const q = query.trim().slice(0, 120);
   const selectedStatus = ["DRAFT", "PUBLISHED", "UNPUBLISHED"].includes(status) ? status : "";
 
-  const [summary, rawCourses, categories, instructors] = await Promise.all([
+  const [summary, rawCourses, categories, instructors, ownDoctorInstructor] = await Promise.all([
     learningSummary(),
     db.course.findMany({
       where: {
@@ -104,6 +107,12 @@ export async function AdminCourseList({
       orderBy: { name: "asc" },
       take: 200,
     }),
+    isDoctor && session
+      ? db.instructorProfile.findUnique({
+          where: { userId: session.user.id },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
   ]);
 
   const courses = rawCourses.filter(
@@ -129,9 +138,27 @@ export async function AdminCourseList({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/admin/learning" variant="secondary">
-              {isBn ? "কন্ট্রোল সেন্টার" : "Control center"}
-            </ButtonLink>
+            {isDoctor && ownDoctorInstructor ? (
+              <Link
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                href={
+                  instructorId === ownDoctorInstructor.id
+                    ? "/admin/learning/courses"
+                    : `/admin/learning/courses?instructorId=${ownDoctorInstructor.id}`
+                }
+              >
+                <span>
+                  {instructorId === ownDoctorInstructor.id
+                    ? isBn ? "সব কোর্স" : "All courses"
+                    : isBn ? "আমার কোর্স" : "My courses"}
+                </span>
+              </Link>
+            ) : null}
+            {!isOwner ? (
+              <ButtonLink href="/admin/learning" variant="secondary">
+                {isBn ? "কন্ট্রোল সেন্টার" : "Control center"}
+              </ButtonLink>
+            ) : null}
             <Link
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold shadow-xs transition-opacity hover:opacity-95"
               href="/admin/learning/courses/create"

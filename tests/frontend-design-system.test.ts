@@ -11,7 +11,7 @@ test("root bootstraps locale and light/dark/system preference before hydration",
   const config = read("src/lib/i18n/config.ts");
   const preferences = read("src/components/ui/preferences-menu.tsx");
 
-  assert.match(layout, /data-theme-preference=\{themePreference\}/);
+  assert.match(layout, /data-theme-preference=\{(?:themePreference|effectivePreference)\}/);
   assert.match(layout, /dangerouslySetInnerHTML/);
   assert.match(layout, /prefers-color-scheme: dark/);
   assert.match(config, /export type Locale = "bn" \| "en"/);
@@ -81,7 +81,8 @@ test("dark mode uses semantic layered surfaces across public, auth, panels, tabl
 test("Bangla and English share identical typography sizing and spacing rules", () => {
   const css = read("src/app/globals.css");
 
-  assert.match(css, /font-family: Inter, "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI"/);
+  assert.match(css, /--font-sans-stack:\s*var\(--font-sans-ui\),\s*var\(--font-bengali\)/);
+  assert.match(css, /body\s*\{[\s\S]*?font-family:\s*var\(--font-sans-stack\);/);
   assert.match(css, /body,\s*\nbutton,\s*\ninput,\s*\nselect,\s*\ntextarea \{\s*\n  font: inherit;/);
   assert.doesNotMatch(css, /html\[lang\^="bn"\]/);
   assert.doesNotMatch(css, /line-height: 1\.68/);

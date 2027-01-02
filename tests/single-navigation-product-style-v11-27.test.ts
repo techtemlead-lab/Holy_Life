@@ -58,7 +58,6 @@ test("V11.27 expands Product Management entity-first structure to other manageme
 test("V11.27 uses compact local Data/Add tabs only when the selected entity has create flow", () => {
   const sources = [
     ["src/app/super-admin/administration/admins/page.tsx", "Admins", "Add admin"],
-    ["src/app/super-admin/administration/roles/page.tsx", "Roles", "Add role"],
   ] as const;
 
   for (const [path, dataLabel, addLabel] of sources) {
@@ -67,6 +66,10 @@ test("V11.27 uses compact local Data/Add tabs only when the selected entity has 
     assert.match(source, new RegExp(`dataLabel=(?:"${dataLabel}"|\\{[^}]*"${dataLabel}"\\})`));
     assert.match(source, new RegExp(`addLabel=(?:"${addLabel}"|\\{[^}]*"${addLabel}"\\})`));
   }
+
+  const rolesPage = read("src/app/super-admin/administration/roles/page.tsx");
+  assert.match(rolesPage, /RbacWorkspace/);
+  assert.doesNotMatch(rolesPage, /ManagementModeTabs/);
 
   const doctorsPage = read("src/app/admin/healthcare/doctors/page.tsx");
   assert.doesNotMatch(doctorsPage, /ManagementModeTabs/);

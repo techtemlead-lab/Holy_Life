@@ -39,7 +39,8 @@ export type IconName =
   | "shield"
   | "shop"
   | "sun"
-  | "users";
+  | "users"
+  | "video";
 
 const paths: Record<IconName, ReactNode> = {
   activity: <path d="M3 12h4l2-7 4 14 2-7h6" />,
@@ -67,6 +68,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="4" width="18" height="17" rx="2" />
       <path d="M8 2v4M16 2v4M3 9h18" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="3" y="6" width="13" height="12" rx="2" />
+      <path d="m16 10 5-3v10l-5-3z" />
     </>
   ),
   cart: (

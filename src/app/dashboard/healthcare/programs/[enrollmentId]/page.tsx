@@ -1,10 +1,15 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Calendar, Clock, ExternalLink, Radio, Video } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { ButtonLink, PageHeader, ProgressBar, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
+import { PatientHealthTracker } from "@/components/programs/patient-health-tracker";
 import { WellnessProgressCharts } from "@/components/wellness/progress-charts";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatDisplayDate } from "@/lib/appointments/time";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { loadEnrollmentHealthLogs } from "@/lib/programs/health-logs-server";
 import { loadWellnessTrackingSeries } from "@/lib/wellness/tracking";
 
 export const dynamic = "force-dynamic";
@@ -24,14 +29,11 @@ function tone(status: string): "success" | "warning" | "info" | "neutral" {
 
 export default async function MemberWellnessTrackingPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ enrollmentId: string }>;
-  searchParams: Promise<SearchQuery>;
 }) {
-  const [{ enrollmentId }, query, session, preferences] = await Promise.all([
+  const [{ enrollmentId }, session, preferences] = await Promise.all([
     params,
-    searchParams,
     requireAuthenticatedSession("/dashboard/healthcare/programs"),
     getUiPreferences(),
   ]);
@@ -40,7 +42,17 @@ export default async function MemberWellnessTrackingPage({
   const enrollment = await db.wellnessEnrollment.findFirst({
     where: { id: enrollmentId, userId: session.user.id, status: { not: "CANCELLED" } },
     include: {
-      program: { include: { coach: { select: { name: true } } } },
+      program: {
+        include: {
+          coach: { select: { name: true } },
+          liveSessions: {
+            where: { status: { not: "CANCELLED" } },
+            include: { host: { select: { name: true } } },
+            orderBy: [{ status: "asc" }, { scheduledAt: "asc" }],
+            take: 30,
+          },
+        },
+      },
       currentMilestone: { select: { title: true, titleBn: true, targetDay: true } },
       checkIns: {
         include: { recordedBy: { select: { name: true } } },
@@ -53,7 +65,10 @@ export default async function MemberWellnessTrackingPage({
   });
   if (!enrollment) notFound();
 
-  const series = await loadWellnessTrackingSeries(session.user.id, { from: enrollment.enrolledAt, to: enrollment.completedAt });
+  const [series, enrollmentHealthLogs] = await Promise.all([
+    loadWellnessTrackingSeries(session.user.id, { from: enrollment.enrolledAt, to: enrollment.completedAt }),
+    loadEnrollmentHealthLogs(enrollment.id),
+  ]);
   const lifecycleState = state(enrollment.status, enrollment.pausedAt);
   const hasBeforeImage = enrollment.transformationImages.some((image) => image.kind === "BEFORE");
   const hasAfterImage = enrollment.transformationImages.some((image) => image.kind === "AFTER");
@@ -78,15 +93,101 @@ export default async function MemberWellnessTrackingPage({
         eyebrow={locale === "bn" ? "আমার রূপান্তর" : "My transformation"}
         title={programName}
       />
-      {query.error ? <div className="form-alert error">{query.error}</div> : null}
-      {query.success ? <div className="form-alert success">{query.success}</div> : null}
-
       <section className="metric-grid metric-grid-four wellness-participant-metrics">
         <article className="rbac-summary-card"><span>{locale === "bn" ? "অগ্রগতি" : "Progress"}</span><strong>{enrollment.progressPercent}%</strong></article>
         <article className="rbac-summary-card"><span>Status</span><strong className="user-control-metric-text">{lifecycleState}</strong></article>
         <article className="rbac-summary-card"><span>{locale === "bn" ? "চেক-ইন" : "Check-ins"}</span><strong>{enrollment._count.checkIns}</strong></article>
         <article className="rbac-summary-card"><span>{locale === "bn" ? "পরবর্তী চেক-ইন" : "Next check-in"}</span><strong className="user-control-metric-text">{enrollment.nextCheckInAt ? formatDisplayDate(enrollment.nextCheckInAt) : "—"}</strong></article>
       </section>
+
+      <SectionCard
+        description={
+          locale === "bn"
+            ? "কোচ ও অন্যান্য সদস্যদের সাথে একসাথে গ্রুপ ভিডিও লাইভ ক্লাসে অংশ নিন।"
+            : "Join live multi-participant group video classes with your coach and fellow subscribers."
+        }
+        title={locale === "bn" ? "লাইভ ক্লাস ও গ্রুপ ভিডিও কল" : "Live Classes & Group Calls"}
+      >
+        {enrollment.program.liveSessions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {locale === "bn"
+              ? "এখনও কোনো লাইভ ক্লাস শিডিউল করা হয়নি। শিডিউল হলে ইমেইলে জানানো হবে।"
+              : "No live classes are scheduled yet. You will be notified by email as soon as one is scheduled."}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {enrollment.program.liveSessions.map((live) => {
+              const isLive = live.status === "LIVE";
+              const isEnded = live.status === "ENDED";
+              return (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background p-4"
+                  key={live.id}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-sm font-bold text-foreground">
+                        {locale === "bn" ? live.titleBn || live.title : live.title}
+                      </strong>
+                      <Badge variant={isLive ? "success" : isEnded ? "secondary" : "info"}>
+                        {isLive ? (
+                          <>
+                            <Radio className="mr-1 size-3 animate-pulse" />
+                            LIVE NOW
+                          </>
+                        ) : (
+                          live.status
+                        )}
+                      </Badge>
+                    </div>
+                    {live.description ? (
+                      <p className="text-xs text-muted-foreground">{live.description}</p>
+                    ) : null}
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="size-3.5" />
+                        {live.scheduledAt.toLocaleString()}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3.5" />
+                        {live.durationMinutes} min
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!isEnded ? (
+                      <Link
+                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-xs font-bold !text-white transition hover:bg-emerald-600"
+                        href={`/programs/live/${live.roomCode}`}
+                      >
+                        <Video className="size-4" />
+                        {isLive
+                          ? locale === "bn"
+                            ? "লাইভে জয়েন করুন"
+                            : "Join Group Call Now"
+                          : locale === "bn"
+                            ? "ক্লাস রুম ওপেন করুন"
+                            : "Open Class Room"}
+                      </Link>
+                    ) : null}
+                    {live.recordingUrl ? (
+                      <a
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-secondary"
+                        href={live.recordingUrl}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {locale === "bn" ? "রেকর্ডিং দেখুন" : "Watch Replay"}
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </SectionCard>
 
       <div className="wellness-participant-hero">
         <SectionCard title={locale === "bn" ? "আমার পরিকল্পনা" : "My plan"}>
@@ -107,6 +208,20 @@ export default async function MemberWellnessTrackingPage({
           </div>
         </SectionCard>
       </div>
+
+      <PatientHealthTracker
+        canEdit={true}
+        enrollmentId={enrollment.id}
+        initialLogs={enrollmentHealthLogs}
+        isBn={locale === "bn"}
+        liveSessions={enrollment.program.liveSessions.map((s) => ({
+          id: s.id,
+          title: s.title,
+          scheduledAt: s.scheduledAt.toISOString(),
+        }))}
+        mode="patient"
+        programId={enrollment.programId}
+      />
 
       <SectionCard title={locale === "bn" ? "স্বাস্থ্য অগ্রগতি চার্ট" : "Health progress charts"} description={locale === "bn" ? "আপনার clinical এবং self-reported measurement একই timeline-এ দেখা যায়।" : "Clinical and member self-reported measurements are shown on the same longitudinal timeline."}>
         <WellnessProgressCharts series={series} />

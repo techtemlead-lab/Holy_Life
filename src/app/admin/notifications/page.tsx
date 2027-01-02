@@ -177,19 +177,6 @@ export default async function AdminNotificationsPage({
         />
       ) : null}
 
-      {query.success ? (
-        <div className="notice-box notice-success">
-          <strong>Success</strong>
-          <p>{query.success}</p>
-        </div>
-      ) : null}
-      {query.error ? (
-        <div className="notice-box notice-danger">
-          <strong>Action required</strong>
-          <p>{query.error}</p>
-        </div>
-      ) : null}
-
       {mode === "data" ? (
         <>
           <div className="metric-grid">

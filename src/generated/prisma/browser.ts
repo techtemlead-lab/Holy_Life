@@ -438,6 +438,11 @@ export type WellnessProgram = Prisma.WellnessProgramModel
  */
 export type WellnessMilestone = Prisma.WellnessMilestoneModel
 /**
+ * Model WellnessLiveSession
+ * 
+ */
+export type WellnessLiveSession = Prisma.WellnessLiveSessionModel
+/**
  * Model WellnessEnrollment
  * 
  */
@@ -452,6 +457,11 @@ export type WellnessCheckIn = Prisma.WellnessCheckInModel
  * 
  */
 export type WellnessTransformationImage = Prisma.WellnessTransformationImageModel
+/**
+ * Model WellnessHealthLog
+ * 
+ */
+export type WellnessHealthLog = Prisma.WellnessHealthLogModel
 /**
  * Model SupportTicket
  * 

@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "@/lib/ui/toast";
 import {
   AUTO_SMS_TRIGGERS,
   type AutoSmsSettings,
@@ -111,7 +112,6 @@ export function SmsAutomationAndTemplatesSection({
   const [subTab, setSubTab] = useState<"controls" | "templates">("controls");
   const [categoryFilter, setCategoryFilter] = useState<(typeof CATEGORY_OPTIONS)[number]>("All");
   const [busy, setBusy] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Per-message trigger rules state
   const [enabled, setEnabled] = useState(initialAutoSms.enabled);
@@ -176,7 +176,6 @@ export function SmsAutomationAndTemplatesSection({
     busyKey: string = action,
   ) {
     setBusy(busyKey);
-    setFeedback(null);
     try {
       const res = await fetch("/api/super-admin/settings/messaging", {
         method: "POST",
@@ -207,12 +206,12 @@ export function SmsAutomationAndTemplatesSection({
       }
 
       if (!res.ok || !data.ok) {
-        setFeedback({ ok: false, text: data.error || data.message || "Operation failed." });
+        toast.error(data.error || data.message || "Operation failed.");
       } else {
-        setFeedback({ ok: true, text: data.message || "Saved successfully." });
+        toast.success(data.message || "Saved successfully.");
       }
     } catch {
-      setFeedback({ ok: false, text: "Network error while updating SMS settings." });
+      toast.error("Network error while updating SMS settings.");
     } finally {
       setBusy(null);
     }
@@ -293,25 +292,6 @@ export function SmsAutomationAndTemplatesSection({
               : "Auto-SMS Paused"}
         </Badge>
       </div>
-
-      {feedback ? (
-        <div
-          className={cn(
-            "flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium",
-            feedback.ok
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/35 dark:text-emerald-200"
-              : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/35 dark:text-rose-200",
-          )}
-          role={feedback.ok ? "status" : "alert"}
-        >
-          {feedback.ok ? (
-            <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-          ) : (
-            <XCircle className="size-4 shrink-0 text-rose-600" />
-          )}
-          <span>{feedback.text}</span>
-        </div>
-      ) : null}
 
       {/* SUB-TAB 1: Per-Message ON/OFF Controls */}
       {subTab === "controls" ? (

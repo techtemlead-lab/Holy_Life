@@ -67,20 +67,85 @@ export function validateAppointmentForm(input: AppointmentFormInput, options?: {
   return null;
 }
 
-export function validateMeetingUrl(raw: string): { valid: boolean; value: string | null; error?: string } {
+export const ONLINE_CONSULTATION_CHANNELS = [
+  "IN_APP",
+  "ZOOM",
+  "GOOGLE_MEET",
+  "WHATSAPP",
+  "OTHER",
+] as const;
+
+export type OnlineConsultationChannel = (typeof ONLINE_CONSULTATION_CHANNELS)[number];
+
+export function readOnlineConsultationChannel(raw: string): OnlineConsultationChannel | null {
+  const upper = raw.trim().toUpperCase();
+  return (ONLINE_CONSULTATION_CHANNELS as readonly string[]).includes(upper)
+    ? (upper as OnlineConsultationChannel)
+    : null;
+}
+
+export function consultationChannelLabel(channel: OnlineConsultationChannel): string {
+  switch (channel) {
+    case "IN_APP":
+      return "In-App Video Call";
+    case "ZOOM":
+      return "Zoom";
+    case "GOOGLE_MEET":
+      return "Google Meet";
+    case "WHATSAPP":
+      return "WhatsApp";
+    case "OTHER":
+      return "Other Meeting Link";
+  }
+}
+
+export function detectConsultationChannel(url: string | null | undefined): OnlineConsultationChannel {
+  if (!url || !url.trim()) return "IN_APP";
+  const lower = url.toLowerCase();
+  if (lower.includes("zoom.us") || lower.includes("zoom.com")) return "ZOOM";
+  if (lower.includes("meet.google.com")) return "GOOGLE_MEET";
+  if (lower.includes("wa.me") || lower.includes("whatsapp.com")) return "WHATSAPP";
+  return "OTHER";
+}
+
+export function validateMeetingUrl(
+  raw: string,
+  options?: { required?: boolean; channel?: OnlineConsultationChannel },
+): { valid: boolean; value: string | null; error?: string } {
   const trimmed = raw.trim().slice(0, 500);
-  if (!trimmed) return { valid: true, value: null };
+  if (!trimmed) {
+    if (options?.required) {
+      const label =
+        options.channel && options.channel !== "OTHER" && options.channel !== "IN_APP"
+          ? consultationChannelLabel(options.channel)
+          : "meeting";
+      return {
+        valid: false,
+        value: null,
+        error: `Please enter a valid https:// ${label} link before confirming.`,
+      };
+    }
+    return { valid: true, value: null };
+  }
   if (/\s/.test(trimmed)) {
     return { valid: false, value: null, error: "Meeting link cannot contain spaces." };
   }
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== "https:" || !parsed.hostname || !parsed.hostname.includes(".")) {
-      return { valid: false, value: null, error: "Enter a valid https:// Zoom or Google Meet link." };
+      return {
+        valid: false,
+        value: null,
+        error: "Enter a valid https:// Zoom, Google Meet, WhatsApp, or meeting link.",
+      };
     }
     return { valid: true, value: parsed.toString() };
   } catch {
-    return { valid: false, value: null, error: "Enter a valid https:// Zoom or Google Meet link." };
+    return {
+      valid: false,
+      value: null,
+      error: "Enter a valid https:// Zoom, Google Meet, WhatsApp, or meeting link.",
+    };
   }
 }
 
@@ -89,6 +154,7 @@ export function meetingPlatformLabel(url: string | null | undefined): string {
   const lower = url.toLowerCase();
   if (lower.includes("zoom.us") || lower.includes("zoom.com")) return "Zoom";
   if (lower.includes("meet.google.com")) return "Google Meet";
+  if (lower.includes("wa.me") || lower.includes("whatsapp.com")) return "WhatsApp";
   if (lower.includes("teams.microsoft.com") || lower.includes("teams.live.com")) return "Microsoft Teams";
   return "Video Meeting";
 }

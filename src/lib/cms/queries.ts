@@ -1,7 +1,13 @@
 import { CACHE_TAGS, cachedQuery } from "@/lib/cache/runtime-cache";
 import { db } from "@/lib/db";
-import { DEFAULT_WEBSITE_BRANDING, defaultPublicPage } from "@/lib/cms/defaults";
-import type { PublicWebsitePage, WebsiteBranding } from "@/lib/cms/types";
+import { DEFAULT_WEBSITE_BRANDING, DEFAULT_WEBSITE_THEME, defaultPublicPage } from "@/lib/cms/defaults";
+import type {
+  PublicWebsitePage,
+  WebsiteBranding,
+  WebsiteThemeConfig,
+  WebsiteThemePreset,
+  WebsiteThemeRadius,
+} from "@/lib/cms/types";
 import {
   suggestedBanglaLabelForHref,
   type PublicNavbarMenuItem,
@@ -10,6 +16,47 @@ import { getCustomPublicNavbar } from "@/lib/navigation/public-navbar-service";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
+const VALID_THEME_PRESETS = new Set<WebsiteThemePreset>([
+  "emerald",
+  "ocean",
+  "royal",
+  "gold",
+  "violet",
+  "rose",
+  "custom",
+]);
+const VALID_THEME_RADII = new Set<WebsiteThemeRadius>(["sharp", "rounded", "pill"]);
+
+function safeHex(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  return HEX_COLOR_RE.test(trimmed) ? trimmed.toLowerCase() : fallback;
+}
+
+function readTheme(value: unknown): WebsiteThemeConfig {
+  if (!isRecord(value)) return DEFAULT_WEBSITE_THEME;
+  const preset =
+    typeof value.preset === "string" && VALID_THEME_PRESETS.has(value.preset as WebsiteThemePreset)
+      ? (value.preset as WebsiteThemePreset)
+      : DEFAULT_WEBSITE_THEME.preset;
+  const radius =
+    typeof value.radius === "string" && VALID_THEME_RADII.has(value.radius as WebsiteThemeRadius)
+      ? (value.radius as WebsiteThemeRadius)
+      : DEFAULT_WEBSITE_THEME.radius;
+  const defaultMode = value.defaultMode === "dark" ? "dark" : "light";
+  return {
+    preset,
+    primaryColor: safeHex(value.primaryColor, DEFAULT_WEBSITE_THEME.primaryColor),
+    primaryHoverColor: safeHex(value.primaryHoverColor, DEFAULT_WEBSITE_THEME.primaryHoverColor),
+    accentColor: safeHex(value.accentColor, DEFAULT_WEBSITE_THEME.accentColor),
+    backgroundColor: safeHex(value.backgroundColor, DEFAULT_WEBSITE_THEME.backgroundColor),
+    surfaceColor: safeHex(value.surfaceColor, DEFAULT_WEBSITE_THEME.surfaceColor),
+    radius,
+    defaultMode,
+  };
 }
 
 function readBranding(value: unknown): WebsiteBranding {
@@ -25,6 +72,7 @@ function readBranding(value: unknown): WebsiteBranding {
     mapEmbedUrl: typeof value.mapEmbedUrl === "string" ? value.mapEmbedUrl : DEFAULT_WEBSITE_BRANDING.mapEmbedUrl,
     logoUrl: typeof value.logoUrl === "string" && value.logoUrl.trim() ? value.logoUrl : DEFAULT_WEBSITE_BRANDING.logoUrl,
     faviconUrl: typeof value.faviconUrl === "string" && value.faviconUrl.trim() ? value.faviconUrl : DEFAULT_WEBSITE_BRANDING.faviconUrl,
+    theme: readTheme(value.theme),
   };
 }
 

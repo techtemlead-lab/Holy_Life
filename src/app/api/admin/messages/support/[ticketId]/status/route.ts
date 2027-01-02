@@ -3,6 +3,7 @@ import type { SupportTicketPriority, SupportTicketStatus } from "@/generated/pri
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 
@@ -60,16 +61,14 @@ export async function POST(
       select: { userId: true, code: true, priority: true },
     });
 
-    await db.dashboardNotification.create({
-      data: {
-        userId: ticket.userId,
-        kind: status === "RESOLVED" || status === "CLOSED" ? "SUCCESS" : "INFO",
-        department: "SYSTEM",
-        dedupeKey: `support-status:${ticketId}:${Date.now()}`,
-        title: `Support ticket ${ticket.code}`,
-        message: `Ticket status changed to ${status.replaceAll("_", " ")}.`,
-        href: `/dashboard/support/${ticketId}`,
-      },
+    await createDashboardNotification({
+      userId: ticket.userId,
+      kind: status === "RESOLVED" || status === "CLOSED" ? "SUCCESS" : "INFO",
+      department: "SYSTEM",
+      dedupeKey: `support-status:${ticketId}:${Date.now()}`,
+      title: `Support ticket ${ticket.code}`,
+      message: `Ticket status changed to ${status.replaceAll("_", " ")}.`,
+      href: `/dashboard/support/${ticketId}`,
     });
 
     await writeAuditLog({

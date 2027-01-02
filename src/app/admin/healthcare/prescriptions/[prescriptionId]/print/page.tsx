@@ -3,6 +3,7 @@ import { PrescriptionPrintView } from "@/components/clinical/prescription-print-
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requirePermission } from "@/lib/auth/authorization";
 import { buildPrescriptionPrintViewData } from "@/lib/clinical/prescription-print-data";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { getAdminPrescription } from "@/lib/clinical/queries";
 import { prescriptionStatusLabel } from "@/lib/clinical/status";
 
@@ -32,12 +33,14 @@ export default async function PrescriptionPrintPage({
     metadata: { status: prescription.status, version: prescription.version },
   });
 
+  const logoUrl = await getDoctorPrescriptionLogoUrl(prescription.doctorId);
+
   return (
     <PrescriptionPrintView
       autoPrint={query.autoPrint === "1"}
       backHref={`/admin/healthcare/prescriptions/${prescription.id}`}
       pdfHref={`/api/admin/healthcare/prescriptions/${prescription.id}/pdf`}
-      prescription={buildPrescriptionPrintViewData(prescription)}
+      prescription={buildPrescriptionPrintViewData(prescription, { logoUrl })}
       sectionLabels={{
         investigation: "Investigation advice",
         lifestyle: "Lifestyle advice",

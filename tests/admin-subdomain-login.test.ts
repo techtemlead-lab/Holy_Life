@@ -6,8 +6,12 @@ import {
   ADMIN_SURFACE_HEADER,
   adminAppOrigin,
   allowedAppOrigins,
+  doctorAppOrigin,
   isAdminSubdomainHost,
+  isDoctorSubdomainHost,
+  isUserSubdomainHost,
   normalizeHostHeader,
+  userAppOrigin,
 } from "../src/lib/auth/hosts";
 import { assertSameOrigin } from "../src/lib/auth/request";
 import { appRedirect, appRedirectWithMessage } from "../src/lib/http/redirect";
@@ -39,21 +43,53 @@ function withEnv<T>(vars: Record<string, string | undefined>, fn: () => T): T {
 }
 
 test("adminAppOrigin derives admin subdomain cleanly for localhost, prod, www, IP, and explicit env", () => {
-  withEnv({ APP_URL: "http://localhost:3000", ADMIN_APP_URL: undefined }, () => {
-    assert.equal(adminAppOrigin(), "http://admin.localhost:3000");
-    assert.deepEqual(allowedAppOrigins(), [
-      "http://localhost:3000",
-      "http://admin.localhost:3000",
-    ]);
-  });
+  withEnv(
+    {
+      APP_URL: "http://localhost:3000",
+      ADMIN_APP_URL: undefined,
+      DOCTOR_APP_URL: undefined,
+      USER_APP_URL: undefined,
+    },
+    () => {
+      assert.equal(adminAppOrigin(), "http://admin.localhost:3000");
+      assert.equal(doctorAppOrigin(), "http://doctor.localhost:3000");
+      assert.equal(userAppOrigin(), "http://user.localhost:3000");
+      assert.deepEqual(allowedAppOrigins(), [
+        "http://localhost:3000",
+        "http://admin.localhost:3000",
+        "http://doctor.localhost:3000",
+        "http://user.localhost:3000",
+      ]);
+    },
+  );
 
-  withEnv({ APP_URL: "https://holylife.com", ADMIN_APP_URL: undefined }, () => {
-    assert.equal(adminAppOrigin(), "https://admin.holylife.com");
-  });
+  withEnv(
+    {
+      APP_URL: "https://holylife.com",
+      ADMIN_APP_URL: undefined,
+      DOCTOR_APP_URL: undefined,
+      USER_APP_URL: undefined,
+    },
+    () => {
+      assert.equal(adminAppOrigin(), "https://admin.holylife.com");
+      assert.equal(doctorAppOrigin(), "https://doctor.holylife.com");
+      assert.equal(userAppOrigin(), "https://user.holylife.com");
+    },
+  );
 
-  withEnv({ APP_URL: "https://www.holylife.com", ADMIN_APP_URL: undefined }, () => {
-    assert.equal(adminAppOrigin(), "https://admin.holylife.com");
-  });
+  withEnv(
+    {
+      APP_URL: "https://www.holylife.com",
+      ADMIN_APP_URL: undefined,
+      DOCTOR_APP_URL: undefined,
+      USER_APP_URL: undefined,
+    },
+    () => {
+      assert.equal(adminAppOrigin(), "https://admin.holylife.com");
+      assert.equal(doctorAppOrigin(), "https://doctor.holylife.com");
+      assert.equal(userAppOrigin(), "https://user.holylife.com");
+    },
+  );
 
   withEnv({ APP_URL: "http://127.0.0.1:3000", ADMIN_APP_URL: undefined }, () => {
     assert.equal(adminAppOrigin(), "http://admin.localhost:3000");
@@ -85,12 +121,28 @@ test("isAdminSubdomainHost accepts exact admin host and rejects spoofed hosts", 
     assert.equal(isAdminSubdomainHost(""), false);
   });
 
-  withEnv({ APP_URL: "https://holylife.com", ADMIN_APP_URL: undefined }, () => {
-    assert.equal(isAdminSubdomainHost("admin.holylife.com"), true);
-    assert.equal(isAdminSubdomainHost("holylife.com"), false);
-    assert.equal(isAdminSubdomainHost("admin.localhost:3000"), false);
-    assert.equal(isAdminSubdomainHost("admin.evil.com"), false);
-  });
+  withEnv(
+    {
+      APP_URL: "https://holylife.com",
+      ADMIN_APP_URL: undefined,
+      DOCTOR_APP_URL: undefined,
+      USER_APP_URL: undefined,
+    },
+    () => {
+      assert.equal(isAdminSubdomainHost("admin.holylife.com"), true);
+      assert.equal(isAdminSubdomainHost("holylife.com"), false);
+      assert.equal(isAdminSubdomainHost("admin.localhost:3000"), false);
+      assert.equal(isAdminSubdomainHost("admin.evil.com"), false);
+
+      assert.equal(isDoctorSubdomainHost("doctor.holylife.com"), true);
+      assert.equal(isDoctorSubdomainHost("admin.holylife.com"), false);
+      assert.equal(isDoctorSubdomainHost("doctor.evil.com"), false);
+
+      assert.equal(isUserSubdomainHost("user.holylife.com"), true);
+      assert.equal(isUserSubdomainHost("holylife.com"), false);
+      assert.equal(isUserSubdomainHost("user.evil.com"), false);
+    },
+  );
 });
 
 test("assertSameOrigin accepts main and admin origins while rejecting cross-site and unknown origins", () => {
@@ -114,6 +166,26 @@ test("assertSameOrigin accepts main and admin origins while rejecting cross-site
       },
     });
     assert.doesNotThrow(() => assertSameOrigin(memberReq));
+
+    const doctorReq = new NextRequest("http://doctor.localhost:3000/api/doctor/login", {
+      method: "POST",
+      headers: {
+        host: "doctor.localhost:3000",
+        origin: "http://doctor.localhost:3000",
+        "sec-fetch-site": "same-origin",
+      },
+    });
+    assert.doesNotThrow(() => assertSameOrigin(doctorReq));
+
+    const userReq = new NextRequest("http://user.localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: {
+        host: "user.localhost:3000",
+        origin: "http://user.localhost:3000",
+        "sec-fetch-site": "same-origin",
+      },
+    });
+    assert.doesNotThrow(() => assertSameOrigin(userReq));
 
     const evilOriginReq = new NextRequest("http://admin.localhost:3000/api/admin/login", {
       method: "POST",
@@ -280,10 +352,129 @@ test("proxy redirects use adminAppOrigin behind Docker/Nginx and bootstrap confi
 
   const superAdminPage = read("src/app/super-admin/page.tsx");
   assert.match(superAdminPage, /adminAppOrigin\(\)/);
-  assert.match(superAdminPage, /href=\{adminLoginHref\}/);
+  assert.match(superAdminPage, /loginUrl\.searchParams\.set\("mode", "super-admin"\)/);
+  assert.match(superAdminPage, /redirect\(loginUrl\.toString\(\)\)/);
 
   const bootstrap = read("deploy/bootstrap-vps.sh");
   assert.match(bootstrap, /ADMIN_DOMAIN=/);
+  assert.match(bootstrap, /DOCTOR_DOMAIN=/);
+  assert.match(bootstrap, /USER_DOMAIN=/);
   assert.match(bootstrap, /X-Forwarded-Host/);
   assert.match(bootstrap, /CERTBOT_DOMAINS/);
+});
+
+test("doctor and user subdomains route cleanly with distinct login portal UIs", () => {
+  withEnv(
+    {
+      APP_URL: "https://holylife.techteamlead.com",
+      ADMIN_APP_URL: undefined,
+      DOCTOR_APP_URL: undefined,
+      USER_APP_URL: undefined,
+    },
+    () => {
+      const doctorRootAnon = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: { host: "doctor.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(
+        doctorRootAnon.headers.get("location"),
+        "https://doctor.holylife.techteamlead.com/login",
+      );
+
+      const doctorRootAuthed = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: {
+            host: "doctor.holylife.techteamlead.com",
+            cookie: "holy_life_session=tok",
+          },
+        }),
+      );
+      assert.equal(
+        doctorRootAuthed.headers.get("location"),
+        "https://doctor.holylife.techteamlead.com/admin",
+      );
+
+      const doctorLogin = proxy(
+        new NextRequest("http://127.0.0.1:3000/login", {
+          headers: { host: "doctor.holylife.techteamlead.com" },
+        }),
+      );
+      assert.match(doctorLogin.headers.get("x-middleware-rewrite") ?? "", /\/doctor-login$/);
+      assert.equal(
+        doctorLogin.headers.get(`x-middleware-request-${ADMIN_SURFACE_HEADER}`),
+        "doctor",
+      );
+
+      const doctorLegacy = proxy(
+        new NextRequest("http://127.0.0.1:3000/doctor-login?error=bad", {
+          headers: { host: "doctor.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(
+        doctorLegacy.headers.get("location"),
+        "https://doctor.holylife.techteamlead.com/login?error=bad",
+      );
+
+      const userRootAnon = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: { host: "user.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(
+        userRootAnon.headers.get("location"),
+        "https://user.holylife.techteamlead.com/login",
+      );
+
+      const userRootAuthed = proxy(
+        new NextRequest("http://127.0.0.1:3000/", {
+          headers: {
+            host: "user.holylife.techteamlead.com",
+            cookie: "holy_life_session=tok",
+          },
+        }),
+      );
+      assert.equal(
+        userRootAuthed.headers.get("location"),
+        "https://user.holylife.techteamlead.com/dashboard",
+      );
+
+      const userLogin = proxy(
+        new NextRequest("http://127.0.0.1:3000/login", {
+          headers: { host: "user.holylife.techteamlead.com" },
+        }),
+      );
+      assert.equal(userLogin.headers.get("x-middleware-rewrite"), null);
+      assert.equal(
+        userLogin.headers.get(`x-middleware-request-${ADMIN_SURFACE_HEADER}`),
+        "user",
+      );
+    },
+  );
+
+  const userLoginPage = read("src/app/login/page.tsx");
+  assert.match(userLoginPage, /variant="user"/);
+  assert.match(userLoginPage, /AuthPortalSwitcher active="user"/);
+
+  const doctorLoginPage = read("src/app/doctor-login/page.tsx");
+  assert.match(doctorLoginPage, /variant="doctor"/);
+  assert.match(doctorLoginPage, /AuthPortalSwitcher active="doctor"/);
+  assert.match(doctorLoginPage, /action="\/api\/doctor\/login"/);
+
+  const adminLoginPage = read("src/app/admin-login/page.tsx");
+  assert.match(adminLoginPage, /variant=\{isSuperAdminMode \? "super-admin" : "admin"\}/);
+  assert.match(adminLoginPage, /AuthPortalSwitcher active="admin"/);
+
+  const doctorLoginApi = read("src/app/api/doctor/login/route.ts");
+  assert.match(doctorLoginApi, /surface: "DOCTOR"/);
+  assert.match(doctorLoginApi, /role\.code === "DOCTOR"/);
+
+  const switcher = read("src/components/auth/auth-portal-switcher.tsx");
+  assert.match(switcher, /userAppOrigin\(\)/);
+  assert.match(switcher, /doctorAppOrigin\(\)/);
+  assert.match(switcher, /adminAppOrigin\(\)/);
+
+  const nextConfig = read("next.config.ts");
+  assert.match(nextConfig, /"\/doctor-login"/);
+  assert.match(nextConfig, /"\/api\/doctor\/:path\*"/);
 });

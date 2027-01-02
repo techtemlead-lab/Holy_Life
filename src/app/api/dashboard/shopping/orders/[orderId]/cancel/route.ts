@@ -6,6 +6,7 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { CommerceError, transitionOrderStatus } from "@/lib/commerce/service";
 import { optionalText } from "@/lib/commerce/validation";
+import { createDashboardNotification, notifySuperAdmins } from "@/lib/dashboard/notifications";
 
 export async function POST(
   request: NextRequest,
@@ -34,6 +35,25 @@ export async function POST(
       metadata: { from: result.previousStatus, to: "CANCELLED" },
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
+    });
+    await createDashboardNotification({
+      userId: session.user.id,
+      fallbackEmail: result.order.customerEmail,
+      dedupeKey: `order:${result.order.id}:status:CANCELLED`,
+      kind: "WARNING",
+      department: "COMMERCE",
+      title: "Order cancelled",
+      message: reason ? `${result.order.code} · ${reason}` : result.order.code,
+      href: `/dashboard/shopping/orders/detail?code=${encodeURIComponent(result.order.code)}`,
+    });
+    await notifySuperAdmins({
+      dedupeKey: `order:${result.order.id}:owner-cancelled`,
+      kind: "WARNING",
+      department: "COMMERCE",
+      title: "Order cancelled by customer",
+      message: reason ? `${result.order.code} · ${reason}` : result.order.code,
+      href: `/admin/commerce/orders/${result.order.id}`,
+      excludeUserId: session.user.id,
     });
     return commerceRedirect(request, "/dashboard/shopping/orders", "success", `Order ${result.order.code} cancelled.`);
   } catch (error) {

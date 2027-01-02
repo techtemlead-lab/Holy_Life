@@ -156,6 +156,7 @@ test("public site Pass 2 metadata, filters, emerald primary buttons, and footer 
   const css = read("src/app/admin/doctor-workspace.css");
   assert.match(css, /\.rx-pad-rail-patient-mini > label:first-child[\s\S]*grid-column:\s*1 \/ -1/);
   const superAdmin = read("src/app/super-admin/page.tsx");
-  assert.match(superAdmin, /auditCount\.toLocaleString\("en-BD"\)/);
-  assert.match(superAdmin, /where: \{ action: \{ not: "PAGE_VIEW" \} \}/);
+  assert.match(superAdmin, /title="Super Admin Dashboard"/);
+  assert.match(superAdmin, /href="\/super-admin\/settings"/);
+  assert.match(superAdmin, /href="\/super-admin\/payment-gateways"/);
 });

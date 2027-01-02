@@ -24,7 +24,7 @@ export function PageHeader({
   return (
     <header className="page-header mb-5 flex flex-col gap-2">
       {breadcrumbs?.length ? (
-        <nav className="breadcrumbs flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
+        <nav className="breadcrumbs flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground" aria-label="Breadcrumb">
           {breadcrumbs.map((item, index) => (
             <span className="breadcrumb-item inline-flex items-center gap-1.5" key={`${item.label}-${index}`}>
               {index > 0 ? <span className="breadcrumb-separator text-muted-foreground/50">/</span> : null}
@@ -42,8 +42,12 @@ export function PageHeader({
       <div className="page-header-row flex flex-wrap items-center justify-between gap-4">
         <div className="page-header-copy min-w-0">
           {eyebrow ? <span className="sr-only">{eyebrow}</span> : null}
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">{title}</h1>
-          {description ? <p className="sr-only">{description}</p> : null}
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[30px]">{title}</h1>
+          {description ? (
+            <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
         </div>
         {actions ? <div className="page-header-actions flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -76,7 +80,7 @@ export function ButtonLink({
       className={cn(
         buttonVariants({ variant: shadcnVariant }),
         `ui-button ui-button-${variant}`,
-        "h-9 rounded-lg px-3.5 text-xs font-semibold leading-none transition",
+        "h-10 rounded-xl px-4 text-[13.5px] font-semibold leading-none transition",
         variantClasses,
       )}
       href={href}
@@ -118,7 +122,7 @@ export function MetricCard({
     <Card
       className={cn(
         `metric-card metric-tone-${tone}`,
-        "flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-card p-4 shadow-2xs transition hover:border-border hover:shadow-xs",
+        "flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_2px_rgb(15_23_42/4%),0_6px_18px_-6px_rgb(15_23_42/6%)] transition hover:border-border hover:shadow-xs",
       )}
     >
       <div className="metric-card-top flex items-center justify-between gap-2">
@@ -130,14 +134,14 @@ export function MetricCard({
         >
           <Icon name={icon} size={18} />
         </span>
-        <span className="metric-helper truncate text-[11px] font-medium text-muted-foreground">
+        <span className="metric-helper truncate text-[12px] font-medium text-muted-foreground">
           {helper}
         </span>
       </div>
-      <strong className="metric-value text-2xl font-bold leading-none tracking-tight text-foreground tabular-nums">
+      <strong className="metric-value text-[28px] font-bold leading-none tracking-tight text-foreground tabular-nums">
         {value}
       </strong>
-      <span className="metric-label text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="metric-label text-[13.5px] font-medium text-muted-foreground">{label}</span>
     </Card>
   );
 }
@@ -180,15 +184,15 @@ export function SectionCard({
 }) {
   const titleBlock = (
     <div className="min-w-0">
-      <h2 className="text-[15px] font-bold tracking-tight text-foreground">{title}</h2>
-      {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+      <h2 className="text-[16.5px] font-bold tracking-[-0.015em] text-foreground">{title}</h2>
+      {description ? <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{description}</p> : null}
     </div>
   );
 
   return (
     <Card
       className={cn(
-        "section-card overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs",
+        "section-card overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgb(15_23_42/4%),0_8px_24px_-8px_rgb(15_23_42/6%)]",
         className,
       )}
       data-slot="section-card"
@@ -236,7 +240,7 @@ export function StatusBadge({
             : "secondary";
   return (
     <Badge
-      className={cn(`status-badge status-${tone}`, "text-[11px] font-semibold")}
+      className={cn(`status-badge status-${tone}`, "px-2.5 py-0.5 text-[12px] font-semibold")}
       variant={badgeVariant}
     >
       {children}

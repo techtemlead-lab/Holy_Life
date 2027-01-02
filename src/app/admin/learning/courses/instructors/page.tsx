@@ -1,4 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { CourseJumpBar } from "@/components/learning/course-jump-bar";
+import { CourseWorkspaceBanner } from "@/components/learning/course-workspace-banner";
 import {
   ManagementModeTabs,
   ManagementSearch,
@@ -22,19 +26,30 @@ const TEAL_BUTTON_STYLE = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; success?: string; q?: string; view?: string; status?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    success?: string;
+    q?: string;
+    view?: string;
+    status?: string;
+    courseId?: string;
+  }>;
 }) {
-  await requirePermission("learning.courses.course.edit", "/admin/learning/courses/instructors");
+  const session = await requirePermission(
+    "learning.courses.course.edit",
+    "/admin/learning/courses/instructors",
+  );
   const locale = await getLocale();
   const isBn = locale === "bn";
   const query = await searchParams;
   const mode = query.view === "add" || Boolean(query.error) ? "add" : "data";
   const q = (query.q ?? "").trim().slice(0, 120);
   const status = ["ACTIVE", "INACTIVE"].includes(query.status ?? "") ? query.status ?? "" : "";
+  const courseId = (query.courseId ?? "").trim();
 
-  const rawInstructors =
+  const [rawInstructors, courses, selectedCourse] = await Promise.all([
     mode === "data"
-      ? await db.instructorProfile.findMany({
+      ? db.instructorProfile.findMany({
           where: q
             ? {
                 OR: [
@@ -48,35 +63,129 @@ export default async function Page({
                 ],
               }
             : undefined,
-          include: { _count: { select: { courses: true } } },
+          include: {
+            _count: { select: { courses: true } },
+            courses: {
+              where: { status: { not: "ARCHIVED" } },
+              select: { id: true, title: true, titleBn: true, status: true },
+              orderBy: { updatedAt: "desc" },
+              take: 6,
+            },
+          },
           orderBy: { name: "asc" },
           take: 200,
         })
-      : [];
+      : Promise.resolve([]),
+    db.course.findMany({
+      where: { status: { not: "ARCHIVED" } },
+      select: { id: true, title: true, titleBn: true, status: true },
+      orderBy: { updatedAt: "desc" },
+      take: 200,
+    }),
+    courseId
+      ? db.course.findUnique({
+          where: { id: courseId },
+          include: {
+            category: true,
+            instructor: true,
+            modules: { select: { id: true, _count: { select: { lessons: true } } } },
+            _count: { select: { enrollments: true } },
+          },
+        })
+      : Promise.resolve(null),
+  ]);
 
   const instructors = rawInstructors.filter(
     (item) => !status || (status === "ACTIVE" ? item.isActive : !item.isActive),
   );
 
+  const switchCourses = courses.map((item) => ({
+    id: item.id,
+    title: localizedText(locale, item.title, item.titleBn),
+    status: item.status,
+  }));
+
+  const selectedCourseTitle = selectedCourse
+    ? localizedText(locale, selectedCourse.title, selectedCourse.titleBn)
+    : "";
+  const selectedCourseLessonCount = selectedCourse
+    ? selectedCourse.modules.reduce((sum, mod) => sum + mod._count.lessons, 0)
+    : 0;
+  const dataHref = selectedCourse
+    ? `/admin/learning/courses/instructors?courseId=${selectedCourse.id}`
+    : "/admin/learning/courses/instructors";
+  const addHref = selectedCourse
+    ? `/admin/learning/courses/instructors?courseId=${selectedCourse.id}&view=add`
+    : "/admin/learning/courses/instructors?view=add";
+
   return (
     <div className="admin-page management-mode-stack space-y-6">
       <PageHeader
-        breadcrumbs={[
-          { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
-          { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
-          { label: isBn ? "প্রশিক্ষক" : "Instructors" },
-        ]}
+        breadcrumbs={
+          selectedCourse
+            ? [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: selectedCourseTitle, href: `/admin/learning/courses/${selectedCourse.id}` },
+                { label: isBn ? "প্রশিক্ষক" : "Instructors" },
+              ]
+            : [
+                { label: isBn ? "অ্যাডমিন" : "Admin", href: "/admin" },
+                { label: isBn ? "কোর্সসমূহ" : "Courses", href: "/admin/learning/courses" },
+                { label: isBn ? "প্রশিক্ষক" : "Instructors" },
+              ]
+        }
         eyebrow={isBn ? "লার্নিং ফ্যাকাল্টি" : "Learning faculty"}
-        title={isBn ? "প্রশিক্ষকবৃন্দ" : "Instructors"}
+        title={
+          selectedCourse
+            ? isBn
+              ? `${selectedCourseTitle} — প্রশিক্ষক`
+              : `${selectedCourseTitle} — Instructors`
+            : isBn
+              ? "প্রশিক্ষকবৃন্দ"
+              : "Instructors"
+        }
         description={
           isBn
-            ? "প্রশিক্ষকদের পরিচিতি, দক্ষতা, যোগাযোগের তথ্য এবং প্রোফাইল ছবি পরিচালনা করুন।"
-            : "Manage instructor identity, expertise, contact details and profile media separately from categories."
+            ? "প্রশিক্ষকদের পরিচিতি, দক্ষতা ও প্রোফাইল ছবি পরিচালনা করুন এবং সরাসরি সংশ্লিষ্ট কোর্সে যান।"
+            : "Manage instructor profiles and jump directly to each instructor's course workspaces."
         }
       />
+
+      {selectedCourse ? (
+        <CourseWorkspaceBanner
+          activeTab="instructors"
+          allCoursesHref="/admin/learning/courses/instructors"
+          course={{
+            id: selectedCourse.id,
+            title: selectedCourseTitle,
+            slug: selectedCourse.slug,
+            status: selectedCourse.status,
+            thumbnailUrl: selectedCourse.thumbnailUrl,
+            categoryName: localizedText(locale, selectedCourse.category.name, selectedCourse.category.nameBn),
+            instructorName: selectedCourse.instructor
+              ? localizedText(locale, selectedCourse.instructor.name, selectedCourse.instructor.nameBn)
+              : isBn
+                ? "হলি লাইফ একাডেমি"
+                : "Holy Life Academy",
+            moduleCount: selectedCourse.modules.length,
+            lessonCount: selectedCourseLessonCount,
+            enrollmentCount: selectedCourse._count.enrollments,
+            isFinished: selectedCourse.isFinished,
+          }}
+          locale={locale}
+          showAssignmentsTab={!session.user.isSuperAdmin}
+          switchCourses={switchCourses}
+        />
+      ) : (
+        <CourseJumpBar courses={switchCourses} locale={locale} targetRoute="instructors" />
+      )}
+
       <ManagementModeTabs
+        addHref={addHref}
         addLabel={isBn ? "প্রশিক্ষক যোগ করুন" : "Add instructor"}
         baseHref="/admin/learning/courses/instructors"
+        dataHref={dataHref}
         dataLabel={isBn ? "প্রশিক্ষক" : "Instructors"}
         mode={mode}
       />
@@ -124,8 +233,16 @@ export default async function Page({
                 item.titleBn,
                 isBn ? "প্রশিক্ষক" : "Instructor",
               );
+              const isAssigned = selectedCourse?.instructorId === item.id;
               return (
-                <details className="managed-record rounded-xl border border-border bg-card" key={item.id}>
+                <details
+                  className={
+                    isAssigned
+                      ? "managed-record rounded-xl border border-emerald-400 bg-emerald-50/30 dark:border-emerald-700 dark:bg-emerald-950/20"
+                      : "managed-record rounded-xl border border-border bg-card"
+                  }
+                  key={item.id}
+                >
                   <summary className="px-4 py-3">
                     <span>
                       <strong>{displayName}</strong>
@@ -136,115 +253,154 @@ export default async function Page({
                           : `${item._count.courses} course${item._count.courses === 1 ? "" : "s"}`}
                       </small>
                     </span>
-                    <StatusBadge tone={item.isActive ? "success" : "neutral"}>
-                      {item.isActive
-                        ? isBn ? "সক্রিয়" : "ACTIVE"
-                        : isBn ? "নিষ্ক্রিয়" : "INACTIVE"}
-                    </StatusBadge>
-                  </summary>
-                  <form
-                    action={`/api/admin/learning/instructors/${item.id}`}
-                    className="panel-form managed-record-form space-y-4 border-t border-border p-4"
-                    encType="multipart/form-data"
-                    key={`inst-edit-${locale}-${item.id}`}
-                    method="post"
-                  >
-                    {item.photoUrl ? (
-                      <Image
-                        alt={displayName}
-                        className="admin-media-preview admin-media-preview-avatar"
-                        height={92}
-                        src={item.photoUrl}
-                        unoptimized
-                        width={92}
-                      />
-                    ) : null}
-                    <div className="panel-form-grid">
-                      {isBn ? (
-                        <label>
-                          নাম *
-                          <input defaultValue={item.nameBn ?? ""} maxLength={120} name="nameBn" required />
-                        </label>
-                      ) : (
-                        <label>
-                          Name *
-                          <input defaultValue={item.name} maxLength={120} name="name" required />
-                        </label>
-                      )}
-                      <label>
-                        {isBn ? "স্লাগ" : "Slug"}
-                        <input defaultValue={item.slug} maxLength={120} name="slug" required />
-                      </label>
-                      {isBn ? (
-                        <label>
-                          পদবি
-                          <input defaultValue={item.titleBn ?? ""} maxLength={160} name="titleBn" />
-                        </label>
-                      ) : (
-                        <label>
-                          Title
-                          <input defaultValue={item.title ?? ""} maxLength={160} name="title" />
-                        </label>
-                      )}
-                      <label>
-                        {isBn ? "ইমেইল" : "Email"}
-                        <input defaultValue={item.email ?? ""} maxLength={200} name="email" type="email" />
-                      </label>
-                      <label>
-                        {isBn ? "ফোন" : "Phone"}
-                        <input defaultValue={item.phone ?? ""} maxLength={30} name="phone" />
-                      </label>
-                      <label className="form-span-2">
-                        {isBn ? "নতুন ছবির লিংক (URL)" : "Replacement photo URL"}
-                        <input maxLength={2000} name="photoUrl" placeholder="https://..." type="text" />
-                      </label>
-                      <label className="form-span-2">
-                        {isBn ? "নতুন ছবি আপলোড করুন" : "Upload replacement photo"}
-                        <input accept="image/jpeg,image/png,image/webp" name="photoFile" type="file" />
-                        <small>
-                          {isBn
-                            ? "বর্তমান ছবি রাখতে দুটিই খালি রাখুন।"
-                            : "Leave both blank to keep the current photo."}
-                        </small>
-                      </label>
-                      {item.photoUrl ? (
-                        <label className="form-checkbox form-span-2">
-                          <input name="removePhoto" type="checkbox" />
-                          <span>{isBn ? "বর্তমান ছবি মুছুন" : "Remove current photo"}</span>
-                        </label>
+                    <span className="managed-record-status-group">
+                      {isAssigned ? (
+                        <StatusBadge tone="success">
+                          {isBn ? "এই কোর্সে যুক্ত" : "ASSIGNED TO COURSE"}
+                        </StatusBadge>
                       ) : null}
-                      {isBn ? (
-                        <>
-                          <label className="form-span-2">
-                            দক্ষতা
-                            <textarea defaultValue={item.expertiseBn.join("\n")} maxLength={500} name="expertiseBn" rows={3} />
+                      <StatusBadge tone={item.isActive ? "success" : "neutral"}>
+                        {item.isActive
+                          ? isBn ? "সক্রিয়" : "ACTIVE"
+                          : isBn ? "নিষ্ক্রিয়" : "INACTIVE"}
+                      </StatusBadge>
+                    </span>
+                  </summary>
+
+                  <div className="space-y-4 border-t border-border p-4">
+                    {/* Related Courses Strip */}
+                    {item.courses.length > 0 ? (
+                      <div className="rounded-xl border border-border/80 bg-muted/30 p-3">
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {isBn ? "সম্পর্কিত কোর্সসমূহ" : "Assigned courses"}
+                          </span>
+                          <Link
+                            className="text-[11.5px] font-semibold text-teal-700 hover:underline dark:text-teal-300"
+                            href={`/admin/learning/courses?instructorId=${item.id}`}
+                          >
+                            {isBn ? "সব কোর্স দেখুন →" : "Filter in courses →"}
+                          </Link>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.courses.map((course) => (
+                            <Link
+                              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] font-medium text-foreground transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200"
+                              href={`/admin/learning/courses/${course.id}`}
+                              key={course.id}
+                            >
+                              <span>{localizedText(locale, course.title, course.titleBn)}</span>
+                              <ArrowRight className="size-3 opacity-60" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <form
+                      action={`/api/admin/learning/instructors/${item.id}`}
+                      className="panel-form managed-record-form space-y-4"
+                      encType="multipart/form-data"
+                      key={`inst-edit-${locale}-${item.id}`}
+                      method="post"
+                    >
+                      {item.photoUrl ? (
+                        <Image
+                          alt={displayName}
+                          className="admin-media-preview admin-media-preview-avatar"
+                          height={92}
+                          src={item.photoUrl}
+                          unoptimized
+                          width={92}
+                        />
+                      ) : null}
+                      <div className="panel-form-grid">
+                        {isBn ? (
+                          <label>
+                            নাম *
+                            <input defaultValue={item.nameBn ?? ""} maxLength={120} name="nameBn" required />
                           </label>
-                          <label className="form-span-2">
-                            পরিচিতি
-                            <textarea defaultValue={item.bioBn ?? ""} maxLength={2000} name="bioBn" rows={4} />
+                        ) : (
+                          <label>
+                            Name *
+                            <input defaultValue={item.name} maxLength={120} name="name" required />
                           </label>
-                        </>
-                      ) : (
-                        <>
-                          <label className="form-span-2">
-                            Expertise
-                            <textarea defaultValue={item.expertise.join("\n")} maxLength={500} name="expertise" rows={3} />
+                        )}
+                        <label>
+                          {isBn ? "স্লাগ" : "Slug"}
+                          <input defaultValue={item.slug} maxLength={120} name="slug" required />
+                        </label>
+                        {isBn ? (
+                          <label>
+                            পদবি
+                            <input defaultValue={item.titleBn ?? ""} maxLength={160} name="titleBn" />
                           </label>
-                          <label className="form-span-2">
-                            Bio
-                            <textarea defaultValue={item.bio ?? ""} maxLength={2000} name="bio" rows={4} />
+                        ) : (
+                          <label>
+                            Title
+                            <input defaultValue={item.title ?? ""} maxLength={160} name="title" />
                           </label>
-                        </>
-                      )}
-                    </div>
-                    <label className="form-checkbox">
-                      <input defaultChecked={item.isActive} name="isActive" type="checkbox" value="true" />
-                      <span>{isBn ? "সক্রিয়" : "Active"}</span>
-                    </label>
-                    <button className="ui-button ui-button-secondary" type="submit">
-                      {isBn ? "প্রশিক্ষক আপডেট করুন" : "Update instructor"}
-                    </button>
-                  </form>
+                        )}
+                        <label>
+                          {isBn ? "ইমেইল" : "Email"}
+                          <input defaultValue={item.email ?? ""} maxLength={200} name="email" type="email" />
+                        </label>
+                        <label>
+                          {isBn ? "ফোন" : "Phone"}
+                          <input defaultValue={item.phone ?? ""} maxLength={30} name="phone" />
+                        </label>
+                        <label className="form-span-2">
+                          {isBn ? "নতুন ছবির লিংক (URL)" : "Replacement photo URL"}
+                          <input maxLength={2000} name="photoUrl" placeholder="https://..." type="text" />
+                        </label>
+                        <label className="form-span-2">
+                          {isBn ? "নতুন ছবি আপলোড করুন" : "Upload replacement photo"}
+                          <input accept="image/jpeg,image/png,image/webp" name="photoFile" type="file" />
+                          <small>
+                            {isBn
+                              ? "বর্তমান ছবি রাখতে দুটিই খালি রাখুন।"
+                              : "Leave both blank to keep the current photo."}
+                          </small>
+                        </label>
+                        {item.photoUrl ? (
+                          <label className="form-checkbox form-span-2">
+                            <input name="removePhoto" type="checkbox" />
+                            <span>{isBn ? "বর্তমান ছবি মুছুন" : "Remove current photo"}</span>
+                          </label>
+                        ) : null}
+                        {isBn ? (
+                          <>
+                            <label className="form-span-2">
+                              দক্ষতা
+                              <textarea defaultValue={item.expertiseBn.join("\n")} maxLength={500} name="expertiseBn" rows={3} />
+                            </label>
+                            <label className="form-span-2">
+                              পরিচিতি
+                              <textarea defaultValue={item.bioBn ?? ""} maxLength={2000} name="bioBn" rows={4} />
+                            </label>
+                          </>
+                        ) : (
+                          <>
+                            <label className="form-span-2">
+                              Expertise
+                              <textarea defaultValue={item.expertise.join("\n")} maxLength={500} name="expertise" rows={3} />
+                            </label>
+                            <label className="form-span-2">
+                              Bio
+                              <textarea defaultValue={item.bio ?? ""} maxLength={2000} name="bio" rows={4} />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                      <label className="form-checkbox">
+                        <input defaultChecked={item.isActive} name="isActive" type="checkbox" value="true" />
+                        <span>{isBn ? "সক্রিয় রাখুন" : "Active"}</span>
+                      </label>
+                      <button className="ui-button ui-button-secondary" type="submit">
+                        {isBn ? "প্রশিক্ষক আপডেট করুন" : "Update instructor"}
+                      </button>
+                    </form>
+                  </div>
                 </details>
               );
             })}
@@ -273,27 +429,30 @@ export default async function Page({
           >
             <div className="panel-form-grid">
               {isBn ? (
-                <>
-                  <label>
-                    নাম *
-                    <input maxLength={120} name="nameBn" required />
-                  </label>
-                  <label>
-                    পদবি
-                    <input maxLength={160} name="titleBn" />
-                  </label>
-                </>
+                <label>
+                  নাম *
+                  <input maxLength={120} name="nameBn" required />
+                </label>
               ) : (
-                <>
-                  <label>
-                    Name *
-                    <input maxLength={120} name="name" required />
-                  </label>
-                  <label>
-                    Title
-                    <input maxLength={160} name="title" />
-                  </label>
-                </>
+                <label>
+                  Name *
+                  <input maxLength={120} name="name" required />
+                </label>
+              )}
+              <label>
+                {isBn ? "স্লাগ" : "Slug"}
+                <input maxLength={120} name="slug" placeholder="dr-jane-doe" />
+              </label>
+              {isBn ? (
+                <label>
+                  পদবি
+                  <input maxLength={160} name="titleBn" />
+                </label>
+              ) : (
+                <label>
+                  Title
+                  <input maxLength={160} name="title" />
+                </label>
               )}
               <label>
                 {isBn ? "ইমেইল" : "Email"}
@@ -313,14 +472,14 @@ export default async function Page({
                 <small>
                   {isBn
                     ? "JPG, PNG বা WEBP · সর্বোচ্চ ৫ MB"
-                    : "JPG, PNG or WEBP · Max 5 MB · Use URL or upload, not both."}
+                    : "JPG, PNG or WEBP · Max 5 MB. Use either URL or upload."}
                 </small>
               </label>
               {isBn ? (
                 <>
                   <label className="form-span-2">
                     দক্ষতা
-                    <textarea maxLength={500} name="expertiseBn" placeholder="প্রতি লাইনে একটি বিষয়" rows={3} />
+                    <textarea maxLength={500} name="expertiseBn" rows={3} />
                   </label>
                   <label className="form-span-2">
                     পরিচিতি
@@ -331,7 +490,7 @@ export default async function Page({
                 <>
                   <label className="form-span-2">
                     Expertise
-                    <textarea maxLength={500} name="expertise" placeholder="One item per line" rows={3} />
+                    <textarea maxLength={500} name="expertise" rows={3} />
                   </label>
                   <label className="form-span-2">
                     Bio

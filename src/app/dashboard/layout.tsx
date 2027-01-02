@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
 import { dashboardNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
+import { appOrigin } from "@/lib/auth/config";
+import { doctorAppOrigin, isUserSubdomainHeaders } from "@/lib/auth/hosts";
 import { isAdminUser, isDoctorUser } from "@/lib/auth/session";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
 import { getWebsiteBranding } from "@/lib/cms/queries";
@@ -38,16 +41,18 @@ function withAdminWorkspace(
 }
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const [session, preferences, branding] = await Promise.all([
+  const [session, preferences, branding, headerStore] = await Promise.all([
     requireAuthenticatedSession("/dashboard"),
     getUiPreferences(),
     getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
+    headers(),
   ]);
+  const isUserHost = isUserSubdomainHeaders(headerStore);
   if (session.user.isSuperAdmin) {
-    redirect("/super-admin");
+    redirect(isUserHost ? `${appOrigin()}/super-admin` : "/super-admin");
   }
   if (isDoctorUser(session.user)) {
-    redirect("/admin");
+    redirect(isUserHost ? `${doctorAppOrigin()}/admin` : "/admin");
   }
   const roleName = session.user.roles.find((item) => item.code === "MEMBER")?.name ?? "Member";
   const role = localizeRoleLabel(preferences.locale, roleName);
@@ -71,6 +76,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       initialUnreadCount={unread}
       locale={preferences.locale}
       navigation={navigation}
+      publicSiteHref={isUserHost ? appOrigin() : "/"}
       subtitle={preferences.locale === "bn" ? "আমার Holy Life" : "My Holy Life"}
       surface="dashboard"
       themePreference={preferences.themePreference}

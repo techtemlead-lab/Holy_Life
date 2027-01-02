@@ -10,6 +10,7 @@ import { formatDisplayDate } from "@/lib/appointments/time";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { buildPrescriptionPrintViewData } from "@/lib/clinical/prescription-print-data";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,8 @@ export default async function DashboardPrescriptionDetail({
   const signedAtLabel = prescription.signedAt
     ? prescription.signedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })
     : null;
-  const printData = buildPrescriptionPrintViewData(prescription);
+  const logoUrl = await getDoctorPrescriptionLogoUrl(prescription.doctorId);
+  const printData = buildPrescriptionPrintViewData(prescription, { logoUrl });
 
   return (
     <div className="space-y-6">
@@ -115,6 +117,7 @@ export default async function DashboardPrescriptionDetail({
             appointmentCode={prescription.appointment.code}
             code={prescription.code}
             diagnosis={prescription.diagnosis}
+            templateKey={prescription.templateKey}
             dietAdvice={prescription.dietAdvice}
             doctor={{
               name: prescription.doctor.name,
@@ -123,6 +126,7 @@ export default async function DashboardPrescriptionDetail({
               departmentName: prescription.doctor.department.name,
               roomLabel: prescription.doctor.roomLabel,
               location: prescription.doctor.location,
+              logoUrl,
             }}
             exerciseAdvice={prescription.exerciseAdvice}
             followUpDateLabel={followUpDateLabel}

@@ -54,6 +54,7 @@ function inferAutomationContext(dedupeKey: string): AutomationContext {
 
 export async function createDashboardNotification(input: {
   userId?: string | null;
+  fallbackEmail?: string | null;
   dedupeKey: string;
   kind?: DashboardNotificationKind;
   department?: DepartmentCode | null;
@@ -64,7 +65,24 @@ export async function createDashboardNotification(input: {
   referenceType?: string | null;
   referenceId?: string | null;
 }): Promise<void> {
-  if (!input.userId) return;
+  if (!input.userId) {
+    const guestEmail = input.fallbackEmail?.trim().toLowerCase();
+    if (!guestEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) return;
+    try {
+      const emailConfig = await getRuntimeEmailProviderConfig();
+      if (emailConfig.configured && emailConfig.autoEmailNotifications) {
+        await deliverNotificationEmailViaRuntimeSmtp({
+          to: guestEmail,
+          title: input.title,
+          message: input.message,
+          href: input.href,
+        });
+      }
+    } catch (error) {
+      console.error("Guest automatic email notification failed", error);
+    }
+    return;
+  }
 
   try {
     const saved = await db.dashboardNotification.upsert({
@@ -126,13 +144,14 @@ export async function createDashboardNotification(input: {
             messagingPreference: { select: { emailEnabled: true } },
           },
         });
+        const targetEmail = recipient?.email || input.fallbackEmail?.trim().toLowerCase() || null;
         if (
           recipient?.status === "ACTIVE" &&
-          recipient.email &&
+          targetEmail &&
           recipient.messagingPreference?.emailEnabled !== false
         ) {
           await deliverNotificationEmailViaRuntimeSmtp({
-            to: recipient.email,
+            to: targetEmail,
             title: input.title,
             message: input.message,
             href: input.href,

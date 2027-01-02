@@ -1,12 +1,17 @@
 import { NextRequest } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { getCurrentSession } from "@/lib/auth/session";
+import {
+  getDoctorPrescriptionLogoUrl,
+  loadPrescriptionLogoAsset,
+} from "@/lib/clinical/prescription-logo";
 import { buildPrescriptionPdf } from "@/lib/clinical/prescription-pdf";
+import { normalizePrescriptionTemplate } from "@/lib/clinical/prescription-templates";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ prescriptionId: string }> }): Promise<Response> {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ prescriptionId: string }> }): Promise<Response> {
   const session = await getCurrentSession();
   if (!session) return Response.json({ error: "Sign in is required." }, { status: 401 });
 
@@ -48,7 +53,14 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     metadata: { code: prescription.code, version: prescription.version },
   });
 
-  const pdf = buildPrescriptionPdf(prescription);
+  const requestedTemplate = request.nextUrl.searchParams.get("template");
+  const templateKey = requestedTemplate
+    ? normalizePrescriptionTemplate(requestedTemplate)
+    : prescription.templateKey;
+
+  const logoUrl = await getDoctorPrescriptionLogoUrl(prescription.doctorId);
+  const customLogoAsset = await loadPrescriptionLogoAsset(logoUrl);
+  const pdf = buildPrescriptionPdf({ ...prescription, templateKey, customLogoAsset });
   return new Response(pdf, {
     status: 200,
     headers: {

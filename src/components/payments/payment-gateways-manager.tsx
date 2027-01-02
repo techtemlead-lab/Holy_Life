@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -24,6 +24,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { toast as globalToast } from "@/lib/ui/toast";
 import {
   PAYMENT_GATEWAYS_CATALOG,
   extractApiErrorMessage,
@@ -102,16 +103,10 @@ export default function PaymentGatewaysManager({
     message: string;
     missing_fields?: string[];
   } | null>(null);
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const toastSeqRef = useRef(0);
-
   const pushToast = (kind: ToastItem["kind"], text: string) => {
-    toastSeqRef.current += 1;
-    const id = toastSeqRef.current;
-    setToasts((prev) => [...prev.slice(-2), { id, kind, text }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3600);
+    if (kind === "success") globalToast.success(text);
+    else if (kind === "warning") globalToast.warning(text);
+    else globalToast.error(text);
   };
 
   const recordByProvider = useMemo(() => {
@@ -312,34 +307,6 @@ export default function PaymentGatewaysManager({
 
   return (
     <div className="pgw-manager space-y-5">
-      {/* Toast Stack */}
-      {toasts.length > 0 ? (
-        <div
-          aria-live="polite"
-          className="fixed right-5 bottom-5 z-50 flex max-w-sm flex-col gap-2"
-        >
-          {toasts.map((toast) => (
-            <div
-              key={toast.id}
-              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-lg backdrop-blur-sm ${
-                toast.kind === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/90 dark:text-emerald-200"
-                  : toast.kind === "warning"
-                    ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/90 dark:text-amber-200"
-                    : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/90 dark:text-rose-200"
-              }`}
-            >
-              {toast.kind === "success" ? (
-                <CheckCircle2 className="size-4 shrink-0" />
-              ) : (
-                <AlertTriangle className="size-4 shrink-0" />
-              )}
-              <span>{toast.text}</span>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-start gap-3.5">

@@ -161,10 +161,10 @@ function SidebarSubsection({
   const isBranchActive = itemContainsPath(item, pathname);
   const label = localizeNavigationLabel(locale, item.label);
   const className = [
-    "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+    "flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition-colors",
     isBranchActive
       ? "bg-emerald-500/15 font-semibold text-emerald-300"
-      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+      : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
   ].join(" ");
 
   if (!href) {
@@ -216,13 +216,13 @@ function SidebarMainSection({
   const isExactActive = Boolean(item.href && pathname === item.href && !hasChildren);
   const label = localizeNavigationLabel(locale, item.label);
   const className = [
-    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+    "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors",
     compact ? "lg:justify-center lg:px-2" : "",
     isExactActive
-      ? "bg-emerald-500/15 font-semibold text-emerald-300"
+      ? "bg-emerald-500/15 font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-500/25"
       : isBranchActive
-        ? "bg-zinc-900 text-zinc-100"
-        : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100",
+        ? "bg-white/5 text-zinc-100"
+        : "text-zinc-300 hover:bg-white/5 hover:text-zinc-100",
   ]
     .filter(Boolean)
     .join(" ");
@@ -369,7 +369,7 @@ function WorkspaceContextTabs({
       {groups.map((group, groupIndex) => (
         <section className="space-y-1.5" key={`${group.label}-${groupIndex}`}>
           <div className="flex items-center gap-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
               {group.label}
             </span>
           </div>
@@ -381,7 +381,7 @@ function WorkspaceContextTabs({
             {group.tabs.map((tab) => (
               <Link
                 aria-current={tab.active ? "page" : undefined}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-semibold transition-colors ${
                   tab.active
                     ? "border-emerald-800 bg-emerald-800 text-white shadow-xs dark:border-emerald-600 dark:bg-emerald-600"
                     : "border-border bg-card text-foreground hover:bg-secondary"
@@ -495,7 +495,7 @@ export function PanelShell({
 
   return (
     <div
-      className={`flex min-h-screen w-full bg-background text-foreground ${
+      className={`dashboard-shell flex min-h-screen w-full bg-[#f6f8fa] text-foreground dark:bg-[#090b0f] ${
         lockHorizontalPan ? "overflow-x-clip" : ""
       }`}
     >
@@ -592,10 +592,10 @@ export function PanelShell({
               {getPersonInitials(userName)}
             </div>
             <div className={`min-w-0 flex-1 ${compact ? "lg:hidden" : ""}`}>
-              <strong className="block truncate text-xs font-semibold text-zinc-100">
+              <strong className="block truncate text-[13px] font-semibold text-zinc-100">
                 {userName}
               </strong>
-              <span className="block truncate text-[11px] text-zinc-400">{userRole}</span>
+              <span className="block truncate text-[11.5px] text-zinc-400">{userRole}</span>
             </div>
             <form action="/api/auth/logout" className={compact ? "lg:hidden" : undefined} method="post">
               <button
@@ -612,7 +612,7 @@ export function PanelShell({
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/90 px-5 backdrop-blur-md supports-[backdrop-filter]:bg-card/85 sm:px-7">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               aria-expanded={mobileOpen}
@@ -681,7 +681,7 @@ export function PanelShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-5 sm:p-6 lg:p-8">
           <WorkspaceContextTabs
             locale={locale}
             navigation={navigation}

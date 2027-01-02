@@ -18,6 +18,7 @@ import {
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { loadPrescriptionFormLibrary } from "@/lib/clinical/prescription-library";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +59,7 @@ export default async function PrescriptionLibraryPage({
     db.doctorProfile.findFirst({
       where: { userId: session.user.id },
       select: {
+        id: true,
         code: true,
         name: true,
         nameBn: true,
@@ -72,6 +74,7 @@ export default async function PrescriptionLibraryPage({
         location: true,
         locationBn: true,
         phone: true,
+        prescriptionTemplate: true,
         schedules: {
           where: { isActive: true },
           select: { startTime: true, endTime: true },
@@ -141,7 +144,9 @@ export default async function PrescriptionLibraryPage({
         : null,
     }));
 
+  const customLogoUrl = await getDoctorPrescriptionLogoUrl(doctorProfile?.id);
   const defaultDoctor: PadDoctorInfo = {
+    doctorId: doctorProfile?.id ?? null,
     code: doctorProfile?.code ?? null,
     name: doctorProfile?.name ?? session.user.name,
     nameBn: doctorProfile?.nameBn ?? null,
@@ -157,6 +162,8 @@ export default async function PrescriptionLibraryPage({
     locationBn: doctorProfile?.locationBn ?? null,
     phone: doctorProfile?.phone ?? null,
     visitingHours: formatDoctorVisitingHours(doctorProfile?.schedules),
+    prescriptionTemplate: doctorProfile?.prescriptionTemplate ?? null,
+    logoUrl: customLogoUrl,
   };
   const todayLabel = formatDisplayDate(dateInputToUtc(todayInDhaka()));
   const padReturnTo = "/admin/healthcare/prescriptions/library";

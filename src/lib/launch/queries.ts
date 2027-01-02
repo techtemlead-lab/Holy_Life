@@ -11,6 +11,7 @@ import {
   type LaunchCheck,
 } from "@/lib/launch/status";
 import { messagingConfig } from "@/lib/messaging/config";
+import { isValidSmtpHost } from "@/lib/messaging/provider-vault";
 import { isMessagingProviderReady } from "@/lib/messaging/providers";
 import { operationsConfig } from "@/lib/operations/config";
 import { operationsSnapshot } from "@/lib/operations/queries";
@@ -78,13 +79,18 @@ export async function launchReadinessSnapshot() {
       : block("verified-contact", "Verified contact enforcement", "AUTH_REQUIRE_VERIFIED_CONTACT must be enabled.", "CONFIGURATION"),
   );
 
+  const envSmtpReady =
+    authConfig.deliveryMode !== "webhook" &&
+    Boolean(
+      authConfig.smtpHost &&
+        authConfig.smtpUser &&
+        authConfig.smtpPassword &&
+        authConfig.smtpFromEmail &&
+        isValidSmtpHost(authConfig.smtpHost),
+    );
   const authDeliveryReady =
     (authConfig.deliveryMode === "webhook" && Boolean(authConfig.deliveryWebhookUrl)) ||
-    (authConfig.deliveryMode === "smtp" &&
-      Boolean(authConfig.smtpHost) &&
-      Boolean(authConfig.smtpUser) &&
-      Boolean(authConfig.smtpPassword) &&
-      Boolean(authConfig.smtpFromEmail));
+    envSmtpReady;
   checks.push(
     authDeliveryReady
       ? pass("auth-delivery", "Authentication delivery", "Verification and reset delivery is configured.", "CONFIGURATION")

@@ -1,5 +1,6 @@
 import type { PrescriptionPrintViewData } from "@/components/clinical/prescription-print-view";
 import { formatDisplayTime } from "@/lib/appointments/time";
+import { normalizePrescriptionTemplate } from "@/lib/clinical/prescription-templates";
 
 export type PrescriptionForPrintData = {
   code: string;
@@ -12,6 +13,7 @@ export type PrescriptionForPrintData = {
   dietAdvice: string | null;
   exerciseAdvice: string | null;
   investigationAdvice: string | null;
+  templateKey?: string | null;
   followUpDate: Date | null;
   signedAt: Date | null;
   patient: {
@@ -36,6 +38,7 @@ export type PrescriptionForPrintData = {
     location?: string | null;
     locationBn?: string | null;
     phone?: string | null;
+    logoUrl?: string | null;
     department?: { name: string } | null;
     schedules?: Array<{ startTime: string; endTime: string }> | null;
   };
@@ -94,6 +97,7 @@ export function formatVisitingHours(
 
 export function buildPrescriptionPrintViewData(
   prescription: PrescriptionForPrintData,
+  options?: { logoUrl?: string | null },
 ): PrescriptionPrintViewData {
   const signedAtLabel = prescription.signedAt
     ? prescription.signedAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })
@@ -110,6 +114,7 @@ export function buildPrescriptionPrintViewData(
     dietAdvice: prescription.dietAdvice,
     exerciseAdvice: prescription.exerciseAdvice,
     investigationAdvice: prescription.investigationAdvice,
+    templateKey: normalizePrescriptionTemplate(prescription.templateKey),
     followUpDate: prescription.followUpDate?.toISOString() ?? null,
     signedAtLabel,
     signedByName: prescription.signedBy?.name ?? prescription.doctor.name,
@@ -132,6 +137,7 @@ export function buildPrescriptionPrintViewData(
       location: prescription.doctor.location ?? null,
       locationBn: prescription.doctor.locationBn ?? null,
       phone: prescription.doctor.phone ?? null,
+      logoUrl: options?.logoUrl ?? prescription.doctor.logoUrl ?? null,
       departmentName: prescription.doctor.department?.name ?? null,
       visitingHours: formatVisitingHours(prescription.doctor.schedules),
     },

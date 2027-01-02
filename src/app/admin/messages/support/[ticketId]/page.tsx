@@ -126,19 +126,6 @@ export default async function AdminSupportTicketPage({
         title={ticket.subject}
       />
 
-      {query.error ? (
-        <div className="notice-box notice-danger">
-          <strong>Action required</strong>
-          <p>{query.error}</p>
-        </div>
-      ) : null}
-      {query.success ? (
-        <div className="notice-box notice-success">
-          <strong>Success</strong>
-          <p>{query.success}</p>
-        </div>
-      ) : null}
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Conversation & Reply Column */}
         <div className="min-w-0 space-y-5">

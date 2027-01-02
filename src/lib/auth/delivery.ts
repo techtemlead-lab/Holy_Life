@@ -14,6 +14,7 @@ import {
 import {
   getRuntimeEmailProviderConfig,
   getRuntimeSmsProviderConfig,
+  isValidSmtpHost,
   type RuntimeEmailProviderConfig,
 } from "@/lib/messaging/provider-vault";
 import { SMS_TRIGGER_TEMPLATE_CODES } from "@/lib/messaging/sms";
@@ -201,7 +202,9 @@ export async function deliverNotificationEmailViaRuntimeSmtp(input: {
   const smtp = await getRuntimeEmailProviderConfig();
   if (!smtp.configured || !smtp.autoEmailNotifications) return false;
   const fullUrl = input.href
-    ? `${appOrigin()}${input.href.startsWith("/") ? input.href : `/${input.href}`}`
+    ? /^https?:\/\//i.test(input.href)
+      ? input.href
+      : `${appOrigin()}${input.href.startsWith("/") ? input.href : `/${input.href}`}`
     : null;
   const safeTitle = escapeHtml(input.title);
   const safeMessage = input.message ? escapeHtml(input.message).replaceAll("\n", "<br>") : "";
@@ -329,8 +332,15 @@ export function authDeliveryAvailable(channel: "EMAIL" | "PHONE"): boolean {
     }
     return false;
   }
-  if (authConfig.deliveryMode === "smtp") {
-    return Boolean(authConfig.smtpHost && authConfig.smtpUser && authConfig.smtpPassword && authConfig.smtpFromEmail);
+  if (
+    authConfig.deliveryMode !== "webhook" &&
+    authConfig.smtpHost &&
+    authConfig.smtpUser &&
+    authConfig.smtpPassword &&
+    authConfig.smtpFromEmail &&
+    isValidSmtpHost(authConfig.smtpHost)
+  ) {
+    return true;
   }
   if (authConfig.deliveryMode === "webhook") return Boolean(authConfig.deliveryWebhookUrl);
   if (authConfig.deliveryMode === "log") {
@@ -393,7 +403,7 @@ export async function deliverAuthChallenge(input: AuthDelivery): Promise<void> {
   }
 
   const runtimeEmail = await getRuntimeEmailProviderConfig();
-  if (runtimeEmail.configured && runtimeEmail.source === "vault") {
+  if (runtimeEmail.configured) {
     await deliverBySmtp(input, verificationUrl, runtimeEmail);
     return;
   }

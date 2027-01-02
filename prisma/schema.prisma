@@ -340,6 +340,26 @@ enum WellnessTransformationImageKind {
   AFTER
 }
 
+enum WellnessLiveSessionStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+}
+
+enum WellnessLiveSessionProvider {
+  BUILTIN_GROUP
+  ZOOM
+  GOOGLE_MEET
+  OTHER
+}
+
+enum WellnessGlucoseContext {
+  FASTING
+  POST_MEAL
+  RANDOM
+}
+
 enum SupportTicketStatus {
   OPEN
   IN_PROGRESS
@@ -632,7 +652,11 @@ model User {
   wellnessProgramsCreated WellnessProgram[] @relation("WellnessProgramCreatedBy")
   wellnessProgramsUpdated WellnessProgram[] @relation("WellnessProgramUpdatedBy")
   wellnessMilestonesCreated WellnessMilestone[] @relation("WellnessMilestoneCreatedBy")
+  wellnessLiveSessionsHosted WellnessLiveSession[] @relation("WellnessLiveSessionHost")
+  wellnessLiveSessionsCreated WellnessLiveSession[] @relation("WellnessLiveSessionCreatedBy")
   wellnessCheckInsRecorded WellnessCheckIn[] @relation("WellnessCheckInRecordedBy")
+  wellnessHealthLogs WellnessHealthLog[] @relation("WellnessHealthLogUser")
+  wellnessHealthLogsRecorded WellnessHealthLog[] @relation("WellnessHealthLogRecordedBy")
   wellnessEnrollments     WellnessEnrollment[]
   wellnessAssignments     WellnessEnrollment[] @relation("WellnessEnrollmentAssignedBy")
   supportTickets          SupportTicket[]
@@ -1133,6 +1157,7 @@ model DoctorProfile {
   roomLabelBn       String?
   location          String?
   locationBn        String?
+  prescriptionTemplate String    @default("CLASSIC_GREEN")
   status            DoctorStatus @default(ACTIVE)
   isFeatured        Boolean      @default(false)
   displayOrder      Int          @default(0)
@@ -1384,6 +1409,7 @@ model Prescription {
   dietAdvice           String?
   exerciseAdvice       String?
   investigationAdvice  String?
+  templateKey          String          @default("CLASSIC_GREEN")
   followUpDate     DateTime?           @db.Date
   supersedesId     String?             @unique
   createdById      String?
@@ -2497,6 +2523,8 @@ model WellnessProgram {
   updatedBy           User?                 @relation("WellnessProgramUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   enrollments         WellnessEnrollment[]
   milestones          WellnessMilestone[]
+  liveSessions        WellnessLiveSession[]
+  healthLogs          WellnessHealthLog[]
 
   @@index([status, displayOrder])
   @@index([coachUserId, status])
@@ -2523,6 +2551,38 @@ model WellnessMilestone {
   @@index([programId, isActive, displayOrder])
 }
 
+model WellnessLiveSession {
+  id              String                      @id @default(cuid())
+  programId       String
+  title           String
+  titleBn         String?
+  description     String?
+  hostUserId      String?
+  scheduledAt     DateTime
+  durationMinutes Int                         @default(60)
+  provider        WellnessLiveSessionProvider @default(BUILTIN_GROUP)
+  roomCode        String                      @unique
+  meetingUrl      String?
+  recordingUrl    String?
+  status          WellnessLiveSessionStatus   @default(SCHEDULED)
+  maxParticipants Int                         @default(50)
+  isFreePreview   Boolean                     @default(false)
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdById     String?
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @updatedAt
+
+  program         WellnessProgram             @relation(fields: [programId], references: [id], onDelete: Cascade)
+  host            User?                       @relation("WellnessLiveSessionHost", fields: [hostUserId], references: [id], onDelete: SetNull)
+  createdBy       User?                       @relation("WellnessLiveSessionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  healthLogs      WellnessHealthLog[]
+
+  @@index([programId, status, scheduledAt])
+  @@index([status, scheduledAt])
+  @@index([hostUserId, status])
+}
+
 model WellnessEnrollment {
   id                 String                   @id @default(cuid())
   programId          String
@@ -2547,6 +2607,7 @@ model WellnessEnrollment {
   currentMilestone   WellnessMilestone?        @relation("WellnessEnrollmentCurrentMilestone", fields: [currentMilestoneId], references: [id], onDelete: SetNull)
   assignedBy         User?                    @relation("WellnessEnrollmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
   checkIns           WellnessCheckIn[]
+  healthLogs         WellnessHealthLog[]
   transformationImages WellnessTransformationImage[]
 
   @@unique([programId, userId])
@@ -2593,6 +2654,48 @@ model WellnessTransformationImage {
   @@unique([enrollmentId, kind])
   @@index([enrollmentId, updatedAt])
   @@index([uploadedById, updatedAt])
+}
+
+model WellnessHealthLog {
+  id               String                  @id @default(cuid())
+  programId        String
+  enrollmentId     String
+  userId           String
+  liveSessionId    String?
+  recordedById     String?
+  source           PatientVitalSource      @default(MEMBER_SELF)
+  recordedAt       DateTime                @default(now())
+  heightCm         Decimal?                @db.Decimal(6, 2)
+  weightKg         Decimal?                @db.Decimal(6, 2)
+  bmi              Decimal?                @db.Decimal(6, 2)
+  waistCm          Decimal?                @db.Decimal(6, 2)
+  hipCm            Decimal?                @db.Decimal(6, 2)
+  whRatio          Decimal?                @db.Decimal(5, 3)
+  bodyFatPercent   Decimal?                @db.Decimal(5, 2)
+  systolicMmHg     Int?
+  diastolicMmHg    Int?
+  pulseBpm         Int?
+  oxygenSaturation Int?
+  bloodGlucoseMgDl Decimal?                @db.Decimal(8, 2)
+  glucoseContext   WellnessGlucoseContext?
+  hba1cPercent     Decimal?                @db.Decimal(4, 2)
+  sleepHours       Decimal?                @db.Decimal(4, 2)
+  waterLiters      Decimal?                @db.Decimal(4, 2)
+  patientNote      String?
+  doctorNote       String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  program          WellnessProgram         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  enrollment       WellnessEnrollment      @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  user             User                    @relation("WellnessHealthLogUser", fields: [userId], references: [id], onDelete: Cascade)
+  liveSession      WellnessLiveSession?    @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  recordedBy       User?                   @relation("WellnessHealthLogRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([programId, recordedAt])
+  @@index([enrollmentId, recordedAt])
+  @@index([userId, recordedAt])
+  @@index([liveSessionId, recordedAt])
 }
 
 model SupportTicket {

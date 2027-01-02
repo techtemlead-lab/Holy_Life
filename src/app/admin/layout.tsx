@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import "./doctor-workspace.css";
+import { redirect } from "next/navigation";
 import { PanelShell } from "@/components/layout/panel-shell";
+import { isAllowedSuperAdminPath } from "@/lib/super-admin/route-policy";
 import { adminNavigation, type NavigationItem } from "@/config/navigation";
 import { requireAdminSession } from "@/lib/auth/authorization";
 import { appOrigin } from "@/lib/auth/config";
-import { ADMIN_SURFACE_HEADER, isAdminSubdomainHost } from "@/lib/auth/hosts";
+import {
+  isAdminSubdomainHeaders,
+  isDoctorSubdomainHeaders,
+} from "@/lib/auth/hosts";
 import { hasPermission, hidesMemberWorkspace, isDoctorUser } from "@/lib/auth/session";
 import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
 import { getWebsiteBranding } from "@/lib/cms/queries";
@@ -57,12 +62,24 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     getWebsiteBranding().catch(() => DEFAULT_WEBSITE_BRANDING),
     headers(),
   ]);
-  const isAdminHost =
-    headerStore.get(ADMIN_SURFACE_HEADER) === "admin" ||
-    isAdminSubdomainHost(headerStore.get("x-forwarded-host") || headerStore.get("host"));
-  const publicSiteHref = isAdminHost ? appOrigin() : "/";
+  const isDedicatedHost =
+    isAdminSubdomainHeaders(headerStore) || isDoctorSubdomainHeaders(headerStore);
+  const publicSiteHref = isDedicatedHost ? appOrigin() : "/";
   const unread = await dashboardUnreadCount(session.user.id);
   const isOwner = session.user.isSuperAdmin;
+  if (isOwner) {
+    const pathname = headerStore.get("x-pathname") ?? "";
+    const normalizedPath = pathname.split("?")[0]?.replace(/\/+$/, "") || "";
+    if (normalizedPath === "/admin") {
+      redirect("/super-admin");
+    }
+    if (normalizedPath === "/admin/learning") {
+      redirect("/admin/learning/courses");
+    }
+    if (normalizedPath && !isAllowedSuperAdminPath(normalizedPath)) {
+      redirect("/super-admin");
+    }
+  }
   const isDoctor = isDoctorUser(session.user);
   const hideMember = hidesMemberWorkspace(session.user);
   const roleName = isOwner

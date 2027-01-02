@@ -1344,6 +1344,40 @@ export type EnumWellnessProgramStatusWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumWellnessProgramStatusFilter<$PrismaModel>
 }
 
+export type EnumWellnessLiveSessionProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionProvider | Prisma.EnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel> | $Enums.WellnessLiveSessionProvider
+}
+
+export type EnumWellnessLiveSessionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionStatus | Prisma.EnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel> | $Enums.WellnessLiveSessionStatus
+}
+
+export type EnumWellnessLiveSessionProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionProvider | Prisma.EnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionProviderWithAggregatesFilter<$PrismaModel> | $Enums.WellnessLiveSessionProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel>
+}
+
+export type EnumWellnessLiveSessionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionStatus | Prisma.EnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionStatusWithAggregatesFilter<$PrismaModel> | $Enums.WellnessLiveSessionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel>
+}
+
 export type EnumWellnessEnrollmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.WellnessEnrollmentStatus | Prisma.EnumWellnessEnrollmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.WellnessEnrollmentStatus[] | Prisma.ListEnumWellnessEnrollmentStatusFieldRefInput<$PrismaModel>
@@ -1376,6 +1410,23 @@ export type EnumWellnessTransformationImageKindWithAggregatesFilter<$PrismaModel
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWellnessTransformationImageKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWellnessTransformationImageKindFilter<$PrismaModel>
+}
+
+export type EnumWellnessGlucoseContextNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessGlucoseContext | Prisma.EnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel> | $Enums.WellnessGlucoseContext | null
+}
+
+export type EnumWellnessGlucoseContextNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessGlucoseContext | Prisma.EnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWellnessGlucoseContextNullableWithAggregatesFilter<$PrismaModel> | $Enums.WellnessGlucoseContext | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel>
 }
 
 export type EnumSupportTicketPriorityFilter<$PrismaModel = never> = {
@@ -3041,6 +3092,40 @@ export type NestedEnumWellnessProgramStatusWithAggregatesFilter<$PrismaModel = n
   _max?: Prisma.NestedEnumWellnessProgramStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionProvider | Prisma.EnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel> | $Enums.WellnessLiveSessionProvider
+}
+
+export type NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionStatus | Prisma.EnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel> | $Enums.WellnessLiveSessionStatus
+}
+
+export type NestedEnumWellnessLiveSessionProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionProvider | Prisma.EnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionProvider[] | Prisma.ListEnumWellnessLiveSessionProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionProviderWithAggregatesFilter<$PrismaModel> | $Enums.WellnessLiveSessionProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessLiveSessionProviderFilter<$PrismaModel>
+}
+
+export type NestedEnumWellnessLiveSessionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessLiveSessionStatus | Prisma.EnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WellnessLiveSessionStatus[] | Prisma.ListEnumWellnessLiveSessionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWellnessLiveSessionStatusWithAggregatesFilter<$PrismaModel> | $Enums.WellnessLiveSessionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessLiveSessionStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumWellnessEnrollmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.WellnessEnrollmentStatus | Prisma.EnumWellnessEnrollmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.WellnessEnrollmentStatus[] | Prisma.ListEnumWellnessEnrollmentStatusFieldRefInput<$PrismaModel>
@@ -3073,6 +3158,23 @@ export type NestedEnumWellnessTransformationImageKindWithAggregatesFilter<$Prism
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWellnessTransformationImageKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWellnessTransformationImageKindFilter<$PrismaModel>
+}
+
+export type NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessGlucoseContext | Prisma.EnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel> | $Enums.WellnessGlucoseContext | null
+}
+
+export type NestedEnumWellnessGlucoseContextNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WellnessGlucoseContext | Prisma.EnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  in?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.WellnessGlucoseContext[] | Prisma.ListEnumWellnessGlucoseContextFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumWellnessGlucoseContextNullableWithAggregatesFilter<$PrismaModel> | $Enums.WellnessGlucoseContext | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWellnessGlucoseContextNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumSupportTicketPriorityFilter<$PrismaModel = never> = {

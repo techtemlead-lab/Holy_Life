@@ -5,6 +5,7 @@ import { DoctorForm } from "@/components/appointments/doctor-form";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { requirePermission } from "@/lib/auth/authorization";
 import { doctorAccessWhere } from "@/lib/appointments/access";
+import { getDoctorProfileMeta } from "@/lib/appointments/doctor-profile-meta";
 import { formatDisplayDate } from "@/lib/appointments/time";
 import { isDoctorRecordingAllowed } from "@/lib/consultation/recordings-service";
 import { db } from "@/lib/db";
@@ -20,7 +21,7 @@ export default async function DoctorDetailPage({
 }) {
   const session = await requirePermission("healthcare.doctors.doctor.view", "/admin/healthcare/doctors");
   const [{ doctorId }, query] = await Promise.all([params, searchParams]);
-  const [doctor, departments, linkableUsers] = await Promise.all([
+  const [doctor, departments, linkableUsers, profileMeta] = await Promise.all([
     db.doctorProfile.findFirst({
       where: { AND: [{ id: doctorId }, doctorAccessWhere(session.user)] },
       include: {
@@ -48,6 +49,7 @@ export default async function DoctorDetailPage({
       take: 200,
       select: { id: true, name: true, email: true, status: true },
     }),
+    getDoctorProfileMeta(doctorId),
   ]);
 
   if (!doctor) notFound();
@@ -57,7 +59,7 @@ export default async function DoctorDetailPage({
     : false;
 
   return (
-    <div className="doctor-profile-detail-page doctor-profile-editor-page">
+    <div className="doctor-profile-detail-page doctor-profile-editor-page space-y-5 pb-10">
       <PageHeader
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
@@ -92,6 +94,7 @@ export default async function DoctorDetailPage({
               <span>{doctor.department.name}</span>
               <span>{doctor.experienceYears} years experience</span>
               <span>{doctor.isFeatured ? "Featured profile" : "Standard profile"}</span>
+              <span>Index #{doctor.displayOrder}</span>
             </div>
           </div>
         </div>
@@ -127,6 +130,7 @@ export default async function DoctorDetailPage({
               doctor={doctor}
               linkableUsers={doctor.userId ? [] : linkableUsers}
               linkedUser={doctor.user}
+              profileMeta={profileMeta}
               submitLabel="Save doctor profile"
             />
           </SectionCard>
@@ -135,7 +139,8 @@ export default async function DoctorDetailPage({
         <aside className="content-stack doctor-profile-side-stack">
           <SectionCard description="Quick operational context without repeating the full editor." title="Profile status">
             <div className="doctor-profile-facts">
-              <div><span>Doctor code</span><strong>{doctor.code}</strong></div>
+              <div><span>Doctor code</span><strong className="font-mono">{doctor.code}</strong></div>
+              <div><span>Display index</span><strong className="font-mono">#{doctor.displayOrder}</strong></div>
               <div><span>Department</span><strong>{doctor.department.name}</strong></div>
               <div><span>Visibility</span><strong>{doctor.status === "ACTIVE" ? "Public" : "Not public"}</strong></div>
               <div><span>Featured</span><strong>{doctor.isFeatured ? "Yes" : "No"}</strong></div>
@@ -183,7 +188,7 @@ export default async function DoctorDetailPage({
               title="Video call recording access"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 text-[13.5px]">
                   <span className="text-muted-foreground">Permission status</span>
                   <StatusBadge tone={recordingEnabled ? "success" : "neutral"}>
                     {recordingEnabled ? "ENABLED" : "DISABLED"}

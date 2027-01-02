@@ -12,7 +12,7 @@ test("V11.34.4 removes redundant dashboard intro strips while preserving live mo
   assert.doesNotMatch(owner, /dashboard-summary-intro/);
 
   assert.match(admin, /dashboard-summary-grid/);
-  assert.match(owner, /owner-system-summary-grid/);
+  assert.match(owner, /title="Super Admin Dashboard"/);
   assert.match(admin, /db\.commerceOrder\.count/);
   assert.match(owner, /db\.user\.count/);
 });
@@ -23,8 +23,8 @@ test("V11.34.4 presents direct module actions as compact buttons", () => {
 
   assert.match(admin, /href=\{healthcareHref\} variant="secondary"/);
   assert.match(admin, /href="\/admin\/website" variant="secondary"/);
-  assert.match(owner, /href="\/super-admin\/departments\/healthcare" variant="secondary"/);
-  assert.match(owner, /href="\/admin\/website" variant="secondary"/);
+  assert.match(owner, /href="\/admin\/healthcare\/doctors" variant="secondary"/);
+  assert.match(owner, /href="\/admin\/website\/customize" variant="secondary"/);
 });
 
 test("V11.34.4 removes duplicate recent-admin detail from owner dashboard", () => {
@@ -32,9 +32,7 @@ test("V11.34.4 removes duplicate recent-admin detail from owner dashboard", () =
 
   assert.doesNotMatch(owner, /title="Recent admin accounts"/);
   assert.doesNotMatch(owner, /recentAdmins/);
-  assert.match(owner, /title="Recent audit activity"/);
-  assert.match(owner, /dashboard-activity-list dashboard-activity-grid/);
-  assert.match(owner, /take: 6/);
+  assert.doesNotMatch(owner, /title="Recent audit activity"/);
 });
 
 test("V11.34.4 compacts Admin recent activity into a responsive two-column grid", () => {

@@ -17,8 +17,11 @@ test("schedule doctor selection auto-opens without redundant submit button", () 
 });
 
 test("doctor form fields do not stretch to the photo row height", () => {
-  const doctorForm = readFileSync("src/components/appointments/doctor-form.tsx", "utf8");
-  assert.match(doctorForm, /doctor-image-field/);
+  const doctorForm =
+    readFileSync("src/components/appointments/doctor-form.tsx", "utf8") +
+    "\n" +
+    readFileSync("src/components/appointments/doctor-biography-media-section.tsx", "utf8");
+  assert.match(doctorForm, /DoctorImageField/);
   assert.match(doctorForm, /doctor-profile-photo-row/);
 });
 

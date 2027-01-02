@@ -86,6 +86,7 @@ export function safeMemberReturnTo(value: FormDataEntryValue | string | null, fa
   const blockedRoots = [
     "/api",
     "/admin",
+    "/doctor-login",
     "/admin-login",
     "/admin-forgot-password",
     "/admin-reset-password",

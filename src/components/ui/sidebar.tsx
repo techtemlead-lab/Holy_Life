@@ -24,9 +24,9 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-[272px] shrink-0 flex-col border-r border-zinc-800/80 bg-zinc-950 text-zinc-100 transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-50 flex w-[276px] shrink-0 flex-col border-r border-zinc-800/80 bg-[#0c1117] text-zinc-100 transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
         mobileOpen ? "translate-x-0" : "-translate-x-full",
-        compact ? "lg:w-[76px]" : "lg:w-[272px]",
+        compact ? "lg:w-[76px]" : "lg:w-[276px]",
         className,
       )}
       data-compact={compact ? "true" : undefined}
@@ -53,7 +53,7 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        "flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 px-4",
+        "flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 px-4",
         className,
       )}
       data-slot="sidebar-header"
@@ -107,7 +107,7 @@ export function SidebarGroupLabel({
   return (
     <div
       className={cn(
-        "px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 select-none",
+        "px-2.5 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-zinc-400 select-none",
         className,
       )}
       data-slot="sidebar-group-label"
@@ -168,7 +168,7 @@ export function SidebarSurfaceBadge({
   className?: string;
 }) {
   return (
-    <small className={cn("inline-flex items-center gap-1.5 text-[11px] text-zinc-400", className)}>
+    <small className={cn("inline-flex items-center gap-1.5 text-[12px] text-zinc-400", className)}>
       <span
         aria-hidden="true"
         className={cn("inline-block size-1.5 rounded-full shrink-0", SURFACE_DOT_CLASS[surface])}

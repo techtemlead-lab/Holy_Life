@@ -1,4 +1,4 @@
-export type DemoLoginSurface = "member" | "admin" | "super-admin";
+export type DemoLoginSurface = "member" | "doctor" | "admin" | "super-admin";
 
 export type DemoLoginAccount = {
   roleLabel: string;
@@ -41,6 +41,23 @@ export function getDemoLoginCredentials(
         password: credential,
         note: "Member dashboard, appointments, orders & courses",
         noteBn: "মেম্বার ড্যাশবোর্ড, অ্যাপয়েন্টমেন্ট, অর্ডার ও কোর্স",
+        inputName: "identifier",
+      });
+    }
+    return accounts;
+  }
+
+  if (surface === "doctor") {
+    const doctorId = env.INITIAL_DOCTOR_EMAIL?.trim();
+    const doctorCredential = env.INITIAL_DOCTOR_PASSWORD?.trim();
+    if (doctorId && doctorCredential) {
+      accounts.push({
+        roleLabel: "Doctor",
+        roleLabelBn: "ডাক্তার (Doctor)",
+        identifier: doctorId,
+        password: doctorCredential,
+        note: "Assigned patients, appointments & prescriptions",
+        noteBn: "নির্ধারিত রোগী, অ্যাপয়েন্টমেন্ট ও প্রেসক্রিপশন",
         inputName: "identifier",
       });
     }

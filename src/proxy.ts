@@ -3,7 +3,9 @@ import { authConfig } from "@/lib/auth/config";
 import {
   ADMIN_SURFACE_HEADER,
   adminAppOrigin,
-  isAdminSubdomainRequest,
+  doctorAppOrigin,
+  requestSubdomainSurface,
+  userAppOrigin,
 } from "@/lib/auth/hosts";
 
 function withSearch(pathname: string, request: NextRequest): URL {
@@ -12,53 +14,118 @@ function withSearch(pathname: string, request: NextRequest): URL {
   return url;
 }
 
-function redirectOnAdminOrigin(pathname: string, request: NextRequest): NextResponse {
+function redirectOnOrigin(pathname: string, origin: string, request: NextRequest): NextResponse {
   const search = request.nextUrl.search;
-  return NextResponse.redirect(new URL(`${pathname}${search}`, adminAppOrigin()));
+  return NextResponse.redirect(new URL(`${pathname}${search}`, origin));
 }
 
-export function proxy(request: NextRequest): NextResponse {
-  if (!isAdminSubdomainRequest(request)) {
-    return NextResponse.next();
-  }
+export const REQUEST_PATHNAME_HEADER = "x-pathname";
 
+export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(ADMIN_SURFACE_HEADER, "admin");
+  requestHeaders.set(REQUEST_PATHNAME_HEADER, pathname);
 
+  const surface = requestSubdomainSurface(request);
+  if (surface === "main") {
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
+  requestHeaders.set(ADMIN_SURFACE_HEADER, surface);
+
+  if (surface === "admin") {
+    const origin = adminAppOrigin();
+
+    if (pathname === "/") {
+      const hasSession = request.cookies.has(authConfig.cookieName);
+      return redirectOnOrigin(hasSession ? "/admin" : "/login", origin, request);
+    }
+
+    if (pathname === "/login") {
+      return NextResponse.rewrite(withSearch("/admin-login", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/forgot-password") {
+      return NextResponse.rewrite(withSearch("/admin-forgot-password", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/reset-password") {
+      return NextResponse.rewrite(withSearch("/admin-reset-password", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/admin-login") {
+      return redirectOnOrigin("/login", origin, request);
+    }
+
+    if (pathname === "/admin-forgot-password") {
+      return redirectOnOrigin("/forgot-password", origin, request);
+    }
+
+    if (pathname === "/admin-reset-password") {
+      return redirectOnOrigin("/reset-password", origin, request);
+    }
+
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
+  if (surface === "doctor") {
+    const origin = doctorAppOrigin();
+
+    if (pathname === "/") {
+      const hasSession = request.cookies.has(authConfig.cookieName);
+      return redirectOnOrigin(hasSession ? "/admin" : "/login", origin, request);
+    }
+
+    if (pathname === "/login") {
+      return NextResponse.rewrite(withSearch("/doctor-login", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/forgot-password") {
+      return NextResponse.rewrite(withSearch("/admin-forgot-password", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/reset-password") {
+      return NextResponse.rewrite(withSearch("/admin-reset-password", request), {
+        request: { headers: requestHeaders },
+      });
+    }
+
+    if (pathname === "/doctor-login" || pathname === "/admin-login") {
+      return redirectOnOrigin("/login", origin, request);
+    }
+
+    if (pathname === "/admin-forgot-password") {
+      return redirectOnOrigin("/forgot-password", origin, request);
+    }
+
+    if (pathname === "/admin-reset-password") {
+      return redirectOnOrigin("/reset-password", origin, request);
+    }
+
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
+  // surface === "user"
+  const origin = userAppOrigin();
   if (pathname === "/") {
     const hasSession = request.cookies.has(authConfig.cookieName);
-    return redirectOnAdminOrigin(hasSession ? "/admin" : "/login", request);
-  }
-
-  if (pathname === "/login") {
-    return NextResponse.rewrite(withSearch("/admin-login", request), {
-      request: { headers: requestHeaders },
-    });
-  }
-
-  if (pathname === "/forgot-password") {
-    return NextResponse.rewrite(withSearch("/admin-forgot-password", request), {
-      request: { headers: requestHeaders },
-    });
-  }
-
-  if (pathname === "/reset-password") {
-    return NextResponse.rewrite(withSearch("/admin-reset-password", request), {
-      request: { headers: requestHeaders },
-    });
-  }
-
-  if (pathname === "/admin-login") {
-    return redirectOnAdminOrigin("/login", request);
-  }
-
-  if (pathname === "/admin-forgot-password") {
-    return redirectOnAdminOrigin("/forgot-password", request);
-  }
-
-  if (pathname === "/admin-reset-password") {
-    return redirectOnAdminOrigin("/reset-password", request);
+    return redirectOnOrigin(hasSession ? "/dashboard" : "/login", origin, request);
   }
 
   return NextResponse.next({

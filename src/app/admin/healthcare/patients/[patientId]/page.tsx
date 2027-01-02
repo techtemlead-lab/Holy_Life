@@ -30,6 +30,7 @@ import {
 } from "@/lib/clinical/patient-tabs";
 import { loadPatientPhotoVersions, patientPhotoUrl } from "@/lib/clinical/patient-photo";
 import { loadPrescriptionFormLibrary } from "@/lib/clinical/prescription-library";
+import { getDoctorPrescriptionLogoUrl } from "@/lib/clinical/prescription-logo";
 import { getAdminPatientClinicalRecord } from "@/lib/clinical/queries";
 import { prescriptionStatusLabel, prescriptionStatusTone } from "@/lib/clinical/status";
 import { isClinicalVisitStatus } from "@/lib/clinical/visits";
@@ -107,6 +108,7 @@ export default async function PatientClinicalPage({
         location: true,
         locationBn: true,
         phone: true,
+        prescriptionTemplate: true,
         schedules: {
           where: { isActive: true },
           select: { startTime: true, endTime: true },
@@ -205,7 +207,9 @@ export default async function PatientClinicalPage({
         : null,
     }));
 
+  const customLogoUrl = await getDoctorPrescriptionLogoUrl(doctorProfile?.id);
   const defaultDoctor: PadDoctorInfo = {
+    doctorId: doctorProfile?.id ?? null,
     code: doctorProfile?.code ?? null,
     name: doctorProfile?.name ?? session.user.name,
     nameBn: doctorProfile?.nameBn ?? null,
@@ -221,6 +225,8 @@ export default async function PatientClinicalPage({
     locationBn: doctorProfile?.locationBn ?? null,
     phone: doctorProfile?.phone ?? null,
     visitingHours: formatDoctorVisitingHours(doctorProfile?.schedules),
+    prescriptionTemplate: doctorProfile?.prescriptionTemplate ?? null,
+    logoUrl: customLogoUrl,
   };
 
   const defaultPatient: PadPatientInfo = {

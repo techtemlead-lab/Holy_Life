@@ -4,11 +4,12 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("Super Admin navigation includes user control and every unique admin operation at top level", () => {
+test("Super Admin navigation replaces Staff management with RBAC Roles & permissions", () => {
   const navigation = read("src/config/navigation.ts");
-  assert.match(navigation, /label: "Users & access"/);
-  assert.match(navigation, /href: "\/super-admin\/administration\/users"/);
-  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminOperationalNavigation\(adminNavigation\),\s*\.\.\.superAdminOwnerBottomNavigation,/);
+  assert.match(navigation, /label: "Roles & permissions"/);
+  assert.match(navigation, /href: "\/super-admin\/administration\/roles"/);
+  assert.doesNotMatch(navigation, /label: "Staff management"/);
+  assert.match(navigation, /export const superAdminNavigation: NavigationItem\[\] = \[\s*\.\.\.superAdminOwnerTopNavigation,\s*\.\.\.superAdminCoreModulesNavigation,\s*\.\.\.superAdminOwnerBottomNavigation,/);
   assert.doesNotMatch(navigation, /label: "Master Admin operations"/);
 });
 

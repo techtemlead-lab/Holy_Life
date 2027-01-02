@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Icon } from "@/components/ui/icon";
+import { parseProgramDescription } from "@/lib/programs/program-content";
 import { getCurrentSession } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/commerce/money";
 import { db } from "@/lib/db";
@@ -65,6 +66,12 @@ export default async function PublicProgramDetailPage({
       include: {
         coach: { select: { name: true } },
         milestones: { where: { isActive: true }, orderBy: { displayOrder: "asc" } },
+        liveSessions: {
+          where: { status: { not: "CANCELLED" } },
+          include: { host: { select: { name: true } } },
+          orderBy: [{ status: "asc" }, { scheduledAt: "asc" }],
+          take: 25,
+        },
         _count: { select: { enrollments: true } },
       },
     })
@@ -84,7 +91,9 @@ export default async function PublicProgramDetailPage({
   const isBn = locale === "bn";
   const name = isBn ? program.nameBn || program.name : program.name;
   const summary = isBn ? program.summaryBn || program.summary : program.summary;
-  const description = isBn ? program.descriptionBn || program.description : program.description;
+  const parsedDesc = parseProgramDescription(program.description);
+  const description = isBn ? program.descriptionBn || parsedDesc.body : parsedDesc.body;
+  const programMeta = parsedDesc.meta;
   const priceNum = Number(program.price);
   const returnPath = `/programs/${program.slug}`;
 
@@ -136,6 +145,18 @@ export default async function PublicProgramDetailPage({
                   {program.coach?.name ?? (isBn ? "Holy Life টিম" : "Holy Life Team")}
                 </span>
               </div>
+
+              {/* Cover Image Banner */}
+              {programMeta.coverImageUrl ? (
+                <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    alt={name}
+                    className="aspect-[16/8] w-full object-cover"
+                    src={programMeta.coverImageUrl}
+                  />
+                </div>
+              ) : null}
 
               {/* Description Card */}
               {description ? (
@@ -204,6 +225,119 @@ export default async function PublicProgramDetailPage({
                       </li>
                     ))}
                   </ol>
+                </div>
+              ) : null}
+
+              {programMeta.whyJoin ? (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-200">
+                    {isBn ? "কেন এই প্রোগ্রামটি করবেন?" : "Why Join This Program?"}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-foreground">
+                    {programMeta.whyJoin}
+                  </p>
+                </div>
+              ) : null}
+
+              {programMeta.whoBenefits.length > 0 ? (
+                <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+                  <h2 className="text-base font-bold text-foreground">
+                    {isBn ? "কারা সবচেয়ে বেশি উপকৃত হবেন?" : "Who Will Benefit Most?"}
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {programMeta.whoBenefits.map((tag) => (
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
+                        key={tag}
+                      >
+                        <Icon name="check" size={13} />
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {programMeta.outcomes.length > 0 ? (
+                <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+                  <h2 className="text-base font-bold text-foreground">
+                    {isBn ? "লাইভ কলে ডাক্তারের কাছ থেকে যা পাবেন" : "What You Will Get in Live Sessions"}
+                  </h2>
+                  <ul className="grid gap-2.5 sm:grid-cols-2">
+                    {programMeta.outcomes.map((item) => (
+                      <li className="flex items-start gap-2.5 text-sm text-foreground" key={item}>
+                        <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                          <Icon name="check" size={12} />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {program.liveSessions.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">
+                      {isBn ? "লাইভ ক্লাস ও গ্রুপ সেশন" : "Live Classes & Group Sessions"}
+                    </h2>
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                      {program.liveSessions.length} {isBn ? "সেশন" : "sessions"}
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {program.liveSessions.map((live) => {
+                      const isLive = live.status === "LIVE";
+                      const canJoin = Boolean(existingEnrollment) && live.status !== "ENDED";
+                      return (
+                        <div
+                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background p-4"
+                          key={live.id}
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <strong className="text-sm font-bold text-foreground">
+                                {isBn ? live.titleBn || live.title : live.title}
+                              </strong>
+                              {isLive ? (
+                                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                                  LIVE
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase text-foreground">
+                                  {live.status}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(live.scheduledAt).toLocaleString()} · {live.durationMinutes} min ·{" "}
+                              {live.host?.name ?? program.coach?.name ?? "Holy Life Host"}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {canJoin ? (
+                              <Link
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold !text-white transition hover:bg-emerald-800"
+                                href={`/programs/live/${live.roomCode}`}
+                              >
+                                {isLive ? (isBn ? "লাইভে জয়েন করুন" : "Join Live Now") : isBn ? "ক্লাস রুম" : "Open Class Room"}
+                              </Link>
+                            ) : live.recordingUrl && existingEnrollment ? (
+                              <a
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-secondary"
+                                href={live.recordingUrl}
+                                rel="noopener noreferrer"
+                                target="_blank"
+                              >
+                                {isBn ? "রেকর্ডিং দেখুন" : "Watch Replay"}
+                              </a>
+                            ) : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
             </div>

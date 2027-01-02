@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
+import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { db } from "@/lib/db";
 import { appRedirectWithMessage } from "@/lib/http/redirect";
 import {
@@ -76,19 +77,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         },
       });
 
-      await tx.dashboardNotification.create({
-        data: {
-          userId: member.id,
-          kind: "ACTION",
-          department: "SYSTEM",
-          dedupeKey: `support-staff-open:${created.id}`,
-          title: `Support ticket opened · ${created.code}`,
-          message: `Our team opened a support ticket for you: ${subject}`,
-          href: `/dashboard/support/${created.id}`,
-        },
-      });
-
       return created;
+    });
+
+    await createDashboardNotification({
+      userId: member.id,
+      kind: "ACTION",
+      department: "SYSTEM",
+      dedupeKey: `support-staff-open:${ticket.id}`,
+      title: `Support ticket opened · ${ticket.code}`,
+      message: `Our team opened a support ticket for you: ${subject}`,
+      href: `/dashboard/support/${ticket.id}`,
     });
 
     await writeAuditLog({

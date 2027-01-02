@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { ButtonLink, PageHeader, SectionCard, StatusBadge } from "@/components/ui/panel-ui";
 import { WhatsAppQuickButton } from "@/components/messaging/whatsapp-quick-button";
+import { PatientHealthTracker } from "@/components/programs/patient-health-tracker";
 import { WellnessProgressCharts } from "@/components/wellness/progress-charts";
 import { requirePermission } from "@/lib/auth/authorization";
 import { hasPermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { loadEnrollmentHealthLogs } from "@/lib/programs/health-logs-server";
 import { loadWellnessTrackingSeries } from "@/lib/wellness/tracking";
 import { wellnessDateInput, wellnessProgramAccessWhere } from "@/lib/wellness/operations";
 
@@ -60,6 +62,12 @@ export default async function WellnessParticipantPage({
         select: { id: true, title: true, titleBn: true, targetDay: true },
         take: 100,
       },
+      liveSessions: {
+        where: { status: { not: "CANCELLED" } },
+        orderBy: [{ scheduledAt: "desc" }],
+        select: { id: true, title: true, scheduledAt: true },
+        take: 50,
+      },
     },
   });
   if (!program) notFound();
@@ -80,7 +88,10 @@ export default async function WellnessParticipantPage({
   });
   if (!enrollment) notFound();
 
-  const trackingSeries = await loadWellnessTrackingSeries(enrollment.userId, { from: enrollment.enrolledAt, to: enrollment.completedAt });
+  const [trackingSeries, enrollmentHealthLogs] = await Promise.all([
+    loadWellnessTrackingSeries(enrollment.userId, { from: enrollment.enrolledAt, to: enrollment.completedAt }),
+    loadEnrollmentHealthLogs(enrollment.id),
+  ]);
   const latestCheckIn = enrollment.checkIns[0] ?? null;
   const lifecycleState = participantState(enrollment.status, enrollment.pausedAt);
   const participantContact = enrollment.user.email ?? enrollment.user.phone ?? "—";
@@ -146,6 +157,21 @@ export default async function WellnessParticipantPage({
           </div>
         </SectionCard>
       </div>
+
+      <PatientHealthTracker
+        canEdit={canManage}
+        enrollmentId={enrollment.id}
+        initialLogs={enrollmentHealthLogs}
+        isBn={locale === "bn"}
+        liveSessions={program.liveSessions.map((s) => ({
+          id: s.id,
+          title: s.title,
+          scheduledAt: s.scheduledAt.toISOString(),
+        }))}
+        mode="doctor"
+        patientName={enrollment.user.name}
+        programId={program.id}
+      />
 
       <SectionCard
         title={locale === "bn" ? "স্বাস্থ্য অগ্রগতি" : "Health progress"}

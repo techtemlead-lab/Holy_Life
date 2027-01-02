@@ -62,7 +62,7 @@ test("Tailwind CSS v4 entry and Neutral Slate/Zinc shadcn theme layer are wired 
   assert.match(tailwindCss, /html\[data-theme="dark"\]/);
 
   const themeCss = read("src/app/shadcn-theme.css");
-  assert.match(themeCss, /--background:\s*#fafafa;/);
+  assert.match(themeCss, /--background:\s*#f6f8fa;/);
   assert.match(themeCss, /--sidebar:\s*#09090b;/);
   assert.match(themeCss, /@layer legacy \{/);
 
@@ -179,7 +179,6 @@ test("Tailwind v4 @layer components modernizes shared legacy primitives and core
     "src/app/admin/audit/page.tsx",
     "src/app/admin/operations/backups/page.tsx",
     "src/components/navigation/navigation-visibility-table.tsx",
-    "src/app/super-admin/page.tsx",
     "src/app/super-admin/audit/page.tsx",
     "src/app/super-admin/backup/page.tsx",
     "src/app/super-admin/security/page.tsx",
@@ -244,12 +243,12 @@ test("Phase 1 migrated Shared Core UI classes are removed from non-print globals
   }
 
   const panelShell = read("src/components/layout/panel-shell.tsx");
-  assert.match(panelShell, /bg-card\/95/);
+  assert.match(panelShell, /bg-card\/90/);
   assert.doesNotMatch(panelShell, /className="panel-topbar"/);
   assert.doesNotMatch(panelShell, /className="panel-app/);
 
   const sidebar = read("src/components/ui/sidebar.tsx");
-  assert.match(sidebar, /bg-zinc-950/);
+  assert.match(sidebar, /bg-\[#0c1117\]/);
   assert.doesNotMatch(sidebar, /panel-sidebar/);
 });
 

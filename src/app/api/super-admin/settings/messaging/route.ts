@@ -18,10 +18,12 @@ import {
   clearEmailProviderSettings,
   clearSmsProviderSettings,
   getPublicMessagingProviderSettings,
+  resolveEmailDraftForVerification,
   saveEmailProviderSettings,
   saveSmsProviderSettings,
   testEmailProviderConnection,
   testSmsProviderConfiguration,
+  verifySmtpCredentials,
 } from "@/lib/messaging/provider-vault";
 import {
   resetSuperAdminSmsTemplate,
@@ -48,17 +50,70 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     };
 
     if (action === "save_email") {
-      const settings = await saveEmailProviderSettings({
-        enabled: body.enabled === true,
-        autoEmailNotifications: body.autoEmailNotifications !== false,
-        host: String(body.host ?? ""),
-        port: Number.parseInt(String(body.port ?? "587"), 10),
-        secure: body.secure === true,
-        user: String(body.user ?? ""),
+      const enabled = body.enabled !== false;
+      const autoEmailNotifications = body.autoEmailNotifications !== false;
+      const testRecipient =
+        typeof body.testEmail === "string" ? body.testEmail.trim() : undefined;
+      const draft = {
+        host: typeof body.host === "string" ? body.host : undefined,
+        port:
+          body.port !== undefined && Number.isFinite(Number(body.port))
+            ? Number.parseInt(String(body.port), 10)
+            : undefined,
+        secure: typeof body.secure === "boolean" ? body.secure : undefined,
+        user: typeof body.user === "string" ? body.user : undefined,
         password: typeof body.password === "string" ? body.password : undefined,
-        fromName: String(body.fromName ?? "Holy Life"),
-        fromEmail: String(body.fromEmail ?? ""),
+        fromName: typeof body.fromName === "string" ? body.fromName : "Holy Life",
+        fromEmail: typeof body.fromEmail === "string" ? body.fromEmail : undefined,
         replyTo: typeof body.replyTo === "string" ? body.replyTo : undefined,
+      };
+
+      let lastTestStatus: "passed" | "failed" | undefined;
+      let lastTestMessage: string | undefined;
+
+      if (enabled && body.verify !== false) {
+        const resolved = await resolveEmailDraftForVerification(draft);
+        const check = await verifySmtpCredentials({
+          ...resolved,
+          testRecipientEmail: testRecipient || undefined,
+        });
+        if (!check.ok) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: check.message,
+              settings: await getPublicMessagingProviderSettings(),
+            },
+            { status: 400 },
+          );
+        }
+        lastTestStatus = "passed";
+        lastTestMessage = check.message;
+        draft.host = check.host;
+        draft.port = check.port;
+        draft.secure = check.secure;
+        draft.user = resolved.user;
+        draft.fromName = resolved.fromName;
+        draft.fromEmail = resolved.fromEmail;
+        draft.replyTo = resolved.replyTo;
+        if (!draft.password?.trim() && resolved.password) {
+          draft.password = resolved.password;
+        }
+      }
+
+      const settings = await saveEmailProviderSettings({
+        enabled,
+        autoEmailNotifications,
+        host: draft.host,
+        port: draft.port,
+        secure: draft.secure,
+        user: draft.user,
+        password: draft.password,
+        fromName: draft.fromName,
+        fromEmail: draft.fromEmail,
+        replyTo: draft.replyTo,
+        lastTestStatus,
+        lastTestMessage,
       });
       await writeAuditLog({
         ...auditBase,
@@ -72,12 +127,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           port: settings.email.port,
           secure: settings.email.secure,
           fromEmail: settings.email.fromEmail,
+          verified: Boolean(lastTestStatus === "passed"),
         },
       });
       return NextResponse.json({
         ok: true,
         message: settings.email.enabled
-          ? "SMTP email provider saved and enabled. OTP verification and email notifications are live."
+          ? lastTestMessage
+            ? `Saved & enabled! ${lastTestMessage} OTP verification and automatic update emails are live.`
+            : "SMTP email provider saved and enabled. OTP verification and email notifications are live."
           : "Email provider settings saved (currently disabled).",
         settings,
       });
@@ -85,7 +143,24 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (action === "test_email") {
       const recipient = typeof body.testEmail === "string" ? body.testEmail.trim() : undefined;
-      const result = await testEmailProviderConnection(recipient || undefined);
+      const draft = {
+        host: typeof body.host === "string" ? body.host : undefined,
+        port:
+          body.port !== undefined && Number.isFinite(Number(body.port))
+            ? Number.parseInt(String(body.port), 10)
+            : undefined,
+        secure: typeof body.secure === "boolean" ? body.secure : undefined,
+        user: typeof body.user === "string" ? body.user : undefined,
+        password: typeof body.password === "string" ? body.password : undefined,
+        fromName: typeof body.fromName === "string" ? body.fromName : undefined,
+        fromEmail: typeof body.fromEmail === "string" ? body.fromEmail : undefined,
+        replyTo: typeof body.replyTo === "string" ? body.replyTo : undefined,
+      };
+      const hasDraft = Object.values(draft).some((v) => v !== undefined);
+      const result = await testEmailProviderConnection(
+        recipient || undefined,
+        hasDraft ? draft : undefined,
+      );
       await writeAuditLog({
         ...auditBase,
         action: "VERIFY",

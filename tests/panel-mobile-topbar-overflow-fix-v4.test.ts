@@ -7,11 +7,11 @@ const preferences = readFileSync("src/components/ui/preferences-menu.tsx", "utf8
 
 test("phone panel main is bounded to the viewport instead of widening with topbar controls", () => {
   assert.match(panelShell, /<div className="flex min-w-0 flex-1 flex-col">/);
-  assert.match(panelShell, /<main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">/);
+  assert.match(panelShell, /<main className="min-w-0 flex-1 p-5 sm:p-6 lg:p-8">/);
 });
 
 test("phone admin topbar uses compact sticky Tailwind controls that fit small viewports", () => {
-  assert.match(panelShell, /<header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card\/95 px-4/);
+  assert.match(panelShell, /<header className="sticky top-0 z-30 flex h-\[68px\] shrink-0 items-center justify-between gap-3 border-b border-border\/80 bg-card\/90 px-5/);
   assert.match(panelShell, /<div className="flex shrink-0 items-center gap-2">/);
   assert.match(panelShell, /hidden h-9 items-center gap-1\.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary md:inline-flex/);
 });

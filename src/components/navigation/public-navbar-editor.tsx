@@ -21,6 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { HolyLifeMark } from "@/components/brand/holy-life-brand";
+import { toast } from "@/lib/ui/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,7 +101,11 @@ export function PublicNavbarEditor({
 
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [banner, setBanner] = useState<BannerState>(null);
+  const setBanner = (value: BannerState) => {
+    if (!value) return;
+    if (value.tone === "success") toast.success(value.text);
+    else toast.error(value.text);
+  };
 
   const isDirty = useMemo(
     () => normalizeSnapshot(items) !== normalizeSnapshot(savedItems),
@@ -354,25 +359,6 @@ export function PublicNavbarEditor({
 
   return (
     <div className="space-y-6">
-      {/* Feedback banner */}
-      {banner ? (
-        <div
-          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
-            banner.tone === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-              : "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-          }`}
-          role="status"
-        >
-          {banner.tone === "success" ? (
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-rose-600 dark:text-rose-400" />
-          )}
-          <span className="font-medium">{banner.text}</span>
-        </div>
-      ) : null}
-
       {/* Live Preview Card */}
       <div className="overflow-hidden rounded-2xl border border-border bg-muted/30">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-card px-4 py-3">

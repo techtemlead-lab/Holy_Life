@@ -486,7 +486,29 @@ export default async function AppointmentDetailPage({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {!finalStatus && appointment.status !== "PENDING" ? (
+                    {appointment.meetingUrl ? (
+                      <>
+                        <a
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-700 px-4 !text-xs !font-semibold !text-white transition hover:bg-emerald-800"
+                          href={appointment.meetingUrl}
+                          rel="noopener noreferrer"
+                          style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                          target="_blank"
+                        >
+                          Join {meetingPlatform}
+                          <ExternalLink className="size-3" />
+                        </a>
+                        {!finalStatus && appointment.status !== "PENDING" ? (
+                          <a
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition hover:bg-secondary"
+                            href={`/consultation/${appointment.id}`}
+                          >
+                            <Video className="size-3.5" />
+                            Start Consultation
+                          </a>
+                        ) : null}
+                      </>
+                    ) : !finalStatus && appointment.status !== "PENDING" ? (
                       <a
                         className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 !text-xs !font-semibold !text-white transition hover:opacity-95"
                         href={`/consultation/${appointment.id}`}
@@ -494,17 +516,6 @@ export default async function AppointmentDetailPage({
                       >
                         <Video className="size-3.5" />
                         Start Consultation
-                      </a>
-                    ) : null}
-                    {appointment.meetingUrl ? (
-                      <a
-                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition hover:bg-secondary"
-                        href={appointment.meetingUrl}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        Join {meetingPlatform}
-                        <ExternalLink className="size-3" />
                       </a>
                     ) : null}
                     {!finalStatus && canEditAppointment ? (
@@ -529,7 +540,7 @@ export default async function AppointmentDetailPage({
                 <h2 className="text-[15px] font-bold tracking-tight text-foreground">Update workflow status</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {isOnlineAppointment
-                    ? "Confirming an online appointment activates the built-in free video consultation room automatically; cancelling opens a reason modal."
+                    ? "Confirming opens a popup to choose the built-in video room or share a Zoom, Google Meet, WhatsApp, or other meeting link; cancelling opens a reason modal."
                     : "Confirming reserves the queue slot; cancelling opens a modal to record the reason."}
                 </p>
               </div>
@@ -538,6 +549,9 @@ export default async function AppointmentDetailPage({
                   appointmentCode={appointment.code}
                   appointmentId={appointment.id}
                   consultationMode={appointment.consultationMode}
+                  existingMeetingNotes={appointment.meetingNotes}
+                  existingMeetingUrl={appointment.meetingUrl}
+                  patientName={appointment.patientName}
                   transitions={transitions}
                 />
               </div>

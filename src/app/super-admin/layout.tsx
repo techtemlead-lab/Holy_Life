@@ -10,6 +10,7 @@ import { getWebsiteBranding } from "@/lib/cms/queries";
 import { dashboardUnreadCount } from "@/lib/dashboard/queries";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { configuredSuperAdminNavigation } from "@/lib/navigation/super-admin-runtime";
+import { isAllowedSuperAdminPath } from "@/lib/super-admin/route-policy";
 
 export default async function SuperAdminLayout({ children }: { children: ReactNode }) {
   const [session, preferences, branding, headerStore] = await Promise.all([
@@ -27,6 +28,11 @@ export default async function SuperAdminLayout({ children }: { children: ReactNo
         ? "/admin?error=owner-access-required"
         : "/dashboard?error=owner-access-required",
     );
+  }
+
+  const pathname = headerStore.get("x-pathname") ?? "";
+  if (pathname && !isAllowedSuperAdminPath(pathname)) {
+    redirect("/super-admin");
   }
 
   const isAdminHost =

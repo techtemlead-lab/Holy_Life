@@ -9,7 +9,7 @@ function source(path: string): string {
 test("V11.17 removes visible shared page-header helper copy without deleting accessible context", () => {
   const panelUi = source("src/components/ui/panel-ui.tsx");
   assert.match(panelUi, /<span className="sr-only">\{eyebrow\}<\/span>/);
-  assert.match(panelUi, /<p className="sr-only">\{description\}<\/p>/);
+  assert.match(panelUi, /<p className="mt-1 max-w-2xl text-\[14px\] leading-relaxed text-muted-foreground">/);
   assert.doesNotMatch(panelUi, /<span className="page-eyebrow">\{eyebrow\}<\/span>/);
 });
 

@@ -30,8 +30,10 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { OnlineConfirmModal } from "@/components/appointments/online-confirm-modal";
 import { PatientAvatar } from "@/components/clinical/patient-avatar";
 import type { LiveNotificationWindowDetail } from "@/components/layout/notification-bell";
+import { meetingPlatformLabel } from "@/lib/appointments/validation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -375,6 +377,7 @@ export function AppointmentsWorkspace({
     href: string | null;
   } | null>(null);
   const [historyItem, setHistoryItem] = useState<AppointmentWorkspaceItem | null>(null);
+  const [confirmOnlineItem, setConfirmOnlineItem] = useState<AppointmentWorkspaceItem | null>(null);
   const [verifyModalItem, setVerifyModalItem] = useState<AppointmentWorkspaceItem | null>(null);
   const [paymentModalItem, setPaymentModalItem] = useState<AppointmentWorkspaceItem | null>(null);
   const [recordMethod, setRecordMethod] = useState<string>("CASH");
@@ -988,7 +991,7 @@ export function AppointmentsWorkspace({
                                 target="_blank"
                               >
                                 <Video className="size-3" />
-                                Join video call
+                                Join {meetingPlatformLabel(item.meetingUrl)}
                                 <ExternalLink className="size-2.5" />
                               </a>
                             ) : null}
@@ -1214,18 +1217,30 @@ export function AppointmentsWorkspace({
                           <div className="flex flex-col items-end gap-2">
                             <div className="flex flex-wrap items-center justify-end gap-1.5">
                               {canConfirmRow ? (
-                                <form action={`/api/admin/healthcare/appointments/${item.id}/status`} method="post">
-                                  <input name="status" type="hidden" value="CONFIRMED" />
-                                  <input name="returnTo" type="hidden" value={queueReturnTo} />
+                                item.consultationMode === "ONLINE" ? (
                                   <button
                                     className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3 !text-[11px] !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
+                                    onClick={() => setConfirmOnlineItem(item)}
                                     style={{ backgroundColor: "#047857", color: "#ffffff" }}
-                                    type="submit"
+                                    type="button"
                                   >
                                     <Check className="size-3.5" />
-                                    {item.consultationMode === "ONLINE" ? "Confirm online" : "Confirm"}
+                                    Confirm online
                                   </button>
-                                </form>
+                                ) : (
+                                  <form action={`/api/admin/healthcare/appointments/${item.id}/status`} method="post">
+                                    <input name="status" type="hidden" value="CONFIRMED" />
+                                    <input name="returnTo" type="hidden" value={queueReturnTo} />
+                                    <button
+                                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3 !text-[11px] !font-semibold !leading-none !text-white shadow-2xs transition hover:bg-emerald-800"
+                                      style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                                      type="submit"
+                                    >
+                                      <Check className="size-3.5" />
+                                      Confirm
+                                    </button>
+                                  </form>
+                                )
                               ) : null}
 
                               {item.prescription ? (
@@ -1473,17 +1488,28 @@ export function AppointmentsWorkspace({
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       {canConfirmRow ? (
-                        <form action={`/api/admin/healthcare/appointments/${item.id}/status`} method="post">
-                          <input name="status" type="hidden" value="CONFIRMED" />
-                          <input name="returnTo" type="hidden" value={queueReturnTo} />
+                        item.consultationMode === "ONLINE" ? (
                           <button
                             className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-emerald-700 px-3 !text-[11px] !font-semibold !leading-none !text-white"
+                            onClick={() => setConfirmOnlineItem(item)}
                             style={{ backgroundColor: "#047857", color: "#ffffff" }}
-                            type="submit"
+                            type="button"
                           >
-                            {item.consultationMode === "ONLINE" ? "Confirm online" : "Confirm"}
+                            Confirm online
                           </button>
-                        </form>
+                        ) : (
+                          <form action={`/api/admin/healthcare/appointments/${item.id}/status`} method="post">
+                            <input name="status" type="hidden" value="CONFIRMED" />
+                            <input name="returnTo" type="hidden" value={queueReturnTo} />
+                            <button
+                              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-emerald-700 px-3 !text-[11px] !font-semibold !leading-none !text-white"
+                              style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                              type="submit"
+                            >
+                              Confirm
+                            </button>
+                          </form>
+                        )
                       ) : null}
                       {item.prescription ? (
                         <Link
@@ -1839,18 +1865,34 @@ export function AppointmentsWorkspace({
                   Close
                 </Button>
                 {permissions.canConfirm && historyItem.status === "PENDING" ? (
-                  <form action={`/api/admin/healthcare/appointments/${historyItem.id}/status`} method="post">
-                    <input name="status" type="hidden" value="CONFIRMED" />
-                    <input name="returnTo" type="hidden" value={queueReturnTo} />
+                  historyItem.consultationMode === "ONLINE" ? (
                     <button
                       className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-sm font-semibold !text-white hover:bg-emerald-800"
+                      onClick={() => {
+                        const target = historyItem;
+                        setHistoryItem(null);
+                        setConfirmOnlineItem(target);
+                      }}
                       style={{ backgroundColor: "#047857", color: "#ffffff" }}
-                      type="submit"
+                      type="button"
                     >
                       <Check className="size-4" />
-                      {historyItem.consultationMode === "ONLINE" ? "Confirm online visit" : "Confirm appointment"}
+                      Confirm online visit
                     </button>
-                  </form>
+                  ) : (
+                    <form action={`/api/admin/healthcare/appointments/${historyItem.id}/status`} method="post">
+                      <input name="status" type="hidden" value="CONFIRMED" />
+                      <input name="returnTo" type="hidden" value={queueReturnTo} />
+                      <button
+                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-sm font-semibold !text-white hover:bg-emerald-800"
+                        style={{ backgroundColor: "#047857", color: "#ffffff" }}
+                        type="submit"
+                      >
+                        <Check className="size-4" />
+                        Confirm appointment
+                      </button>
+                    </form>
+                  )
                 ) : permissions.canCreatePrescription && !historyItem.prescription ? (
                   <Link
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold !text-white hover:opacity-95"
@@ -2110,6 +2152,20 @@ export function AppointmentsWorkspace({
           ) : null}
         </DialogContent>
       </Dialog>
+
+      {confirmOnlineItem ? (
+        <OnlineConfirmModal
+          appointmentCode={confirmOnlineItem.code}
+          appointmentId={confirmOnlineItem.id}
+          existingMeetingUrl={confirmOnlineItem.meetingUrl}
+          onOpenChange={(open) => {
+            if (!open) setConfirmOnlineItem(null);
+          }}
+          open={Boolean(confirmOnlineItem)}
+          patientName={confirmOnlineItem.patient.name}
+          returnTo={queueReturnTo}
+        />
+      ) : null}
     </div>
   );
 }

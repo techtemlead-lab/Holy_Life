@@ -3,8 +3,13 @@ import {
   type LinkableDoctorUser,
   type LinkedDoctorUser,
 } from "@/components/appointments/doctor-account-fields";
+import { DoctorBiographyMediaSection } from "@/components/appointments/doctor-biography-media-section";
 import { DoctorImageField } from "@/components/appointments/doctor-image-field";
 import type { DoctorProfile, MedicalDepartment } from "@/generated/prisma/client";
+import {
+  DEFAULT_DOCTOR_PROFILE_META,
+  type DoctorProfileMeta,
+} from "@/lib/appointments/doctor-profile-meta";
 
 export function DoctorForm({
   action,
@@ -14,6 +19,7 @@ export function DoctorForm({
   suggestedCode,
   linkedUser = null,
   linkableUsers = [],
+  profileMeta,
 }: {
   action: string;
   doctor?: DoctorProfile | null;
@@ -22,7 +28,15 @@ export function DoctorForm({
   suggestedCode?: string;
   linkedUser?: LinkedDoctorUser | null;
   linkableUsers?: LinkableDoctorUser[];
+  profileMeta?: DoctorProfileMeta;
 }) {
+  const initialMeta: DoctorProfileMeta = profileMeta ?? {
+    languages: [...DEFAULT_DOCTOR_PROFILE_META.languages],
+    areasOfExpertise: [],
+    tagline: "",
+    workExperience: [],
+  };
+
   return (
     <form
       action={action}
@@ -31,19 +45,23 @@ export function DoctorForm({
       method="post"
     >
       {/* Section 01: Identity & public profile */}
-      <section className="admin-form-section doctor-form-section rounded-2xl border border-border/75 bg-card p-5 shadow-2xs sm:p-6">
-        <div className="admin-form-section-heading doctor-form-section-heading mb-4 flex items-start gap-3 border-b border-border/70 pb-4">
+      <section className="admin-form-section doctor-form-section">
+        <div className="admin-form-section-heading doctor-form-section-heading">
           <span className="doctor-form-section-number">01</span>
           <div>
-            <strong className="block text-sm font-bold text-foreground">Identity &amp; public profile</strong>
-            <span className="text-xs text-muted-foreground">
+            <strong>Identity &amp; public profile</strong>
+            <span>
               Core identity shown across Our Expertise, appointments, and clinical administration.
             </span>
           </div>
+          <span className="doctor-form-section-pill">
+            <span className="doctor-form-section-pill-dot" aria-hidden="true" />
+            Visible on Public Profile
+          </span>
         </div>
 
         <div className="doctor-form-grid">
-          <label className="form-field doctor-form-span-2">
+          <label className="form-field doctor-form-span-3">
             <span>Doctor code <em className="not-italic text-rose-600">*</em></span>
             <input
               defaultValue={doctor?.code ?? suggestedCode ?? ""}
@@ -53,12 +71,8 @@ export function DoctorForm({
               required
             />
           </label>
-          <label className="form-field doctor-form-span-2">
-            <span>Experience (years)</span>
-            <input defaultValue={doctor?.experienceYears ?? 0} max={80} min={0} name="experienceYears" type="number" />
-          </label>
-          <label className="form-field doctor-form-span-2">
-            <span>Display order</span>
+          <label className="form-field doctor-form-span-3">
+            <span>Display order (Appointment index)</span>
             <input defaultValue={doctor?.displayOrder ?? 100} min={0} name="displayOrder" type="number" />
           </label>
 
@@ -138,15 +152,19 @@ export function DoctorForm({
       </section>
 
       {/* Section 02: Contact, chamber & fees */}
-      <section className="admin-form-section doctor-form-section rounded-2xl border border-border/75 bg-card p-5 shadow-2xs sm:p-6">
-        <div className="admin-form-section-heading doctor-form-section-heading mb-4 flex items-start gap-3 border-b border-border/70 pb-4">
+      <section className="admin-form-section doctor-form-section">
+        <div className="admin-form-section-heading doctor-form-section-heading">
           <span className="doctor-form-section-number">02</span>
           <div>
-            <strong className="block text-sm font-bold text-foreground">Contact, chamber &amp; fees</strong>
-            <span className="text-xs text-muted-foreground">
+            <strong>Contact, chamber &amp; fees</strong>
+            <span>
               Only publish contact and chamber information approved for public use.
             </span>
           </div>
+          <span className="doctor-form-section-pill">
+            <span className="doctor-form-section-pill-dot" aria-hidden="true" />
+            Chamber &amp; Billing
+          </span>
         </div>
 
         <div className="doctor-form-grid">
@@ -188,60 +206,69 @@ export function DoctorForm({
         </div>
       </section>
 
-      {/* Section 03: Biography & profile media */}
-      <section className="admin-form-section doctor-form-section rounded-2xl border border-border/75 bg-card p-5 shadow-2xs sm:p-6">
-        <div className="admin-form-section-heading doctor-form-section-heading mb-4 flex items-start gap-3 border-b border-border/70 pb-4">
+      {/* Section 03: Biography, Experience & Profile Media */}
+      <section className="admin-form-section doctor-form-section">
+        <div className="admin-form-section-heading doctor-form-section-heading">
           <span className="doctor-form-section-number">03</span>
           <div>
-            <strong className="block text-sm font-bold text-foreground">Biography &amp; profile media</strong>
-            <span className="text-xs text-muted-foreground">
-              Keep the public biography concise, trustworthy, and consistent in both languages.
+            <strong>Biography, Experience &amp; Profile Media</strong>
+            <span>
+              Configure the doctor&apos;s public portrait, bilingual biography, clinical experience, and highlights.
             </span>
           </div>
+          <span className="doctor-form-section-pill">
+            <span className="doctor-form-section-pill-dot" aria-hidden="true" />
+            Visible on Public Profile
+          </span>
         </div>
 
-        <div className="doctor-form-grid doctor-form-bio-grid">
-          <label className="form-field doctor-form-span-3">
-            <span>Professional bio (English)</span>
-            <textarea defaultValue={doctor?.bio ?? ""} maxLength={3000} name="bio" rows={5} />
-          </label>
-          <label className="form-field doctor-form-span-3">
-            <span>পেশাগত পরিচিতি (বাংলা)</span>
-            <textarea defaultValue={doctor?.bioBn ?? ""} maxLength={3000} name="bioBn" rows={5} />
-          </label>
-
-          <div className="doctor-profile-photo-row doctor-form-span-6">
-            <DoctorImageField currentImageUrl={doctor?.imageUrl ?? null} doctorName={doctor?.name ?? "Doctor"} />
-          </div>
-        </div>
-      </section>
-
-      {/* Section 04: Doctor Login & Portal Access */}
-      <section className="admin-form-section doctor-form-section rounded-2xl border border-border/75 bg-card p-5 shadow-2xs sm:p-6">
-        <div className="admin-form-section-heading doctor-form-section-heading mb-4 flex items-start gap-3 border-b border-border/70 pb-4">
-          <span className="doctor-form-section-number">04</span>
-          <div>
-            <strong className="block text-sm font-bold text-foreground">Doctor login &amp; portal access</strong>
-            <span className="text-xs text-muted-foreground">
-              Set Email &amp; Password so the doctor can sign in at /admin-login to view appointments, patients, prescriptions, and earnings.
-            </span>
-          </div>
-        </div>
-
-        <DoctorAccountFields
-          linkableUsers={linkableUsers}
-          linkedUser={linkedUser}
-          mode={doctor ? "edit" : "create"}
+        <DoctorBiographyMediaSection
+          initialBio={doctor?.bio ?? ""}
+          initialBioBn={doctor?.bioBn ?? ""}
+          initialExperienceYears={doctor?.experienceYears ?? 0}
+          initialMeta={initialMeta}
+          photoSlot={
+            <DoctorImageField
+              currentImageUrl={doctor?.imageUrl ?? null}
+              doctorName={doctor?.name ?? "Doctor"}
+            />
+          }
+          submitLabel={submitLabel}
         />
       </section>
 
-      <div className="doctor-form-save-bar rounded-2xl border border-border/75 bg-card p-4 shadow-2xs sm:px-6">
+      {/* Section 04: Doctor Login & Portal Access */}
+      <section className="admin-form-section doctor-form-section">
+        <div className="admin-form-section-heading doctor-form-section-heading">
+          <span className="doctor-form-section-number">04</span>
+          <div>
+            <strong>Doctor login &amp; portal access</strong>
+            <span>
+              Set Email &amp; Password so the doctor can sign in at /admin-login to view appointments, patients, prescriptions, and earnings.
+            </span>
+          </div>
+          <span className="doctor-form-section-pill">
+            <span className="doctor-form-section-pill-dot" aria-hidden="true" />
+            Portal Access
+          </span>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <DoctorAccountFields
+            linkableUsers={linkableUsers}
+            linkedUser={linkedUser}
+            mode={doctor ? "edit" : "create"}
+          />
+        </div>
+      </section>
+
+      <div className="doctor-form-save-bar">
         <div>
           <strong>Ready to save?</strong>
           <span>Changes apply to Admin workflows, doctor portal access, and the public Our Expertise profile after saving.</span>
         </div>
         <button
-          className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 !text-xs !font-semibold !leading-none !text-white shadow-xs transition hover:opacity-95"
+          className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl px-6 !text-[14px] !font-semibold !leading-none !text-white shadow-sm transition hover:opacity-95"
           style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
           type="submit"
         >

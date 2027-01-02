@@ -16,6 +16,7 @@ import {
   Video,
   Wallet,
 } from "lucide-react";
+import { CourseWorkspaceBanner } from "@/components/learning/course-workspace-banner";
 import { ThumbnailPreviewEnhancer } from "@/components/learning/course-media-inputs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -64,7 +65,7 @@ export default async function Page({
   const { courseId } = await params;
   const query = await searchParams;
 
-  const [course, categories, instructors] = await Promise.all([
+  const [course, categories, instructors, switchableCourses] = await Promise.all([
     db.course.findUnique({
       where: { id: courseId },
       include: {
@@ -79,6 +80,12 @@ export default async function Page({
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     }),
     db.instructorProfile.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
+    db.course.findMany({
+      where: { status: { not: "ARCHIVED" } },
+      select: { id: true, title: true, titleBn: true, status: true },
+      orderBy: { updatedAt: "desc" },
+      take: 200,
+    }),
   ]);
   if (!course) notFound();
 
@@ -167,47 +174,31 @@ export default async function Page({
         }
       />
 
-      {/* Workspace Sub-Navigation Strip */}
-      <nav
-        aria-label={isBn ? "কোর্স ওয়ার্কস্পেস নেভিগেশন" : "Course workspace navigation"}
-        className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 shadow-2xs"
-      >
-        <span
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold"
-          style={TEAL_BUTTON_STYLE}
-        >
-          <Settings2 className="size-3.5" />
-          <span>{isBn ? "কোর্স সেটিংস" : "Course settings"}</span>
-        </span>
-        <Link
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          href={`/admin/learning/courses/content?courseId=${course.id}`}
-        >
-          <Video className="size-3.5" />
-          <span>{isBn ? "কনটেন্ট ম্যানেজ করুন" : "Manage content"}</span>
-        </Link>
-        <Link
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          href={`/admin/learning/courses/lessons?courseId=${course.id}`}
-        >
-          <PlaySquare className="size-3.5" />
-          <span>{isBn ? "পাঠসমূহ ম্যানেজ করুন" : "Manage lessons"}</span>
-        </Link>
-        <Link
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          href={`/admin/learning/assignments?courseId=${course.id}`}
-        >
-          <ClipboardList className="size-3.5" />
-          <span>{isBn ? "অ্যাসাইনমেন্ট" : "Assignments"}</span>
-        </Link>
-        <Link
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          href={`/admin/learning/enrollments?courseId=${course.id}`}
-        >
-          <Users className="size-3.5" />
-          <span>{isBn ? "শিক্ষার্থীরা" : "Students"}</span>
-        </Link>
-      </nav>
+      <CourseWorkspaceBanner
+        activeTab="settings"
+        contentLabel={isBn ? "কনটেন্ট ম্যানেজ করুন" : "Manage content"}
+        course={{
+          id: course.id,
+          title: displayTitle,
+          slug: course.slug,
+          status: course.status,
+          thumbnailUrl: course.thumbnailUrl,
+          categoryName: displayCategory,
+          instructorName: displayInstructor,
+          moduleCount: course.modules.length,
+          lessonCount,
+          enrollmentCount: course._count.enrollments,
+          isFinished: course.isFinished,
+        }}
+        lessonsLabel={isBn ? "পাঠসমূহ ম্যানেজ করুন" : "Manage lessons"}
+        locale={locale}
+        showAssignmentsTab={!session.user.isSuperAdmin}
+        switchCourses={switchableCourses.map((item) => ({
+          id: item.id,
+          title: localizedText(locale, item.title, item.titleBn),
+          status: item.status,
+        }))}
+      />
 
       {query.error ? <div className="form-alert error">{query.error}</div> : null}
       {query.success ? <div className="form-alert success">{query.success}</div> : null}

@@ -17,21 +17,33 @@ function collectLeafHrefs(items: readonly NavigationItem[]): string[] {
   });
 }
 
-test("Super Admin promotes unique operational modules to top level with zero duplicate links", () => {
+test("Super Admin exposes only the 6 core modules plus Email SMTP and Payment gateways with zero duplicates", () => {
   const topLevelIds = new Set(superAdminNavigation.map((item) => item.id));
   const allIds = new Set(collectAllIds(superAdminNavigation));
 
-  // Removed wrapper and duplicate entries
+  // Removed bloated entries must never reappear
   for (const removedId of [
     "super-admin-master-operations",
-    "admin-overview",
-    "admin-payment-gateways",
-    "admin-settings",
+    "super-admin-control",
+    "super-admin-department-data",
+    "super-admin-roles",
+    "super-admin-staff",
+    "super-admin-staff-list",
+    "super-admin-staff-create",
+    "super-admin-users",
+    "super-admin-security",
+    "super-admin-sms-gateway",
+    "super-admin-website-pages",
+    "super-admin-website-media",
     "super-admin-audit",
     "super-admin-backup",
-    "super-admin-admin-sessions",
+    "admin-blog",
+    "admin-messages",
+    "admin-finance",
+    "admin-insights",
+    "admin-notifications",
   ]) {
-    assert.equal(allIds.has(removedId), false, `Did not expect duplicate id "${removedId}" in Super Admin sidebar`);
+    assert.equal(allIds.has(removedId), false, `Did not expect removed id "${removedId}" in Super Admin sidebar`);
   }
 
   // Unique top-level labels
@@ -43,46 +55,39 @@ test("Super Admin promotes unique operational modules to top level with zero dup
   const duplicates = leafHrefs.filter((href, idx) => leafHrefs.indexOf(href) !== idx);
   assert.deepEqual(duplicates, [], `Expected unique leaf hrefs in Super Admin sidebar, found: ${duplicates.join(", ")}`);
 
-  // Expected top-level modules remain accessible
-  for (const expectedLabel of [
-    "System overview",
-    "Administration",
-    "Platform control",
-    "Department control",
-    "Doctor & appointment",
+  // Exact streamlined top-level modules
+  assert.deepEqual(labels, [
+    "Dashboard",
+    "Doctors & appointments",
+    "Roles & permissions",
+    "Patients",
+    "Website & theme",
+    "Programs",
+    "Courses",
     "E-commerce",
-    "Course management",
-    "Blog management",
-    "Website management",
-    "Communications",
-    "Finance & reports",
-    "Notifications",
-    "Insights & operations",
-    "Security",
+    "Email (SMTP)",
     "Payment gateways",
-    "Global settings",
-  ]) {
-    assert.equal(
-      superAdminNavigation.some((item) => item.label === expectedLabel),
-      true,
-      `Expected "${expectedLabel}" at top level of Super Admin sidebar`,
-    );
-  }
+  ]);
+
+  const websiteGroup = superAdminNavigation.find((item) => item.id === "super-admin-website");
+  assert.ok(websiteGroup, "Expected Website & theme group in Super Admin sidebar");
+  assert.deepEqual(
+    websiteGroup.children?.map((child) => child.id),
+    ["admin-website-customize", "super-admin-website-settings"],
+  );
 
   assert.equal(topLevelIds.has("super-admin-overview"), true);
-  assert.equal(topLevelIds.has("super-admin-payment-gateways"), true);
+  assert.equal(topLevelIds.has("super-admin-rbac"), true);
   assert.equal(topLevelIds.has("super-admin-settings"), true);
+  assert.equal(topLevelIds.has("super-admin-payment-gateways"), true);
 });
 
-test("Super Admin runtime deduplicates configured ADMIN_PANEL items at top level", () => {
-  assert.match(runtime, /configuredNavigation\("ADMIN_PANEL", adminNavigation\)/);
-  assert.match(runtime, /\.\.\.superAdminOwnerTopNavigation/);
-  assert.match(runtime, /\.\.\.superAdminOperationalNavigation\(configuredAdmin\)/);
-  assert.match(runtime, /\.\.\.superAdminOwnerBottomNavigation/);
+test("Super Admin runtime returns the streamlined navigation tree directly", () => {
+  assert.match(runtime, /return superAdminNavigation;/);
   assert.doesNotMatch(runtime, /super-admin-master-operations/);
 });
 
-test("panel shell removes obsolete Master Admin operations nesting bypass", () => {
+test("panel shell keeps contextual tab grouping without obsolete nesting bypass", () => {
   assert.doesNotMatch(shell, /super-admin-master-operations/);
   assert.doesNotMatch(shell, /ownerOperationsSidebar/);
   assert.doesNotMatch(shell, /activeNestedSectionId/);

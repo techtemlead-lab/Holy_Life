@@ -357,19 +357,6 @@ export async function DashboardAppointmentList({
                       <StatusBadge tone={paymentTone(effectivePaymentStatus)}>
                         {hasFullPendingVerification ? "Awaiting verification" : paymentStatusLabel(effectivePaymentStatus)} · {formatMoney(amountDue, account?.currency ?? "BDT")}
                       </StatusBadge>
-                      {canJoinBuiltInVideo ? (
-                        <Link
-                          className={cn(
-                            buttonVariants({ variant: "default", size: "sm" }),
-                            "h-8 px-3 !text-xs !font-semibold !text-white hover:opacity-95",
-                          )}
-                          href={`/consultation/${appointment.id}`}
-                          style={{ backgroundColor: "#0C2E28", color: "#ffffff" }}
-                        >
-                          <Video className="size-3.5 shrink-0" />
-                          Join Video Call
-                        </Link>
-                      ) : null}
                       {canJoinMeeting && appointment.meetingUrl ? (
                         <a
                           className={cn(
@@ -378,17 +365,40 @@ export async function DashboardAppointmentList({
                           )}
                           href={appointment.meetingUrl}
                           rel="noopener noreferrer"
-                          style={{ color: "#ffffff" }}
+                          style={{ backgroundColor: "#047857", color: "#ffffff" }}
                           target="_blank"
                         >
                           <Video className="size-3.5 shrink-0" />
                           Join {platformLabel}
                         </a>
-                      ) : isOnline && appointment.status === "PENDING" ? (
+                      ) : null}
+                      {canJoinBuiltInVideo ? (
+                        <Link
+                          className={cn(
+                            buttonVariants({
+                              variant: canJoinMeeting && appointment.meetingUrl ? "outline" : "default",
+                              size: "sm",
+                            }),
+                            canJoinMeeting && appointment.meetingUrl
+                              ? "h-8 px-3 text-xs font-semibold"
+                              : "h-8 px-3 !text-xs !font-semibold !text-white hover:opacity-95",
+                          )}
+                          href={`/consultation/${appointment.id}`}
+                          style={
+                            canJoinMeeting && appointment.meetingUrl
+                              ? undefined
+                              : { backgroundColor: "#0C2E28", color: "#ffffff" }
+                          }
+                        >
+                          <Video className="size-3.5 shrink-0" />
+                          Join Video Call
+                        </Link>
+                      ) : null}
+                      {!canJoinMeeting && isOnline && appointment.status === "PENDING" ? (
                         <span className="text-xs text-muted-foreground">
                           Awaiting doctor confirmation
                         </span>
-                      ) : appointment.doctor.roomLabel ? (
+                      ) : !canJoinMeeting && appointment.doctor.roomLabel ? (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <Icon name="home" size={12} />
                           {appointment.doctor.roomLabel}

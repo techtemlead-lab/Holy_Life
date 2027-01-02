@@ -1,4 +1,8 @@
 import { isDateInput } from "@/lib/appointments/time";
+import {
+  normalizePrescriptionTemplate,
+  type PrescriptionTemplateKey,
+} from "@/lib/clinical/prescription-templates";
 
 export class ClinicalValidationError extends Error {
   constructor(message: string) {
@@ -61,6 +65,7 @@ export type PrescriptionInput = EncounterInput & {
   dietAdvice: string | null;
   exerciseAdvice: string | null;
   investigationAdvice: string | null;
+  templateKey?: PrescriptionTemplateKey;
   items: PrescriptionItemInput[];
 };
 
@@ -205,6 +210,7 @@ export function readPrescriptionForm(form: FormData): PrescriptionInput {
     dietAdvice: optionalText(form.get("dietAdvice"), 8000),
     exerciseAdvice: optionalText(form.get("exerciseAdvice"), 8000),
     investigationAdvice: optionalText(form.get("investigationAdvice"), 8000),
+    templateKey: normalizePrescriptionTemplate(single(form.get("templateKey"), 40)),
     items: readPrescriptionItems(form),
   };
 }

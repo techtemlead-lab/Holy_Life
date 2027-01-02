@@ -42,6 +42,7 @@ import { courseLevelLabel, localizedText } from "@/lib/i18n/content";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
 import { listPublishedCourses } from "@/lib/learning/queries";
+import { parseProgramDescription } from "@/lib/programs/program-content";
 import { cn } from "@/lib/utils";
 
 const CONCERN_ICON_MAP: Record<ConcernIconKey, typeof Activity> = {
@@ -282,7 +283,7 @@ function EditorialHeading({
 }
 
 export async function HomeExperience() {
-  const [{ locale }, session, doctors, allDepartments, courses, products, siteContent, branding] = await Promise.all([
+  const [{ locale }, session, doctors, allDepartments, programs, courses, products, siteContent, branding] = await Promise.all([
     getUiPreferences(),
     getCurrentSession().catch(() => null),
     listActiveDoctors().catch(() => []),
@@ -292,6 +293,21 @@ export async function HomeExperience() {
         orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
         include: { _count: { select: { doctors: { where: { status: "ACTIVE" } } } } },
         take: 12,
+      })
+      .catch(() => []),
+    db.wellnessProgram
+      .findMany({
+        where: { status: "ACTIVE" },
+        include: {
+          coach: { select: { name: true } },
+          liveSessions: {
+            where: { status: { not: "CANCELLED" } },
+            select: { id: true, status: true },
+          },
+          _count: { select: { enrollments: true } },
+        },
+        orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+        take: 3,
       })
       .catch(() => []),
     listPublishedCourses({}).catch(() => []),
@@ -316,6 +332,7 @@ export async function HomeExperience() {
   const selectedDate = todayInDhaka();
 
   const featuredDoctors = doctors.slice(0, 3);
+  const featuredPrograms = programs.slice(0, 3);
   const featuredCourses = courses.slice(0, 3);
   const trendingProducts = products.slice(0, 4);
 
@@ -931,6 +948,135 @@ export async function HomeExperience() {
                       </div>
                     </div>
                   </div>
+                );
+              })}
+            </Card>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 6.5 Live Health Programs Showcase */}
+      {featuredPrograms.length ? (
+        <section
+          aria-labelledby="home-programs-title"
+          className="border-b border-[#E3DFD4] bg-white py-16 sm:py-20 dark:border-slate-800 dark:bg-background"
+        >
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <EditorialHeading
+              ctaHref="/programs"
+              ctaLabel={isBn ? "সব প্রোগ্রাম" : "View All"}
+              id="home-programs-title"
+              kicker={isBn ? "লাইভ গ্রুপ প্রোগ্রাম" : "Live Group Programs"}
+              subtitle={
+                isBn
+                  ? "ডাক্তারের সাথে সরাসরি গ্রুপ ভিডিও কল, স্বাস্থ্য পরামর্শ এবং BMI, WHR, রক্তচাপ ও ব্লাড সুগার ট্র্যাকিং।"
+                  : "Join doctor-led live group video calls with health tracking for BMI, WH Ratio, blood pressure, and blood sugar."
+              }
+              title={isBn ? "হেলথ ও লাইভ প্রোগ্রামসমূহ" : "Doctor-Led Health Programs"}
+            />
+
+            <Card className="grid grid-cols-1 divide-y divide-[#E3DFD4] overflow-hidden rounded-xl border border-[#E3DFD4] bg-white p-0 shadow-none md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 lg:divide-x dark:divide-slate-800 dark:border-slate-800 dark:bg-card">
+              {featuredPrograms.map((program, index) => {
+                const num = String(index + 1).padStart(2, "0");
+                const title = localizedText(locale, program.name, program.nameBn);
+                const summary = isBn ? program.summaryBn || program.summary : program.summary;
+                const parsed = parseProgramDescription(program.description);
+                const coverImageUrl = parsed.meta.coverImageUrl;
+                const hasLiveNow = program.liveSessions.some((s) => s.status === "LIVE");
+                const liveCount = program.liveSessions.length;
+                const priceNum = Number(program.price);
+                const priceText =
+                  priceNum <= 0
+                    ? isBn
+                      ? "ফ্রি"
+                      : "Free"
+                    : formatMoney(program.price.toString(), program.currency, numberLocale);
+
+                return (
+                  <Link
+                    className="group flex flex-col justify-between p-5 transition-colors hover:bg-[#F7F5EF] dark:hover:bg-slate-900/50"
+                    href={`/programs/${program.slug}`}
+                    key={program.id}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="font-mono font-semibold text-[#7A8782]">{num}</span>
+                          {hasLiveNow ? (
+                            <Badge
+                              className="h-5 rounded-full border-0 bg-rose-600 px-2 text-[10px] font-bold text-white"
+                              variant="destructive"
+                            >
+                              LIVE NOW
+                            </Badge>
+                          ) : (
+                            <Badge
+                              className={cn(
+                                "h-5 rounded-full px-2 text-[10px] font-medium",
+                                priceNum <= 0
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                  : "border-[#E3DFD4] bg-[#F7F5EF] text-[#4F5E59] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+                              )}
+                              variant="outline"
+                            >
+                              {isBn ? "লাইভ গ্রুপ কল" : "Live Group Call"}
+                            </Badge>
+                          )}
+                        </div>
+                        <ArrowUpRight className="size-4 text-[#0C2E28]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488] dark:text-slate-400" />
+                      </div>
+
+                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#EFECE3] dark:bg-slate-800">
+                        {coverImageUrl ? (
+                          <img
+                            alt={title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            decoding="async"
+                            loading="eager"
+                            src={coverImageUrl}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0C2E28] to-[#13423A] text-white">
+                            <Video className="size-10 text-teal-200" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-[#111A18] dark:text-white">
+                          {title}
+                        </h3>
+                        <p className="mt-1 line-clamp-1 text-xs text-[#5B6A65] dark:text-slate-400">
+                          {program.coach?.name ?? (isBn ? "Holy Life টিম" : "Holy Life Team")} ·{" "}
+                          {formatCount(program.durationDays)} {isBn ? "দিন" : "days"} ·{" "}
+                          {formatCount(liveCount)} {isBn ? "লাইভ ক্লাস" : liveCount === 1 ? "live class" : "live classes"}
+                        </p>
+                        {summary ? (
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#5E6D68] dark:text-slate-400">
+                            {summary}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 pt-1">
+                      <strong
+                        className={cn(
+                          "text-sm font-bold tabular-nums",
+                          priceNum <= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-[#111A18] dark:text-white",
+                        )}
+                      >
+                        {priceText}
+                      </strong>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C2E28] dark:text-teal-300">
+                        {isBn ? "প্রোগ্রাম দেখুন" : "Explore Program"}
+                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
                 );
               })}
             </Card>

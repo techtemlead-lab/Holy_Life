@@ -41,8 +41,8 @@
   --sidebar-width: 286px;
   --topbar-height: 68px;
   --content-width: 1500px;
-  --font-sans-stack: var(--font-inter), var(--font-bengali), Inter, "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display-stack: var(--font-display), var(--font-bengali), var(--font-inter), "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, sans-serif;
+  --font-sans-stack: var(--font-sans-ui), var(--font-bengali), "DM Sans", "Noto Sans Bengali", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display-stack: var(--font-display), var(--font-bengali), var(--font-sans-ui), "Outfit", "Noto Sans Bengali", ui-sans-serif, sans-serif;
   --font-mono-stack: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
@@ -54,17 +54,17 @@ html {
   min-width: 320px;
   scroll-behavior: smooth;
   font-family: var(--font-sans-stack);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
 }
 
 body {
   margin: 0;
   color: var(--text);
   background: var(--background);
-  font-family: Inter, "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  font-family: var(--font-sans-stack);
+  font-size: 16px;
+  line-height: 1.55;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -7022,50 +7022,52 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
     grid-template-columns: 1fr;
   }}/* === END V11.35.2 BLOG CONTROL + DASHBOARD BALANCE POLISH === *//* V11.35.3 Doctor profile editor — compact, information-first operational layout. */
 .doctor-profile-editor-page {
-  --doctor-editor-border: color-mix(in srgb, var(--border) 88%, transparent);
-  --doctor-editor-soft: color-mix(in srgb, var(--primary-soft) 38%, var(--surface));
+  --doctor-editor-border: color-mix(in srgb, var(--border) 90%, transparent);
+  --doctor-editor-soft: color-mix(in srgb, var(--primary-soft) 44%, var(--surface));
 }
 
 .doctor-profile-overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 22px;
+  gap: 24px;
   align-items: center;
-  margin-bottom: 18px;
-  padding: 18px 20px;
+  margin-bottom: 22px;
+  padding: 24px 26px;
   border: 1px solid var(--doctor-editor-border);
-  border-radius: 15px;
+  border-radius: 18px;
   background:
-    linear-gradient(120deg, color-mix(in srgb, var(--primary-soft) 48%, transparent), transparent 56%),
+    linear-gradient(125deg, color-mix(in srgb, var(--primary-soft) 55%, transparent), transparent 58%),
     var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 10px 28px -12px rgb(15 23 42 / 10%);
 }
 
 .doctor-profile-overview-identity {
   min-width: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 15px;
+  gap: 18px;
   align-items: center;
 }
 
 .doctor-profile-overview-identity .doctor-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
+  width: 80px;
+  height: 80px;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 8%);
 }
 
 .doctor-profile-overview-copy {
   min-width: 0;
   display: grid;
-  gap: 5px;
+  gap: 6px;
 }
 
 .doctor-profile-overview-kicker {
   color: var(--primary);
-  font-size: 10.5px;
-  font-weight: 850;
-  letter-spacing: .1em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .09em;
   text-transform: uppercase;
 }
 
@@ -7074,14 +7076,16 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 8px 12px;
 }
 
 .doctor-profile-overview-title-row h2 {
   min-width: 0;
   margin: 0;
   color: var(--text);
-  font-size: 21px;
+  font-family: var(--font-display-stack);
+  font-size: 25px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
@@ -7090,134 +7094,185 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 .doctor-profile-overview-copy > p {
   margin: 0;
   color: var(--text-soft);
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .doctor-profile-overview-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .doctor-profile-overview-meta > span {
   min-width: 0;
-  padding: 5px 8px;
+  padding: 5px 11px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-soft) 82%, var(--surface));
+  background: color-mix(in srgb, var(--surface-soft) 84%, var(--surface));
   color: var(--text-muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .doctor-profile-overview-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(92px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(108px, 1fr));
+  gap: 10px;
   align-items: stretch;
 }
 
 .doctor-profile-overview-stat {
-  min-width: 92px;
+  min-width: 108px;
   display: grid;
   align-content: center;
-  gap: 2px;
-  padding: 9px 11px;
+  gap: 4px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
 }
 
 .doctor-profile-overview-stat span {
   color: var(--text-muted);
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .doctor-profile-overview-stat strong {
   color: var(--text);
-  font-size: 14px;
-  line-height: 1.2;
+  font-family: var(--font-display-stack);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .doctor-profile-public-link {
   grid-column: 1 / -1;
   justify-content: center;
-  min-height: 38px;
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .doctor-profile-workspace {
-  grid-template-columns: minmax(0, 1.72fr) minmax(285px, .64fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.72fr) minmax(300px, .68fr);
+  gap: 20px;
   align-items: start;
 }
 
 .doctor-profile-workspace > .content-stack {
-  gap: 14px;
+  gap: 18px;
 }
 
 .doctor-profile-form {
-  gap: 12px !important;
+  gap: 18px !important;
 }
 
 .doctor-profile-form .doctor-form-section {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--doctor-editor-border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 6px 20px -8px rgb(15 23 42 / 6%);
 }
 
 .doctor-form-section-heading {
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 11px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: center;
   margin: 0 !important;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--doctor-editor-border);
-  background: var(--doctor-editor-soft);
+  padding: 16px 22px;
+  border-bottom: 1px solid color-mix(in srgb, #10b981 18%, var(--doctor-editor-border));
+  background: #edf9f3;
+}
+
+html[data-theme="dark"] .doctor-form-section-heading,
+.dark .doctor-form-section-heading {
+  background: color-mix(in srgb, #10b981 12%, var(--surface));
 }
 
 .doctor-form-section-heading > div {
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 3px;
 }
 
 .doctor-form-section-heading > div > strong {
   color: var(--text);
-  font-size: 13px;
+  font-family: var(--font-display-stack);
+  font-size: 17px;
+  font-weight: 700;
   line-height: 1.3;
+  letter-spacing: -.015em;
 }
 
 .doctor-form-section-heading > div > span {
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .doctor-form-section-number {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--primary);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .04em;
+  border: 1px solid #0c2e28;
+  border-radius: 10px;
+  background: #0c2e28;
+  color: #ffffff;
+  font-family: var(--font-display-stack);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  box-shadow: 0 2px 6px rgb(12 46 40 / 18%);
+}
+
+html[data-theme="dark"] .doctor-form-section-number,
+.dark .doctor-form-section-number {
+  background: #059669;
+  border-color: #059669;
+}
+
+.doctor-form-section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #10b981 16%, #ffffff);
+  color: #047857;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .doctor-form-section-pill,
+.dark .doctor-form-section-pill {
+  background: color-mix(in srgb, #10b981 20%, transparent);
+  color: #6ee7b7;
+}
+
+.doctor-form-section-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #10b981;
 }
 
 .doctor-form-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  padding: 14px;
+  gap: 16px 14px;
+  padding: 20px;
 }
 
 .doctor-form-span-2 { grid-column: span 2; }
@@ -7225,55 +7280,70 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 .doctor-form-span-6 { grid-column: 1 / -1; }
 
 .doctor-profile-form .form-field {
-  gap: 5px !important;
+  gap: 7px !important;
 }
 
 .doctor-profile-form .form-field > span {
-  font-size: 10.5px !important;
-  font-weight: 800 !important;
-  letter-spacing: .005em;
+  color: var(--text);
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0;
 }
 
-.doctor-profile-form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  min-height: 40px !important;
-  padding: 8px 10px !important;
-  border-radius: 8px !important;
-  font-size: 12.5px !important;
+.doctor-profile-form :is(input:not([type="checkbox"]):not([type="radio"]):not(.doctor-unstyled-input), select, textarea:not(.doctor-unstyled-input)) {
+  min-height: 44px !important;
+  padding: 10px 13px !important;
+  border-radius: 10px !important;
+  font-family: var(--font-sans-stack);
+  font-size: 14.5px !important;
+  line-height: 1.45;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-.doctor-profile-form textarea {
-  min-height: 118px !important;
+.doctor-profile-form :is(input:not([type="checkbox"]):not([type="radio"]):not(.doctor-unstyled-input), select, textarea:not(.doctor-unstyled-input)):focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgb(13 148 136 / 14%);
+  outline: none;
+}
+
+.doctor-profile-form textarea:not(.doctor-unstyled-input) {
+  min-height: 136px !important;
+  line-height: 1.6;
 }
 
 .doctor-form-featured {
-  min-height: 40px;
+  min-height: 44px;
   align-self: end;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--primary-soft) 30%, var(--surface));
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary-soft) 32%, var(--surface));
 }
 
 .doctor-form-featured input {
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   accent-color: var(--primary);
 }
 
 .doctor-form-featured span {
-  gap: 1px;
+  gap: 2px;
 }
 
 .doctor-form-featured strong {
-  font-size: 11px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .doctor-form-featured small {
-  font-size: 9.5px;
-  line-height: 1.35;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .doctor-form-bio-grid {
@@ -7286,65 +7356,70 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 
 .doctor-profile-form .doctor-image-field {
   display: grid;
-  gap: 5px;
+  gap: 8px;
 }
 
 .doctor-profile-form .doctor-image-upload {
-  min-height: 82px;
-  padding: 10px 12px;
+  min-height: 96px;
+  gap: 16px;
+  padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface-soft);
 }
 
 .doctor-profile-form .doctor-image-preview {
-  width: 58px;
-  height: 58px;
-  flex-basis: 58px;
-  border-radius: 14px;
+  width: 76px;
+  height: 76px;
+  flex-basis: 76px;
+  border-radius: 16px;
+  font-family: var(--font-display-stack);
+  font-size: 18px;
 }
 
 .doctor-profile-form .doctor-image-upload-copy {
-  gap: 5px;
+  gap: 8px;
 }
 
 .doctor-profile-form .doctor-image-upload-copy small {
   color: var(--text-muted);
-  font-size: 9.5px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .doctor-form-save-bar {
   position: sticky;
-  bottom: 10px;
+  bottom: 14px;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 11px 12px 11px 14px;
-  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  box-shadow: 0 10px 28px rgb(15 44 38 / 9%);
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  box-shadow: 0 12px 32px rgb(15 44 38 / 12%);
   backdrop-filter: blur(12px);
 }
 
 .doctor-form-save-bar > div {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 
 .doctor-form-save-bar strong {
   color: var(--text);
-  font-size: 11.5px;
+  font-family: var(--font-display-stack);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .doctor-form-save-bar span {
   color: var(--text-muted);
-  font-size: 9.5px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .doctor-form-save-bar .ui-button {
@@ -7356,27 +7431,65 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   top: 86px;
 }
 
+.doctor-profile-facts {
+  display: grid;
+  gap: 0;
+}
+
+.doctor-profile-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.doctor-profile-facts > div:first-child {
+  padding-top: 2px;
+}
+
+.doctor-profile-facts > div:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.doctor-profile-facts span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.doctor-profile-facts strong {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .doctor-profile-appointment-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .doctor-profile-appointment-item {
   min-width: 0;
   display: grid;
   gap: 7px;
-  padding: 10px 11px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   color: inherit;
   background: var(--surface);
   text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .doctor-profile-appointment-item:hover,
 .doctor-profile-appointment-item:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
-  background: color-mix(in srgb, var(--primary-soft) 24%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 26%, var(--surface));
 }
 
 .doctor-profile-appointment-item:focus-visible {
@@ -7393,7 +7506,8 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 .doctor-profile-appointment-copy strong {
   min-width: 0;
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -7401,7 +7515,8 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
 .doctor-profile-appointment-copy span {
   min-width: 0;
   color: var(--text-muted);
-  font-size: 9.5px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -7411,36 +7526,36 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--text-muted);
-  font-size: 9.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
 .doctor-profile-appointment-footer strong {
   color: var(--text-soft);
-  font-size: 9.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .doctor-profile-appointment-open {
   margin-left: auto;
   color: var(--primary);
-  font-size: 9.5px;
-  font-weight: 850;
+  font-size: 12.5px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .doctor-profile-archive-action {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .doctor-profile-archive-action p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 10.5px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
 @media (max-width: 1280px) {
@@ -7520,7 +7635,13 @@ body:has(.platform-navigation-grid)::-webkit-scrollbar {
   }
 
   .doctor-form-section-heading {
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
+  }
+
+  .doctor-form-section-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .doctor-form-save-bar {

@@ -542,6 +542,24 @@ export default async function AdminPage({
               icon: "file",
               tone: "neutral",
             },
+            ...(canViewCourses
+              ? [
+                  {
+                    label: "My courses",
+                    helper: `${publishedCourses} published`,
+                    href: "/admin/learning/courses",
+                    icon: "learning" as const,
+                    tone: "info" as const,
+                  },
+                  {
+                    label: "Create course",
+                    helper: "Add modules & videos",
+                    href: "/admin/learning/courses/create",
+                    icon: "book" as const,
+                    tone: "success" as const,
+                  },
+                ]
+              : []),
           ]}
           signedPrescriptionsCount={doctorSignedPrescriptions}
           todayLabel={formatDisplayDate(todayUtc)}

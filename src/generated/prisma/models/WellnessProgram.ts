@@ -369,6 +369,8 @@ export type WellnessProgramWhereInput = {
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   enrollments?: Prisma.WellnessEnrollmentListRelationFilter
   milestones?: Prisma.WellnessMilestoneListRelationFilter
+  liveSessions?: Prisma.WellnessLiveSessionListRelationFilter
+  healthLogs?: Prisma.WellnessHealthLogListRelationFilter
 }
 
 export type WellnessProgramOrderByWithRelationInput = {
@@ -399,6 +401,8 @@ export type WellnessProgramOrderByWithRelationInput = {
   updatedBy?: Prisma.UserOrderByWithRelationInput
   enrollments?: Prisma.WellnessEnrollmentOrderByRelationAggregateInput
   milestones?: Prisma.WellnessMilestoneOrderByRelationAggregateInput
+  liveSessions?: Prisma.WellnessLiveSessionOrderByRelationAggregateInput
+  healthLogs?: Prisma.WellnessHealthLogOrderByRelationAggregateInput
 }
 
 export type WellnessProgramWhereUniqueInput = Prisma.AtLeast<{
@@ -432,6 +436,8 @@ export type WellnessProgramWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   enrollments?: Prisma.WellnessEnrollmentListRelationFilter
   milestones?: Prisma.WellnessMilestoneListRelationFilter
+  liveSessions?: Prisma.WellnessLiveSessionListRelationFilter
+  healthLogs?: Prisma.WellnessHealthLogListRelationFilter
 }, "id" | "slug">
 
 export type WellnessProgramOrderByWithAggregationInput = {
@@ -517,6 +523,8 @@ export type WellnessProgramCreateInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
   enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateInput = {
@@ -544,6 +552,8 @@ export type WellnessProgramUncheckedCreateInput = {
   updatedAt?: Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUpdateInput = {
@@ -571,6 +581,8 @@ export type WellnessProgramUpdateInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
   enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateInput = {
@@ -598,6 +610,8 @@ export type WellnessProgramUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramCreateManyInput = {
@@ -920,6 +934,20 @@ export type WellnessProgramUpdateOneRequiredWithoutMilestonesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WellnessProgramUpdateToOneWithWhereWithoutMilestonesInput, Prisma.WellnessProgramUpdateWithoutMilestonesInput>, Prisma.WellnessProgramUncheckedUpdateWithoutMilestonesInput>
 }
 
+export type WellnessProgramCreateNestedOneWithoutLiveSessionsInput = {
+  create?: Prisma.XOR<Prisma.WellnessProgramCreateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedCreateWithoutLiveSessionsInput>
+  connectOrCreate?: Prisma.WellnessProgramCreateOrConnectWithoutLiveSessionsInput
+  connect?: Prisma.WellnessProgramWhereUniqueInput
+}
+
+export type WellnessProgramUpdateOneRequiredWithoutLiveSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.WellnessProgramCreateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedCreateWithoutLiveSessionsInput>
+  connectOrCreate?: Prisma.WellnessProgramCreateOrConnectWithoutLiveSessionsInput
+  upsert?: Prisma.WellnessProgramUpsertWithoutLiveSessionsInput
+  connect?: Prisma.WellnessProgramWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WellnessProgramUpdateToOneWithWhereWithoutLiveSessionsInput, Prisma.WellnessProgramUpdateWithoutLiveSessionsInput>, Prisma.WellnessProgramUncheckedUpdateWithoutLiveSessionsInput>
+}
+
 export type WellnessProgramCreateNestedOneWithoutEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.WellnessProgramCreateWithoutEnrollmentsInput, Prisma.WellnessProgramUncheckedCreateWithoutEnrollmentsInput>
   connectOrCreate?: Prisma.WellnessProgramCreateOrConnectWithoutEnrollmentsInput
@@ -932,6 +960,20 @@ export type WellnessProgramUpdateOneRequiredWithoutEnrollmentsNestedInput = {
   upsert?: Prisma.WellnessProgramUpsertWithoutEnrollmentsInput
   connect?: Prisma.WellnessProgramWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.WellnessProgramUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.WellnessProgramUpdateWithoutEnrollmentsInput>, Prisma.WellnessProgramUncheckedUpdateWithoutEnrollmentsInput>
+}
+
+export type WellnessProgramCreateNestedOneWithoutHealthLogsInput = {
+  create?: Prisma.XOR<Prisma.WellnessProgramCreateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedCreateWithoutHealthLogsInput>
+  connectOrCreate?: Prisma.WellnessProgramCreateOrConnectWithoutHealthLogsInput
+  connect?: Prisma.WellnessProgramWhereUniqueInput
+}
+
+export type WellnessProgramUpdateOneRequiredWithoutHealthLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.WellnessProgramCreateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedCreateWithoutHealthLogsInput>
+  connectOrCreate?: Prisma.WellnessProgramCreateOrConnectWithoutHealthLogsInput
+  upsert?: Prisma.WellnessProgramUpsertWithoutHealthLogsInput
+  connect?: Prisma.WellnessProgramWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WellnessProgramUpdateToOneWithWhereWithoutHealthLogsInput, Prisma.WellnessProgramUpdateWithoutHealthLogsInput>, Prisma.WellnessProgramUncheckedUpdateWithoutHealthLogsInput>
 }
 
 export type WellnessProgramCreateWithoutCoachInput = {
@@ -958,6 +1000,8 @@ export type WellnessProgramCreateWithoutCoachInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
   enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateWithoutCoachInput = {
@@ -984,6 +1028,8 @@ export type WellnessProgramUncheckedCreateWithoutCoachInput = {
   updatedAt?: Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramCreateOrConnectWithoutCoachInput = {
@@ -1020,6 +1066,8 @@ export type WellnessProgramCreateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
   enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateWithoutCreatedByInput = {
@@ -1046,6 +1094,8 @@ export type WellnessProgramUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramCreateOrConnectWithoutCreatedByInput = {
@@ -1082,6 +1132,8 @@ export type WellnessProgramCreateWithoutUpdatedByInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCreatedInput
   enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateWithoutUpdatedByInput = {
@@ -1108,6 +1160,8 @@ export type WellnessProgramUncheckedCreateWithoutUpdatedByInput = {
   updatedAt?: Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
   milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramCreateOrConnectWithoutUpdatedByInput = {
@@ -1220,6 +1274,8 @@ export type WellnessProgramCreateWithoutMilestonesInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
   enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateWithoutMilestonesInput = {
@@ -1246,6 +1302,8 @@ export type WellnessProgramUncheckedCreateWithoutMilestonesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramCreateOrConnectWithoutMilestonesInput = {
@@ -1288,6 +1346,8 @@ export type WellnessProgramUpdateWithoutMilestonesInput = {
   createdBy?: Prisma.UserUpdateOneWithoutWellnessProgramsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
   enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateWithoutMilestonesInput = {
@@ -1314,6 +1374,136 @@ export type WellnessProgramUncheckedUpdateWithoutMilestonesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
+}
+
+export type WellnessProgramCreateWithoutLiveSessionsInput = {
+  id?: string
+  slug: string
+  name: string
+  nameBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  durationDays?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  checkInCadenceDays?: number
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  allowSelfEnrollment?: boolean
+  status?: $Enums.WellnessProgramStatus
+  displayOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  coach?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCoachedInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
+  enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
+  milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
+}
+
+export type WellnessProgramUncheckedCreateWithoutLiveSessionsInput = {
+  id?: string
+  slug: string
+  name: string
+  nameBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  coachUserId?: string | null
+  durationDays?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  checkInCadenceDays?: number
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  allowSelfEnrollment?: boolean
+  status?: $Enums.WellnessProgramStatus
+  displayOrder?: number
+  createdById?: string | null
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
+  milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
+}
+
+export type WellnessProgramCreateOrConnectWithoutLiveSessionsInput = {
+  where: Prisma.WellnessProgramWhereUniqueInput
+  create: Prisma.XOR<Prisma.WellnessProgramCreateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedCreateWithoutLiveSessionsInput>
+}
+
+export type WellnessProgramUpsertWithoutLiveSessionsInput = {
+  update: Prisma.XOR<Prisma.WellnessProgramUpdateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedUpdateWithoutLiveSessionsInput>
+  create: Prisma.XOR<Prisma.WellnessProgramCreateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedCreateWithoutLiveSessionsInput>
+  where?: Prisma.WellnessProgramWhereInput
+}
+
+export type WellnessProgramUpdateToOneWithWhereWithoutLiveSessionsInput = {
+  where?: Prisma.WellnessProgramWhereInput
+  data: Prisma.XOR<Prisma.WellnessProgramUpdateWithoutLiveSessionsInput, Prisma.WellnessProgramUncheckedUpdateWithoutLiveSessionsInput>
+}
+
+export type WellnessProgramUpdateWithoutLiveSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInCadenceDays?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWellnessProgramStatusFieldUpdateOperationsInput | $Enums.WellnessProgramStatus
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coach?: Prisma.UserUpdateOneWithoutWellnessProgramsCoachedNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutWellnessProgramsCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
+  enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
+  milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
+}
+
+export type WellnessProgramUncheckedUpdateWithoutLiveSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coachUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInCadenceDays?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWellnessProgramStatusFieldUpdateOperationsInput | $Enums.WellnessProgramStatus
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
+  milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramCreateWithoutEnrollmentsInput = {
@@ -1340,6 +1530,8 @@ export type WellnessProgramCreateWithoutEnrollmentsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
   milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramUncheckedCreateWithoutEnrollmentsInput = {
@@ -1366,6 +1558,8 @@ export type WellnessProgramUncheckedCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type WellnessProgramCreateOrConnectWithoutEnrollmentsInput = {
@@ -1408,6 +1602,8 @@ export type WellnessProgramUpdateWithoutEnrollmentsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutWellnessProgramsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
   milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateWithoutEnrollmentsInput = {
@@ -1434,6 +1630,136 @@ export type WellnessProgramUncheckedUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
+}
+
+export type WellnessProgramCreateWithoutHealthLogsInput = {
+  id?: string
+  slug: string
+  name: string
+  nameBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  durationDays?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  checkInCadenceDays?: number
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  allowSelfEnrollment?: boolean
+  status?: $Enums.WellnessProgramStatus
+  displayOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  coach?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCoachedInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutWellnessProgramsUpdatedInput
+  enrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutProgramInput
+  milestones?: Prisma.WellnessMilestoneCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionCreateNestedManyWithoutProgramInput
+}
+
+export type WellnessProgramUncheckedCreateWithoutHealthLogsInput = {
+  id?: string
+  slug: string
+  name: string
+  nameBn?: string | null
+  summary?: string | null
+  summaryBn?: string | null
+  description?: string | null
+  descriptionBn?: string | null
+  coachUserId?: string | null
+  durationDays?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  checkInCadenceDays?: number
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  allowSelfEnrollment?: boolean
+  status?: $Enums.WellnessProgramStatus
+  displayOrder?: number
+  createdById?: string | null
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutProgramInput
+  milestones?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutProgramInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutProgramInput
+}
+
+export type WellnessProgramCreateOrConnectWithoutHealthLogsInput = {
+  where: Prisma.WellnessProgramWhereUniqueInput
+  create: Prisma.XOR<Prisma.WellnessProgramCreateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedCreateWithoutHealthLogsInput>
+}
+
+export type WellnessProgramUpsertWithoutHealthLogsInput = {
+  update: Prisma.XOR<Prisma.WellnessProgramUpdateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedUpdateWithoutHealthLogsInput>
+  create: Prisma.XOR<Prisma.WellnessProgramCreateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedCreateWithoutHealthLogsInput>
+  where?: Prisma.WellnessProgramWhereInput
+}
+
+export type WellnessProgramUpdateToOneWithWhereWithoutHealthLogsInput = {
+  where?: Prisma.WellnessProgramWhereInput
+  data: Prisma.XOR<Prisma.WellnessProgramUpdateWithoutHealthLogsInput, Prisma.WellnessProgramUncheckedUpdateWithoutHealthLogsInput>
+}
+
+export type WellnessProgramUpdateWithoutHealthLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInCadenceDays?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWellnessProgramStatusFieldUpdateOperationsInput | $Enums.WellnessProgramStatus
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coach?: Prisma.UserUpdateOneWithoutWellnessProgramsCoachedNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutWellnessProgramsCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
+  enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
+  milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+}
+
+export type WellnessProgramUncheckedUpdateWithoutHealthLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summaryBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionBn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coachUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInCadenceDays?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  allowSelfEnrollment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWellnessProgramStatusFieldUpdateOperationsInput | $Enums.WellnessProgramStatus
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
+  milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramCreateManyCoachInput = {
@@ -1532,6 +1858,8 @@ export type WellnessProgramUpdateWithoutCoachInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
   enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateWithoutCoachInput = {
@@ -1558,6 +1886,8 @@ export type WellnessProgramUncheckedUpdateWithoutCoachInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateManyWithoutCoachInput = {
@@ -1608,6 +1938,8 @@ export type WellnessProgramUpdateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutWellnessProgramsUpdatedNestedInput
   enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateWithoutCreatedByInput = {
@@ -1634,6 +1966,8 @@ export type WellnessProgramUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1684,6 +2018,8 @@ export type WellnessProgramUpdateWithoutUpdatedByInput = {
   createdBy?: Prisma.UserUpdateOneWithoutWellnessProgramsCreatedNestedInput
   enrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateWithoutUpdatedByInput = {
@@ -1710,6 +2046,8 @@ export type WellnessProgramUncheckedUpdateWithoutUpdatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutProgramNestedInput
   milestones?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutProgramNestedInput
+  liveSessions?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutProgramNestedInput
+  healthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type WellnessProgramUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -1744,11 +2082,15 @@ export type WellnessProgramUncheckedUpdateManyWithoutUpdatedByInput = {
 export type WellnessProgramCountOutputType = {
   enrollments: number
   milestones: number
+  liveSessions: number
+  healthLogs: number
 }
 
 export type WellnessProgramCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | WellnessProgramCountOutputTypeCountEnrollmentsArgs
   milestones?: boolean | WellnessProgramCountOutputTypeCountMilestonesArgs
+  liveSessions?: boolean | WellnessProgramCountOutputTypeCountLiveSessionsArgs
+  healthLogs?: boolean | WellnessProgramCountOutputTypeCountHealthLogsArgs
 }
 
 /**
@@ -1773,6 +2115,20 @@ export type WellnessProgramCountOutputTypeCountEnrollmentsArgs<ExtArgs extends r
  */
 export type WellnessProgramCountOutputTypeCountMilestonesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WellnessMilestoneWhereInput
+}
+
+/**
+ * WellnessProgramCountOutputType without action
+ */
+export type WellnessProgramCountOutputTypeCountLiveSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessLiveSessionWhereInput
+}
+
+/**
+ * WellnessProgramCountOutputType without action
+ */
+export type WellnessProgramCountOutputTypeCountHealthLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessHealthLogWhereInput
 }
 
 
@@ -1804,6 +2160,8 @@ export type WellnessProgramSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedBy?: boolean | Prisma.WellnessProgram$updatedByArgs<ExtArgs>
   enrollments?: boolean | Prisma.WellnessProgram$enrollmentsArgs<ExtArgs>
   milestones?: boolean | Prisma.WellnessProgram$milestonesArgs<ExtArgs>
+  liveSessions?: boolean | Prisma.WellnessProgram$liveSessionsArgs<ExtArgs>
+  healthLogs?: boolean | Prisma.WellnessProgram$healthLogsArgs<ExtArgs>
   _count?: boolean | Prisma.WellnessProgramCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wellnessProgram"]>
 
@@ -1895,6 +2253,8 @@ export type WellnessProgramInclude<ExtArgs extends runtime.Types.Extensions.Inte
   updatedBy?: boolean | Prisma.WellnessProgram$updatedByArgs<ExtArgs>
   enrollments?: boolean | Prisma.WellnessProgram$enrollmentsArgs<ExtArgs>
   milestones?: boolean | Prisma.WellnessProgram$milestonesArgs<ExtArgs>
+  liveSessions?: boolean | Prisma.WellnessProgram$liveSessionsArgs<ExtArgs>
+  healthLogs?: boolean | Prisma.WellnessProgram$healthLogsArgs<ExtArgs>
   _count?: boolean | Prisma.WellnessProgramCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WellnessProgramIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1916,6 +2276,8 @@ export type $WellnessProgramPayload<ExtArgs extends runtime.Types.Extensions.Int
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     enrollments: Prisma.$WellnessEnrollmentPayload<ExtArgs>[]
     milestones: Prisma.$WellnessMilestonePayload<ExtArgs>[]
+    liveSessions: Prisma.$WellnessLiveSessionPayload<ExtArgs>[]
+    healthLogs: Prisma.$WellnessHealthLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2339,6 +2701,8 @@ export interface Prisma__WellnessProgramClient<T, Null = never, ExtArgs extends 
   updatedBy<T extends Prisma.WellnessProgram$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WellnessProgram$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   enrollments<T extends Prisma.WellnessProgram$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WellnessProgram$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   milestones<T extends Prisma.WellnessProgram$milestonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WellnessProgram$milestonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  liveSessions<T extends Prisma.WellnessProgram$liveSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WellnessProgram$liveSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessLiveSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  healthLogs<T extends Prisma.WellnessProgram$healthLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WellnessProgram$healthLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessHealthLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2893,6 +3257,54 @@ export type WellnessProgram$milestonesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.WellnessMilestoneScalarFieldEnum | Prisma.WellnessMilestoneScalarFieldEnum[]
+}
+
+/**
+ * WellnessProgram.liveSessions
+ */
+export type WellnessProgram$liveSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessLiveSession
+   */
+  select?: Prisma.WellnessLiveSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessLiveSession
+   */
+  omit?: Prisma.WellnessLiveSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessLiveSessionInclude<ExtArgs> | null
+  where?: Prisma.WellnessLiveSessionWhereInput
+  orderBy?: Prisma.WellnessLiveSessionOrderByWithRelationInput | Prisma.WellnessLiveSessionOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessLiveSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessLiveSessionScalarFieldEnum | Prisma.WellnessLiveSessionScalarFieldEnum[]
+}
+
+/**
+ * WellnessProgram.healthLogs
+ */
+export type WellnessProgram$healthLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessHealthLog
+   */
+  select?: Prisma.WellnessHealthLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessHealthLog
+   */
+  omit?: Prisma.WellnessHealthLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessHealthLogInclude<ExtArgs> | null
+  where?: Prisma.WellnessHealthLogWhereInput
+  orderBy?: Prisma.WellnessHealthLogOrderByWithRelationInput | Prisma.WellnessHealthLogOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessHealthLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessHealthLogScalarFieldEnum | Prisma.WellnessHealthLogScalarFieldEnum[]
 }
 
 /**

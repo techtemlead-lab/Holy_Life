@@ -7,7 +7,12 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, safeReturnTo, userAgent } from "@/lib/auth/request";
 import { getCurrentSession, hasPermission } from "@/lib/auth/session";
 import { cmsRedirect, formString } from "@/lib/cms/api";
-import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { DEFAULT_WEBSITE_BRANDING, DEFAULT_WEBSITE_THEME } from "@/lib/cms/defaults";
+import type {
+  WebsiteThemeConfig,
+  WebsiteThemePreset,
+  WebsiteThemeRadius,
+} from "@/lib/cms/types";
 import { db } from "@/lib/db";
 import { normalizeWhatsAppPhone } from "@/lib/messaging/whatsapp";
 
@@ -193,12 +198,84 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return cmsRedirect(request, redirectPath, "error", "Complete every required brand setting.");
     }
 
+    const existingSetting = await db.systemSetting.findUnique({
+      where: { key: "website.branding" },
+      select: { value: true },
+    });
+    const existingThemeRaw =
+      existingSetting?.value &&
+      typeof existingSetting.value === "object" &&
+      !Array.isArray(existingSetting.value)
+        ? (existingSetting.value as Record<string, unknown>).theme
+        : undefined;
+    const prevTheme =
+      existingThemeRaw && typeof existingThemeRaw === "object" && !Array.isArray(existingThemeRaw)
+        ? (existingThemeRaw as Partial<WebsiteThemeConfig>)
+        : {};
+
+    const validHexOr = (raw: string, fallback: string) =>
+      /^#[0-9a-f]{6}$/i.test(raw) ? raw.toLowerCase() : fallback;
+    const allowedPresets = new Set<WebsiteThemePreset>([
+      "emerald",
+      "ocean",
+      "royal",
+      "gold",
+      "violet",
+      "rose",
+      "custom",
+    ]);
+    const allowedRadii = new Set<WebsiteThemeRadius>(["sharp", "rounded", "pill"]);
+
+    const submittedPreset = formString(form, "themePreset", 32) as WebsiteThemePreset;
+    const submittedRadius = formString(form, "themeRadius", 16) as WebsiteThemeRadius;
+    const submittedMode = formString(form, "themeDefaultMode", 16);
+
+    const theme: WebsiteThemeConfig = {
+      preset: allowedPresets.has(submittedPreset)
+        ? submittedPreset
+        : prevTheme.preset && allowedPresets.has(prevTheme.preset)
+          ? prevTheme.preset
+          : DEFAULT_WEBSITE_THEME.preset,
+      primaryColor: validHexOr(
+        formString(form, "primaryColor", 16),
+        prevTheme.primaryColor ?? DEFAULT_WEBSITE_THEME.primaryColor,
+      ),
+      primaryHoverColor: validHexOr(
+        formString(form, "primaryHoverColor", 16),
+        prevTheme.primaryHoverColor ?? DEFAULT_WEBSITE_THEME.primaryHoverColor,
+      ),
+      accentColor: validHexOr(
+        formString(form, "accentColor", 16),
+        prevTheme.accentColor ?? DEFAULT_WEBSITE_THEME.accentColor,
+      ),
+      backgroundColor: validHexOr(
+        formString(form, "backgroundColor", 16),
+        prevTheme.backgroundColor ?? DEFAULT_WEBSITE_THEME.backgroundColor,
+      ),
+      surfaceColor: validHexOr(
+        formString(form, "surfaceColor", 16),
+        prevTheme.surfaceColor ?? DEFAULT_WEBSITE_THEME.surfaceColor,
+      ),
+      radius: allowedRadii.has(submittedRadius)
+        ? submittedRadius
+        : prevTheme.radius && allowedRadii.has(prevTheme.radius)
+          ? prevTheme.radius
+          : DEFAULT_WEBSITE_THEME.radius,
+      defaultMode:
+        submittedMode === "dark" || submittedMode === "light"
+          ? submittedMode
+          : prevTheme.defaultMode === "dark"
+            ? "dark"
+            : "light",
+    };
+
     const value = {
       ...core,
       whatsappNumber: whatsappRaw,
       mapEmbedUrl: mapEmbedRaw,
       logoUrl: logoRaw,
       faviconUrl: faviconRaw,
+      theme,
     };
     await db.systemSetting.upsert({
       where: { key: "website.branding" },

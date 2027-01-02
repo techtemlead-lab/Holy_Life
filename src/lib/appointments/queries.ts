@@ -21,7 +21,7 @@ export async function listActiveDoctors(department?: string | null, accessWhere:
         ],
       },
       include: { department: true },
-      orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { name: "asc" }],
+      orderBy: [{ displayOrder: "asc" }, { isFeatured: "desc" }, { name: "asc" }],
     });
 
   if (Object.keys(accessWhere).length === 0) {

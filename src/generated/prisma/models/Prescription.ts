@@ -49,6 +49,7 @@ export type PrescriptionMinAggregateOutputType = {
   dietAdvice: string | null
   exerciseAdvice: string | null
   investigationAdvice: string | null
+  templateKey: string | null
   followUpDate: Date | null
   supersedesId: string | null
   createdById: string | null
@@ -76,6 +77,7 @@ export type PrescriptionMaxAggregateOutputType = {
   dietAdvice: string | null
   exerciseAdvice: string | null
   investigationAdvice: string | null
+  templateKey: string | null
   followUpDate: Date | null
   supersedesId: string | null
   createdById: string | null
@@ -103,6 +105,7 @@ export type PrescriptionCountAggregateOutputType = {
   dietAdvice: number
   exerciseAdvice: number
   investigationAdvice: number
+  templateKey: number
   followUpDate: number
   supersedesId: number
   createdById: number
@@ -140,6 +143,7 @@ export type PrescriptionMinAggregateInputType = {
   dietAdvice?: true
   exerciseAdvice?: true
   investigationAdvice?: true
+  templateKey?: true
   followUpDate?: true
   supersedesId?: true
   createdById?: true
@@ -167,6 +171,7 @@ export type PrescriptionMaxAggregateInputType = {
   dietAdvice?: true
   exerciseAdvice?: true
   investigationAdvice?: true
+  templateKey?: true
   followUpDate?: true
   supersedesId?: true
   createdById?: true
@@ -194,6 +199,7 @@ export type PrescriptionCountAggregateInputType = {
   dietAdvice?: true
   exerciseAdvice?: true
   investigationAdvice?: true
+  templateKey?: true
   followUpDate?: true
   supersedesId?: true
   createdById?: true
@@ -308,6 +314,7 @@ export type PrescriptionGroupByOutputType = {
   dietAdvice: string | null
   exerciseAdvice: string | null
   investigationAdvice: string | null
+  templateKey: string
   followUpDate: Date | null
   supersedesId: string | null
   createdById: string | null
@@ -358,6 +365,7 @@ export type PrescriptionWhereInput = {
   dietAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   exerciseAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   investigationAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
+  templateKey?: Prisma.StringFilter<"Prescription"> | string
   followUpDate?: Prisma.DateTimeNullableFilter<"Prescription"> | Date | string | null
   supersedesId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   createdById?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -394,6 +402,7 @@ export type PrescriptionOrderByWithRelationInput = {
   dietAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
   exerciseAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
   investigationAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateKey?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   supersedesId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -435,6 +444,7 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   dietAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   exerciseAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   investigationAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
+  templateKey?: Prisma.StringFilter<"Prescription"> | string
   followUpDate?: Prisma.DateTimeNullableFilter<"Prescription"> | Date | string | null
   createdById?: Prisma.StringNullableFilter<"Prescription"> | string | null
   signedById?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -470,6 +480,7 @@ export type PrescriptionOrderByWithAggregationInput = {
   dietAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
   exerciseAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
   investigationAdvice?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateKey?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   supersedesId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -505,6 +516,7 @@ export type PrescriptionScalarWhereWithAggregatesInput = {
   dietAdvice?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   exerciseAdvice?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   investigationAdvice?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
+  templateKey?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
   followUpDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Prescription"> | Date | string | null
   supersedesId?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
@@ -529,6 +541,7 @@ export type PrescriptionCreateInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -561,6 +574,7 @@ export type PrescriptionUncheckedCreateInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -587,6 +601,7 @@ export type PrescriptionUpdateInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -619,6 +634,7 @@ export type PrescriptionUncheckedUpdateInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -648,6 +664,7 @@ export type PrescriptionCreateManyInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -672,6 +689,7 @@ export type PrescriptionUpdateManyMutationInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -695,6 +713,7 @@ export type PrescriptionUncheckedUpdateManyInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -742,6 +761,7 @@ export type PrescriptionCountOrderByAggregateInput = {
   dietAdvice?: Prisma.SortOrder
   exerciseAdvice?: Prisma.SortOrder
   investigationAdvice?: Prisma.SortOrder
+  templateKey?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -773,6 +793,7 @@ export type PrescriptionMaxOrderByAggregateInput = {
   dietAdvice?: Prisma.SortOrder
   exerciseAdvice?: Prisma.SortOrder
   investigationAdvice?: Prisma.SortOrder
+  templateKey?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -800,6 +821,7 @@ export type PrescriptionMinOrderByAggregateInput = {
   dietAdvice?: Prisma.SortOrder
   exerciseAdvice?: Prisma.SortOrder
   investigationAdvice?: Prisma.SortOrder
+  templateKey?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   supersedesId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -1161,6 +1183,7 @@ export type PrescriptionCreateWithoutCreatedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1192,6 +1215,7 @@ export type PrescriptionUncheckedCreateWithoutCreatedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   signedById?: string | null
@@ -1227,6 +1251,7 @@ export type PrescriptionCreateWithoutSignedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1258,6 +1283,7 @@ export type PrescriptionUncheckedCreateWithoutSignedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1293,6 +1319,7 @@ export type PrescriptionCreateWithoutVoidedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1324,6 +1351,7 @@ export type PrescriptionUncheckedCreateWithoutVoidedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1381,6 +1409,7 @@ export type PrescriptionScalarWhereInput = {
   dietAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   exerciseAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   investigationAdvice?: Prisma.StringNullableFilter<"Prescription"> | string | null
+  templateKey?: Prisma.StringFilter<"Prescription"> | string
   followUpDate?: Prisma.DateTimeNullableFilter<"Prescription"> | Date | string | null
   supersedesId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   createdById?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -1437,6 +1466,7 @@ export type PrescriptionCreateWithoutDoctorInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1467,6 +1497,7 @@ export type PrescriptionUncheckedCreateWithoutDoctorInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1519,6 +1550,7 @@ export type PrescriptionCreateWithoutPatientInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1549,6 +1581,7 @@ export type PrescriptionUncheckedCreateWithoutPatientInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1601,6 +1634,7 @@ export type PrescriptionCreateWithoutAppointmentInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1631,6 +1665,7 @@ export type PrescriptionUncheckedCreateWithoutAppointmentInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1683,6 +1718,7 @@ export type PrescriptionCreateWithoutRevisionsInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1714,6 +1750,7 @@ export type PrescriptionUncheckedCreateWithoutRevisionsInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1744,6 +1781,7 @@ export type PrescriptionCreateWithoutSupersedesInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1775,6 +1813,7 @@ export type PrescriptionUncheckedCreateWithoutSupersedesInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   createdById?: string | null
   signedById?: string | null
@@ -1821,6 +1860,7 @@ export type PrescriptionUpdateWithoutRevisionsInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1852,6 +1892,7 @@ export type PrescriptionUncheckedUpdateWithoutRevisionsInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1893,6 +1934,7 @@ export type PrescriptionCreateWithoutItemsInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   signedAt?: Date | string | null
   voidedAt?: Date | string | null
@@ -1924,6 +1966,7 @@ export type PrescriptionUncheckedCreateWithoutItemsInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -1965,6 +2008,7 @@ export type PrescriptionUpdateWithoutItemsInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1996,6 +2040,7 @@ export type PrescriptionUncheckedUpdateWithoutItemsInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2024,6 +2069,7 @@ export type PrescriptionCreateManyCreatedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   signedById?: string | null
@@ -2050,6 +2096,7 @@ export type PrescriptionCreateManySignedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -2076,6 +2123,7 @@ export type PrescriptionCreateManyVoidedByInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -2099,6 +2147,7 @@ export type PrescriptionUpdateWithoutCreatedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2130,6 +2179,7 @@ export type PrescriptionUncheckedUpdateWithoutCreatedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2158,6 +2208,7 @@ export type PrescriptionUncheckedUpdateManyWithoutCreatedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2181,6 +2232,7 @@ export type PrescriptionUpdateWithoutSignedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2212,6 +2264,7 @@ export type PrescriptionUncheckedUpdateWithoutSignedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2240,6 +2293,7 @@ export type PrescriptionUncheckedUpdateManyWithoutSignedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2263,6 +2317,7 @@ export type PrescriptionUpdateWithoutVoidedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2294,6 +2349,7 @@ export type PrescriptionUncheckedUpdateWithoutVoidedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2322,6 +2378,7 @@ export type PrescriptionUncheckedUpdateManyWithoutVoidedByInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2347,6 +2404,7 @@ export type PrescriptionCreateManyDoctorInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -2371,6 +2429,7 @@ export type PrescriptionUpdateWithoutDoctorInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2401,6 +2460,7 @@ export type PrescriptionUncheckedUpdateWithoutDoctorInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2429,6 +2489,7 @@ export type PrescriptionUncheckedUpdateManyWithoutDoctorInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2455,6 +2516,7 @@ export type PrescriptionCreateManyPatientInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -2479,6 +2541,7 @@ export type PrescriptionUpdateWithoutPatientInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2509,6 +2572,7 @@ export type PrescriptionUncheckedUpdateWithoutPatientInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2537,6 +2601,7 @@ export type PrescriptionUncheckedUpdateManyWithoutPatientInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2563,6 +2628,7 @@ export type PrescriptionCreateManyAppointmentInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   supersedesId?: string | null
   createdById?: string | null
@@ -2587,6 +2653,7 @@ export type PrescriptionUpdateWithoutAppointmentInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2617,6 +2684,7 @@ export type PrescriptionUncheckedUpdateWithoutAppointmentInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2645,6 +2713,7 @@ export type PrescriptionUncheckedUpdateManyWithoutAppointmentInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2672,6 +2741,7 @@ export type PrescriptionCreateManySupersedesInput = {
   dietAdvice?: string | null
   exerciseAdvice?: string | null
   investigationAdvice?: string | null
+  templateKey?: string
   followUpDate?: Date | string | null
   createdById?: string | null
   signedById?: string | null
@@ -2695,6 +2765,7 @@ export type PrescriptionUpdateWithoutSupersedesInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   signedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2726,6 +2797,7 @@ export type PrescriptionUncheckedUpdateWithoutSupersedesInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2754,6 +2826,7 @@ export type PrescriptionUncheckedUpdateManyWithoutSupersedesInput = {
   dietAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exerciseAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   investigationAdvice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2820,6 +2893,7 @@ export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   dietAdvice?: boolean
   exerciseAdvice?: boolean
   investigationAdvice?: boolean
+  templateKey?: boolean
   followUpDate?: boolean
   supersedesId?: boolean
   createdById?: boolean
@@ -2857,6 +2931,7 @@ export type PrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   dietAdvice?: boolean
   exerciseAdvice?: boolean
   investigationAdvice?: boolean
+  templateKey?: boolean
   followUpDate?: boolean
   supersedesId?: boolean
   createdById?: boolean
@@ -2891,6 +2966,7 @@ export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   dietAdvice?: boolean
   exerciseAdvice?: boolean
   investigationAdvice?: boolean
+  templateKey?: boolean
   followUpDate?: boolean
   supersedesId?: boolean
   createdById?: boolean
@@ -2925,6 +3001,7 @@ export type PrescriptionSelectScalar = {
   dietAdvice?: boolean
   exerciseAdvice?: boolean
   investigationAdvice?: boolean
+  templateKey?: boolean
   followUpDate?: boolean
   supersedesId?: boolean
   createdById?: boolean
@@ -2937,7 +3014,7 @@ export type PrescriptionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "appointmentId" | "patientId" | "doctorId" | "version" | "status" | "diagnosis" | "notes" | "advice" | "lifestyleAdvice" | "dietAdvice" | "exerciseAdvice" | "investigationAdvice" | "followUpDate" | "supersedesId" | "createdById" | "signedById" | "signedAt" | "voidedById" | "voidedAt" | "voidReason" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
+export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "appointmentId" | "patientId" | "doctorId" | "version" | "status" | "diagnosis" | "notes" | "advice" | "lifestyleAdvice" | "dietAdvice" | "exerciseAdvice" | "investigationAdvice" | "templateKey" | "followUpDate" | "supersedesId" | "createdById" | "signedById" | "signedAt" | "voidedById" | "voidedAt" | "voidReason" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
 export type PrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
   patient?: boolean | Prisma.PatientProfileDefaultArgs<ExtArgs>
@@ -2997,6 +3074,7 @@ export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     dietAdvice: string | null
     exerciseAdvice: string | null
     investigationAdvice: string | null
+    templateKey: string
     followUpDate: Date | null
     supersedesId: string | null
     createdById: string | null
@@ -3453,6 +3531,7 @@ export interface PrescriptionFieldRefs {
   readonly dietAdvice: Prisma.FieldRef<"Prescription", 'String'>
   readonly exerciseAdvice: Prisma.FieldRef<"Prescription", 'String'>
   readonly investigationAdvice: Prisma.FieldRef<"Prescription", 'String'>
+  readonly templateKey: Prisma.FieldRef<"Prescription", 'String'>
   readonly followUpDate: Prisma.FieldRef<"Prescription", 'DateTime'>
   readonly supersedesId: Prisma.FieldRef<"Prescription", 'String'>
   readonly createdById: Prisma.FieldRef<"Prescription", 'String'>

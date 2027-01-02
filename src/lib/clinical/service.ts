@@ -3,6 +3,7 @@ import { hasPermission, type AuthenticatedUser } from "@/lib/auth/session";
 import { dateInputToUtc } from "@/lib/appointments/time";
 import { clinicalAppointmentAccessWhere, clinicalPatientAccessWhere, prescriptionAccessWhere } from "@/lib/clinical/access";
 import { generatePrescriptionCode } from "@/lib/clinical/code";
+import { normalizePrescriptionTemplate } from "@/lib/clinical/prescription-templates";
 import { CLINICAL_VISIT_STATUSES } from "@/lib/clinical/visits";
 import type { ClinicalProfileInput, EncounterInput, PrescriptionInput, VitalInput } from "@/lib/clinical/validation";
 import { db } from "@/lib/db";
@@ -245,6 +246,14 @@ export async function createPrescriptionDraft(
       });
     }
 
+    const resolvedTemplate = normalizePrescriptionTemplate(input.templateKey);
+    if (input.templateKey) {
+      await tx.doctorProfile.update({
+        where: { id: appointment.doctorId },
+        data: { prescriptionTemplate: resolvedTemplate },
+      });
+    }
+
     return createPrescriptionWithCode(tx, {
       code: generatePrescriptionCode(),
       appointment: { connect: { id: appointment.id } },
@@ -257,6 +266,7 @@ export async function createPrescriptionDraft(
       dietAdvice: input.dietAdvice,
       exerciseAdvice: input.exerciseAdvice,
       investigationAdvice: input.investigationAdvice,
+      templateKey: resolvedTemplate,
       followUpDate: input.followUpDate ? dateInputToUtc(input.followUpDate) : null,
       createdBy: { connect: { id: user.id } },
       items: {
@@ -300,6 +310,16 @@ export async function updatePrescriptionDraft(user: AuthenticatedUser, prescript
       },
     });
 
+    const resolvedTemplate = input.templateKey
+      ? normalizePrescriptionTemplate(input.templateKey)
+      : undefined;
+    if (resolvedTemplate) {
+      await tx.doctorProfile.update({
+        where: { id: prescription.doctorId },
+        data: { prescriptionTemplate: resolvedTemplate },
+      });
+    }
+
     await tx.prescriptionItem.deleteMany({ where: { prescriptionId } });
     return tx.prescription.update({
       where: { id: prescriptionId },
@@ -311,6 +331,7 @@ export async function updatePrescriptionDraft(user: AuthenticatedUser, prescript
         dietAdvice: input.dietAdvice,
         exerciseAdvice: input.exerciseAdvice,
         investigationAdvice: input.investigationAdvice,
+        ...(resolvedTemplate ? { templateKey: resolvedTemplate } : {}),
         followUpDate: input.followUpDate ? dateInputToUtc(input.followUpDate) : null,
         items: { create: input.items.map((item, index) => ({ ...item, sortOrder: index })) },
       },
@@ -369,6 +390,7 @@ export async function createPrescriptionRevision(user: AuthenticatedUser, prescr
       dietAdvice: current.dietAdvice,
       exerciseAdvice: current.exerciseAdvice,
       investigationAdvice: current.investigationAdvice,
+      templateKey: current.templateKey,
       followUpDate: current.followUpDate,
       supersedes: { connect: { id: current.id } },
       createdBy: { connect: { id: user.id } },
@@ -441,6 +463,7 @@ export async function repeatPrescriptionDraft(
       dietAdvice: source.dietAdvice,
       exerciseAdvice: source.exerciseAdvice,
       investigationAdvice: source.investigationAdvice,
+      templateKey: source.templateKey,
       followUpDate: null,
       createdBy: { connect: { id: user.id } },
       items: {

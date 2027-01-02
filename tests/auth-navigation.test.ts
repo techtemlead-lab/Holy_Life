@@ -14,14 +14,17 @@ test("primary auth forms use browser-native POST redirects", () => {
   assert.doesNotMatch(source, /useRouter/);
 });
 
-test("Super Admin has a dedicated /super-admin login backed by server env credentials", () => {
-  const page = read("src/app/super-admin/page.tsx");
+test("Super Admin has a dedicated login section on the admin login portal backed by server env credentials", () => {
+  const adminLoginPage = read("src/app/admin-login/page.tsx");
+  const superAdminPage = read("src/app/super-admin/page.tsx");
   const route = read("src/app/api/super-admin/login/route.ts");
   const dictionary = read("src/lib/i18n/dictionary.ts");
 
-  assert.match(page, /uiText\(locale, "auth\.superAdminSignIn"\)/);
+  assert.match(adminLoginPage, /uiText\(locale, "auth\.superAdminSignIn"\)/);
   assert.match(dictionary, /"auth\.superAdminSignIn": "Super Admin sign in"/);
-  assert.match(page, /action="\/api\/super-admin\/login"/);
+  assert.match(adminLoginPage, /action="\/api\/super-admin\/login"/);
+  assert.match(superAdminPage, /adminAppOrigin\(\)/);
+  assert.match(superAdminPage, /redirect\(loginUrl\.toString\(\)\)/);
   assert.match(route, /INITIAL_SUPER_ADMIN_EMAIL/);
   assert.match(route, /INITIAL_SUPER_ADMIN_PASSWORD/);
   assert.match(route, /credentialSource: "SERVER_ENV"/);
@@ -75,11 +78,11 @@ test("local Docker Compose app container receives dedicated Super Admin env cred
   const appService = compose.split(/\r?\n  app:/, 2)[1] ?? "";
   assert.match(appService, /<<:\s*\*auth-environment/);
 });
-test("Super Admin login redirects only to the configured public APP_URL origin", () => {
+test("Super Admin login redirects only to configured app or admin origins", () => {
   const route = read("src/app/api/super-admin/login/route.ts");
-  assert.match(route, /import \{[^}]*\bappOrigin\b[^}]*\} from "@\/lib\/auth\/config"/);
-  assert.match(route, /new URL\("\/super-admin", appOrigin\(\)\)/);
-  assert.match(route, /new URL\(returnTo, appOrigin\(\)\)/);
+  assert.match(route, /import \{[^}]*\bresolveRequestOrigin\b[^}]*\} from "@\/lib\/auth\/hosts"/);
+  assert.match(route, /new URL\(loginPath, origin\)/);
+  assert.match(route, /new URL\(returnTo, resolveRequestOrigin\(request\)\)/);
   assert.doesNotMatch(route, /new URL\(returnTo, request\.url\)/);
   assert.doesNotMatch(route, /new URL\("\/super-admin", request\.url\)/);
 });

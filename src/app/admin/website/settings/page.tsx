@@ -1,5 +1,6 @@
+import { WebsiteThemePicker } from "@/components/cms/website-theme-picker";
 import { ButtonLink, PageHeader, SectionCard } from "@/components/ui/panel-ui";
-import { DEFAULT_WEBSITE_BRANDING } from "@/lib/cms/defaults";
+import { DEFAULT_WEBSITE_BRANDING, DEFAULT_WEBSITE_THEME } from "@/lib/cms/defaults";
 import { requireWebsitePermission } from "@/lib/cms/admin";
 import { getWebsiteBranding } from "@/lib/cms/queries";
 
@@ -15,9 +16,9 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
   return (
     <div className="content-stack">
       <PageHeader
-        eyebrow="Website configuration"
-        title="Brand, logo, favicon & clinic settings"
-        description="These values drive the website name, browser tab title & favicon, public header, footer, Contact page map, WhatsApp support CTAs, and sidebars."
+        eyebrow="Website theme & configuration"
+        title="Theme, brand, logo & clinic settings"
+        description="Customize public website theme colors, corner style, default mode, logo, favicon, contact details, and map from one place."
         actions={
           <ButtonLink href="/admin/website/customize" variant="secondary">
             Customize texts &amp; images
@@ -25,7 +26,7 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
         }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
-          { label: "Website", href: "/admin/website" },
+          { label: "Website & theme", href: "/admin/website/customize" },
           { label: "Settings" },
         ]}
       />
@@ -157,8 +158,17 @@ export default async function WebsiteSettingsPage({ searchParams }: { searchPara
                 </small>
               </label>
             </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="4. Public website theme & colors"
+          description="Pick a ready-made preset or customize primary button, accent, background, surface, corner radius, and default light/dark mode for the public site."
+        >
+          <div className="rbac-form">
+            <WebsiteThemePicker initialTheme={branding.theme ?? DEFAULT_WEBSITE_THEME} />
             <div className="rbac-form-actions">
-              <button className="ui-button ui-button-primary" type="submit">Save brand settings</button>
+              <button className="ui-button ui-button-primary" type="submit">Save theme &amp; brand settings</button>
             </div>
           </div>
         </SectionCard>

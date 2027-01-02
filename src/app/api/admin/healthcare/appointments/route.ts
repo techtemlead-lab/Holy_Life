@@ -39,6 +39,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ipAddress: clientIp(request),
       userAgent: userAgent(request),
     });
+    if (appointment.userId || appointment.patientEmail) {
+      await createDashboardNotification({
+        userId: appointment.userId,
+        fallbackEmail: appointment.patientEmail,
+        dedupeKey: `appointment:${appointment.id}:admin-created-patient`,
+        kind: "SUCCESS",
+        department: "HEALTHCARE",
+        title: "Appointment confirmed",
+        message: `${appointment.doctor.name} · ${appointment.code} · ${appointment.appointmentDate.toISOString().slice(0, 10)} · ${appointment.startTime}`,
+        href: `/dashboard/healthcare/appointments/${appointment.id}`,
+      });
+    }
     if (appointment.doctor.userId && appointment.doctor.userId !== session.user.id) {
       await createDashboardNotification({
         userId: appointment.doctor.userId,

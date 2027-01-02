@@ -344,7 +344,11 @@ export type UserWhereInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramListRelationFilter
   wellnessProgramsUpdated?: Prisma.WellnessProgramListRelationFilter
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneListRelationFilter
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionListRelationFilter
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionListRelationFilter
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInListRelationFilter
+  wellnessHealthLogs?: Prisma.WellnessHealthLogListRelationFilter
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogListRelationFilter
   wellnessEnrollments?: Prisma.WellnessEnrollmentListRelationFilter
   wellnessAssignments?: Prisma.WellnessEnrollmentListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
@@ -450,7 +454,11 @@ export type UserOrderByWithRelationInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramOrderByRelationAggregateInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramOrderByRelationAggregateInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneOrderByRelationAggregateInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionOrderByRelationAggregateInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionOrderByRelationAggregateInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInOrderByRelationAggregateInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogOrderByRelationAggregateInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogOrderByRelationAggregateInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentOrderByRelationAggregateInput
   wellnessAssignments?: Prisma.WellnessEnrollmentOrderByRelationAggregateInput
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
@@ -559,7 +567,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   wellnessProgramsCreated?: Prisma.WellnessProgramListRelationFilter
   wellnessProgramsUpdated?: Prisma.WellnessProgramListRelationFilter
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneListRelationFilter
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionListRelationFilter
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionListRelationFilter
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInListRelationFilter
+  wellnessHealthLogs?: Prisma.WellnessHealthLogListRelationFilter
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogListRelationFilter
   wellnessEnrollments?: Prisma.WellnessEnrollmentListRelationFilter
   wellnessAssignments?: Prisma.WellnessEnrollmentListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
@@ -707,7 +719,11 @@ export type UserCreateInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -813,7 +829,11 @@ export type UserUncheckedCreateInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -919,7 +939,11 @@ export type UserUpdateInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -1025,7 +1049,11 @@ export type UserUncheckedUpdateInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -2154,6 +2182,38 @@ export type UserUpdateOneWithoutWellnessMilestonesCreatedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessMilestonesCreatedInput, Prisma.UserUpdateWithoutWellnessMilestonesCreatedInput>, Prisma.UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput>
 }
 
+export type UserCreateNestedOneWithoutWellnessLiveSessionsHostedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessLiveSessionsHostedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutWellnessLiveSessionsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessLiveSessionsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutWellnessLiveSessionsHostedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessLiveSessionsHostedInput
+  upsert?: Prisma.UserUpsertWithoutWellnessLiveSessionsHostedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessLiveSessionsHostedInput, Prisma.UserUpdateWithoutWellnessLiveSessionsHostedInput>, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsHostedInput>
+}
+
+export type UserUpdateOneWithoutWellnessLiveSessionsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessLiveSessionsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutWellnessLiveSessionsCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUpdateWithoutWellnessLiveSessionsCreatedInput>, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsCreatedInput>
+}
+
 export type UserCreateNestedOneWithoutWellnessEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessEnrollmentsInput, Prisma.UserUncheckedCreateWithoutWellnessEnrollmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessEnrollmentsInput
@@ -2198,6 +2258,36 @@ export type UserUpdateOneWithoutWellnessCheckInsRecordedNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessCheckInsRecordedInput, Prisma.UserUpdateWithoutWellnessCheckInsRecordedInput>, Prisma.UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput>
+}
+
+export type UserCreateNestedOneWithoutWellnessHealthLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessHealthLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutWellnessHealthLogsRecordedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessHealthLogsRecordedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWellnessHealthLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessHealthLogsInput
+  upsert?: Prisma.UserUpsertWithoutWellnessHealthLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessHealthLogsInput, Prisma.UserUpdateWithoutWellnessHealthLogsInput>, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsInput>
+}
+
+export type UserUpdateOneWithoutWellnessHealthLogsRecordedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWellnessHealthLogsRecordedInput
+  upsert?: Prisma.UserUpsertWithoutWellnessHealthLogsRecordedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWellnessHealthLogsRecordedInput, Prisma.UserUpdateWithoutWellnessHealthLogsRecordedInput>, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsRecordedInput>
 }
 
 export type UserCreateNestedOneWithoutSupportTicketsInput = {
@@ -2644,7 +2734,11 @@ export type UserCreateWithoutRolesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -2749,7 +2843,11 @@ export type UserUncheckedCreateWithoutRolesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -2870,7 +2968,11 @@ export type UserUpdateWithoutRolesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -2975,7 +3077,11 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -3080,7 +3186,11 @@ export type UserCreateWithoutSentAdminInvitationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -3185,7 +3295,11 @@ export type UserUncheckedCreateWithoutSentAdminInvitationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -3306,7 +3420,11 @@ export type UserUpdateWithoutSentAdminInvitationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -3411,7 +3529,11 @@ export type UserUncheckedUpdateWithoutSentAdminInvitationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -3516,7 +3638,11 @@ export type UserCreateWithoutSessionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -3621,7 +3747,11 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -3742,7 +3872,11 @@ export type UserUpdateWithoutSessionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -3847,7 +3981,11 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -3952,7 +4090,11 @@ export type UserCreateWithoutVerificationChallengesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -4057,7 +4199,11 @@ export type UserUncheckedCreateWithoutVerificationChallengesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -4178,7 +4324,11 @@ export type UserUpdateWithoutVerificationChallengesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -4283,7 +4433,11 @@ export type UserUncheckedUpdateWithoutVerificationChallengesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -4388,7 +4542,11 @@ export type UserCreateWithoutBlockedIpsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -4493,7 +4651,11 @@ export type UserUncheckedCreateWithoutBlockedIpsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -4614,7 +4776,11 @@ export type UserUpdateWithoutBlockedIpsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -4719,7 +4885,11 @@ export type UserUncheckedUpdateWithoutBlockedIpsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -4824,7 +4994,11 @@ export type UserCreateWithoutWebsitePagesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -4929,7 +5103,11 @@ export type UserUncheckedCreateWithoutWebsitePagesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -5039,7 +5217,11 @@ export type UserCreateWithoutWebsitePagesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -5144,7 +5326,11 @@ export type UserUncheckedCreateWithoutWebsitePagesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -5265,7 +5451,11 @@ export type UserUpdateWithoutWebsitePagesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -5370,7 +5560,11 @@ export type UserUncheckedUpdateWithoutWebsitePagesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -5486,7 +5680,11 @@ export type UserUpdateWithoutWebsitePagesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -5591,7 +5789,11 @@ export type UserUncheckedUpdateWithoutWebsitePagesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -5696,7 +5898,11 @@ export type UserCreateWithoutWebsiteRevisionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -5801,7 +6007,11 @@ export type UserUncheckedCreateWithoutWebsiteRevisionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -5922,7 +6132,11 @@ export type UserUpdateWithoutWebsiteRevisionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -6027,7 +6241,11 @@ export type UserUncheckedUpdateWithoutWebsiteRevisionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -6132,7 +6350,11 @@ export type UserCreateWithoutWebsiteMediaCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -6237,7 +6459,11 @@ export type UserUncheckedCreateWithoutWebsiteMediaCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -6358,7 +6584,11 @@ export type UserUpdateWithoutWebsiteMediaCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -6463,7 +6693,11 @@ export type UserUncheckedUpdateWithoutWebsiteMediaCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -6568,7 +6802,11 @@ export type UserCreateWithoutBlogPostsAuthoredInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -6673,7 +6911,11 @@ export type UserUncheckedCreateWithoutBlogPostsAuthoredInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -6783,7 +7025,11 @@ export type UserCreateWithoutBlogPostsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -6888,7 +7134,11 @@ export type UserUncheckedCreateWithoutBlogPostsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -6998,7 +7248,11 @@ export type UserCreateWithoutBlogPostsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -7103,7 +7357,11 @@ export type UserUncheckedCreateWithoutBlogPostsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -7224,7 +7482,11 @@ export type UserUpdateWithoutBlogPostsAuthoredInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -7329,7 +7591,11 @@ export type UserUncheckedUpdateWithoutBlogPostsAuthoredInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -7445,7 +7711,11 @@ export type UserUpdateWithoutBlogPostsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -7550,7 +7820,11 @@ export type UserUncheckedUpdateWithoutBlogPostsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -7666,7 +7940,11 @@ export type UserUpdateWithoutBlogPostsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -7771,7 +8049,11 @@ export type UserUncheckedUpdateWithoutBlogPostsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -7876,7 +8158,11 @@ export type UserCreateWithoutAuditEventsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -7981,7 +8267,11 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -8102,7 +8392,11 @@ export type UserUpdateWithoutAuditEventsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -8207,7 +8501,11 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -8312,7 +8610,11 @@ export type UserCreateWithoutDoctorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -8417,7 +8719,11 @@ export type UserUncheckedCreateWithoutDoctorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -8538,7 +8844,11 @@ export type UserUpdateWithoutDoctorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -8643,7 +8953,11 @@ export type UserUncheckedUpdateWithoutDoctorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -8748,7 +9062,11 @@ export type UserCreateWithoutPatientProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -8853,7 +9171,11 @@ export type UserUncheckedCreateWithoutPatientProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -8974,7 +9296,11 @@ export type UserUpdateWithoutPatientProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -9079,7 +9405,11 @@ export type UserUncheckedUpdateWithoutPatientProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -9184,7 +9514,11 @@ export type UserCreateWithoutAppointmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -9289,7 +9623,11 @@ export type UserUncheckedCreateWithoutAppointmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -9399,7 +9737,11 @@ export type UserCreateWithoutAppointmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -9504,7 +9846,11 @@ export type UserUncheckedCreateWithoutAppointmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -9614,7 +9960,11 @@ export type UserCreateWithoutAppointmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -9719,7 +10069,11 @@ export type UserUncheckedCreateWithoutAppointmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -9840,7 +10194,11 @@ export type UserUpdateWithoutAppointmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -9945,7 +10303,11 @@ export type UserUncheckedUpdateWithoutAppointmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -10061,7 +10423,11 @@ export type UserUpdateWithoutAppointmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -10166,7 +10532,11 @@ export type UserUncheckedUpdateWithoutAppointmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -10282,7 +10652,11 @@ export type UserUpdateWithoutAppointmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -10387,7 +10761,11 @@ export type UserUncheckedUpdateWithoutAppointmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -10493,7 +10871,11 @@ export type UserCreateWithoutClinicalProfilesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -10598,7 +10980,11 @@ export type UserUncheckedCreateWithoutClinicalProfilesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -10719,7 +11105,11 @@ export type UserUpdateWithoutClinicalProfilesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -10824,7 +11214,11 @@ export type UserUncheckedUpdateWithoutClinicalProfilesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -10929,7 +11323,11 @@ export type UserCreateWithoutClinicalEncountersCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -11034,7 +11432,11 @@ export type UserUncheckedCreateWithoutClinicalEncountersCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -11144,7 +11546,11 @@ export type UserCreateWithoutClinicalEncountersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -11249,7 +11655,11 @@ export type UserUncheckedCreateWithoutClinicalEncountersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -11370,7 +11780,11 @@ export type UserUpdateWithoutClinicalEncountersCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -11475,7 +11889,11 @@ export type UserUncheckedUpdateWithoutClinicalEncountersCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -11591,7 +12009,11 @@ export type UserUpdateWithoutClinicalEncountersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -11696,7 +12118,11 @@ export type UserUncheckedUpdateWithoutClinicalEncountersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -11801,7 +12227,11 @@ export type UserCreateWithoutPatientVitalsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -11906,7 +12336,11 @@ export type UserUncheckedCreateWithoutPatientVitalsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -12027,7 +12461,11 @@ export type UserUpdateWithoutPatientVitalsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -12132,7 +12570,11 @@ export type UserUncheckedUpdateWithoutPatientVitalsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -12237,7 +12679,11 @@ export type UserCreateWithoutPrescriptionsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -12342,7 +12788,11 @@ export type UserUncheckedCreateWithoutPrescriptionsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -12452,7 +12902,11 @@ export type UserCreateWithoutPrescriptionsSignedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -12557,7 +13011,11 @@ export type UserUncheckedCreateWithoutPrescriptionsSignedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -12667,7 +13125,11 @@ export type UserCreateWithoutPrescriptionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -12772,7 +13234,11 @@ export type UserUncheckedCreateWithoutPrescriptionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -12893,7 +13359,11 @@ export type UserUpdateWithoutPrescriptionsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -12998,7 +13468,11 @@ export type UserUncheckedUpdateWithoutPrescriptionsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -13114,7 +13588,11 @@ export type UserUpdateWithoutPrescriptionsSignedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -13219,7 +13697,11 @@ export type UserUncheckedUpdateWithoutPrescriptionsSignedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -13335,7 +13817,11 @@ export type UserUpdateWithoutPrescriptionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -13440,7 +13926,11 @@ export type UserUncheckedUpdateWithoutPrescriptionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -13544,7 +14034,11 @@ export type UserCreateWithoutCommerceCartsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -13649,7 +14143,11 @@ export type UserUncheckedCreateWithoutCommerceCartsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -13770,7 +14268,11 @@ export type UserUpdateWithoutCommerceCartsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -13875,7 +14377,11 @@ export type UserUncheckedUpdateWithoutCommerceCartsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -13980,7 +14486,11 @@ export type UserCreateWithoutCommerceAddressesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -14085,7 +14595,11 @@ export type UserUncheckedCreateWithoutCommerceAddressesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -14206,7 +14720,11 @@ export type UserUpdateWithoutCommerceAddressesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -14311,7 +14829,11 @@ export type UserUncheckedUpdateWithoutCommerceAddressesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -14416,7 +14938,11 @@ export type UserCreateWithoutCouponRedemptionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -14521,7 +15047,11 @@ export type UserUncheckedCreateWithoutCouponRedemptionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -14642,7 +15172,11 @@ export type UserUpdateWithoutCouponRedemptionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -14747,7 +15281,11 @@ export type UserUncheckedUpdateWithoutCouponRedemptionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -14852,7 +15390,11 @@ export type UserCreateWithoutCommerceOrdersInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -14957,7 +15499,11 @@ export type UserUncheckedCreateWithoutCommerceOrdersInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -15067,7 +15613,11 @@ export type UserCreateWithoutCommerceOrdersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -15172,7 +15722,11 @@ export type UserUncheckedCreateWithoutCommerceOrdersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -15293,7 +15847,11 @@ export type UserUpdateWithoutCommerceOrdersInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -15398,7 +15956,11 @@ export type UserUncheckedUpdateWithoutCommerceOrdersInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -15514,7 +16076,11 @@ export type UserUpdateWithoutCommerceOrdersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -15619,7 +16185,11 @@ export type UserUncheckedUpdateWithoutCommerceOrdersUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -15724,7 +16294,11 @@ export type UserCreateWithoutStockMovementsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -15829,7 +16403,11 @@ export type UserUncheckedCreateWithoutStockMovementsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -15950,7 +16528,11 @@ export type UserUpdateWithoutStockMovementsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -16055,7 +16637,11 @@ export type UserUncheckedUpdateWithoutStockMovementsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -16160,7 +16746,11 @@ export type UserCreateWithoutRefundRequestsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -16265,7 +16855,11 @@ export type UserUncheckedCreateWithoutRefundRequestsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -16375,7 +16969,11 @@ export type UserCreateWithoutRefundsResolvedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -16480,7 +17078,11 @@ export type UserUncheckedCreateWithoutRefundsResolvedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -16601,7 +17203,11 @@ export type UserUpdateWithoutRefundRequestsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -16706,7 +17312,11 @@ export type UserUncheckedUpdateWithoutRefundRequestsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -16822,7 +17432,11 @@ export type UserUpdateWithoutRefundsResolvedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -16927,7 +17541,11 @@ export type UserUncheckedUpdateWithoutRefundsResolvedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -17032,7 +17650,11 @@ export type UserCreateWithoutProductReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -17137,7 +17759,11 @@ export type UserUncheckedCreateWithoutProductReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -17258,7 +17884,11 @@ export type UserUpdateWithoutProductReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -17363,7 +17993,11 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -17468,7 +18102,11 @@ export type UserCreateWithoutInstructorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -17573,7 +18211,11 @@ export type UserUncheckedCreateWithoutInstructorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -17694,7 +18336,11 @@ export type UserUpdateWithoutInstructorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -17799,7 +18445,11 @@ export type UserUncheckedUpdateWithoutInstructorProfileInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -17904,7 +18554,11 @@ export type UserCreateWithoutLearningCoursesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -18009,7 +18663,11 @@ export type UserUncheckedCreateWithoutLearningCoursesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -18119,7 +18777,11 @@ export type UserCreateWithoutLearningCoursesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -18224,7 +18886,11 @@ export type UserUncheckedCreateWithoutLearningCoursesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -18345,7 +19011,11 @@ export type UserUpdateWithoutLearningCoursesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -18450,7 +19120,11 @@ export type UserUncheckedUpdateWithoutLearningCoursesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -18566,7 +19240,11 @@ export type UserUpdateWithoutLearningCoursesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -18671,7 +19349,11 @@ export type UserUncheckedUpdateWithoutLearningCoursesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -18776,7 +19458,11 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -18881,7 +19567,11 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -18991,7 +19681,11 @@ export type UserCreateWithoutEnrollmentsManagedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -19096,7 +19790,11 @@ export type UserUncheckedCreateWithoutEnrollmentsManagedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -19206,7 +19904,11 @@ export type UserCreateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -19311,7 +20013,11 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsSuperAdminApprovedInput =
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -19432,7 +20138,11 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -19537,7 +20247,11 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -19653,7 +20367,11 @@ export type UserUpdateWithoutEnrollmentsManagedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -19758,7 +20476,11 @@ export type UserUncheckedUpdateWithoutEnrollmentsManagedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -19874,7 +20596,11 @@ export type UserUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -19979,7 +20705,11 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsSuperAdminApprovedInput =
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -20084,7 +20814,11 @@ export type UserCreateWithoutPendingCourseEnrollmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -20189,7 +20923,11 @@ export type UserUncheckedCreateWithoutPendingCourseEnrollmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -20299,7 +21037,11 @@ export type UserCreateWithoutPendingCourseEnrollmentsClaimedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -20404,7 +21146,11 @@ export type UserUncheckedCreateWithoutPendingCourseEnrollmentsClaimedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -20525,7 +21271,11 @@ export type UserUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -20630,7 +21380,11 @@ export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -20746,7 +21500,11 @@ export type UserUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -20851,7 +21609,11 @@ export type UserUncheckedUpdateWithoutPendingCourseEnrollmentsClaimedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -20956,7 +21718,11 @@ export type UserCreateWithoutLessonProgressInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -21061,7 +21827,11 @@ export type UserUncheckedCreateWithoutLessonProgressInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -21182,7 +21952,11 @@ export type UserUpdateWithoutLessonProgressInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -21287,7 +22061,11 @@ export type UserUncheckedUpdateWithoutLessonProgressInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -21392,7 +22170,11 @@ export type UserCreateWithoutQuizAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -21497,7 +22279,11 @@ export type UserUncheckedCreateWithoutQuizAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -21618,7 +22404,11 @@ export type UserUpdateWithoutQuizAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -21723,7 +22513,11 @@ export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -21828,7 +22622,11 @@ export type UserCreateWithoutAssignmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -21933,7 +22731,11 @@ export type UserUncheckedCreateWithoutAssignmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -22043,7 +22845,11 @@ export type UserCreateWithoutAssignmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -22148,7 +22954,11 @@ export type UserUncheckedCreateWithoutAssignmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -22269,7 +23079,11 @@ export type UserUpdateWithoutAssignmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -22374,7 +23188,11 @@ export type UserUncheckedUpdateWithoutAssignmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -22490,7 +23308,11 @@ export type UserUpdateWithoutAssignmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -22595,7 +23417,11 @@ export type UserUncheckedUpdateWithoutAssignmentsUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -22700,7 +23526,11 @@ export type UserCreateWithoutAssignmentSubmissionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -22805,7 +23635,11 @@ export type UserUncheckedCreateWithoutAssignmentSubmissionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -22915,7 +23749,11 @@ export type UserCreateWithoutAssignmentReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -23020,7 +23858,11 @@ export type UserUncheckedCreateWithoutAssignmentReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -23141,7 +23983,11 @@ export type UserUpdateWithoutAssignmentSubmissionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -23246,7 +24092,11 @@ export type UserUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -23362,7 +24212,11 @@ export type UserUpdateWithoutAssignmentReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -23467,7 +24321,11 @@ export type UserUncheckedUpdateWithoutAssignmentReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -23572,7 +24430,11 @@ export type UserCreateWithoutCourseCertificatesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -23677,7 +24539,11 @@ export type UserUncheckedCreateWithoutCourseCertificatesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -23787,7 +24653,11 @@ export type UserCreateWithoutCertificatesIssuedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -23892,7 +24762,11 @@ export type UserUncheckedCreateWithoutCertificatesIssuedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -24013,7 +24887,11 @@ export type UserUpdateWithoutCourseCertificatesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -24118,7 +24996,11 @@ export type UserUncheckedUpdateWithoutCourseCertificatesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -24234,7 +25116,11 @@ export type UserUpdateWithoutCertificatesIssuedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -24339,7 +25225,11 @@ export type UserUncheckedUpdateWithoutCertificatesIssuedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -24444,7 +25334,11 @@ export type UserCreateWithoutCourseReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -24549,7 +25443,11 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -24659,7 +25557,11 @@ export type UserCreateWithoutReviewsModeratedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -24764,7 +25666,11 @@ export type UserUncheckedCreateWithoutReviewsModeratedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -24885,7 +25791,11 @@ export type UserUpdateWithoutCourseReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -24990,7 +25900,11 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -25106,7 +26020,11 @@ export type UserUpdateWithoutReviewsModeratedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -25211,7 +26129,11 @@ export type UserUncheckedUpdateWithoutReviewsModeratedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -25316,7 +26238,11 @@ export type UserCreateWithoutDashboardNotificationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -25421,7 +26347,11 @@ export type UserUncheckedCreateWithoutDashboardNotificationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -25542,7 +26472,11 @@ export type UserUpdateWithoutDashboardNotificationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -25647,7 +26581,11 @@ export type UserUncheckedUpdateWithoutDashboardNotificationsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -25752,7 +26690,11 @@ export type UserCreateWithoutMessagingPreferenceInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -25857,7 +26799,11 @@ export type UserUncheckedCreateWithoutMessagingPreferenceInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -25978,7 +26924,11 @@ export type UserUpdateWithoutMessagingPreferenceInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -26083,7 +27033,11 @@ export type UserUncheckedUpdateWithoutMessagingPreferenceInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -26188,7 +27142,11 @@ export type UserCreateWithoutMessagingTemplatesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -26293,7 +27251,11 @@ export type UserUncheckedCreateWithoutMessagingTemplatesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -26403,7 +27365,11 @@ export type UserCreateWithoutMessagingTemplatesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -26508,7 +27474,11 @@ export type UserUncheckedCreateWithoutMessagingTemplatesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -26629,7 +27599,11 @@ export type UserUpdateWithoutMessagingTemplatesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -26734,7 +27708,11 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -26850,7 +27828,11 @@ export type UserUpdateWithoutMessagingTemplatesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -26955,7 +27937,11 @@ export type UserUncheckedUpdateWithoutMessagingTemplatesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -27060,7 +28046,11 @@ export type UserCreateWithoutMessagingCampaignsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -27165,7 +28155,11 @@ export type UserUncheckedCreateWithoutMessagingCampaignsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -27286,7 +28280,11 @@ export type UserUpdateWithoutMessagingCampaignsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -27391,7 +28389,11 @@ export type UserUncheckedUpdateWithoutMessagingCampaignsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -27496,7 +28498,11 @@ export type UserCreateWithoutMessagingDeliveriesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -27601,7 +28607,11 @@ export type UserUncheckedCreateWithoutMessagingDeliveriesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -27722,7 +28732,11 @@ export type UserUpdateWithoutMessagingDeliveriesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -27827,7 +28841,11 @@ export type UserUncheckedUpdateWithoutMessagingDeliveriesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -27932,7 +28950,11 @@ export type UserCreateWithoutWellnessProgramsCoachedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -28037,7 +29059,11 @@ export type UserUncheckedCreateWithoutWellnessProgramsCoachedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -28147,7 +29173,11 @@ export type UserCreateWithoutWellnessProgramsCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -28252,7 +29282,11 @@ export type UserUncheckedCreateWithoutWellnessProgramsCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -28362,7 +29396,11 @@ export type UserCreateWithoutWellnessProgramsUpdatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -28467,7 +29505,11 @@ export type UserUncheckedCreateWithoutWellnessProgramsUpdatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -28588,7 +29630,11 @@ export type UserUpdateWithoutWellnessProgramsCoachedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -28693,7 +29739,11 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCoachedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -28809,7 +29859,11 @@ export type UserUpdateWithoutWellnessProgramsCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -28914,7 +29968,11 @@ export type UserUncheckedUpdateWithoutWellnessProgramsCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -29030,7 +30088,11 @@ export type UserUpdateWithoutWellnessProgramsUpdatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -29135,7 +30197,11 @@ export type UserUncheckedUpdateWithoutWellnessProgramsUpdatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -29240,7 +30306,11 @@ export type UserCreateWithoutWellnessMilestonesCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -29345,7 +30415,11 @@ export type UserUncheckedCreateWithoutWellnessMilestonesCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -29466,7 +30540,11 @@ export type UserUpdateWithoutWellnessMilestonesCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -29571,7 +30649,915 @@ export type UserUncheckedUpdateWithoutWellnessMilestonesCreatedInput = {
   wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserCreateWithoutWellnessLiveSessionsHostedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutWellnessLiveSessionsHostedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput>
+}
+
+export type UserCreateWithoutWellnessLiveSessionsCreatedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutWellnessLiveSessionsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput>
+}
+
+export type UserUpsertWithoutWellnessLiveSessionsHostedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsHostedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsHostedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWellnessLiveSessionsHostedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWellnessLiveSessionsHostedInput, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsHostedInput>
+}
+
+export type UserUpdateWithoutWellnessLiveSessionsHostedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWellnessLiveSessionsHostedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUpsertWithoutWellnessLiveSessionsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedCreateWithoutWellnessLiveSessionsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWellnessLiveSessionsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWellnessLiveSessionsCreatedInput, Prisma.UserUncheckedUpdateWithoutWellnessLiveSessionsCreatedInput>
+}
+
+export type UserUpdateWithoutWellnessLiveSessionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWellnessLiveSessionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -29677,7 +31663,11 @@ export type UserCreateWithoutWellnessEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
@@ -29782,7 +31772,11 @@ export type UserUncheckedCreateWithoutWellnessEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
@@ -29892,7 +31886,11 @@ export type UserCreateWithoutWellnessAssignmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
@@ -29997,7 +31995,11 @@ export type UserUncheckedCreateWithoutWellnessAssignmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
@@ -30118,7 +32120,11 @@ export type UserUpdateWithoutWellnessEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
@@ -30223,7 +32229,11 @@ export type UserUncheckedUpdateWithoutWellnessEnrollmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
@@ -30339,7 +32349,11 @@ export type UserUpdateWithoutWellnessAssignmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
@@ -30444,7 +32458,11 @@ export type UserUncheckedUpdateWithoutWellnessAssignmentsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
@@ -30549,6 +32567,10 @@ export type UserCreateWithoutWellnessCheckInsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -30654,6 +32676,10 @@ export type UserUncheckedCreateWithoutWellnessCheckInsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -30775,6 +32801,10 @@ export type UserUpdateWithoutWellnessCheckInsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -30880,6 +32910,914 @@ export type UserUncheckedUpdateWithoutWellnessCheckInsRecordedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserCreateWithoutWellnessHealthLogsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutWellnessHealthLogsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutWellnessHealthLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsInput>
+}
+
+export type UserCreateWithoutWellnessHealthLogsRecordedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  name: string
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  isSuperAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  sessionVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  blockedIps?: Prisma.BlockedIpUncheckedCreateNestedManyWithoutBlockedByInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutCreatedByInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedCreateNestedManyWithoutUpdatedByInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedCreateNestedManyWithoutAuthorInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutCreatedByInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedCreateNestedOneWithoutUserInput
+  patientProfile?: Prisma.PatientProfileUncheckedCreateNestedOneWithoutUserInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUserInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCreatedByInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commerceCarts?: Prisma.CommerceCartUncheckedCreateNestedManyWithoutUserInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedCreateNestedManyWithoutUserInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUserInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedCreateNestedManyWithoutUpdatedByInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  refundRequests?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutUserInput
+  refundsResolved?: Prisma.RefundRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutUserInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedCreateNestedManyWithoutUpdatedByInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutReviewedByInput
+  learningCoursesCreated?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedCreateNestedManyWithoutUpdatedByInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutManagedByInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutSuperAdminApprovedByInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutCreatedByInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedCreateNestedManyWithoutClaimedByUserInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutModeratedByInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedCreateNestedManyWithoutUserInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedCreateNestedOneWithoutUserInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedCreateNestedManyWithoutUpdatedByInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedCreateNestedManyWithoutUserInput
+  savedItems?: Prisma.SavedItemUncheckedCreateNestedManyWithoutUserInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCoachInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutUserInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedCreateNestedManyWithoutAssignedStaffInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedCreateNestedManyWithoutUserInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutSubmittedByInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVerifiedByInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutVoidedByInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedCreateNestedManyWithoutUserInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedCreateNestedManyWithoutVoidedByInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedCreateNestedManyWithoutUpdatedByInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutCreatedByInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedCreateNestedManyWithoutProcessedByInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedCreateNestedManyWithoutRefundedByInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedCreateNestedManyWithoutVoidedByInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutCashierInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedCreateNestedManyWithoutVerifiedByInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedCreateNestedManyWithoutUpdatedByInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutCreatedByInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedCreateNestedManyWithoutUpdatedByInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedCreateNestedManyWithoutRecordedByInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCreatedByInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutSignedByInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutVoidedByInput
+}
+
+export type UserCreateOrConnectWithoutWellnessHealthLogsRecordedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput>
+}
+
+export type UserUpsertWithoutWellnessHealthLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWellnessHealthLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWellnessHealthLogsInput, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsInput>
+}
+
+export type UserUpdateWithoutWellnessHealthLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWellnessHealthLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUncheckedUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUncheckedUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUncheckedUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUncheckedUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUncheckedUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUncheckedUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUncheckedUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUncheckedUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUncheckedUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUncheckedUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUncheckedUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUncheckedUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUncheckedUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUpsertWithoutWellnessHealthLogsRecordedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsRecordedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedCreateWithoutWellnessHealthLogsRecordedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWellnessHealthLogsRecordedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWellnessHealthLogsRecordedInput, Prisma.UserUncheckedUpdateWithoutWellnessHealthLogsRecordedInput>
+}
+
+export type UserUpdateWithoutWellnessHealthLogsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
+  wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
+  liveChatThreads?: Prisma.LiveChatThreadUpdateManyWithoutUserNestedInput
+  assignedLiveChats?: Prisma.LiveChatThreadUpdateManyWithoutAssignedStaffNestedInput
+  liveChatMessages?: Prisma.LiveChatMessageUpdateManyWithoutSenderUserNestedInput
+  paymentAccounts?: Prisma.PaymentAccountUpdateManyWithoutUserNestedInput
+  paymentTransactionsSubmitted?: Prisma.PaymentTransactionUpdateManyWithoutSubmittedByNestedInput
+  paymentTransactionsVerified?: Prisma.PaymentTransactionUpdateManyWithoutVerifiedByNestedInput
+  paymentTransactionsVoided?: Prisma.PaymentTransactionUpdateManyWithoutVoidedByNestedInput
+  paymentGatewayAttempts?: Prisma.PaymentGatewayAttemptUpdateManyWithoutUserNestedInput
+  doctorFeeRulesUpdated?: Prisma.DoctorFeeRuleUpdateManyWithoutUpdatedByNestedInput
+  paymentAdjustmentsCreated?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutCreatedByNestedInput
+  paymentAdjustmentsVoided?: Prisma.PaymentAccountAdjustmentUpdateManyWithoutVoidedByNestedInput
+  commissionRulesUpdated?: Prisma.DoctorCommissionRuleUpdateManyWithoutUpdatedByNestedInput
+  doctorPayoutsCreated?: Prisma.DoctorPayoutUpdateManyWithoutCreatedByNestedInput
+  doctorPayoutsProcessed?: Prisma.DoctorPayoutUpdateManyWithoutProcessedByNestedInput
+  financeRefundsRequested?: Prisma.FinanceRefundRequestUpdateManyWithoutRequestedByNestedInput
+  financeRefundsReviewed?: Prisma.FinanceRefundRequestUpdateManyWithoutReviewedByNestedInput
+  financeRefundsRefunded?: Prisma.FinanceRefundRequestUpdateManyWithoutRefundedByNestedInput
+  clinicExpensesCreated?: Prisma.ClinicExpenseUpdateManyWithoutCreatedByNestedInput
+  clinicExpensesVoided?: Prisma.ClinicExpenseUpdateManyWithoutVoidedByNestedInput
+  cashRegistersAsCashier?: Prisma.DailyCashRegisterUpdateManyWithoutCashierNestedInput
+  cashRegistersVerified?: Prisma.DailyCashRegisterUpdateManyWithoutVerifiedByNestedInput
+  clinicalProfilesUpdated?: Prisma.PatientClinicalProfileUpdateManyWithoutUpdatedByNestedInput
+  clinicalEncountersCreated?: Prisma.ClinicalEncounterUpdateManyWithoutCreatedByNestedInput
+  clinicalEncountersUpdated?: Prisma.ClinicalEncounterUpdateManyWithoutUpdatedByNestedInput
+  patientVitalsRecorded?: Prisma.PatientVitalUpdateManyWithoutRecordedByNestedInput
+  prescriptionsCreated?: Prisma.PrescriptionUpdateManyWithoutCreatedByNestedInput
+  prescriptionsSigned?: Prisma.PrescriptionUpdateManyWithoutSignedByNestedInput
+  prescriptionsVoided?: Prisma.PrescriptionUpdateManyWithoutVoidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWellnessHealthLogsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isSuperAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  verificationChallenges?: Prisma.VerificationChallengeUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  blockedIps?: Prisma.BlockedIpUncheckedUpdateManyWithoutBlockedByNestedInput
+  sentAdminInvitations?: Prisma.AdminInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  websitePagesCreated?: Prisma.WebsitePageUncheckedUpdateManyWithoutCreatedByNestedInput
+  websitePagesUpdated?: Prisma.WebsitePageUncheckedUpdateManyWithoutUpdatedByNestedInput
+  websiteRevisions?: Prisma.WebsitePageRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+  websiteMediaCreated?: Prisma.WebsiteMediaUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsAuthored?: Prisma.BlogPostUncheckedUpdateManyWithoutAuthorNestedInput
+  blogPostsCreated?: Prisma.BlogPostUncheckedUpdateManyWithoutCreatedByNestedInput
+  blogPostsUpdated?: Prisma.BlogPostUncheckedUpdateManyWithoutUpdatedByNestedInput
+  doctorProfile?: Prisma.DoctorProfileUncheckedUpdateOneWithoutUserNestedInput
+  patientProfile?: Prisma.PatientProfileUncheckedUpdateOneWithoutUserNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUserNestedInput
+  appointmentsCreated?: Prisma.AppointmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  appointmentsUpdated?: Prisma.AppointmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commerceCarts?: Prisma.CommerceCartUncheckedUpdateManyWithoutUserNestedInput
+  commerceAddresses?: Prisma.CommerceAddressUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrders?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUserNestedInput
+  commerceOrdersUpdated?: Prisma.CommerceOrderUncheckedUpdateManyWithoutUpdatedByNestedInput
+  stockMovementsCreated?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  couponRedemptions?: Prisma.CouponRedemptionUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  refundRequests?: Prisma.RefundRequestUncheckedUpdateManyWithoutUserNestedInput
+  refundsResolved?: Prisma.RefundRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  courseCertificates?: Prisma.CourseCertificateUncheckedUpdateManyWithoutUserNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  assignmentsCreated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignmentsUpdated?: Prisma.CourseAssignmentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  assignmentReviews?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutReviewedByNestedInput
+  learningCoursesCreated?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningCoursesUpdated?: Prisma.CourseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  enrollmentsManaged?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutManagedByNestedInput
+  courseEnrollmentsSuperAdminApproved?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutSuperAdminApprovedByNestedInput
+  pendingCourseEnrollmentsCreated?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  pendingCourseEnrollmentsClaimed?: Prisma.PendingCourseEnrollmentUncheckedUpdateManyWithoutClaimedByUserNestedInput
+  certificatesIssued?: Prisma.CourseCertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  reviewsModerated?: Prisma.CourseReviewUncheckedUpdateManyWithoutModeratedByNestedInput
+  dashboardNotifications?: Prisma.DashboardNotificationUncheckedUpdateManyWithoutUserNestedInput
+  messagingPreference?: Prisma.MessagingPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  messagingTemplatesCreated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingTemplatesUpdated?: Prisma.MessagingTemplateUncheckedUpdateManyWithoutUpdatedByNestedInput
+  messagingCampaignsCreated?: Prisma.MessagingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagingDeliveries?: Prisma.MessagingDeliveryUncheckedUpdateManyWithoutUserNestedInput
+  savedItems?: Prisma.SavedItemUncheckedUpdateManyWithoutUserNestedInput
+  wellnessProgramsCoached?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCoachNestedInput
+  wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
+  wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -30985,7 +33923,11 @@ export type UserCreateWithoutSupportTicketsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportMessages?: Prisma.SupportMessageCreateNestedManyWithoutAuthorInput
@@ -31090,7 +34032,11 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportMessages?: Prisma.SupportMessageUncheckedCreateNestedManyWithoutAuthorInput
@@ -31211,7 +34157,11 @@ export type UserUpdateWithoutSupportTicketsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportMessages?: Prisma.SupportMessageUpdateManyWithoutAuthorNestedInput
@@ -31316,7 +34266,11 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportMessages?: Prisma.SupportMessageUncheckedUpdateManyWithoutAuthorNestedInput
@@ -31421,7 +34375,11 @@ export type UserCreateWithoutSupportMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -31526,7 +34484,11 @@ export type UserUncheckedCreateWithoutSupportMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -31647,7 +34609,11 @@ export type UserUpdateWithoutSupportMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -31752,7 +34718,11 @@ export type UserUncheckedUpdateWithoutSupportMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -31856,7 +34826,11 @@ export type UserCreateWithoutSavedItemsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -31961,7 +34935,11 @@ export type UserUncheckedCreateWithoutSavedItemsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -32082,7 +35060,11 @@ export type UserUpdateWithoutSavedItemsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -32187,7 +35169,11 @@ export type UserUncheckedUpdateWithoutSavedItemsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -32293,7 +35279,11 @@ export type UserCreateWithoutPaymentAccountsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -32398,7 +35388,11 @@ export type UserUncheckedCreateWithoutPaymentAccountsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -32519,7 +35513,11 @@ export type UserUpdateWithoutPaymentAccountsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -32624,7 +35622,11 @@ export type UserUncheckedUpdateWithoutPaymentAccountsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -32729,7 +35731,11 @@ export type UserCreateWithoutPaymentTransactionsSubmittedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -32834,7 +35840,11 @@ export type UserUncheckedCreateWithoutPaymentTransactionsSubmittedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -32944,7 +35954,11 @@ export type UserCreateWithoutPaymentTransactionsVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -33049,7 +36063,11 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -33159,7 +36177,11 @@ export type UserCreateWithoutPaymentTransactionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -33264,7 +36286,11 @@ export type UserUncheckedCreateWithoutPaymentTransactionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -33385,7 +36411,11 @@ export type UserUpdateWithoutPaymentTransactionsSubmittedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -33490,7 +36520,11 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsSubmittedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -33606,7 +36640,11 @@ export type UserUpdateWithoutPaymentTransactionsVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -33711,7 +36749,11 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -33827,7 +36869,11 @@ export type UserUpdateWithoutPaymentTransactionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -33932,7 +36978,11 @@ export type UserUncheckedUpdateWithoutPaymentTransactionsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -34037,7 +37087,11 @@ export type UserCreateWithoutPaymentGatewayAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -34142,7 +37196,11 @@ export type UserUncheckedCreateWithoutPaymentGatewayAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -34263,7 +37321,11 @@ export type UserUpdateWithoutPaymentGatewayAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -34368,7 +37430,11 @@ export type UserUncheckedUpdateWithoutPaymentGatewayAttemptsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -34473,7 +37539,11 @@ export type UserCreateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -34578,7 +37648,11 @@ export type UserUncheckedCreateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -34699,7 +37773,11 @@ export type UserUpdateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -34804,7 +37882,11 @@ export type UserUncheckedUpdateWithoutDoctorFeeRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -34909,7 +37991,11 @@ export type UserCreateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -35014,7 +38100,11 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -35124,7 +38214,11 @@ export type UserCreateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -35229,7 +38323,11 @@ export type UserUncheckedCreateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -35350,7 +38448,11 @@ export type UserUpdateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -35455,7 +38557,11 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -35571,7 +38677,11 @@ export type UserUpdateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -35676,7 +38786,11 @@ export type UserUncheckedUpdateWithoutPaymentAdjustmentsVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -35781,7 +38895,11 @@ export type UserCreateWithoutCommissionRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -35886,7 +39004,11 @@ export type UserUncheckedCreateWithoutCommissionRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -36007,7 +39129,11 @@ export type UserUpdateWithoutCommissionRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -36112,7 +39238,11 @@ export type UserUncheckedUpdateWithoutCommissionRulesUpdatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -36217,7 +39347,11 @@ export type UserCreateWithoutDoctorPayoutsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -36322,7 +39456,11 @@ export type UserUncheckedCreateWithoutDoctorPayoutsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -36432,7 +39570,11 @@ export type UserCreateWithoutDoctorPayoutsProcessedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -36537,7 +39679,11 @@ export type UserUncheckedCreateWithoutDoctorPayoutsProcessedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -36658,7 +39804,11 @@ export type UserUpdateWithoutDoctorPayoutsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -36763,7 +39913,11 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -36879,7 +40033,11 @@ export type UserUpdateWithoutDoctorPayoutsProcessedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -36984,7 +40142,11 @@ export type UserUncheckedUpdateWithoutDoctorPayoutsProcessedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -37089,7 +40251,11 @@ export type UserCreateWithoutFinanceRefundsRequestedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -37194,7 +40360,11 @@ export type UserUncheckedCreateWithoutFinanceRefundsRequestedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -37304,7 +40474,11 @@ export type UserCreateWithoutFinanceRefundsReviewedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -37409,7 +40583,11 @@ export type UserUncheckedCreateWithoutFinanceRefundsReviewedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -37519,7 +40697,11 @@ export type UserCreateWithoutFinanceRefundsRefundedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -37624,7 +40806,11 @@ export type UserUncheckedCreateWithoutFinanceRefundsRefundedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -37745,7 +40931,11 @@ export type UserUpdateWithoutFinanceRefundsRequestedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -37850,7 +41040,11 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRequestedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -37966,7 +41160,11 @@ export type UserUpdateWithoutFinanceRefundsReviewedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -38071,7 +41269,11 @@ export type UserUncheckedUpdateWithoutFinanceRefundsReviewedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -38187,7 +41389,11 @@ export type UserUpdateWithoutFinanceRefundsRefundedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -38292,7 +41498,11 @@ export type UserUncheckedUpdateWithoutFinanceRefundsRefundedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -38397,7 +41607,11 @@ export type UserCreateWithoutClinicExpensesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -38502,7 +41716,11 @@ export type UserUncheckedCreateWithoutClinicExpensesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -38612,7 +41830,11 @@ export type UserCreateWithoutClinicExpensesVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -38717,7 +41939,11 @@ export type UserUncheckedCreateWithoutClinicExpensesVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -38838,7 +42064,11 @@ export type UserUpdateWithoutClinicExpensesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -38943,7 +42173,11 @@ export type UserUncheckedUpdateWithoutClinicExpensesCreatedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -39059,7 +42293,11 @@ export type UserUpdateWithoutClinicExpensesVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -39164,7 +42402,11 @@ export type UserUncheckedUpdateWithoutClinicExpensesVoidedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -39269,7 +42511,11 @@ export type UserCreateWithoutCashRegistersAsCashierInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -39374,7 +42620,11 @@ export type UserUncheckedCreateWithoutCashRegistersAsCashierInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -39484,7 +42734,11 @@ export type UserCreateWithoutCashRegistersVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -39589,7 +42843,11 @@ export type UserUncheckedCreateWithoutCashRegistersVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -39710,7 +42968,11 @@ export type UserUpdateWithoutCashRegistersAsCashierInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -39815,7 +43077,11 @@ export type UserUncheckedUpdateWithoutCashRegistersAsCashierInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -39931,7 +43197,11 @@ export type UserUpdateWithoutCashRegistersVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -40036,7 +43306,11 @@ export type UserUncheckedUpdateWithoutCashRegistersVerifiedInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -40141,7 +43415,11 @@ export type UserCreateWithoutLiveChatThreadsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -40246,7 +43524,11 @@ export type UserUncheckedCreateWithoutLiveChatThreadsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -40356,7 +43638,11 @@ export type UserCreateWithoutAssignedLiveChatsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -40461,7 +43747,11 @@ export type UserUncheckedCreateWithoutAssignedLiveChatsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -40582,7 +43872,11 @@ export type UserUpdateWithoutLiveChatThreadsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -40687,7 +43981,11 @@ export type UserUncheckedUpdateWithoutLiveChatThreadsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -40803,7 +44101,11 @@ export type UserUpdateWithoutAssignedLiveChatsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -40908,7 +44210,11 @@ export type UserUncheckedUpdateWithoutAssignedLiveChatsInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -41013,7 +44319,11 @@ export type UserCreateWithoutLiveChatMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
@@ -41118,7 +44428,11 @@ export type UserUncheckedCreateWithoutLiveChatMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedCreateNestedManyWithoutUpdatedByInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedCreateNestedManyWithoutCreatedByInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutHostInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedCreateNestedManyWithoutCreatedByInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedCreateNestedManyWithoutRecordedByInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutUserInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedCreateNestedManyWithoutRecordedByInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutUserInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedCreateNestedManyWithoutAssignedByInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
@@ -41239,7 +44553,11 @@ export type UserUpdateWithoutLiveChatMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
@@ -41344,7 +44662,11 @@ export type UserUncheckedUpdateWithoutLiveChatMessagesInput = {
   wellnessProgramsCreated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessProgramsUpdated?: Prisma.WellnessProgramUncheckedUpdateManyWithoutUpdatedByNestedInput
   wellnessMilestonesCreated?: Prisma.WellnessMilestoneUncheckedUpdateManyWithoutCreatedByNestedInput
+  wellnessLiveSessionsHosted?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutHostNestedInput
+  wellnessLiveSessionsCreated?: Prisma.WellnessLiveSessionUncheckedUpdateManyWithoutCreatedByNestedInput
   wellnessCheckInsRecorded?: Prisma.WellnessCheckInUncheckedUpdateManyWithoutRecordedByNestedInput
+  wellnessHealthLogs?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutUserNestedInput
+  wellnessHealthLogsRecorded?: Prisma.WellnessHealthLogUncheckedUpdateManyWithoutRecordedByNestedInput
   wellnessEnrollments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   wellnessAssignments?: Prisma.WellnessEnrollmentUncheckedUpdateManyWithoutAssignedByNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -41436,7 +44758,11 @@ export type UserCountOutputType = {
   wellnessProgramsCreated: number
   wellnessProgramsUpdated: number
   wellnessMilestonesCreated: number
+  wellnessLiveSessionsHosted: number
+  wellnessLiveSessionsCreated: number
   wellnessCheckInsRecorded: number
+  wellnessHealthLogs: number
+  wellnessHealthLogsRecorded: number
   wellnessEnrollments: number
   wellnessAssignments: number
   supportTickets: number
@@ -41524,7 +44850,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   wellnessProgramsCreated?: boolean | UserCountOutputTypeCountWellnessProgramsCreatedArgs
   wellnessProgramsUpdated?: boolean | UserCountOutputTypeCountWellnessProgramsUpdatedArgs
   wellnessMilestonesCreated?: boolean | UserCountOutputTypeCountWellnessMilestonesCreatedArgs
+  wellnessLiveSessionsHosted?: boolean | UserCountOutputTypeCountWellnessLiveSessionsHostedArgs
+  wellnessLiveSessionsCreated?: boolean | UserCountOutputTypeCountWellnessLiveSessionsCreatedArgs
   wellnessCheckInsRecorded?: boolean | UserCountOutputTypeCountWellnessCheckInsRecordedArgs
+  wellnessHealthLogs?: boolean | UserCountOutputTypeCountWellnessHealthLogsArgs
+  wellnessHealthLogsRecorded?: boolean | UserCountOutputTypeCountWellnessHealthLogsRecordedArgs
   wellnessEnrollments?: boolean | UserCountOutputTypeCountWellnessEnrollmentsArgs
   wellnessAssignments?: boolean | UserCountOutputTypeCountWellnessAssignmentsArgs
   supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
@@ -41936,8 +45266,36 @@ export type UserCountOutputTypeCountWellnessMilestonesCreatedArgs<ExtArgs extend
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountWellnessLiveSessionsHostedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessLiveSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWellnessLiveSessionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessLiveSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountWellnessCheckInsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WellnessCheckInWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWellnessHealthLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessHealthLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWellnessHealthLogsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WellnessHealthLogWhereInput
 }
 
 /**
@@ -42236,7 +45594,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   wellnessProgramsCreated?: boolean | Prisma.User$wellnessProgramsCreatedArgs<ExtArgs>
   wellnessProgramsUpdated?: boolean | Prisma.User$wellnessProgramsUpdatedArgs<ExtArgs>
   wellnessMilestonesCreated?: boolean | Prisma.User$wellnessMilestonesCreatedArgs<ExtArgs>
+  wellnessLiveSessionsHosted?: boolean | Prisma.User$wellnessLiveSessionsHostedArgs<ExtArgs>
+  wellnessLiveSessionsCreated?: boolean | Prisma.User$wellnessLiveSessionsCreatedArgs<ExtArgs>
   wellnessCheckInsRecorded?: boolean | Prisma.User$wellnessCheckInsRecordedArgs<ExtArgs>
+  wellnessHealthLogs?: boolean | Prisma.User$wellnessHealthLogsArgs<ExtArgs>
+  wellnessHealthLogsRecorded?: boolean | Prisma.User$wellnessHealthLogsRecordedArgs<ExtArgs>
   wellnessEnrollments?: boolean | Prisma.User$wellnessEnrollmentsArgs<ExtArgs>
   wellnessAssignments?: boolean | Prisma.User$wellnessAssignmentsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
@@ -42381,7 +45743,11 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   wellnessProgramsCreated?: boolean | Prisma.User$wellnessProgramsCreatedArgs<ExtArgs>
   wellnessProgramsUpdated?: boolean | Prisma.User$wellnessProgramsUpdatedArgs<ExtArgs>
   wellnessMilestonesCreated?: boolean | Prisma.User$wellnessMilestonesCreatedArgs<ExtArgs>
+  wellnessLiveSessionsHosted?: boolean | Prisma.User$wellnessLiveSessionsHostedArgs<ExtArgs>
+  wellnessLiveSessionsCreated?: boolean | Prisma.User$wellnessLiveSessionsCreatedArgs<ExtArgs>
   wellnessCheckInsRecorded?: boolean | Prisma.User$wellnessCheckInsRecordedArgs<ExtArgs>
+  wellnessHealthLogs?: boolean | Prisma.User$wellnessHealthLogsArgs<ExtArgs>
+  wellnessHealthLogsRecorded?: boolean | Prisma.User$wellnessHealthLogsRecordedArgs<ExtArgs>
   wellnessEnrollments?: boolean | Prisma.User$wellnessEnrollmentsArgs<ExtArgs>
   wellnessAssignments?: boolean | Prisma.User$wellnessAssignmentsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
@@ -42478,7 +45844,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     wellnessProgramsCreated: Prisma.$WellnessProgramPayload<ExtArgs>[]
     wellnessProgramsUpdated: Prisma.$WellnessProgramPayload<ExtArgs>[]
     wellnessMilestonesCreated: Prisma.$WellnessMilestonePayload<ExtArgs>[]
+    wellnessLiveSessionsHosted: Prisma.$WellnessLiveSessionPayload<ExtArgs>[]
+    wellnessLiveSessionsCreated: Prisma.$WellnessLiveSessionPayload<ExtArgs>[]
     wellnessCheckInsRecorded: Prisma.$WellnessCheckInPayload<ExtArgs>[]
+    wellnessHealthLogs: Prisma.$WellnessHealthLogPayload<ExtArgs>[]
+    wellnessHealthLogsRecorded: Prisma.$WellnessHealthLogPayload<ExtArgs>[]
     wellnessEnrollments: Prisma.$WellnessEnrollmentPayload<ExtArgs>[]
     wellnessAssignments: Prisma.$WellnessEnrollmentPayload<ExtArgs>[]
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
@@ -42977,7 +46347,11 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   wellnessProgramsCreated<T extends Prisma.User$wellnessProgramsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessProgramsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wellnessProgramsUpdated<T extends Prisma.User$wellnessProgramsUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessProgramsUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wellnessMilestonesCreated<T extends Prisma.User$wellnessMilestonesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessMilestonesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wellnessLiveSessionsHosted<T extends Prisma.User$wellnessLiveSessionsHostedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessLiveSessionsHostedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessLiveSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wellnessLiveSessionsCreated<T extends Prisma.User$wellnessLiveSessionsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessLiveSessionsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessLiveSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wellnessCheckInsRecorded<T extends Prisma.User$wellnessCheckInsRecordedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessCheckInsRecordedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wellnessHealthLogs<T extends Prisma.User$wellnessHealthLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessHealthLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessHealthLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wellnessHealthLogsRecorded<T extends Prisma.User$wellnessHealthLogsRecordedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessHealthLogsRecordedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessHealthLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wellnessEnrollments<T extends Prisma.User$wellnessEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wellnessAssignments<T extends Prisma.User$wellnessAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wellnessAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WellnessEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -44770,6 +48144,54 @@ export type User$wellnessMilestonesCreatedArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * User.wellnessLiveSessionsHosted
+ */
+export type User$wellnessLiveSessionsHostedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessLiveSession
+   */
+  select?: Prisma.WellnessLiveSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessLiveSession
+   */
+  omit?: Prisma.WellnessLiveSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessLiveSessionInclude<ExtArgs> | null
+  where?: Prisma.WellnessLiveSessionWhereInput
+  orderBy?: Prisma.WellnessLiveSessionOrderByWithRelationInput | Prisma.WellnessLiveSessionOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessLiveSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessLiveSessionScalarFieldEnum | Prisma.WellnessLiveSessionScalarFieldEnum[]
+}
+
+/**
+ * User.wellnessLiveSessionsCreated
+ */
+export type User$wellnessLiveSessionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessLiveSession
+   */
+  select?: Prisma.WellnessLiveSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessLiveSession
+   */
+  omit?: Prisma.WellnessLiveSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessLiveSessionInclude<ExtArgs> | null
+  where?: Prisma.WellnessLiveSessionWhereInput
+  orderBy?: Prisma.WellnessLiveSessionOrderByWithRelationInput | Prisma.WellnessLiveSessionOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessLiveSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessLiveSessionScalarFieldEnum | Prisma.WellnessLiveSessionScalarFieldEnum[]
+}
+
+/**
  * User.wellnessCheckInsRecorded
  */
 export type User$wellnessCheckInsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -44791,6 +48213,54 @@ export type User$wellnessCheckInsRecordedArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.WellnessCheckInScalarFieldEnum | Prisma.WellnessCheckInScalarFieldEnum[]
+}
+
+/**
+ * User.wellnessHealthLogs
+ */
+export type User$wellnessHealthLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessHealthLog
+   */
+  select?: Prisma.WellnessHealthLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessHealthLog
+   */
+  omit?: Prisma.WellnessHealthLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessHealthLogInclude<ExtArgs> | null
+  where?: Prisma.WellnessHealthLogWhereInput
+  orderBy?: Prisma.WellnessHealthLogOrderByWithRelationInput | Prisma.WellnessHealthLogOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessHealthLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessHealthLogScalarFieldEnum | Prisma.WellnessHealthLogScalarFieldEnum[]
+}
+
+/**
+ * User.wellnessHealthLogsRecorded
+ */
+export type User$wellnessHealthLogsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WellnessHealthLog
+   */
+  select?: Prisma.WellnessHealthLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WellnessHealthLog
+   */
+  omit?: Prisma.WellnessHealthLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WellnessHealthLogInclude<ExtArgs> | null
+  where?: Prisma.WellnessHealthLogWhereInput
+  orderBy?: Prisma.WellnessHealthLogOrderByWithRelationInput | Prisma.WellnessHealthLogOrderByWithRelationInput[]
+  cursor?: Prisma.WellnessHealthLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WellnessHealthLogScalarFieldEnum | Prisma.WellnessHealthLogScalarFieldEnum[]
 }
 
 /**

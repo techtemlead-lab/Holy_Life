@@ -22,7 +22,13 @@ import {
   type AppointmentStatusValue,
 } from "@/lib/appointments/status";
 import { utcDateToInput } from "@/lib/appointments/time";
-import { formLongText, formText, meetingPlatformLabel, validateMeetingUrl } from "@/lib/appointments/validation";
+import {
+  formLongText,
+  formText,
+  meetingPlatformLabel,
+  readOnlineConsultationChannel,
+  validateMeetingUrl,
+} from "@/lib/appointments/validation";
 import { db } from "@/lib/db";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { reconcilePaymentAccountForReference } from "@/lib/finance/service";
@@ -58,19 +64,34 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (statusRaw === "CANCELLED" && !cancellationReason) return appointmentRedirect(request, path, "error", "Enter a cancellation reason before cancelling.");
 
     const hasMeetingField = form.has("meetingUrl");
+    const consultationChannel = readOnlineConsultationChannel(formText(form, "consultationChannel", 30));
+    const isExternalChannel = consultationChannel !== null && consultationChannel !== "IN_APP";
     const rawMeetingUrl = formText(form, "meetingUrl", 500);
     const meetingNotes = formLongText(form, "meetingNotes", 500) || null;
-    const validatedMeeting = statusRaw === "CONFIRMED" && hasMeetingField
-      ? validateMeetingUrl(rawMeetingUrl)
-      : { valid: true, value: null as string | null };
+    const validatedMeeting =
+      statusRaw === "CONFIRMED"
+        ? isExternalChannel
+          ? validateMeetingUrl(rawMeetingUrl, { required: true, channel: consultationChannel })
+          : consultationChannel === "IN_APP"
+            ? { valid: true, value: null as string | null }
+            : hasMeetingField
+              ? validateMeetingUrl(rawMeetingUrl)
+              : { valid: true, value: null as string | null }
+        : { valid: true, value: null as string | null };
     if (!validatedMeeting.valid) {
-      return appointmentRedirect(request, path, "error", validatedMeeting.error ?? "Enter a valid https:// Zoom or Google Meet link.");
+      return appointmentRedirect(
+        request,
+        path,
+        "error",
+        validatedMeeting.error ?? "Enter a valid https:// Zoom, Google Meet, WhatsApp, or meeting link.",
+      );
     }
 
     let result:
       | {
           appointment: {
             userId: string | null;
+            patientEmail: string | null;
             code: string;
             status: AppointmentStatusValue;
             consultationMode: "OFFLINE" | "ONLINE";
@@ -182,7 +203,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             const shouldUpdateMeeting =
               statusRaw === "CONFIRMED" &&
               current.consultationMode === "ONLINE" &&
-              hasMeetingField;
+              (hasMeetingField || consultationChannel !== null);
 
             const now = new Date();
             const updated = await tx.appointment.update({
@@ -203,13 +224,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                 ...(statusRaw === "CANCELLED" ? { cancelledAt: now, cancellationReason } : {}),
                 ...(shouldUpdateMeeting
                   ? {
-                      meetingUrl: validatedMeeting.value,
-                      meetingNotes,
+                      meetingUrl: consultationChannel === "IN_APP" ? null : validatedMeeting.value,
+                      meetingNotes: consultationChannel === "IN_APP" ? meetingNotes || null : meetingNotes,
                     }
                   : {}),
               },
               select: {
                 userId: true,
+                patientEmail: true,
                 code: true,
                 status: true,
                 consultationMode: true,
@@ -263,6 +285,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         from: result.from,
         to: statusRaw,
         cancellationReason,
+        ...(consultationChannel ? { consultationChannel } : {}),
         ...(attachedPlatform ? { meetingPlatform: attachedPlatform } : {}),
       },
       ipAddress: clientIp(request),
@@ -270,6 +293,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
     await createDashboardNotification({
       userId: result.appointment.userId,
+      fallbackEmail: result.appointment.patientEmail,
       dedupeKey: `appointment:${appointmentId}:status:${statusRaw}`,
       kind: statusRaw === "CANCELLED" ? "WARNING" : statusRaw === "COMPLETED" ? "SUCCESS" : "INFO",
       department: "HEALTHCARE",

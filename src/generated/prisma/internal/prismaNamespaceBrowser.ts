@@ -135,9 +135,11 @@ export const ModelName = {
   MessagingDelivery: 'MessagingDelivery',
   WellnessProgram: 'WellnessProgram',
   WellnessMilestone: 'WellnessMilestone',
+  WellnessLiveSession: 'WellnessLiveSession',
   WellnessEnrollment: 'WellnessEnrollment',
   WellnessCheckIn: 'WellnessCheckIn',
   WellnessTransformationImage: 'WellnessTransformationImage',
+  WellnessHealthLog: 'WellnessHealthLog',
   SupportTicket: 'SupportTicket',
   SupportMessage: 'SupportMessage',
   SavedItem: 'SavedItem',
@@ -616,6 +618,7 @@ export const DoctorProfileScalarFieldEnum = {
   roomLabelBn: 'roomLabelBn',
   location: 'location',
   locationBn: 'locationBn',
+  prescriptionTemplate: 'prescriptionTemplate',
   status: 'status',
   isFeatured: 'isFeatured',
   displayOrder: 'displayOrder',
@@ -816,6 +819,7 @@ export const PrescriptionScalarFieldEnum = {
   dietAdvice: 'dietAdvice',
   exerciseAdvice: 'exerciseAdvice',
   investigationAdvice: 'investigationAdvice',
+  templateKey: 'templateKey',
   followUpDate: 'followUpDate',
   supersedesId: 'supersedesId',
   createdById: 'createdById',
@@ -1741,6 +1745,32 @@ export const WellnessMilestoneScalarFieldEnum = {
 export type WellnessMilestoneScalarFieldEnum = (typeof WellnessMilestoneScalarFieldEnum)[keyof typeof WellnessMilestoneScalarFieldEnum]
 
 
+export const WellnessLiveSessionScalarFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  title: 'title',
+  titleBn: 'titleBn',
+  description: 'description',
+  hostUserId: 'hostUserId',
+  scheduledAt: 'scheduledAt',
+  durationMinutes: 'durationMinutes',
+  provider: 'provider',
+  roomCode: 'roomCode',
+  meetingUrl: 'meetingUrl',
+  recordingUrl: 'recordingUrl',
+  status: 'status',
+  maxParticipants: 'maxParticipants',
+  isFreePreview: 'isFreePreview',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WellnessLiveSessionScalarFieldEnum = (typeof WellnessLiveSessionScalarFieldEnum)[keyof typeof WellnessLiveSessionScalarFieldEnum]
+
+
 export const WellnessEnrollmentScalarFieldEnum = {
   id: 'id',
   programId: 'programId',
@@ -1795,6 +1825,40 @@ export const WellnessTransformationImageScalarFieldEnum = {
 } as const
 
 export type WellnessTransformationImageScalarFieldEnum = (typeof WellnessTransformationImageScalarFieldEnum)[keyof typeof WellnessTransformationImageScalarFieldEnum]
+
+
+export const WellnessHealthLogScalarFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  enrollmentId: 'enrollmentId',
+  userId: 'userId',
+  liveSessionId: 'liveSessionId',
+  recordedById: 'recordedById',
+  source: 'source',
+  recordedAt: 'recordedAt',
+  heightCm: 'heightCm',
+  weightKg: 'weightKg',
+  bmi: 'bmi',
+  waistCm: 'waistCm',
+  hipCm: 'hipCm',
+  whRatio: 'whRatio',
+  bodyFatPercent: 'bodyFatPercent',
+  systolicMmHg: 'systolicMmHg',
+  diastolicMmHg: 'diastolicMmHg',
+  pulseBpm: 'pulseBpm',
+  oxygenSaturation: 'oxygenSaturation',
+  bloodGlucoseMgDl: 'bloodGlucoseMgDl',
+  glucoseContext: 'glucoseContext',
+  hba1cPercent: 'hba1cPercent',
+  sleepHours: 'sleepHours',
+  waterLiters: 'waterLiters',
+  patientNote: 'patientNote',
+  doctorNote: 'doctorNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WellnessHealthLogScalarFieldEnum = (typeof WellnessHealthLogScalarFieldEnum)[keyof typeof WellnessHealthLogScalarFieldEnum]
 
 
 export const SupportTicketScalarFieldEnum = {

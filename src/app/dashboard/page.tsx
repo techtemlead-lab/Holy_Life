@@ -23,10 +23,12 @@ import { cn } from "@/lib/utils";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/appointments/time";
 import { formatMoney } from "@/lib/commerce/money";
+import { db } from "@/lib/db";
 import { dashboardOverview } from "@/lib/dashboard/queries";
 import { dashboardStatusTone, greetingForHour, titleCaseStatus } from "@/lib/dashboard/status";
 import { localizedText } from "@/lib/i18n/content";
 import { getUiPreferences } from "@/lib/i18n/server";
+import { parseProgramDescription } from "@/lib/programs/program-content";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +64,52 @@ export default async function DashboardPage() {
   ]);
   const { locale } = preferences;
   const isBn = locale === "bn";
-  const summary = await dashboardOverview(session.user.id);
+  const [summary, subscribedPrograms] = await Promise.all([
+    dashboardOverview(session.user.id),
+    db.wellnessEnrollment
+      .findMany({
+        where: { userId: session.user.id, status: { not: "CANCELLED" } },
+        include: {
+          program: {
+            include: {
+              coach: { select: { name: true } },
+              liveSessions: {
+                where: { status: { in: ["LIVE", "SCHEDULED"] } },
+                select: { id: true, title: true, status: true, roomCode: true, scheduledAt: true },
+                orderBy: [{ status: "asc" }, { scheduledAt: "asc" }],
+                take: 3,
+              },
+              _count: { select: { liveSessions: true } },
+            },
+          },
+          _count: { select: { checkIns: true, healthLogs: true } },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 6,
+      })
+      .catch(() => []),
+  ]);
+  const subscribedIds = subscribedPrograms.map((item) => item.id);
+  const programPayments = subscribedIds.length
+    ? await db.paymentAccount
+        .findMany({
+          where: {
+            userId: session.user.id,
+            domain: "HEALTHCARE",
+            referenceType: "WellnessEnrollment",
+            referenceId: { in: subscribedIds },
+          },
+          select: {
+            id: true,
+            referenceId: true,
+            status: true,
+            paidAmount: true,
+            refundedAmount: true,
+          },
+        })
+        .catch(() => [])
+    : [];
+  const programPaymentMap = new Map(programPayments.map((p) => [p.referenceId, p]));
   const firstName = session.user.name.split(" ")[0] ?? session.user.name;
   const hour = Number(dhakaHourFormatter.format(new Date()).slice(0, 2));
   const firstLesson = summary.activeEnrollment?.course.modules.flatMap((module) => module.lessons)[0];
@@ -163,6 +210,12 @@ export default async function DashboardPage() {
       tone: "health",
     },
     {
+      href: "/dashboard/healthcare/programs",
+      icon: "heart",
+      label: isBn ? "আমার প্রোগ্রাম" : "My programs",
+      tone: "health",
+    },
+    {
       href: "/courses",
       icon: "book",
       label: isBn ? "কোর্স দেখুন" : "Browse courses",
@@ -240,6 +293,17 @@ export default async function DashboardPage() {
               <Icon name="activity" size={16} />
               <span>{isBn ? "হেলথ রেকর্ডস" : "Health records"}</span>
             </Link>
+            <Link
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              href="/dashboard/healthcare/programs"
+              style={{ color: "#ffffff" }}
+            >
+              <Icon name="heart" size={16} />
+              <span>
+                {isBn ? "প্রোগ্রাম" : "Programs"}
+                {subscribedPrograms.length > 0 ? ` (${subscribedPrograms.length})` : ""}
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -298,6 +362,134 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </section>
+
+      {subscribedPrograms.length > 0 ? (
+        <SectionCard
+          action={
+            <ButtonLink href="/dashboard/healthcare/programs" variant="quiet">
+              {isBn ? "সব প্রোগ্রাম দেখুন" : "View all programs"}
+            </ButtonLink>
+          }
+          description={
+            isBn
+              ? "আপনার সাবস্ক্রাইব করা প্রোগ্রামগুলোর লাইভ গ্রুপ ক্লাস এবং BMI, WHR, রক্তচাপ ও ব্লাড সুগার ট্র্যাকার।"
+              : "Jump straight into live group classes and your BMI, WH Ratio, BP & Blood Sugar health tracker."
+          }
+          title={
+            isBn
+              ? `আমার সাবস্ক্রাইব করা প্রোগ্রাম (${subscribedPrograms.length})`
+              : `My Subscribed Programs (${subscribedPrograms.length})`
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {subscribedPrograms.map((enrollment) => {
+              const title = isBn
+                ? enrollment.program.nameBn || enrollment.program.name
+                : enrollment.program.name;
+              const parsed = parseProgramDescription(enrollment.program.description);
+              const coverImageUrl = parsed.meta.coverImageUrl;
+              const liveNow = enrollment.program.liveSessions.find((s) => s.status === "LIVE");
+              const nextSession = liveNow ?? enrollment.program.liveSessions[0] ?? null;
+              const isPaidProgram = Number(enrollment.program.price) > 0;
+              const payment = isPaidProgram ? programPaymentMap.get(enrollment.id) : undefined;
+              const netPaid = payment
+                ? Math.max(0, Number(payment.paidAmount) - Number(payment.refundedAmount))
+                : 0;
+              const needsPayment =
+                isPaidProgram && (payment?.status !== "PAID" || netPaid < Number(enrollment.program.price));
+
+              return (
+                <div
+                  className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition hover:border-emerald-400/70 hover:shadow-md"
+                  key={enrollment.id}
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[#0e5849] to-[#0a3830]">
+                    {coverImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        alt={title}
+                        className="h-full w-full object-cover"
+                        src={coverImageUrl}
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-white/90">
+                        <Icon name="video" size={32} />
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                      {liveNow ? (
+                        <Badge className="border-0 bg-rose-600 text-[10px] font-bold text-white shadow-sm">
+                          LIVE NOW
+                        </Badge>
+                      ) : (
+                        <Badge className="border-0 bg-emerald-950/85 text-[10px] font-bold text-emerald-100 shadow-sm">
+                          {enrollment.status}
+                        </Badge>
+                      )}
+                      {needsPayment ? (
+                        <Badge className="border-0 bg-amber-500 text-[10px] font-bold text-slate-950 shadow-sm">
+                          {isBn ? "পেমেন্ট বাকি" : "Payment Due"}
+                        </Badge>
+                      ) : (
+                        <Badge className="border-0 bg-white/95 text-[10px] font-bold text-emerald-950 shadow-sm">
+                          {isPaidProgram ? (isBn ? "সক্রিয়" : "Subscribed") : isBn ? "ফ্রি" : "Free"}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col gap-3 p-4">
+                    <div className="space-y-0.5">
+                      <h3 className="line-clamp-1 text-base font-bold text-foreground">{title}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {enrollment.program.coach?.name ?? (isBn ? "Holy Life টিম" : "Holy Life team")} ·{" "}
+                        {enrollment._count.healthLogs} {isBn ? "হেলথ লগ" : "health logs"} ·{" "}
+                        {enrollment.program._count.liveSessions} {isBn ? "লাইভ ক্লাস" : "live classes"}
+                      </p>
+                    </div>
+
+                    <ProgressBar
+                      label={isBn ? "অগ্রগতি" : "Progress"}
+                      value={enrollment.progressPercent}
+                    />
+
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+                      {needsPayment ? (
+                        <Link
+                          className="inline-flex h-9 items-center justify-center rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                          href={payment?.id ? `/dashboard/payments?pay=${payment.id}` : "/dashboard/payments"}
+                        >
+                          {isBn ? "পেমেন্ট করুন" : "Complete Payment"}
+                        </Link>
+                      ) : null}
+
+                      {!needsPayment && nextSession ? (
+                        <Link
+                          className={cn(
+                            "inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold !text-white transition",
+                            liveNow ? "bg-rose-600 hover:bg-rose-500" : "bg-emerald-700 hover:bg-emerald-600",
+                          )}
+                          href={`/programs/live/${nextSession.roomCode}`}
+                        >
+                          <Icon name="video" size={14} />
+                          <span>{liveNow ? (isBn ? "লাইভে জয়েন" : "Join Live") : isBn ? "ক্লাস রুম" : "Class Room"}</span>
+                        </Link>
+                      ) : null}
+
+                      <Link
+                        className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-secondary"
+                        href={`/dashboard/healthcare/programs/${enrollment.id}`}
+                      >
+                        {isBn ? "হেলথ ট্র্যাক ও প্ল্যান" : "Open & Track"}
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      ) : null}
 
       <section aria-label={isBn ? "ব্যক্তিগত স্বাস্থ্য বিশ্লেষণ" : "Personal health & activity analytics"} className="mb-6 space-y-4">
         <DashboardFlowChart

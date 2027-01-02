@@ -290,8 +290,12 @@ export const adminNavigation: NavigationItem[] = [
       },
       {
         id: "admin-wellness",
-        label: "Wellness programs",
+        label: "Programs & live classes",
         href: "/admin/healthcare/programs",
+        children: [
+          { id: "admin-program-list", label: "All programs", href: "/admin/healthcare/programs" },
+          { id: "admin-program-live", label: "Live classes", href: "/admin/healthcare/programs/live" },
+        ],
       },
       {
         id: "admin-doctor-finance-wallet",
@@ -320,7 +324,6 @@ export const adminNavigation: NavigationItem[] = [
         id: "admin-orders", label: "Order management", href: "/admin/commerce/orders",
         children: [
           { id: "admin-all-orders", label: "All orders", href: "/admin/commerce/orders" },
-          { id: "admin-pending-orders", label: "Pending orders", href: "/admin/commerce/orders/pending" },
           { id: "admin-returns", label: "Returns & refunds", href: "/admin/commerce/orders/returns" },
         ],
       },
@@ -567,130 +570,218 @@ export const adminNavigation: NavigationItem[] = [
 export const superAdminOwnerTopNavigation: NavigationItem[] = [
   {
     id: "super-admin-overview",
-    label: "System overview",
+    label: "Dashboard",
     href: "/super-admin",
     icon: "dashboard",
   },
   {
-    id: "super-admin-administration",
-    label: "Administration",
-    icon: "users",
+    id: "super-admin-doctors",
+    label: "Doctors & appointments",
+    icon: "doctor",
     children: [
       {
-        id: "super-admin-users",
-        label: "Users & access",
-        href: "/super-admin/administration/users",
-        children: [
-          {
-            id: "super-admin-user-list",
-            label: "All users",
-            href: "/super-admin/administration/users",
-          },
-        ],
+        id: "super-admin-doctor-list",
+        label: "Doctors",
+        href: "/admin/healthcare/doctors",
       },
       {
-        id: "super-admin-admins",
-        label: "Admin management",
-        href: "/super-admin/administration/admins",
-        children: [
-          {
-            id: "super-admin-admin-list",
-            label: "Admins",
-            href: "/super-admin/administration/admins",
-          },
-        ],
+        id: "super-admin-doctor-create",
+        label: "Add doctor",
+        href: "/admin/healthcare/doctors/create",
       },
       {
-        id: "super-admin-roles",
-        label: "Roles & permissions",
-        href: "/super-admin/administration/roles",
+        id: "super-admin-appointments-all",
+        label: "Online appointments",
+        href: "/admin/healthcare/appointments/all",
       },
-    ],
-  },
-  {
-    id: "super-admin-control",
-    label: "Platform control",
-    icon: "settings",
-    children: [
       {
-        id: "super-admin-departments",
+        id: "super-admin-appointments-pending",
+        label: "Pending requests",
+        href: "/admin/healthcare/appointments/pending",
+      },
+      {
+        id: "super-admin-doctor-schedules",
+        label: "Doctor schedules",
+        href: "/admin/healthcare/schedules",
+      },
+      {
+        id: "super-admin-medical-departments",
         label: "Departments",
-        href: "/super-admin/control/departments",
-      },
-      {
-        id: "super-admin-dashboard-control",
-        label: "User dashboard",
-        href: "/super-admin/control/dashboard",
-      },
-      {
-        id: "super-admin-admin-control",
-        label: "Admin panel",
-        href: "/super-admin/control/admin-panel",
-      },
-      {
-        id: "super-admin-public-site",
-        label: "Public website",
-        href: "/super-admin/control/public-site",
-      },
-      {
-        id: "super-admin-navigation",
-        label: "Navigation",
-        href: "/super-admin/control/navigation",
+        href: "/admin/healthcare/departments",
       },
     ],
   },
   {
-    id: "super-admin-department-data",
-    label: "Department control",
-    icon: "inventory",
+    id: "super-admin-rbac",
+    label: "Roles & permissions",
+    href: "/super-admin/administration/roles",
+    icon: "permission",
+  },
+  {
+    id: "super-admin-patients",
+    label: "Patients",
+    icon: "heart",
     children: [
       {
-        id: "super-admin-healthcare",
-        label: "Healthcare",
-        href: "/super-admin/departments/healthcare",
+        id: "super-admin-patient-list",
+        label: "Patient list",
+        href: "/admin/healthcare/patients",
       },
       {
-        id: "super-admin-commerce",
-        label: "E-commerce",
-        href: "/super-admin/departments/commerce",
+        id: "super-admin-patient-history",
+        label: "Visit history",
+        href: "/admin/healthcare/patients/history",
       },
       {
-        id: "super-admin-learning",
-        label: "Course & learning",
-        href: "/super-admin/departments/learning",
-      },
-      {
-        id: "super-admin-blog",
-        label: "Blog",
-        href: "/super-admin/departments/blog",
+        id: "super-admin-health-records",
+        label: "Health records",
+        href: "/admin/healthcare/patients/records",
       },
     ],
   },
 ];
 
-const SUPER_ADMIN_DEDUPED_ADMIN_IDS = new Set([
-  "admin-overview",
-  "admin-payment-gateways",
-  "admin-settings",
-]);
-
-export function superAdminOperationalNavigation(
-  items: readonly NavigationItem[] = adminNavigation,
-): NavigationItem[] {
-  return items.filter((item) => !SUPER_ADMIN_DEDUPED_ADMIN_IDS.has(item.id));
-}
+export const superAdminCoreModulesNavigation: NavigationItem[] = [
+  {
+    id: "super-admin-website",
+    label: "Website & theme",
+    icon: "globe",
+    children: [
+      {
+        id: "admin-website-customize",
+        label: "Customize texts & images",
+        href: "/admin/website/customize",
+      },
+      {
+        id: "super-admin-website-settings",
+        label: "Theme, logo & brand",
+        href: "/admin/website/settings",
+      },
+    ],
+  },
+  {
+    id: "super-admin-programs",
+    label: "Programs",
+    icon: "video",
+    children: [
+      {
+        id: "super-admin-program-list",
+        label: "All programs",
+        href: "/admin/healthcare/programs",
+      },
+      {
+        id: "super-admin-program-create",
+        label: "Create program",
+        href: "/admin/healthcare/programs/create",
+      },
+      {
+        id: "super-admin-program-live",
+        label: "Live classes",
+        href: "/admin/healthcare/programs/live",
+      },
+    ],
+  },
+  {
+    id: "super-admin-courses",
+    label: "Courses",
+    icon: "learning",
+    children: [
+      {
+        id: "super-admin-course-list",
+        label: "All courses",
+        href: "/admin/learning/courses",
+      },
+      {
+        id: "super-admin-course-create",
+        label: "Publish course",
+        href: "/admin/learning/courses/create",
+      },
+      {
+        id: "super-admin-course-categories",
+        label: "Categories",
+        href: "/admin/learning/courses/categories",
+      },
+      {
+        id: "super-admin-course-instructors",
+        label: "Instructors",
+        href: "/admin/learning/courses/instructors",
+      },
+      {
+        id: "super-admin-course-lessons",
+        label: "Lessons",
+        href: "/admin/learning/courses/lessons",
+      },
+      {
+        id: "super-admin-course-enrollments",
+        label: "Enrollments",
+        href: "/admin/learning/enrollments",
+      },
+    ],
+  },
+  {
+    id: "super-admin-commerce",
+    label: "E-commerce",
+    icon: "shop",
+    children: [
+      {
+        id: "super-admin-products",
+        label: "Products",
+        href: "/admin/commerce/products",
+      },
+      {
+        id: "super-admin-product-create",
+        label: "Add product",
+        href: "/admin/commerce/products/create",
+      },
+      {
+        id: "super-admin-product-categories",
+        label: "Categories",
+        href: "/admin/commerce/products/categories",
+      },
+      {
+        id: "super-admin-product-brands",
+        label: "Brands",
+        href: "/admin/commerce/products/brands",
+      },
+      {
+        id: "super-admin-product-inventory",
+        label: "Inventory",
+        href: "/admin/commerce/products/inventory",
+      },
+      {
+        id: "super-admin-orders-all",
+        label: "All orders",
+        href: "/admin/commerce/orders",
+      },
+      {
+        id: "super-admin-orders-returns",
+        label: "Returns & refunds",
+        href: "/admin/commerce/orders/returns",
+      },
+      {
+        id: "super-admin-commerce-coupons",
+        label: "Coupons",
+        href: "/admin/commerce/coupons",
+      },
+      {
+        id: "super-admin-commerce-reviews",
+        label: "Reviews",
+        href: "/admin/commerce/reviews",
+      },
+      {
+        id: "super-admin-commerce-settings",
+        label: "Shipping settings",
+        href: "/admin/commerce/settings",
+      },
+    ],
+  },
+];
 
 export const superAdminOwnerBottomNavigation: NavigationItem[] = [
   {
-    id: "super-admin-security",
-    label: "Security",
-    href: "/super-admin/security",
-    icon: "shield",
-  },
-  {
-    id: "super-admin-sms-gateway",
-    label: "SMS gateway",
-    href: "/super-admin/sms-gateway",
+    id: "super-admin-settings",
+    label: "Email (SMTP)",
+    href: "/super-admin/settings",
     icon: "message",
   },
   {
@@ -699,16 +790,10 @@ export const superAdminOwnerBottomNavigation: NavigationItem[] = [
     href: "/super-admin/payment-gateways",
     icon: "shield",
   },
-  {
-    id: "super-admin-settings",
-    label: "Global settings",
-    href: "/super-admin/settings",
-    icon: "settings",
-  },
 ];
 
 export const superAdminNavigation: NavigationItem[] = [
   ...superAdminOwnerTopNavigation,
-  ...superAdminOperationalNavigation(adminNavigation),
+  ...superAdminCoreModulesNavigation,
   ...superAdminOwnerBottomNavigation,
 ];

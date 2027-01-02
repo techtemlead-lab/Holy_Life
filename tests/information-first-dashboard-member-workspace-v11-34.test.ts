@@ -28,21 +28,18 @@ test("V11.34/V11.34.2 keeps the Admin dashboard permission-aware and information
   assert.doesNotMatch(page, /System status/);
 });
 
-test("V11.34/V11.34.2 keeps the owner overview live, compact, and summary-first", () => {
+test("V11.34/V11.34.2 keeps the owner overview live, compact, and streamlined", () => {
   const page = read("src/app/super-admin/page.tsx");
 
-  assert.match(page, /title="System overview"/);
-  assert.match(page, /title="Accounts & access"/);
-  assert.match(page, /title="Healthcare"/);
-  assert.match(page, /title="E-commerce"/);
-  assert.match(page, /title="Course & learning"/);
-  assert.match(page, /title="Website & content"/);
-  assert.match(page, /title="Operations & assurance"/);
-  assert.match(page, /hiddenNavigationCount/);
-  assert.match(page, /suspendedAdmins/);
+  assert.match(page, /title="Super Admin Dashboard"/);
+  assert.match(page, /title="Doctors & schedules"/);
+  assert.match(page, /title="Roles, staff & patients"/);
+  assert.match(page, /title="Online doctor appointments"/);
+  assert.match(page, /title="Website texts, images & theme"/);
+  assert.match(page, /title="Publish & manage courses"/);
+  assert.match(page, /title="E-commerce products & orders"/);
   assert.doesNotMatch(page, /title="Recent admin accounts"/);
-  assert.match(page, /title="Recent audit activity"/);
-  assert.match(page, /dashboard-activity-list dashboard-activity-grid/);
+  assert.doesNotMatch(page, /title="Recent audit activity"/);
   assert.doesNotMatch(page, /title="Needs attention"/);
   assert.doesNotMatch(page, /title="Security & continuity"/);
   assert.doesNotMatch(page, /title="Platform surfaces"/);

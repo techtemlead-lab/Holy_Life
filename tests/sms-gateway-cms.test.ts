@@ -217,7 +217,8 @@ test("Super Admin SMS Gateway API, route, nav, and runtime OTP controls are wire
   assert.match(page, /getAutoSmsSettings/);
 
   const nav = read("src/config/navigation.ts");
-  assert.match(nav, /\/super-admin\/sms-gateway/);
+  assert.doesNotMatch(nav, /\/super-admin\/sms-gateway/);
+  assert.match(nav, /\/super-admin\/settings/);
 
   const delivery = read("src/lib/auth/delivery.ts");
   assert.match(delivery, /resolveAuthSmsMessage/);

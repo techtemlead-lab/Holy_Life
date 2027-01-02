@@ -44,24 +44,21 @@ test("V11.34.2 every Admin summary area has a direct destination", () => {
   assert.match(page, /href="\/admin\/finance\/transactions"/);
 });
 
-test("V11.34.2 Super Admin overview summarizes the actual Holy Life system once", () => {
+test("V11.34.2 Super Admin overview summarizes only the 6 core modules plus Email and Payment gateways", () => {
   const page = read("src/app/super-admin/page.tsx");
 
-  assert.match(page, /title="Accounts & access"/);
-  assert.match(page, /title="Healthcare"/);
-  assert.match(page, /title="E-commerce"/);
-  assert.match(page, /title="Course & learning"/);
-  assert.match(page, /title="Website & content"/);
-  assert.match(page, /title="Operations & assurance"/);
+  assert.match(page, /title="Doctors & schedules"/);
+  assert.match(page, /title="Roles, staff & patients"/);
+  assert.match(page, /title="Online doctor appointments"/);
+  assert.match(page, /title="Website texts, images & theme"/);
+  assert.match(page, /title="Publish & manage courses"/);
+  assert.match(page, /title="E-commerce products & orders"/);
 
   assert.match(page, /db\.user\.count/);
   assert.match(page, /db\.doctorProfile\.count/);
   assert.match(page, /db\.patientProfile\.count/);
   assert.match(page, /db\.commerceOrder\.count/);
-  assert.match(page, /db\.courseEnrollment\.count/);
   assert.match(page, /db\.websitePage\.count/);
-  assert.match(page, /db\.supportTicket\.count/);
-  assert.match(page, /continuityEvidence/);
 
   assert.doesNotMatch(page, /title="Needs attention"/);
   assert.doesNotMatch(page, /title="Platform surfaces"/);
@@ -69,14 +66,13 @@ test("V11.34.2 Super Admin overview summarizes the actual Holy Life system once"
   assert.doesNotMatch(page, /member-workspace-card/);
 });
 
-test("V11.34.2/V11.34.4 keeps recent data compact and avoids duplicate owner sections", () => {
+test("V11.34.2/V11.34.4 keeps recent data compact and removes audit clutter from owner overview", () => {
   const owner = read("src/app/super-admin/page.tsx");
   const admin = read("src/app/admin/page.tsx");
 
   assert.doesNotMatch(owner, /title="Recent admin accounts"/);
-  assert.match(owner, /title="Recent audit activity"/);
-  assert.match(owner, /href="\/super-admin\/audit"/);
-  assert.match(owner, /dashboard-activity-list dashboard-activity-grid/);
+  assert.doesNotMatch(owner, /title="Recent audit activity"/);
+  assert.doesNotMatch(owner, /href="\/super-admin\/audit"/);
 
   assert.match(admin, /title=(?:"Recent admin activity"|\{isDoctor \? "Recent clinical activity" : "Recent admin activity"\})/);
   assert.match(admin, /dashboard-activity-list dashboard-activity-grid/);
