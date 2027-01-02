@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
-import { authConfig } from "@/lib/auth/config";
 import {
   getCurrentSession,
   hasPermission,
   hasGlobalPermission,
-  hasVerifiedContact,
   isAdminUser,
   type AuthSession,
 } from "@/lib/auth/session";
@@ -12,7 +10,6 @@ import {
 export async function requireAuthenticatedSession(returnTo = "/dashboard"): Promise<AuthSession> {
   const session = await getCurrentSession();
   if (!session) redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
-  if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) redirect("/verify");
   return session;
 }
 
@@ -20,9 +17,6 @@ export async function requireAdminSession(returnTo = "/admin"): Promise<AuthSess
   const session = await getCurrentSession();
   if (!session) redirect(`/admin-login?returnTo=${encodeURIComponent(returnTo)}`);
   if (!isAdminUser(session.user)) redirect("/dashboard?error=admin-access-required");
-  if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
-    redirect(`/verify?returnTo=${encodeURIComponent(returnTo)}`);
-  }
   return session;
 }
 
@@ -35,9 +29,6 @@ export async function requireSuperAdminSession(returnTo = "/super-admin"): Promi
         ? "/admin?error=owner-access-required"
         : "/dashboard?error=owner-access-required",
     );
-  }
-  if (authConfig.requireVerifiedContact && !hasVerifiedContact(session.user)) {
-    redirect("/verify?returnTo=%2Fsuper-admin");
   }
   return session;
 }

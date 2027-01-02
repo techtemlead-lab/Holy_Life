@@ -61,7 +61,6 @@ ops_mode="$(stat -c '%a' "$OPS_ENV")"
 app_url="$(read_env APP_URL)"
 [[ "$app_url" =~ ^https://[^/[:space:]]+/?$ ]] || fail "APP_URL must be a bare HTTPS production origin."
 
-[[ "$(read_env AUTH_REQUIRE_VERIFIED_CONTACT true)" == "true" ]] || fail "AUTH_REQUIRE_VERIFIED_CONTACT must remain true."
 [[ "$(read_env TRUST_PROXY true)" == "true" ]] || fail "TRUST_PROXY must remain true behind the production reverse proxy."
 
 for key in \

@@ -4,7 +4,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { createOpaqueToken, hashOpaqueToken, hashPassword } from "@/lib/auth/crypto";
 import { deliverAuthChallenge } from "@/lib/auth/delivery";
 import { resolveRequestOrigin } from "@/lib/auth/hosts";
-import { isValidEmail, normalizeEmail, normalizePhone, validatePassword } from "@/lib/auth/normalize";
+import { isValidEmail, isValidUsername, normalizeEmail, normalizePhone, normalizeUsername, validatePassword } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
 import { getCurrentSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -233,28 +233,42 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
-    const email = normalizeEmail(String(form.get("email") ?? ""));
+    const usernameRaw = String(form.get("username") ?? "").trim();
+    const username = usernameRaw ? normalizeUsername(usernameRaw) : null;
+    const emailRaw = String(form.get("email") ?? "").trim();
+    const email = emailRaw ? normalizeEmail(emailRaw) : null;
     const password = String(form.get("password") ?? "");
 
     if (name.length < 2 || name.length > 100) return redirectResult(request, "error", "Enter a valid full name.");
-    if (!isValidEmail(email)) return redirectResult(request, "error", "Enter a valid email address.");
+    if (!email && !username) return redirectResult(request, "error", "Enter an email address or username.");
+    if (email && !isValidEmail(email)) return redirectResult(request, "error", "Enter a valid email address.");
+    if (username && !isValidUsername(username)) {
+      return redirectResult(request, "error", "Username must be 2–40 characters using letters, numbers, dots, underscores, or hyphens.");
+    }
+    if (mode === "INVITATION" && !email) {
+      return redirectResult(request, "error", "An email address is required when sending an email invitation.");
+    }
     if (mode === "DIRECT") {
       const passwordError = validatePassword(password);
       if (passwordError) return redirectResult(request, "error", passwordError);
     }
 
-    const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
-    if (existing) return redirectResult(request, "error", "An account already exists with this email. Use Promote existing user instead.");
+    const duplicateChecks: Array<{ email: string } | { username: string }> = [];
+    if (email) duplicateChecks.push({ email });
+    if (username) duplicateChecks.push({ username });
+    const existing = await db.user.findFirst({ where: { OR: duplicateChecks }, select: { id: true } });
+    if (existing) return redirectResult(request, "error", "An account already exists with this email or username. Use Promote existing user instead.");
 
     if (mode === "DIRECT") {
       const now = new Date();
       const admin = await db.user.create({
         data: {
           name,
+          username,
           email,
           passwordHash: await hashPassword(password),
           passwordChangedAt: now,
-          emailVerifiedAt: now,
+          emailVerifiedAt: email ? now : null,
           status: "ACTIVE",
           roles: {
             create: assignments.map((assignment) => ({ ...assignment, assignedById: session.user.id })),
@@ -262,22 +276,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         },
         select: { id: true },
       });
+      const baseAudit = { metadata: { mode, email, assignments } };
       await writeAuditLog({
         actorId: session.user.id,
         action: "CREATE",
         targetType: "AdminUser",
         targetId: admin.id,
-        metadata: { mode, email, assignments },
+        metadata: username ? { ...baseAudit.metadata, username } : baseAudit.metadata,
         ipAddress: clientIp(request),
         userAgent: userAgent(request),
       });
-      if (assignsDoctorRole) {
+      if (assignsDoctorRole && email) {
         await ensureDoctorProfileForUser({ id: admin.id, name, email }).catch((err) => {
           console.error("Doctor profile sync on direct create failed", err);
         });
       }
       return redirectResult(request, "success", "Admin account created successfully.");
     }
+
+    if (!email) return redirectResult(request, "error", "An email address is required for invitation mode.");
 
     const rawToken = createOpaqueToken(32);
     const tokenHash = hashOpaqueToken(rawToken);

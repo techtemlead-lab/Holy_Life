@@ -8276,6 +8276,7 @@ export type OperationalRunScalarFieldEnum = (typeof OperationalRunScalarFieldEnu
 
 export const UserScalarFieldEnum = {
   id: 'id',
+  username: 'username',
   email: 'email',
   phone: 'phone',
   name: 'name',

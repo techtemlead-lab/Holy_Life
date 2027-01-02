@@ -66,16 +66,15 @@ test("messaging provider vault resolves encrypted DB settings, env fallback, and
   assert.match(notifications, /deliverNotificationEmailViaRuntimeSmtp/);
 });
 
-test("auth endpoints enforce IP blocking, rate limiting, honeypot, and conditional OTP vs auto-register", () => {
+test("auth endpoints enforce IP blocking, rate limiting, honeypot, and direct registration without OTP gating", () => {
   const register = read("src/app/api/auth/register/route.ts");
   assert.match(register, /getActiveIpBlock\(ip\)/);
   assert.match(register, /isBotHoneypotTriggered\(form\.get\("website"\)\)/);
   assert.match(register, /enforceIpRateLimit\(/);
-  assert.match(register, /isLiveOtpProviderConfigured\("EMAIL"\)/);
-  assert.match(register, /isLiveOtpProviderConfigured\("PHONE"\)/);
-  assert.match(register, /emailVerifiedAt:\s*!shouldRequireOtp && email \? now : null/);
-  assert.match(register, /phoneVerifiedAt:\s*!shouldRequireOtp && phone \? now : null/);
+  assert.match(register, /emailVerifiedAt:\s*email \? now : null/);
+  assert.match(register, /phoneVerifiedAt:\s*phone \? now : null/);
   assert.match(register, /autoVerified:\s*true/);
+  assert.doesNotMatch(register, /appUrl\("\/verify"\)/);
 
   const registerPage = read("src/app/register/page.tsx");
   assert.match(registerPage, /name="website"/);

@@ -20,7 +20,7 @@ export const authConfig = {
   verificationResendSeconds: integerFromEnv("VERIFICATION_RESEND_SECONDS", 60),
   passwordResetTtlMinutes: integerFromEnv("PASSWORD_RESET_TTL_MINUTES", 30),
   trustProxy: process.env.TRUST_PROXY === "true",
-  requireVerifiedContact: process.env.AUTH_REQUIRE_VERIFIED_CONTACT !== "false",
+  requireVerifiedContact: false,
   deliveryMode: process.env.AUTH_DELIVERY_MODE ?? "log",
   deliveryWebhookUrl: process.env.AUTH_DELIVERY_WEBHOOK_URL,
   deliveryWebhookSecret: process.env.AUTH_DELIVERY_WEBHOOK_SECRET,

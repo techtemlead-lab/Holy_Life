@@ -11,6 +11,7 @@ export { hidesMemberWorkspace, isDoctorOnlyUser, isDoctorUser };
 export type AuthenticatedUser = {
   id: string;
   name: string;
+  username?: string | null;
   email: string | null;
   phone: string | null;
   status: "INVITED" | "ACTIVE" | "SUSPENDED" | "ARCHIVED";
@@ -56,6 +57,7 @@ function mapUser(user: Awaited<ReturnType<typeof loadUserById>>): AuthenticatedU
   return {
     id: user.id,
     name: user.name,
+    username: user.username,
     email: user.email,
     phone: user.phone,
     status: user.status,
@@ -79,7 +81,7 @@ async function loadUserById(userId: string) {
 }
 
 export function hasVerifiedContact(user: AuthenticatedUser): boolean {
-  return Boolean(user.emailVerifiedAt || user.phoneVerifiedAt);
+  return Boolean(user.id);
 }
 
 export function isAdminUser(user: AuthenticatedUser): boolean {

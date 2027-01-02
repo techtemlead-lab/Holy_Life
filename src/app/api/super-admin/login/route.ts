@@ -4,7 +4,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { authConfig } from "@/lib/auth/config";
 import { hashSensitiveValue } from "@/lib/auth/crypto";
 import { isAdminSubdomainRequest, resolveRequestOrigin } from "@/lib/auth/hosts";
-import { normalizeEmail } from "@/lib/auth/normalize";
+import { normalizeEmail, normalizeUsername } from "@/lib/auth/normalize";
 import { assertSameOrigin, clientIp, deviceLabelFromUserAgent, readForm, userAgent } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { clearLoginThrottle, getLoginThrottle, recordLoginFailure } from "@/lib/auth/throttle";
@@ -14,6 +14,13 @@ import { db, withDbRetry } from "@/lib/db";
 function configuredOwnerEmail(): string {
   const value = process.env.INITIAL_SUPER_ADMIN_EMAIL;
   return value ? normalizeEmail(value) : "";
+}
+
+function configuredOwnerUsername(expectedEmail: string): string {
+  const explicit = process.env.INITIAL_SUPER_ADMIN_USERNAME;
+  if (explicit && explicit.trim()) return normalizeUsername(explicit);
+  if (expectedEmail.includes("@")) return normalizeUsername(expectedEmail.split("@")[0] ?? "");
+  return expectedEmail ? normalizeUsername(expectedEmail) : "";
 }
 
 function configuredOwnerPassword(): string {
@@ -48,11 +55,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     assertSameOrigin(request);
     const form = await readForm(request);
-    const email = normalizeEmail(String(form.get("email") ?? ""));
+    const rawIdentifier = String(form.get("email") ?? form.get("identifier") ?? "").trim();
+    const identifier = rawIdentifier.includes("@")
+      ? normalizeEmail(rawIdentifier)
+      : normalizeUsername(rawIdentifier);
     const password = String(form.get("password") ?? "");
     returnTo = safeSuperAdminReturnTo(form.get("returnTo"));
 
     const expectedEmail = configuredOwnerEmail();
+    const expectedUsername = configuredOwnerUsername(expectedEmail);
     const expectedPassword = configuredOwnerPassword();
     if (!expectedEmail || !expectedPassword) {
       console.error("Super Admin login is not configured in INITIAL_SUPER_ADMIN_EMAIL/PASSWORD.");
@@ -60,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const ip = clientIp(request);
-    const throttleKey = `super-admin-login:${email}:${ip ?? "unknown"}`;
+    const throttleKey = `super-admin-login:${identifier}:${ip ?? "unknown"}`;
     const ipThrottleKey = ip ? `super-admin-login-ip:${ip}` : null;
     const [activeBlock, throttle, ipThrottle, owner] = await withDbRetry(() =>
       Promise.all([
@@ -71,7 +82,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           : Promise.resolve({ locked: false, retryAfterSeconds: 0 }),
         db.user.findFirst({
           where: { isSuperAdmin: true, status: "ACTIVE" },
-          select: { id: true, email: true, sessionVersion: true },
+          select: { id: true, email: true, username: true, sessionVersion: true },
         }),
       ]),
     );
@@ -93,8 +104,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const credentialsValid =
-      constantTimeEqual(email, expectedEmail) && constantTimeEqual(password, expectedPassword);
+    const matchesEmail = constantTimeEqual(identifier, expectedEmail);
+    const matchesUsername = Boolean(expectedUsername) && constantTimeEqual(identifier, expectedUsername);
+    const matchesDbUsername = Boolean(owner?.username) && constantTimeEqual(identifier, normalizeUsername(owner?.username ?? ""));
+    const identifierValid = matchesEmail || matchesUsername || matchesDbUsername;
+    const credentialsValid = identifierValid && constantTimeEqual(password, expectedPassword);
 
     if (!credentialsValid) {
       const [result, ipResult, autoBanResult] = await Promise.all([
@@ -119,7 +133,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       await writeAuditLog({
         action: "LOGIN_FAILED",
         targetType: "SuperAdminLoginAttempt",
-        targetId: hashSensitiveValue(`SUPER_ADMIN:${email}`),
+        targetId: hashSensitiveValue(`SUPER_ADMIN:${identifier}`),
         metadata: { surface: "SUPER_ADMIN", reason: "INVALID_CREDENTIALS", locked },
         ipAddress: ip,
         userAgent: agent,
@@ -128,13 +142,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         await writeAuditLog({
           action: "ACCOUNT_LOCKED",
           targetType: "SuperAdminLoginIdentifier",
-          targetId: hashSensitiveValue(`SUPER_ADMIN:${email}`),
+          targetId: hashSensitiveValue(`SUPER_ADMIN:${identifier}`),
           metadata: { surface: "SUPER_ADMIN", identifierHashOnly: true, ipScopeLocked: ipResult.locked },
           ipAddress: ip,
           userAgent: agent,
         });
       }
-      return redirectToLogin(request, "Super Admin email or password is incorrect.", returnTo);
+      return redirectToLogin(request, "Super Admin email/username or password is incorrect.", returnTo);
     }
 
     if (!owner || normalizeEmail(owner.email ?? "") !== expectedEmail) {

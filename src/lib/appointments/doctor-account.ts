@@ -1,6 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { hashPassword } from "@/lib/auth/crypto";
-import { isValidEmail, normalizeEmail, validatePassword } from "@/lib/auth/normalize";
+import { isValidEmail, isValidUsername, normalizeEmail, normalizeUsername, validatePassword } from "@/lib/auth/normalize";
 import {
   invalidateHealthcareDoctorsCache,
   resolveDoctorSlug,
@@ -12,8 +12,8 @@ export type DoctorAccountPlan =
   | { mode: "NONE" }
   | { mode: "KEEP" }
   | { mode: "RESET_PASSWORD"; userId: string; password: string }
-  | { mode: "CREATE"; email: string; password: string; roleId: string }
-  | { mode: "LINK"; userId: string; email: string; roleId: string };
+  | { mode: "CREATE"; email: string | null; username: string | null; password: string; roleId: string }
+  | { mode: "LINK"; userId: string; email: string | null; roleId: string };
 
 export type DoctorAccountApplyResult = {
   userId: string | null;
@@ -50,12 +50,26 @@ export async function resolveDoctorAccountPlan(
   }
 
   if (rawMode === "CREATE") {
-    const loginEmailRaw = formText(form, "loginEmail", 254) || fallbackEmail || "";
-    const loginEmail = loginEmailRaw ? normalizeEmail(loginEmailRaw) : "";
-    if (!loginEmail || !isValidEmail(loginEmail)) {
+    const loginInput = formText(form, "loginEmail", 254) || fallbackEmail || "";
+    const isEmailInput = loginInput.includes("@");
+    const loginEmail = isEmailInput ? normalizeEmail(loginInput) : fallbackEmail ? normalizeEmail(fallbackEmail) : null;
+    const loginUsername = !isEmailInput && loginInput ? normalizeUsername(loginInput) : null;
+    if (!loginEmail && !loginUsername) {
       return {
         plan: null,
-        error: "Enter a valid login email (or fill Contact Email above) to create the doctor's account.",
+        error: "Enter a valid login email or username (or fill Contact Email above) to create the doctor's account.",
+      };
+    }
+    if (loginEmail && !isValidEmail(loginEmail)) {
+      return {
+        plan: null,
+        error: "Enter a valid login email address.",
+      };
+    }
+    if (loginUsername && !isValidUsername(loginUsername)) {
+      return {
+        plan: null,
+        error: "Username must be 2–40 characters using letters, numbers, dots, underscores, or hyphens.",
       };
     }
     const loginPassword = String(form.get("loginPassword") ?? "");
@@ -63,14 +77,17 @@ export async function resolveDoctorAccountPlan(
     if (passwordError) {
       return { plan: null, error: passwordError };
     }
-    const existingUser = await db.user.findUnique({
-      where: { email: loginEmail },
+    const duplicateChecks: Array<{ email: string } | { username: string }> = [];
+    if (loginEmail) duplicateChecks.push({ email: loginEmail });
+    if (loginUsername) duplicateChecks.push({ username: loginUsername });
+    const existingUser = await db.user.findFirst({
+      where: { OR: duplicateChecks },
       select: { id: true },
     });
     if (existingUser) {
       return {
         plan: null,
-        error: "An account with this login email already exists. Select 'Link existing user' instead.",
+        error: "An account with this login email or username already exists. Select 'Link existing user' instead.",
       };
     }
     const doctorRole = await db.role.findFirst({
@@ -87,6 +104,7 @@ export async function resolveDoctorAccountPlan(
       plan: {
         mode: "CREATE",
         email: loginEmail,
+        username: loginUsername,
         password: loginPassword,
         roleId: doctorRole.id,
       },
@@ -111,9 +129,6 @@ export async function resolveDoctorAccountPlan(
     });
     if (!target || target.isSuperAdmin || target.status === "ARCHIVED") {
       return { plan: null, error: "The selected user account cannot be linked as a doctor." };
-    }
-    if (!target.email || !isValidEmail(target.email)) {
-      return { plan: null, error: "The selected user needs a valid email address before linking." };
     }
     if (target.doctorProfile) {
       return { plan: null, error: "This user is already linked to another doctor profile." };
@@ -163,11 +178,13 @@ export async function applyDoctorAccountInTransaction(
     const created = await tx.user.create({
       data: {
         name: context.doctorName,
+        username: plan.username,
         email: plan.email,
         phone: safePhone,
         passwordHash: await hashPassword(plan.password),
         passwordChangedAt: now,
-        emailVerifiedAt: now,
+        emailVerifiedAt: plan.email ? now : null,
+        phoneVerifiedAt: safePhone ? now : null,
         status: "ACTIVE",
         roles: {
           create: [
@@ -179,12 +196,12 @@ export async function applyDoctorAccountInTransaction(
           ],
         },
       },
-      select: { id: true, email: true },
+      select: { id: true, email: true, username: true },
     });
 
     return {
       userId: created.id,
-      loginEmail: created.email,
+      loginEmail: created.email ?? created.username,
       action: "CREATED",
     };
   }

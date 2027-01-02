@@ -8,14 +8,14 @@ import { AuthAlert, AuthShell } from "@/components/auth/auth-shell";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { PasswordInput } from "@/components/auth/password-input";
-import { appOrigin, authConfig } from "@/lib/auth/config";
+import { appOrigin } from "@/lib/auth/config";
 import { getDemoLoginCredentials } from "@/lib/auth/demo-credentials";
 import {
   adminAppOrigin,
   doctorAppOrigin,
   isUserSubdomainHeaders,
 } from "@/lib/auth/hosts";
-import { getCurrentSession, hasVerifiedContact, isAdminUser } from "@/lib/auth/session";
+import { getCurrentSession, isAdminUser } from "@/lib/auth/session";
 import { safeMemberReturnTo } from "@/lib/auth/request";
 import { uiText } from "@/lib/i18n/dictionary";
 import { getUiPreferences } from "@/lib/i18n/server";
@@ -53,7 +53,7 @@ export default async function LoginPage({
         : "You have been signed out."
       : params.success;
 
-  if (session && (!authConfig.requireVerifiedContact || hasVerifiedContact(session.user))) {
+  if (session) {
     redirect(
       session.user.isSuperAdmin
         ? isUserHost
@@ -108,7 +108,7 @@ export default async function LoginPage({
               className="h-11 w-full rounded-xl border-0 bg-white pl-10 pr-3.5 text-sm font-normal text-zinc-900 shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.06),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.1)] outline-none transition placeholder:font-normal placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-600/20 dark:bg-zinc-900/90 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:shadow-[0px_0px_1px_1px_rgba(255,255,255,0.1)] dark:focus:ring-emerald-400/30"
               maxLength={254}
               name="identifier"
-              placeholder="name@example.com or 01XXXXXXXXX"
+              placeholder="name@example.com or username"
               required
             />
           </span>

@@ -11,8 +11,10 @@ import {
 import {
   isValidBangladeshPhone,
   isValidEmail,
+  isValidUsername,
   normalizeEmail,
   normalizePhone,
+  normalizeUsername,
   validatePassword,
 } from "@/lib/auth/normalize";
 import {
@@ -24,11 +26,9 @@ import {
   userAgent,
 } from "@/lib/auth/request";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
-import { createVerificationChallenge } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
 import { appUrl } from "@/lib/http/redirect";
 import { claimPendingCourseEnrollmentsForUser } from "@/lib/learning/pending-enrollments";
-import { isLiveOtpProviderConfigured } from "@/lib/messaging/provider-vault";
 import { applicationRuntimeSettings } from "@/lib/settings/runtime";
 
 function redirectWithError(request: NextRequest, message: string): NextResponse {
@@ -87,6 +87,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
+    const usernameRaw = String(form.get("username") ?? "").trim();
     const emailRaw = String(form.get("email") ?? "").trim();
     const phoneRaw = String(form.get("phone") ?? "").trim();
     const password = String(form.get("password") ?? "");
@@ -96,12 +97,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (name.length < 2 || name.length > 100) {
       return redirectWithError(request, "Enter a valid full name.");
     }
-    if (!emailRaw && !phoneRaw) {
-      return redirectWithError(request, "Enter your mobile number.");
+    if (!emailRaw && !usernameRaw && !phoneRaw) {
+      return redirectWithError(request, "Enter an email address or username.");
     }
 
+    const username = usernameRaw ? normalizeUsername(usernameRaw) : null;
     const email = emailRaw ? normalizeEmail(emailRaw) : null;
     const phone = phoneRaw ? normalizePhone(phoneRaw) : null;
+    if (username && !isValidUsername(username)) {
+      return redirectWithError(
+        request,
+        "Username must be 2–40 characters using letters, numbers, dots, underscores, or hyphens.",
+      );
+    }
     if (email && !isValidEmail(email)) {
       return redirectWithError(request, "Enter a valid email address.");
     }
@@ -115,7 +123,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return redirectWithError(request, "Passwords do not match.");
     }
 
-    const duplicateConditions: Array<{ email: string } | { phone: string }> = [];
+    const duplicateConditions: Array<{ username: string } | { email: string } | { phone: string }> = [];
+    if (username) duplicateConditions.push({ username });
     if (email) duplicateConditions.push({ email });
     if (phone) duplicateConditions.push({ phone });
     const duplicate = await db.user.findFirst({
@@ -123,32 +132,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       select: { id: true },
     });
     if (duplicate) {
-      return redirectWithError(request, "An account already exists with that email or phone number.");
+      return redirectWithError(request, "An account already exists with that email, username, or phone number.");
     }
 
     const memberRole = await db.role.findUnique({ where: { code: "MEMBER" }, select: { id: true } });
     if (!memberRole) throw new Error("MEMBER role has not been seeded.");
 
-    const [emailOtpReady, phoneOtpReady] = await Promise.all([
-      email ? isLiveOtpProviderConfigured("EMAIL") : Promise.resolve(false),
-      phone ? isLiveOtpProviderConfigured("PHONE") : Promise.resolve(false),
-    ]);
-
-    const selectedOtpChannel: "EMAIL" | "PHONE" | null = emailOtpReady
-      ? "EMAIL"
-      : phoneOtpReady
-        ? "PHONE"
-        : null;
-    const shouldRequireOtp = selectedOtpChannel !== null;
-
     const now = new Date();
     const user = await db.user.create({
       data: {
         name,
+        username,
         email,
         phone,
-        emailVerifiedAt: !shouldRequireOtp && email ? now : null,
-        phoneVerifiedAt: !shouldRequireOtp && phone ? now : null,
+        emailVerifiedAt: email ? now : null,
+        phoneVerifiedAt: phone ? now : null,
         passwordHash: await hashPassword(password),
         passwordChangedAt: now,
         roles: { create: { roleId: memberRole.id, dataScope: "OWN" } },
@@ -170,38 +168,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       deviceLabel: deviceLabelFromUserAgent(agent),
     });
 
-    if (!shouldRequireOtp) {
-      await writeAuditLog({
-        actorId: user.id,
-        action: "REGISTER",
-        targetType: "User",
-        targetId: user.id,
-        ipAddress: ip,
-        userAgent: agent,
-        metadata: { autoVerified: true, reason: "NO_OTP_PROVIDER_CONFIGURED" },
-      });
-
-      const response = NextResponse.redirect(appUrl(returnTo), 303);
-      setSessionCookie(response, session.rawToken, session.expiresAt);
-      return response;
-    }
-
-    const target = selectedOtpChannel === "EMAIL" ? email : phone;
-    if (!target) throw new Error("Verification target is missing.");
-
-    let deliveryFailed = false;
-    try {
-      await createVerificationChallenge({
-        userId: user.id,
-        target,
-        channel: selectedOtpChannel,
-        purpose: selectedOtpChannel === "EMAIL" ? "EMAIL_VERIFY" : "PHONE_VERIFY",
-      });
-    } catch (error) {
-      deliveryFailed = true;
-      console.error("Initial verification delivery failed", error);
-    }
-
     await writeAuditLog({
       actorId: user.id,
       action: "REGISTER",
@@ -209,21 +175,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       targetId: user.id,
       ipAddress: ip,
       userAgent: agent,
-      metadata: { verificationChannel: selectedOtpChannel, autoVerified: false },
+      metadata: { autoVerified: true, reason: "DIRECT_LOGIN_ENABLED" },
     });
 
-    const url = appUrl("/verify");
-    if (deliveryFailed) {
-      url.searchParams.set(
-        "error",
-        "Your account was created, but the verification message could not be delivered. Use resend after checking delivery settings.",
-      );
-    } else {
-      url.searchParams.set("sent", selectedOtpChannel.toLowerCase());
-    }
-    url.searchParams.set("channel", selectedOtpChannel.toLowerCase());
-    url.searchParams.set("returnTo", returnTo);
-    const response = NextResponse.redirect(url, 303);
+    const response = NextResponse.redirect(appUrl(returnTo), 303);
     setSessionCookie(response, session.rawToken, session.expiresAt);
     return response;
   } catch (error) {

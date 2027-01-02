@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { appUrl } from "@/lib/http/redirect";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { assertSameOrigin, clientIp, readForm, userAgent } from "@/lib/auth/request";
-import { getCurrentSession, hasVerifiedContact } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/session";
 import { commerceRedirect } from "@/lib/commerce/api";
 import { checkout, CommerceError } from "@/lib/commerce/service";
 import { optionalText, requiredText } from "@/lib/commerce/validation";
@@ -41,7 +41,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
     const session = await getCurrentSession();
     if (!session) return NextResponse.redirect(appUrl("/login?returnTo=/checkout"), 303);
-    if (!hasVerifiedContact(session.user)) return commerceRedirect(request, "/verify", "error", "Verify your contact before checkout.");
 
     const form = await readForm(request);
     const paymentMethod = requiredText(form, "paymentMethod", 40);
@@ -97,19 +96,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (!available) {
           return commerceRedirect(request, "/checkout", "error", "Selected online payment provider is currently unavailable.");
         }
-      }
-      if (
-        !session.user.email ||
-        !session.user.emailVerifiedAt ||
-        !session.user.phone ||
-        !session.user.phoneVerifiedAt
-      ) {
-        return commerceRedirect(
-          request,
-          "/verify",
-          "error",
-          "Online payment requires both a verified email address and a verified phone number.",
-        );
       }
     }
 

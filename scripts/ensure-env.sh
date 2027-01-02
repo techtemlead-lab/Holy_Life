@@ -24,7 +24,7 @@ for old, new in replacements.items():
     content = content.replace(old, new)
 
 required = {
-    'AUTH_REQUIRE_VERIFIED_CONTACT': 'true',
+    'AUTH_REQUIRE_VERIFIED_CONTACT': 'false',
     'TRUST_PROXY': 'false',
     'AUTH_DELIVERY_MODE': 'log',
     'SESSION_DAYS': '14',

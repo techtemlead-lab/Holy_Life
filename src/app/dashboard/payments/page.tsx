@@ -137,12 +137,7 @@ export default async function UnifiedPaymentsPage({
     postalCode: defaultAddress?.postalCode ?? "1000",
   };
   const onlineGatewayAvailable = onlineProviders.length > 0 || activeGateways.length > 0;
-  const onlineIdentityReady = Boolean(
-    session.user.email &&
-      session.user.emailVerifiedAt &&
-      session.user.phone &&
-      session.user.phoneVerifiedAt,
-  );
+  const onlineIdentityReady = Boolean(session.user.id);
   const requestKeyNonce = randomUUID().slice(0, 8);
 
   const isAccountCancelled = (account: (typeof accounts)[number]) =>

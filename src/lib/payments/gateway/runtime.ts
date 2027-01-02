@@ -340,9 +340,11 @@ export async function initiateExternalGatewayPayment(input: {
   });
   if (!account) throw new Error("Payment account was not found.");
   if (account.status === "REFUNDED") throw new Error("A refunded account cannot accept payment.");
-  if (!account.user?.email || !account.user.emailVerifiedAt || !account.user.phone || !account.user.phoneVerifiedAt) {
-    throw new Error("Online payment requires both a verified email address and a verified phone number.");
+  if (!account.user) {
+    throw new Error("Online payment requires a user-owned payment account.");
   }
+  const customerPhone = account.user.phone ?? "01700000000";
+  const customerEmail = account.user.email ?? `patient.${customerPhone}@holylife.example`;
 
   const spec = getGatewaySpec(input.provider)!;
   const reference = `GW-${spec.shortCode.toUpperCase()}-${randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
@@ -427,7 +429,7 @@ export async function initiateExternalGatewayPayment(input: {
         },
         body: JSON.stringify({
           full_name: account.user.name,
-          email: account.user.email,
+          email: customerEmail,
           amount: input.amount.toFixed(2),
           metadata: { reference, accountId: account.id },
           redirect_url: callbackSuccess,
@@ -463,8 +465,8 @@ export async function initiateExternalGatewayPayment(input: {
           currency: account.currency || "BDT",
           desc: account.description.slice(0, 120) || "Holy Life Payment",
           cus_name: account.user.name,
-          cus_email: account.user.email,
-          cus_phone: account.user.phone,
+          cus_email: customerEmail,
+          cus_phone: customerPhone,
           cus_add1: input.billing.addressLine1,
           cus_city: input.billing.city,
           cus_country: "Bangladesh",
@@ -520,8 +522,8 @@ export async function initiateExternalGatewayPayment(input: {
           return_url: callbackSuccess,
           cancel_url: callbackCancel,
           customer_name: account.user.name,
-          customer_phone: account.user.phone,
-          customer_email: account.user.email,
+          customer_phone: customerPhone,
+          customer_email: customerEmail,
           customer_address: input.billing.addressLine1,
           customer_city: input.billing.city,
           client_ip: "127.0.0.1",
@@ -601,14 +603,14 @@ export async function initiateExternalGatewayPayment(input: {
           failUrl: callbackFail,
           cancelUrl: callbackCancel,
           customerName: account.user.name,
-          customerEmail: account.user.email,
+          customerEmail: customerEmail,
           customerAddress: input.billing.addressLine1,
           customerAddress2: input.billing.district?.trim() || input.billing.city,
           customerCity: input.billing.city,
           customerState,
           customerPostcode: customerPostal,
           customerCountry: "BD",
-          customerPhone: account.user.phone,
+          customerPhone: customerPhone,
           shipmentName: account.user.name,
           shipmentAddress: input.billing.addressLine1,
           shipmentAddress2: input.billing.district?.trim() || input.billing.city,

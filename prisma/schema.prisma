@@ -582,6 +582,7 @@ model OperationalRun {
 
 model User {
   id                    String      @id @default(cuid())
+  username              String?     @unique
   email                 String?     @unique
   phone                 String?     @unique
   name                  String

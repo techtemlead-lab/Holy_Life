@@ -7,7 +7,6 @@ import {
 } from "@/lib/auth/request";
 import {
   getCurrentSession,
-  hasVerifiedContact,
 } from "@/lib/auth/session";
 import { createDashboardNotification } from "@/lib/dashboard/notifications";
 import { learningRedirect } from "@/lib/learning/api";
@@ -37,12 +36,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         appUrl(`/login?returnTo=${encodeURIComponent(returnTo)}`),
         303,
       );
-    }
-
-    if (!hasVerifiedContact(session.user)) {
-      const verificationUrl = appUrl("/verify");
-      verificationUrl.searchParams.set("returnTo", returnTo);
-      return NextResponse.redirect(verificationUrl, 303);
     }
 
     const enrollment = await enrollStudent({

@@ -14,7 +14,6 @@ import { CheckoutPaymentFields } from "@/components/commerce/checkout-payment-fi
 import { PublicShell } from "@/components/layout/public-shell";
 import { EmptyState, PageHeader, SectionCard } from "@/components/ui/panel-ui";
 import { requireAuthenticatedSession } from "@/lib/auth/authorization";
-import { hasVerifiedContact } from "@/lib/auth/session";
 import { generateCheckoutKey } from "@/lib/commerce/code";
 import { formatMoney, lineTotal, money } from "@/lib/commerce/money";
 import { getCart } from "@/lib/commerce/queries";
@@ -37,26 +36,6 @@ export default async function CheckoutPage({
   const session = await requireAuthenticatedSession("/checkout");
   const [{ locale }, query] = await Promise.all([getUiPreferences(), searchParams]);
   const numberLocale = intlLocale(locale);
-
-  if (!hasVerifiedContact(session.user)) {
-    return (
-      <PublicShell>
-        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="space-y-6">
-            <PageHeader
-              title={uiText(locale, "checkout.verifyTitle")}
-              description={uiText(locale, "checkout.verifyDescription")}
-            />
-            <SectionCard title={uiText(locale, "checkout.verificationRequired")}>
-              <Link className="ui-button ui-button-primary" href="/verify?returnTo=/checkout">
-                {uiText(locale, "checkout.verifyContact")}
-              </Link>
-            </SectionCard>
-          </div>
-        </div>
-      </PublicShell>
-    );
-  }
 
   const [cart, shipping, savedAddresses] = await Promise.all([
     getCart(session.user.id),
@@ -126,13 +105,7 @@ export default async function CheckoutPage({
     getManualPaymentAccounts(),
   ]);
   const canUseOnlineGateway =
-    (activeGateways.length > 0 || onlineProviders.length > 0) &&
-    Boolean(
-      session.user.email &&
-        session.user.emailVerifiedAt &&
-        session.user.phone &&
-        session.user.phoneVerifiedAt,
-    );
+    activeGateways.length > 0 || onlineProviders.length > 0;
 
   const shippingOptions: CheckoutShippingOption[] = shipping.map((method) => ({
     id: method.id,
